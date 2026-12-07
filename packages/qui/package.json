@@ -158,7 +158,7 @@
     "@vitest/browser-playwright": "^5.1.2",
     "jiti": "^2.7.0",
     "oxc-parser": "^0.160.0",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "postcss": "^8.5.34",
     "preact": "^11",
     "rollup": "^4.69.1",
