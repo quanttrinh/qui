@@ -26,7 +26,7 @@
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "publint": "^0.3.25",
-    "tsdown": "^0.23.7",
+    "tsdown": "^0.23.8",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "engines": {
