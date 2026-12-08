@@ -151,7 +151,7 @@
     "@pandacss/transformer": "2.6.0",
     "@stencil/eslint-plugin": "^1.4.1",
     "@stencil/types-output-target": "^1.1.0",
-    "@stencil/vitest": "^1.16.2",
+    "@stencil/vitest": "^1.16.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19",
     "@typescript/native": "npm:typescript@^7.0.2",
