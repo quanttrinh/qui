@@ -50,14 +50,14 @@ const styles = {
     borderColor: `var(--qui-switch-outline-color, ${token("colors.outline")})`,
     bgColor: `var(--qui-switch-track-color, ${token("colors.surfaceContainerHighest")})`,
     transition: "background-color 150ms ease, border-color 150ms ease",
-    "&[data-state=checked]": {
+    _checked: {
       bgColor: `var(--qui-switch-checked-track-color, ${token("colors.primary")})`,
       borderColor: `var(--qui-switch-checked-track-color, ${token("colors.primary")})`,
     },
-    "&[data-invalid]": {
+    _invalid: {
       borderColor: `var(--qui-switch-error-color, ${token("colors.error")})`,
     },
-    "&[data-focus-visible]": {
+    _focusVisible: {
       ...focusRing,
       ringColor: `var(--qui-switch-focus-ring-color, ${token("colors.primary")})`,
     },
@@ -97,7 +97,6 @@ const styles = {
     fontWeight: "medium",
     color: `var(--qui-switch-label-color, ${token("colors.onSurface")})`,
   }),
-  // oxlint-disable-next-line @pandacss/no-margin-properties -- the shared overlay resets native input margins.
   input: css(focusableInputOverlay),
 };
 
@@ -134,8 +133,7 @@ export class QuiSwitch extends Mixin(ShadowStylesMixin, ControllerHostMixin, For
   @Prop() label?: string;
 
   /** Emitted whenever the checked state changes. */
-  @Event({ eventName: "checkedchange", bubbles: true, composed: true })
-  checkedChange!: EventEmitter<{ checked: boolean }>;
+  @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: boolean }>;
 
   private inputEl?: HTMLInputElement;
   private labelEl?: HTMLElement;
@@ -204,7 +202,6 @@ export class QuiSwitch extends Mixin(ShadowStylesMixin, ControllerHostMixin, For
 
   /** Returns the current checked state, including uncontrolled changes. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the state is available synchronously.
   async getChecked(): Promise<boolean> {
     return this.checkable.isChecked;
   }
@@ -216,7 +213,7 @@ export class QuiSwitch extends Mixin(ShadowStylesMixin, ControllerHostMixin, For
   @Watch("readOnly")
   @Watch("name")
   @Watch("value")
-  private syncForm(): void {
+  syncForm(): void {
     this.form.sync();
   }
 

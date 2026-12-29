@@ -62,8 +62,7 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Prop() variant: TabsVariant = "primary";
 
   /** Emitted whenever the selected tab changes. */
-  @Event({ eventName: "valuechange", bubbles: true, composed: true })
-  valueChange!: EventEmitter<TabsValueChangeDetails>;
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<TabsValueChangeDetails>;
 
   private readonly generatedId = nextId("qui-tabs");
   private provider?: ContextProviderHandle<TabsContext>;
@@ -150,7 +149,7 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Watch("orientation")
   @Watch("textDirection")
   @Watch("variant")
-  private renderRoot(): void {
+  renderRoot(): void {
     this.requestUpdate();
   }
 
@@ -158,7 +157,7 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Watch("activationMode")
   @Watch("loopFocus")
   @Watch("deselectable")
-  private syncContext(): void {
+  syncContext(): void {
     this.provider?.notify();
   }
 

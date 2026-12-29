@@ -1,6 +1,6 @@
-import {
-  type ReactiveController,
-  type ReactiveControllerHost,
+import type {
+  ReactiveController,
+  ReactiveControllerHost,
 } from "../../src/components/shared/controllers/reactive-controller";
 
 /** Minimal `ReactiveControllerHost` for unit tests. */

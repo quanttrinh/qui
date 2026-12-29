@@ -7,17 +7,17 @@
 import type { SerializeDocumentOptions, SsrFactoryOptions } from "@stencil/core/compiler";
 
 /** The subset of the hydrate bundle used by the SSR tests. */
-export interface HydrateResult {
+interface HydrateResult {
   html: string | null;
   diagnostics: unknown[];
 }
 
-export interface RenderResult {
+interface RenderResult {
   html: string;
   diagnostics: unknown[];
 }
 
-export interface HydrateWindow {
+interface HydrateWindow {
   document: Document;
 }
 

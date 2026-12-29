@@ -17,7 +17,7 @@ export interface FormValidity {
 }
 
 /** The current form value and its focusable validation anchor. */
-export interface FormState {
+interface FormState {
   name: string | undefined;
   multiple: boolean;
   values: readonly string[];
@@ -25,7 +25,7 @@ export interface FormState {
 }
 
 /** Field-resolved control state passed to custom validity builders. */
-export interface ResolvedFormState {
+interface ResolvedFormState {
   required: boolean;
   invalid: boolean;
 }

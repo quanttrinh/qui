@@ -68,7 +68,7 @@ export class QuiAccordionItem extends Mixin(ShadowStylesMixin, ControllerHostMix
 
   @Watch("disabled")
   @Watch("value")
-  private notifyItem(): void {
+  notifyItem(): void {
     this.itemProvider?.notify();
   }
 

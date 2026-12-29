@@ -8,9 +8,7 @@ import { STYLESHEET_SELECTOR } from "../../src/utilities/styles";
 import { shadowOf } from "./shadow";
 
 /** Selector Stencil uses for the stylesheet it injects into a shadow root. */
-export const SHADOW_STYLES_SELECTOR = STYLESHEET_SELECTOR;
-
-/* oxlint-disable promise/avoid-new -- These helpers wrap browser events and timers in promises. */
+const SHADOW_STYLES_SELECTOR = STYLESHEET_SELECTOR;
 
 async function waitForLink(link: HTMLLinkElement): Promise<void> {
   if (link.sheet !== null) {

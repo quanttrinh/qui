@@ -5,7 +5,7 @@ import { fieldContext } from "../../helpers/field/context";
 import { ContextPartController } from "../context-part-controller";
 
 /** The field parts that participate in field context. */
-export type FieldPart = "label" | "helper-text" | "error-text" | "required-indicator";
+type FieldPart = "label" | "helper-text" | "error-text" | "required-indicator";
 
 export interface FieldPartControllerOptions {
   part: FieldPart;

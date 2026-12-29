@@ -17,12 +17,10 @@ describe("ShadowStylesMixin", () => {
         this.host.attachShadow({ mode: "open" });
       }
 
-      // oxlint-disable-next-line eslint/class-methods-use-this -- lifecycle hook recorded without instance state.
       connectedCallback(): void {
         calls.push("base");
       }
     }
-    // oxlint-disable-next-line eslint/new-cap -- the mixin factory is applied directly in this test.
     const Mixed = ShadowStylesMixin(Base) as unknown as new () => MixedInstance;
     const instance = new Mixed();
 

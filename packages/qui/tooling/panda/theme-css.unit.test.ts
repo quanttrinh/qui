@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import postcss from "postcss";
+import { parse } from "postcss";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { colorRoles, cssVariableNames } from "../../src/utilities/theme/color-roles";
@@ -50,7 +50,7 @@ describe("generateThemeCss", () => {
   it("emits parseable light and dark values", () => {
     const css = themeCss;
 
-    expect(() => postcss.parse(css)).not.toThrow();
+    expect(() => parse(css)).not.toThrow();
     expect(css).toMatch(ROOT_PRIMARY);
     expect(css).toMatch(DARK_PRIMARY);
   });

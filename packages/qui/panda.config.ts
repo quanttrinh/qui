@@ -1,17 +1,7 @@
 import { defineConfig, type Preset } from "@pandacss/dev";
-import { dirname } from "node:path";
 
 import { colorRoles, cssVariableNames } from "./src/utilities/theme/color-roles";
-import { createConfig } from "./tooling/config";
 import { undefinedContentSelector } from "./tooling/panda/undefined-content";
-
-// Panda bundles the config before evaluating it, so `__dirname` points at the
-// bundle. Prefer the explicit config path when the lint plugin supplies one.
-const root =
-  process.env.PANDA_CONFIG_PATH === undefined
-    ? process.cwd()
-    : dirname(process.env.PANDA_CONFIG_PATH);
-const config = createConfig(root);
 
 const colorTokens = Object.fromEntries(
   colorRoles.map((role) => [role, { value: `var(${cssVariableNames[role]})` }]),
@@ -70,11 +60,9 @@ export const quiPreset: Preset = {
 export default defineConfig({
   presets: ["@pandacss/preset-base", "@pandacss/preset-panda", quiPreset],
   preflight: true,
-  include: [config.source.include],
+  include: ["./src/**/*.{ts,tsx}"],
   exclude: [],
-  outdir: config.output.styledSystemName,
-  jsxFramework: "react",
-  jsxStyleProps: "none",
+  outdir: "styled-system",
   optimize: {
     removeUnusedTokens: true,
     removeUnusedKeyframes: true,

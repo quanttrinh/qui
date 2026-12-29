@@ -93,12 +93,10 @@ export class QuiSelect extends Mixin(
   @Prop() emptyText = "No options";
 
   /** Emitted whenever the selected values change. */
-  @Event({ eventName: "valuechange", bubbles: true, composed: true })
-  valueChange!: EventEmitter<SelectValueChangeDetails>;
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<SelectValueChangeDetails>;
 
   /** Emitted whenever the list opens or closes. */
-  @Event({ eventName: "openchange", bubbles: true, composed: true })
-  openChange!: EventEmitter<SelectOpenChangeDetails>;
+  @Event({ eventName: "openchange" }) openChange!: EventEmitter<SelectOpenChangeDetails>;
 
   private rootEl?: HTMLDivElement;
   private triggerEl?: HTMLButtonElement;
@@ -201,19 +199,18 @@ export class QuiSelect extends Mixin(
 
   /** Returns the current selection, including uncontrolled changes. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the selection is available synchronously.
   async getValue(): Promise<string[]> {
     return [...this.selection.selected];
   }
 
   @Watch("value")
   @Watch("name")
-  private syncForm(): void {
+  syncForm(): void {
     this.form.sync();
   }
 
   @Watch("open")
-  private syncControlledOpen(value?: boolean): void {
+  syncControlledOpen(value?: boolean): void {
     if (value == null || value === this.navigation.open) {
       return;
     }

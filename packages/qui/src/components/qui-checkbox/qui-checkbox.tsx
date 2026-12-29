@@ -56,15 +56,20 @@ const styles = {
     "&:hover": {
       borderColor: `var(--qui-checkbox-hover-outline-color, ${token("colors.onSurface")})`,
     },
-    "&[data-state=checked], &[data-state=indeterminate]": {
+    _checked: {
       borderColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       bgColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       color: `var(--qui-checkbox-checked-text-color, ${token("colors.onPrimary")})`,
     },
-    "&[data-invalid]": {
+    _indeterminate: {
+      borderColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
+      bgColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
+      color: `var(--qui-checkbox-checked-text-color, ${token("colors.onPrimary")})`,
+    },
+    _invalid: {
       borderColor: `var(--qui-checkbox-error-color, ${token("colors.error")})`,
     },
-    "&[data-focus-visible]": {
+    _focusVisible: {
       ...focusRing,
       ringColor: `var(--qui-checkbox-focus-ring-color, ${token("colors.primary")})`,
     },
@@ -82,7 +87,6 @@ const styles = {
     fontWeight: "medium",
     color: `var(--qui-checkbox-label-color, ${token("colors.onSurface")})`,
   }),
-  // oxlint-disable-next-line @pandacss/no-margin-properties -- the shared overlay resets native input margins.
   input: css(focusableInputOverlay),
 };
 
@@ -121,8 +125,7 @@ export class QuiCheckbox extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   @Prop() label?: string;
 
   /** Emitted whenever the checked state changes. */
-  @Event({ eventName: "checkedchange", bubbles: true, composed: true })
-  checkedChange!: EventEmitter<{ checked: CheckedState }>;
+  @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: CheckedState }>;
 
   private inputEl?: HTMLInputElement;
   private labelEl?: HTMLElement;
@@ -192,7 +195,6 @@ export class QuiCheckbox extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
 
   /** Returns the current checked state, including uncontrolled changes. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the state is available synchronously.
   async getChecked(): Promise<CheckedState> {
     return this.checkable.checked;
   }
@@ -205,7 +207,7 @@ export class QuiCheckbox extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   @Watch("readOnly")
   @Watch("name")
   @Watch("value")
-  private syncForm(): void {
+  syncForm(): void {
     this.form.sync();
   }
 

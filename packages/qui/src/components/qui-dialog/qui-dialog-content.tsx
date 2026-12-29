@@ -15,7 +15,7 @@ import { applyDialogAria } from "./dialog-aria";
 const styles = {
   host: css({ display: "contents" }),
   dialog: css({
-    m: "auto", // oxlint-disable-line @pandacss/no-margin-properties -- Centers the native dialog.
+    m: "auto",
     p: 0,
     borderWidth: 0,
     bgColor: "transparent",

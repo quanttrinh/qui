@@ -13,7 +13,7 @@ export interface FieldIds {
 }
 
 /** Props applied to the control that a field owns. */
-export interface FieldControlProps {
+interface FieldControlProps {
   id: string;
   disabled: boolean;
   required: boolean;

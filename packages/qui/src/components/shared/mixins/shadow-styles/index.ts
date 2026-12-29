@@ -2,7 +2,6 @@ import type { MixedInCtor } from "@stencil/core";
 
 import { ensureShadowStylesheet } from "../../../../utilities/styles";
 
-/* oxlint-disable typescript/method-signature-style -- Mixin instance members are methods so subclasses can override them. */
 export interface ShadowStylesMixinInstance {
   connectedCallback(): void;
 }

@@ -90,7 +90,7 @@ const styles = {
     h: "3px",
     roundedStartStart: "3px",
     roundedStartEnd: "3px",
-    "&[data-variant=secondary]": {
+    "&[data-orientation=horizontal][data-variant=secondary]": {
       insetX: "0",
       h: "0.5",
       roundedStartStart: "0",
@@ -176,7 +176,7 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
   }
 
   @Watch("disabled")
-  private invalidateTriggers(): void {
+  invalidateTriggers(): void {
     // The enabled-trigger cache only depends on this trigger's disabled state.
     this.tabs?.invalidateTriggers();
   }

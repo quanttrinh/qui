@@ -182,13 +182,12 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
 
   /** Returns the current native textarea value, including uncontrolled edits. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the value is available synchronously.
   async getValue(): Promise<string> {
     return this.textareaEl?.value ?? "";
   }
 
   @Watch("value")
-  private syncControlledValue(): void {
+  syncControlledValue(): void {
     if (this.value === undefined) {
       return;
     }
@@ -198,19 +197,19 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   @Watch("rows")
   @Watch("resize")
   @Watch("maxRows")
-  private syncResizeMode(): void {
+  syncResizeMode(): void {
     this.syncAutoResize();
   }
 
   @Watch("required")
   @Watch("invalid")
   @Watch("maxLength")
-  private syncFormValidity(): void {
+  syncFormValidity(): void {
     this.form.sync();
   }
 
   @Watch("showCount")
-  private syncCounterValue(): void {
+  syncCounterValue(): void {
     if (this.showCount && this.textareaEl !== undefined) {
       this.counterValue = this.textareaEl.value;
     }

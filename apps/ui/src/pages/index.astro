@@ -2,35 +2,36 @@
 // Skeleton page. The layout owns the single combined stylesheet and the
 // client bootstrap that defines the custom elements.
 ---
+
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>qui · control plane UI</title>
-    <link rel="stylesheet" href="/theme.css" />
-    <link rel="stylesheet" href="/styles.css" data-qui-styles />
-  </head>
-  <body>
-    <main>
-      <h1>qui control plane</h1>
-      <p>Skeleton UI rendered with Stencil components.</p>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>qui · control plane UI</title>
+        <link rel="stylesheet" href="/theme.css" />
+        <link rel="stylesheet" href="/styles.css" data-qui-styles />
+    </head>
+    <body>
+        <main>
+            <h1>qui control plane</h1>
+            <p>Skeleton UI rendered with Stencil components.</p>
 
-      <qui-card variant="elevated">
-        <span slot="title">Component preview</span>
-        <p>Prerendered to Declarative Shadow DOM by the control plane.</p>
-        <div slot="actions">
-          <qui-button variant="filled" label="Save">Save</qui-button>
-        </div>
-      </qui-card>
+            <qui-card variant="elevated">
+                <span slot="title">Component preview</span>
+                <p>Prerendered to Declarative Shadow DOM by the control plane.</p>
+                <div slot="actions">
+                    <qui-button variant="filled" label="Save">Save</qui-button>
+                </div>
+            </qui-card>
 
-      <section aria-label="Form controls">
-        <qui-checkbox name="updates" label="Email updates"></qui-checkbox>
-        <qui-switch name="dark" label="Dark mode"></qui-switch>
-      </section>
-    </main>
+            <section aria-label="Form controls">
+                <qui-checkbox name="updates" label="Email updates"></qui-checkbox>
+                <qui-switch name="dark" label="Dark mode"></qui-switch>
+            </section>
+        </main>
 
-    <!-- v5 standalone auto-loader: defines components as they appear in the DOM -->
-    <script type="module" is:inline src="/standalone/loader.js"></script>
-  </body>
+        <!-- v5 standalone auto-loader: defines components as they appear in the DOM -->
+        <script type="module" is:inline src="/standalone/loader.js"></script>
+    </body>
 </html>

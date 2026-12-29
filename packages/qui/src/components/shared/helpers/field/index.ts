@@ -1,11 +1,4 @@
-export { applyFieldAria, type FieldAriaOptions } from "./aria";
-export {
-  clearField,
-  fieldContext,
-  provideField,
-  type FieldApi,
-  type FieldControlProps,
-  type FieldIds,
-} from "./context";
-export { createFieldControl, type FieldControlOptions } from "./control";
-export { FieldPartRegistry, type FieldControlHandle } from "./registry";
+export { applyFieldAria } from "./aria";
+export { clearField, fieldContext, provideField, type FieldApi, type FieldIds } from "./context";
+export { createFieldControl } from "./control";
+export { type FieldControlHandle } from "./registry";

@@ -11,11 +11,11 @@ inputs:
   variant:
     description: Model variant / reasoning effort
     required: false
-    default: ''
+    default: ""
   agent:
     description: OpenCode agent ID
     required: false
-    default: ''
+    default: ""
 
 runs:
   using: composite

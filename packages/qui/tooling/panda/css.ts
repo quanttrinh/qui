@@ -1,9 +1,11 @@
 /// <reference types="node" />
-import postcss from "postcss";
+import type { AtRule } from "postcss";
+
+import { parse } from "postcss";
 
 import { CANONICAL_LAYER_ORDER, layerOrderDeclarations } from "./layer-order";
 
-function isCanonicalLayerOrder(node: postcss.AtRule): boolean {
+function isCanonicalLayerOrder(node: AtRule): boolean {
   if (node.name !== "layer" || node.nodes !== undefined) {
     return false;
   }
@@ -20,15 +22,16 @@ function isCanonicalLayerOrder(node: postcss.AtRule): boolean {
  * so their sublayer precedence is preserved.
  */
 export function stripRootLayerOrder(css: string): string {
-  const root = postcss.parse(css);
+  const root = parse(css);
   let removed = false;
 
-  for (const node of [...root.nodes]) {
+  // `each` tolerates removing the current node.
+  root.each((node) => {
     if (node.type === "atrule" && isCanonicalLayerOrder(node)) {
       node.remove();
       removed = true;
     }
-  }
+  });
 
   if (!removed) {
     return css;

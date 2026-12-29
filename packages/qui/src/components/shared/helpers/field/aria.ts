@@ -35,4 +35,4 @@ function applyFieldAria(
   setAriaErrorMessage(control, [...errorTexts]);
 }
 
-export { applyFieldAria, type FieldAriaOptions };
+export { applyFieldAria };

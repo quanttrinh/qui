@@ -19,7 +19,7 @@ import { accordionItemContext } from "./accordion-context";
 
 const styles = {
   host: css({ display: "block" }),
-  heading: css({ m: "0" }), // oxlint-disable-line @pandacss/no-margin-properties -- Resets the default heading margin.
+  heading: css({ m: "0" }),
   trigger: css({
     display: "flex",
     alignItems: "center",

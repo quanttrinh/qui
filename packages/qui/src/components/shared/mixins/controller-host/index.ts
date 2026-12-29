@@ -11,7 +11,6 @@ interface ControllerHostElement {
   host: HTMLElement;
 }
 
-/* oxlint-disable typescript/method-signature-style -- Mixin instance members are methods so subclasses can override them. */
 export interface ControllerHostMixinInstance extends ReactiveControllerHost {
   connectedCallback(): void;
   disconnectedCallback(): void;
@@ -39,7 +38,6 @@ const ControllerHostMixin = (Base: MixedInCtor): MixedInCtor<ControllerHostMixin
 
     get hostElement(): HTMLElement {
       // Stencil assigns the decorated `host` property on the component instance.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
       return (this as unknown as ControllerHostElement).host;
     }
 

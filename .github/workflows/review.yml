@@ -331,4 +331,3 @@ jobs:
           gh api \
             "repos/${GITHUB_REPOSITORY}/issues/comments/${{ github.event.comment.id }}/reactions" \
             -f content='+1'
-

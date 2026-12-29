@@ -5,7 +5,7 @@ import { createNodeLogger } from "@stencil/core/sys/node";
 
 import { createConfig } from "./tooling/config";
 import { createPandaDriver } from "./tooling/panda/panda-driver";
-import { pandacssTransform } from "./tooling/plugins/rollup/pandacss";
+import { pandacssTransform } from "./tooling/plugins/rolldown/pandacss";
 import { stylesPlugin } from "./tooling/plugins/stencil/styles";
 import { utilitiesOutputTarget } from "./tooling/stencil/utilities-output-target";
 
@@ -87,7 +87,7 @@ export const config: Config = {
   logger,
   plugins: [stylesPlugin({ config: build, driver: pandaDriver, logger })],
   rolldownPlugins: {
-    before: pandacssTransform({ config: build, driver: pandaDriver, logger }),
+    before: pandacssTransform(pandaDriver),
   },
   tsconfig: build.file.tsconfig,
   watchIgnoredRegex: [testSourceFilePattern, testSupportPathPattern],

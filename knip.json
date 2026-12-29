@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["spikes/**"],
+  "workspaces": {
+    "packages/qui": {
+      "entry": [
+        "src/index.ts",
+        "src/components/**/*.tsx",
+        "src/utilities/*/index.ts",
+        "tooling/scripts/*.ts"
+      ],
+      "project": ["src/**/*.{ts,tsx}", "tooling/**/*.ts", "tests/**/*.ts"]
+    }
+  },
+  "ignoreIssues": {
+    "packages/qui/src/components/shared/mixins/**": ["types"]
+  },
+  "ignoreBinaries": ["aube"]
+}

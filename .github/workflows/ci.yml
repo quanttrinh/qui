@@ -160,7 +160,6 @@ jobs:
         if: steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true'
         run: aube -F @quanttrinh/qui run test
 
-
       - name: Format check
         if: steps.filter.outputs.code == 'true'
         run: aube run fmt:check

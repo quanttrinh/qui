@@ -82,8 +82,7 @@ export class QuiRadioGroup extends Mixin(
   @Prop() textDirection?: "ltr" | "rtl";
 
   /** Emitted whenever the selected value changes. */
-  @Event({ eventName: "valuechange", bubbles: true, composed: true })
-  valueChange!: EventEmitter<{ value: string | undefined }>;
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<{ value: string | undefined }>;
 
   private rootEl?: HTMLDivElement;
   private provider?: ContextProviderHandle<RadioGroupContext>;
@@ -212,7 +211,6 @@ export class QuiRadioGroup extends Mixin(
 
   /** Returns the current selected value, including uncontrolled changes. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the value is available synchronously.
   async getValue(): Promise<string | undefined> {
     return this.controller.value;
   }
@@ -224,19 +222,19 @@ export class QuiRadioGroup extends Mixin(
   @Watch("readOnly")
   @Watch("orientation")
   @Watch("textDirection")
-  private renderRoot(): void {
+  renderRoot(): void {
     this.form.sync();
     this.requestUpdate();
   }
 
   @Watch("value")
-  private syncContext(): void {
+  syncContext(): void {
     this.form.sync();
     this.provider?.notify();
   }
 
   @Watch("name")
-  private syncName(): void {
+  syncName(): void {
     // The root never renders `name`, so reflect it without scheduling a render.
     if (this.name === undefined) {
       this.host.removeAttribute("name");
@@ -312,6 +310,7 @@ export class QuiRadioGroup extends Mixin(
           role="radiogroup"
           tabIndex={-1}
           aria-required={this.form.isRequired ? "true" : undefined}
+          aria-invalid={this.form.isInvalid ? "true" : undefined}
           aria-disabled={this.form.isDisabled ? "true" : undefined}
           aria-readonly={this.form.isReadOnly ? "true" : undefined}
           aria-orientation={this.orientation}

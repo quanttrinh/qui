@@ -1,4 +1,4 @@
-export const LAYER_ORDER = ["reset", "base", "tokens", "recipes", "utilities"] as const;
+const LAYER_ORDER = ["reset", "base", "tokens", "recipes", "utilities"] as const;
 
 export const CANONICAL_LAYER_ORDER = LAYER_ORDER.join(", ");
 

@@ -71,6 +71,7 @@ let fieldHtml: string;
 let iconHtml: string;
 let iconButtonHtml: string;
 let compositeHtml: string;
+let diagnostics: unknown[] = [];
 
 function buildPage(hydrate: boolean, content = buttonHtml): string {
   return `<!doctype html><html><head>
@@ -293,16 +294,18 @@ beforeAll(async () => {
   iconHtml = iconResult.html;
   iconButtonHtml = iconButtonResult.html;
   compositeHtml = compositeResult.html;
-  expect(buttonResult.diagnostics).toEqual([]);
-  expect(fieldResult.diagnostics).toEqual([]);
-  expect(iconResult.diagnostics).toEqual([]);
-  expect(iconButtonResult.diagnostics).toEqual([]);
-  expect(compositeResult.diagnostics).toEqual([]);
+  diagnostics = [buttonResult, fieldResult, iconResult, iconButtonResult, compositeResult].flatMap(
+    (result) => result.diagnostics,
+  );
+  await startServer();
+}, 15_000);
+
+it("renders the fixtures without diagnostics", () => {
+  expect(diagnostics).toEqual([]);
   // SSR emits the IDREF fallback; cross-root reflection is wired on hydration.
   expect(fieldHtml).toContain('aria-labelledby="email::label"');
   expect(fieldHtml).toContain('aria-describedby="email::helper-text"');
-  await startServer();
-}, 15_000);
+});
 
 afterAll(async () => {
   if (server !== undefined) {

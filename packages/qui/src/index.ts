@@ -97,7 +97,7 @@ export type {
 } from "./components/qui-select/qui-select";
 export { QuiCombobox } from "./components/qui-combobox/qui-combobox";
 export type {
-  ComboboxInputValueChangeDetails,
+  ComboboxInputDetails,
   ComboboxOpenChangeDetails,
   ComboboxValueChangeDetails,
 } from "./components/qui-combobox/qui-combobox";

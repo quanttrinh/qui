@@ -54,7 +54,7 @@ export interface ComboboxValueChangeDetails {
 }
 
 /** Emitted whenever the input value changes. */
-export interface ComboboxInputValueChangeDetails {
+export interface ComboboxInputDetails {
   inputValue: string;
   reason: string;
 }
@@ -130,16 +130,13 @@ export class QuiCombobox extends Mixin(
   /** Message shown while `loading` is set. */
   @Prop() loadingText = "Loading…";
   /** Emitted whenever the selected values change. */
-  @Event({ eventName: "valuechange", bubbles: true, composed: true })
-  valueChange!: EventEmitter<ComboboxValueChangeDetails>;
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<ComboboxValueChangeDetails>;
 
   /** Emitted whenever the input value changes. */
-  @Event({ eventName: "inputvaluechange", bubbles: true, composed: true })
-  inputValueChange!: EventEmitter<ComboboxInputValueChangeDetails>;
+  @Event({ eventName: "inputvaluechange" }) inputValueChange!: EventEmitter<ComboboxInputDetails>;
 
   /** Emitted whenever the list opens or closes. */
-  @Event({ eventName: "openchange", bubbles: true, composed: true })
-  openChange!: EventEmitter<ComboboxOpenChangeDetails>;
+  @Event({ eventName: "openchange" }) openChange!: EventEmitter<ComboboxOpenChangeDetails>;
 
   private rootEl?: HTMLDivElement;
   private inputEl?: HTMLInputElement;
@@ -270,13 +267,12 @@ export class QuiCombobox extends Mixin(
 
   /** Returns the current selection, including uncontrolled changes. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the selection is available synchronously.
   async getValue(): Promise<string[]> {
     return [...this.selection.selected];
   }
 
   @Watch("value")
-  private syncControlledValue(): void {
+  syncControlledValue(): void {
     this.form.sync();
     if (this.inputValue === undefined && !this.multiple && !this.navigation.open) {
       this.input.setTextSilently(
@@ -286,17 +282,17 @@ export class QuiCombobox extends Mixin(
   }
 
   @Watch("name")
-  private syncName(): void {
+  syncName(): void {
     this.form.sync();
   }
 
   @Watch("inputValue")
-  private syncControlledInput(value?: string): void {
+  syncControlledInput(value?: string): void {
     this.input.syncControlled(value ?? "");
   }
 
   @Watch("open")
-  private syncControlledOpen(value?: boolean): void {
+  syncControlledOpen(value?: boolean): void {
     if (value == null || value === this.navigation.open) {
       return;
     }
@@ -308,7 +304,7 @@ export class QuiCombobox extends Mixin(
   }
 
   @Watch("items")
-  private invalidateItems(): void {
+  invalidateItems(): void {
     this.source.invalidate();
     this.input.invalidate();
   }

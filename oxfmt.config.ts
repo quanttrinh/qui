@@ -1,15 +1,8 @@
 import { defineConfig } from "oxfmt";
 
 export default defineConfig({
-  ignorePatterns: [
-    "node_modules/",
-    ".github/",
-    ".changeset/",
-    ".husky/",
-    ".devcontainer/",
-    "CHANGELOG.md",
-    "pnpm-lock.yaml",
-  ],
+  // Generated files only; everything else, including workflow YAML, is checked.
+  ignorePatterns: ["CHANGELOG.md", "pnpm-lock.yaml"],
   sortImports: {
     groups: [
       "type-import",

@@ -61,9 +61,13 @@ aube run fmt:check
 dependencies first. Tooling scripts are TypeScript run directly by Node's type
 stripping (`node script.ts`), so they must use erasable syntax only.
 
-`aube run lint` runs Oxlint on `packages/qui/src`. The Panda rules are loaded through
-`packages/qui/tooling/plugins/pandacss/oxlint.mjs`, so they lint against the package's
-actual tokens and recipes.
+`aube run lint` runs Oxlint on the whole repository with one config
+(`oxlint.config.ts`). It uses Oxlint's correctness, suspicious and perf
+categories plus the type-aware typescript-eslint recommended rules, and type
+checks every file, so there is no separate `tsc` step. `packages/qui/src` adds
+the Stencil and Panda plugin presets; Panda rules load through
+`packages/qui/tooling/plugins/pandacss/oxlint.ts`, so they lint against the
+package's actual tokens.
 
 ```sh
 aube run dev        # Stencil dev server for packages/qui

@@ -72,7 +72,7 @@ export class QuiField extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Watch("disabled")
   @Watch("readOnly")
   @Watch("required")
-  private notify(): void {
+  notify(): void {
     this.field.notify();
   }
 

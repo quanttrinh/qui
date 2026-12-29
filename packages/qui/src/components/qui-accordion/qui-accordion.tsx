@@ -63,8 +63,7 @@ export class QuiAccordion extends Mixin(
   @Prop() textDirection?: "ltr" | "rtl";
 
   /** Emitted whenever the expanded values change. */
-  @Event({ eventName: "valuechange", bubbles: true, composed: true })
-  valueChange!: EventEmitter<AccordionValueChangeDetails>;
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<AccordionValueChangeDetails>;
 
   private idBase = "";
   private readonly generatedId = nextId("qui-accordion");
@@ -144,7 +143,7 @@ export class QuiAccordion extends Mixin(
   // Every prop read by the root template must be listed here.
   @Watch("orientation")
   @Watch("textDirection")
-  private renderRoot(): void {
+  renderRoot(): void {
     this.requestUpdate();
   }
 
@@ -152,7 +151,7 @@ export class QuiAccordion extends Mixin(
   @Watch("collapsible")
   @Watch("value")
   @Watch("disabled")
-  private syncContext(): void {
+  syncContext(): void {
     this.provider?.notify();
   }
 

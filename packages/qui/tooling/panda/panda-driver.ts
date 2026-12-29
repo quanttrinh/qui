@@ -1,9 +1,9 @@
-/// <reference types="node" />
 import type { Compiler, NodeDriver } from "@pandacss/compiler";
 
-import { createRequire } from "node:module";
+import { createNodeDriver } from "@pandacss/compiler";
 
-import { type Config } from "../config";
+import type { Config } from "../config";
+
 import { stripRootLayerOrder } from "./css";
 
 /** Shared Panda compiler and stylesheet generation for the build and transformer. */
@@ -25,11 +25,6 @@ export interface PandaDriver {
  * needs `styled-system/css` before it reads the components. The drivers below handle CSS generation and transform work.
  */
 export function createPandaDriver(config: Config): PandaDriver {
-  const requireFromRoot = createRequire(config.file.packageJson);
-  const { createNodeDriver } = requireFromRoot(
-    "@pandacss/compiler",
-  ) as typeof import("@pandacss/compiler");
-
   let mainDriver: NodeDriver | undefined;
   let mainPromise: Promise<NodeDriver> | undefined;
 

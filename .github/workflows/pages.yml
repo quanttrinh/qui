@@ -4,25 +4,25 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, closed, labeled, unlabeled]
     paths:
-      - 'packages/**'
-      - 'tooling/**'
-      - '*.ts'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-              - 'pnpm-workspace.yaml'
-      - '.github/workflows/pages.yml'
-      - '.github/workflows/deploy-pages.yml'
+      - "packages/**"
+      - "tooling/**"
+      - "*.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/deploy-pages.yml"
   push:
     branches: [main]
     paths:
-      - 'packages/**'
-      - 'tooling/**'
-      - '*.ts'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-              - 'pnpm-workspace.yaml'
-      - '.github/workflows/pages.yml'
-      - '.github/workflows/deploy-pages.yml'
+      - "packages/**"
+      - "tooling/**"
+      - "*.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/deploy-pages.yml"
 
 concurrency:
   # Serialize updates for one PR, but do not let another PR or a main deployment

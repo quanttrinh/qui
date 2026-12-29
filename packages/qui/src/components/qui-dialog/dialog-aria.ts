@@ -1,7 +1,7 @@
 import { setAriaDescribedBy, setAriaLabelledBy } from "../shared/helpers/aria/aria";
 
 /** Lazily resolves the mounted dialog title and description host elements. */
-export interface DialogHostRefs {
+interface DialogHostRefs {
   titleHost: () => HTMLElement | undefined;
   descriptionHost: () => HTMLElement | undefined;
 }
@@ -15,7 +15,7 @@ export interface DialogHostRegistration extends DialogHostRefs {
 }
 
 /** Tracks the mounted title and description hosts for dialog ARIA wiring. */
-export interface DialogHostRegistry extends DialogHostRegistration {
+interface DialogHostRegistry extends DialogHostRegistration {
   /** Forget both hosts, for example when the dialog disconnects. */
   clear: () => void;
 }

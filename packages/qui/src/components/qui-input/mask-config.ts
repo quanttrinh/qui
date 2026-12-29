@@ -10,7 +10,7 @@ import { compileNumberMask, plainNumber } from "./number-mask";
 import { createNumericFilterPreprocessor, createTextCasePreprocessor } from "./preprocessors";
 
 /** Numeric filter modes that also drive Maskito preprocessing. */
-export type MaskFilterMode = "numeric" | "decimal";
+type MaskFilterMode = "numeric" | "decimal";
 
 /** Everything the component needs to know about the active Maskito mask. */
 export interface InputMaskConfig {

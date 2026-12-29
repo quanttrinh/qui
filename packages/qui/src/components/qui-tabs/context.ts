@@ -4,7 +4,7 @@ import type { TabsTriggerRegistration } from "./controller";
 import { clearContext, createContext, provideContext } from "../shared/context";
 
 export type TabsVariant = "primary" | "secondary";
-export type TabsOrientation = "horizontal" | "vertical";
+type TabsOrientation = "horizontal" | "vertical";
 
 /** The tab state and commands shared with descendant tab parts. */
 export interface TabsContext {

@@ -264,13 +264,12 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
 
   /** Returns the current native input value, including uncontrolled edits. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the value is available synchronously.
   async getValue(): Promise<string> {
     return this.inputEl?.value ?? "";
   }
 
   @Watch("value")
-  private syncControlledValue(): void {
+  syncControlledValue(): void {
     if (this.value === undefined) {
       return;
     }
@@ -298,7 +297,7 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
   @Watch("inputModeHint")
   @Watch("inputType")
   @Watch("min")
-  private reformatValue(): void {
+  reformatValue(): void {
     const el = this.inputEl;
     if (el === undefined) {
       return;
@@ -320,7 +319,7 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
   @Watch("inputPattern")
   @Watch("minLength")
   @Watch("maxLength")
-  private syncFormValidity(): void {
+  syncFormValidity(): void {
     this.form.sync();
     this.syncStepperAvailability();
   }

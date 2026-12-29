@@ -93,9 +93,9 @@ export function withShadowStylesheet(
 
   return {
     ...renderOptions,
-    beforeSsr(document: Document) {
+    async beforeSsr(document: Document): Promise<void> {
       injectDocumentStylesheet(document, options);
-      return beforeSsr?.(document);
+      await beforeSsr?.(document);
     },
   };
 }

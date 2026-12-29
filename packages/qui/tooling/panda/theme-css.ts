@@ -1,13 +1,14 @@
 /// <reference types="node" />
 import { createJiti } from "jiti";
 
-import {
-  type colorRoles,
-  type createScheme,
-  type cssVariableNames,
-  type schemeToColors,
+import type {
+  colorRoles,
+  createScheme,
+  cssVariableNames,
+  schemeToColors,
 } from "../../src/utilities/theme";
-import { type Config } from "../config";
+import type { Config } from "../config";
+
 import { layerOrderDeclarations } from "./layer-order";
 
 interface ThemeModule {
@@ -30,7 +31,7 @@ async function loadThemeModule(config: Config): Promise<ThemeModule> {
     interopDefault: true,
     moduleCache: false,
   });
-  return (await jiti.import(config.file.themeEntry)) as ThemeModule;
+  return jiti.import<ThemeModule>(config.file.themeEntry);
 }
 
 function declarations(

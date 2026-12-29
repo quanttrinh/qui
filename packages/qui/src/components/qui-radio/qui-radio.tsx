@@ -8,7 +8,7 @@ import { token } from "#styled-system/tokens";
 import type { RadioGroupContext, RadioItem, RadioItemState } from "./context";
 
 import { ContextPartController } from "../shared/controllers";
-import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
+import { dataAttr } from "../shared/helpers/aria/attr";
 import { isHTMLInputElement } from "../shared/helpers/dom/dom";
 import { focusElement } from "../shared/helpers/dom/focus";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
@@ -38,7 +38,7 @@ const styles = {
     borderStyle: "solid",
     borderColor: `var(--qui-radio-outline-color, ${token("colors.outline")})`,
     transition: "border-color 150ms",
-    "&[data-state=checked]": {
+    _checked: {
       borderColor: `var(--qui-radio-checked-color, ${token("colors.primary")})`,
       "&::after": {
         content: '""',
@@ -48,10 +48,10 @@ const styles = {
         bgColor: `var(--qui-radio-checked-color, ${token("colors.primary")})`,
       },
     },
-    "&[data-invalid]": {
+    _invalid: {
       borderColor: `var(--qui-radio-error-color, ${token("colors.error")})`,
     },
-    "&[data-focus-visible]": {
+    _focusVisible: {
       ...focusRing,
       ringColor: `var(--qui-radio-focus-ring-color, ${token("colors.primary")})`,
     },
@@ -61,7 +61,6 @@ const styles = {
     fontWeight: "medium",
     color: `var(--qui-radio-label-color, ${token("colors.onSurface")})`,
   }),
-  // oxlint-disable-next-line @pandacss/no-margin-properties -- the shared overlay resets native input margins.
   input: css(focusableInputOverlay),
 };
 
@@ -248,7 +247,6 @@ export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
             checked={state.checked}
             disabled={state.disabled || readOnly}
             aria-labelledby={group?.labelId(this.value)}
-            aria-invalid={ariaAttr(state.invalid)}
             data-ownedby={group?.rootId()}
             class={styles.input}
             onClick={this.handleClick}

@@ -7,7 +7,7 @@
 import { expect } from "vitest";
 
 /** ARIA element-reflection properties that hold an ordered list of elements. */
-export type AriaElementProperty =
+type AriaElementProperty =
   | "ariaControlsElements"
   | "ariaDescribedByElements"
   | "ariaErrorMessageElements"
@@ -39,7 +39,7 @@ const ariaElementProperties = [
 ] as const satisfies readonly AriaElementProperty[];
 
 /** Returns the elements reflected by `property` on `element`. */
-export function ariaElements(element: Element, property: AriaElementProperty): Element[] {
+function ariaElements(element: Element, property: AriaElementProperty): Element[] {
   const value: unknown = Reflect.get(element, property);
   if (value === null || value === undefined) {
     return [];

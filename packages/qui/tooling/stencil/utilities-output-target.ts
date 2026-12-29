@@ -1,12 +1,13 @@
-import type { Logger as StencilLogger, OutputTargetCustom } from "@stencil/core/internal";
+import type { Logger as StencilLogger, OutputTargetCustom } from "@stencil/core/compiler";
+import type { Logger as TsdownLogger } from "tsdown";
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
-import { build, type Logger as TsdownLogger } from "tsdown";
+import { build } from "tsdown";
 
-import { type Config } from "../config";
+import type { Config } from "../config";
 
 const UTILITY_SOURCE = /\.(?:[cm]?[jt]sx?)$/u;
 const EXCLUDED_SOURCE = /(?:\.test|\.spec|\.e2e)\.(?:[cm]?[jt]sx?)$/u;
@@ -17,11 +18,14 @@ let lastSourceHash: string | undefined;
  * Adapts Stencil's logger to tsdown's logger contract so utility builds report
  * through the same output instead of a second console logger.
  */
+function format(messages: unknown[]): string {
+  return messages.filter((message) => message !== undefined && message !== false).join(" ");
+}
+
 function createTsdownLogger(logger: StencilLogger): TsdownLogger {
   const warned = new Set<string>();
-  const level = logger.getLevel() === "debug" ? "info" : logger.getLevel();
-  const format = (messages: unknown[]): string =>
-    messages.filter((message) => message !== undefined && message !== false).join(" ");
+  const stencilLevel = logger.getLevel();
+  const level = stencilLevel === "debug" ? "info" : stencilLevel;
   return {
     level,
     options: { allowClearScreen: false },
@@ -47,10 +51,11 @@ function createTsdownLogger(logger: StencilLogger): TsdownLogger {
 async function utilitySourceHash(source: string): Promise<string> {
   const files = (await readdir(source, { recursive: true }))
     .filter((file) => UTILITY_SOURCE.test(file) && !EXCLUDED_SOURCE.test(file))
-    .sort();
+    .toSorted();
+  const contents = await Promise.all(files.map((file) => readFile(join(source, file))));
   const digest = createHash("sha1");
-  for (const file of files) {
-    digest.update(file).update(await readFile(join(source, file)));
+  for (const [index, file] of files.entries()) {
+    digest.update(file).update(contents[index]);
   }
   return digest.digest("hex");
 }

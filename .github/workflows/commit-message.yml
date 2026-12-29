@@ -29,4 +29,3 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: bash scripts/check-commit-message.sh "$PR_TITLE"
-

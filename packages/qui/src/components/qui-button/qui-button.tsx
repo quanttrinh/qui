@@ -2,7 +2,7 @@ import type { VNode } from "@stencil/core";
 
 import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
 
-import { css } from "#styled-system/css";
+import { css, cva } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
 import { ShadowStylesMixin } from "../shared/mixins";
@@ -11,9 +11,8 @@ import { focusRing } from "../shared/styles";
 export type ButtonVariant = "filled" | "tonal" | "elevated" | "outlined" | "text";
 export type ButtonSize = "sm" | "md" | "lg";
 
-const styles = {
-  host: css({ display: "inline-block" }),
-  root: css({
+const button = cva({
+  base: {
     pos: "relative",
     isolation: "isolate",
     display: "inline-flex",
@@ -45,42 +44,52 @@ const styles = {
       ringColor: `var(--qui-button-focus-ring-color, ${token("colors.primary")})`,
     },
     "&:disabled, &[aria-disabled=true]": { opacity: 0.38, cursor: "not-allowed" },
+  },
+  variants: {
+    size: {
+      sm: { h: "8", px: "3", gap: "1.5", fontSize: "sm" },
+      md: { h: "10", px: "6", gap: "2", fontSize: "sm" },
+      lg: { h: "12", px: "8", gap: "2.5", fontSize: "md" },
+    },
+    variant: {
+      filled: {
+        bgColor: `var(--qui-button-container-color, ${token("colors.primary")})`,
+        color: `var(--qui-button-label-color, ${token("colors.onPrimary")})`,
+        shadow: "sm",
+        "&:hover:not(:disabled):not([aria-disabled=true])": { shadow: "md" },
+      },
+      tonal: {
+        bgColor: `var(--qui-button-container-color, ${token("colors.secondaryContainer")})`,
+        color: `var(--qui-button-label-color, ${token("colors.onSecondaryContainer")})`,
+      },
+      elevated: {
+        bgColor: `var(--qui-button-container-color, ${token("colors.surfaceContainerLow")})`,
+        color: `var(--qui-button-label-color, ${token("colors.primary")})`,
+        shadow: "sm",
+        "&:hover:not(:disabled):not([aria-disabled=true])": { shadow: "md" },
+      },
+      outlined: {
+        bgColor: "var(--qui-button-container-color, transparent)",
+        color: `var(--qui-button-label-color, ${token("colors.primary")})`,
+        borderWidth: "1px",
+        borderColor: `var(--qui-button-outline-color, ${token("colors.outline")})`,
+      },
+      text: {
+        bgColor: "var(--qui-button-container-color, transparent)",
+        color: `var(--qui-button-label-color, ${token("colors.primary")})`,
+      },
+    },
+    iconOnly: { true: { px: "0" } },
+  },
+  compoundVariants: [
+    { iconOnly: true, size: "sm", css: { w: "8" } },
+    { iconOnly: true, size: "md", css: { w: "10" } },
+    { iconOnly: true, size: "lg", css: { w: "12" } },
+  ],
+});
 
-    "&[data-size=sm]": { h: "8", px: "3", gap: "1.5", fontSize: "sm" },
-    "&[data-size=md]": { h: "10", px: "6", gap: "2", fontSize: "sm" },
-    "&[data-size=lg]": { h: "12", px: "8", gap: "2.5", fontSize: "md" },
-
-    "&[data-variant=filled]": {
-      bgColor: `var(--qui-button-container-color, ${token("colors.primary")})`,
-      color: `var(--qui-button-label-color, ${token("colors.onPrimary")})`,
-      shadow: "sm",
-    },
-    "&[data-variant=filled]:hover:not(:disabled):not([aria-disabled=true])": { shadow: "md" },
-    "&[data-variant=tonal]": {
-      bgColor: `var(--qui-button-container-color, ${token("colors.secondaryContainer")})`,
-      color: `var(--qui-button-label-color, ${token("colors.onSecondaryContainer")})`,
-    },
-    "&[data-variant=elevated]": {
-      bgColor: `var(--qui-button-container-color, ${token("colors.surfaceContainerLow")})`,
-      color: `var(--qui-button-label-color, ${token("colors.primary")})`,
-      shadow: "sm",
-    },
-    "&[data-variant=elevated]:hover:not(:disabled):not([aria-disabled=true])": { shadow: "md" },
-    "&[data-variant=outlined]": {
-      bgColor: "var(--qui-button-container-color, transparent)",
-      color: `var(--qui-button-label-color, ${token("colors.primary")})`,
-      borderWidth: "1px",
-      borderColor: `var(--qui-button-outline-color, ${token("colors.outline")})`,
-    },
-    "&[data-variant=text]": {
-      bgColor: "var(--qui-button-container-color, transparent)",
-      color: `var(--qui-button-label-color, ${token("colors.primary")})`,
-    },
-
-    "&[data-icon-only][data-size=sm]": { w: "8", px: "0" },
-    "&[data-icon-only][data-size=md]": { w: "10", px: "0" },
-    "&[data-icon-only][data-size=lg]": { w: "12", px: "0" },
-  }),
+const styles = {
+  host: css({ display: "inline-block" }),
   // Anchors do not inherit the host font or drop the default underline.
   // Keeping these separate avoids multiple typography properties per object.
   linkFont: css({ fontFamily: "inherit" }),
@@ -165,6 +174,10 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
     });
   };
 
+  private get buttonClass(): string {
+    return button({ size: this.size, variant: this.variant, iconOnly: this.iconOnly });
+  }
+
   private get dataProps(): Record<string, string | undefined> {
     return {
       "data-scope": "button",
@@ -182,7 +195,7 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
           <a
             {...this.dataProps}
             part="button"
-            class={`${styles.root} ${styles.linkFont} ${styles.linkDecoration}`}
+            class={`${this.buttonClass} ${styles.linkFont} ${styles.linkDecoration}`}
             href={this.disabled ? undefined : this.href}
             target={this.target}
             rel={this.rel}
@@ -202,7 +215,7 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
           <button
             {...this.dataProps}
             part="button"
-            class={styles.root}
+            class={this.buttonClass}
             type={this.type}
             disabled={this.disabled}
             aria-label={this.label === "" ? undefined : this.label}

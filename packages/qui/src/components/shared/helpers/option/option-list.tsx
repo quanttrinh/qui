@@ -181,6 +181,9 @@ export function renderOptionRow<TItem extends OptionItem>({
     disabled: item.disabled,
   };
   return (
+    // Options stay out of the tab order; the trigger owns focus and keyboard
+    // input through `aria-activedescendant` (APG listbox pattern).
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
     <div
       key={entry.index}
       id={`${listId}-${entry.index}`}

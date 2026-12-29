@@ -1,13 +1,14 @@
 /// <reference types="node" />
-import type { Logger } from "@stencil/core/internal";
+import type { Logger } from "@stencil/core/compiler";
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 
-import { type Config } from "../../config";
-import { type PandaDriver } from "../../panda/panda-driver";
+import type { Config } from "../../config";
+import type { PandaDriver } from "../../panda/panda-driver";
+
 import { generateThemeCss } from "../../panda/theme-css";
 
 interface StylesPluginOptions {
@@ -22,10 +23,10 @@ interface StylePluginContext {
 
 /** Generates `styled-system`, which Stencil needs before it reads any component. */
 function codegen(config: Config): void {
-  const binary = existsSync(config.binary.pandaPackage)
-    ? config.binary.pandaPackage
-    : config.binary.pandaWorkspace;
-  execFileSync(binary, ["codegen"], { cwd: config.root, stdio: ["ignore", "ignore", "inherit"] });
+  execFileSync(config.pandaBin, ["codegen"], {
+    cwd: config.root,
+    stdio: ["ignore", "ignore", "inherit"],
+  });
 }
 
 /** Leaves unchanged files alone so watch builds do not retrigger themselves. */

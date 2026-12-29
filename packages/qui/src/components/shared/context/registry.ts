@@ -31,7 +31,6 @@ class QuiContextProvider<Value> extends ContextProvider<Context<unknown, Value |
 /** The provider operations used here, independent of the value type. */
 interface ProviderEntry {
   // Method syntax keeps the parameter bivariant, so any provider fits.
-  // oxlint-disable-next-line typescript/method-signature-style
   setValue(value: unknown): void;
   updateObservers: () => void;
   retire: () => void;

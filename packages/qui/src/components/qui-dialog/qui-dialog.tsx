@@ -48,12 +48,13 @@ export class QuiDialog {
   @Prop() dialogLabel?: string;
 
   /** Emitted whenever the open state changes. */
-  @Event({ eventName: "openchange", bubbles: true, composed: true })
-  openChange!: EventEmitter<{ open: boolean; returnValue: string }>;
+  @Event({ eventName: "openchange" }) openChange!: EventEmitter<{
+    open: boolean;
+    returnValue: string;
+  }>;
 
   /** Emitted when the native dialog fires `cancel`. */
-  @Event({ eventName: "dialogcancel", bubbles: true, composed: true })
-  dialogCancel!: EventEmitter<void>;
+  @Event({ eventName: "dialogcancel" }) dialogCancel!: EventEmitter<void>;
 
   private isOpen = false;
   private currentReturnValue = "";
@@ -97,7 +98,7 @@ export class QuiDialog {
   }
 
   @Watch("open")
-  private onOpenPropChange(): void {
+  onOpenPropChange(): void {
     if (this.open) {
       this.requestOpen();
     } else if (this.open === false) {
@@ -107,7 +108,7 @@ export class QuiDialog {
 
   @Watch("modal")
   @Watch("preventScroll")
-  private syncModalSettings(): void {
+  syncModalSettings(): void {
     this.control?.setModal(this.isModal());
     this.applyControlSettings();
     this.syncScrollLock();
@@ -116,7 +117,7 @@ export class QuiDialog {
   @Watch("closeOnInteractOutside")
   @Watch("dialogRole")
   @Watch("dialogLabel")
-  private syncControl(): void {
+  syncControl(): void {
     this.applyControlSettings();
   }
 

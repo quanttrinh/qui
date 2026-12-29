@@ -5,7 +5,7 @@ export interface ComponentRecord {
   category: "form" | "layout" | "display" | "feedback";
 }
 
-const records: ComponentRecord[] = [
+const entries: [tag: string, category: ComponentRecord["category"]][] = [
   ["qui-button", "display"],
   ["qui-card", "layout"],
   ["qui-checkbox", "form"],
@@ -26,10 +26,12 @@ const records: ComponentRecord[] = [
   ["qui-popover", "feedback"],
   ["qui-tabs", "display"],
   ["qui-accordion", "display"],
-].map(([tag, category]) => ({
-  tag: String(tag),
-  module: `./${String(tag)}.js`,
-  category: category as ComponentRecord["category"],
+];
+
+const records: ComponentRecord[] = entries.map(([tag, category]) => ({
+  tag,
+  module: `./${tag}.js`,
+  category,
 }));
 
 export function listComponents(): ComponentRecord[] {

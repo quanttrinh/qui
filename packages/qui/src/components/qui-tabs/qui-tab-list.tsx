@@ -100,6 +100,8 @@ export class QuiTabList extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
 
     return (
       <Host class={styles.host}>
+        {/* Roving tabindex puts focus on the tabs, not the tablist (APG tabs pattern). */}
+        {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus */}
         <div
           ref={(el) => {
             this.listEl = el;

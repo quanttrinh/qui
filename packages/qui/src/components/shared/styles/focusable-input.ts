@@ -15,7 +15,6 @@ export const focusableInputOverlay: SystemStyleObject = {
   inset: "0",
   w: "full",
   h: "full",
-  // oxlint-disable-next-line @pandacss/no-margin-properties -- overlay input must fill without native margins.
   m: "0",
   p: "0",
   borderWidth: "0",

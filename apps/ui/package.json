@@ -11,6 +11,6 @@
   "dependencies": {
     "@quanttrinh/qui": "workspace:*",
     "@quanttrinh/qui-control-plane": "workspace:*",
-    "astro": "7.4.8"
+    "astro": "7.5.3"
   }
 }

@@ -31,7 +31,6 @@ const anchored = css({
   boxSizing: "border-box",
   pos: "fixed",
   inset: "auto",
-  // oxlint-disable-next-line @pandacss/no-margin-properties -- Resets the UA popover `margin: auto`, which would center the panel in its anchor area.
   m: "0",
   p: "0",
   positionArea: "block-end span-inline-end",
@@ -117,8 +116,7 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   @Prop() closeOnEscape?: boolean;
 
   /** Emitted when the popover asks its owner to close it. */
-  @Event({ eventName: "dismiss", bubbles: true, composed: true })
-  dismiss!: EventEmitter<PopoverDismissEvent>;
+  @Event({ eventName: "dismiss" }) dismiss!: EventEmitter<PopoverDismissEvent>;
 
   private panelEl?: HTMLDivElement;
   /** The anchor the panel is currently shown against. */
