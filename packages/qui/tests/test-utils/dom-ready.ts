@@ -1,16 +1,8 @@
-/**
- * Test-only helpers for waiting on styles, frames, and timers.
- *
- * These utilities are intentionally not exported from a package entry point.
- */
-
-import { STYLESHEET_SELECTOR } from "../../src/utilities/styles";
+import { STYLESHEET_SELECTOR } from "../../src/utilities/internal";
 import { shadowOf } from "./shadow";
 
 /** Selector Stencil uses for the stylesheet it injects into a shadow root. */
-export const SHADOW_STYLES_SELECTOR = STYLESHEET_SELECTOR;
-
-/* oxlint-disable promise/avoid-new -- These helpers wrap browser events and timers in promises. */
+const SHADOW_STYLES_SELECTOR = STYLESHEET_SELECTOR;
 
 async function waitForLink(link: HTMLLinkElement): Promise<void> {
   if (link.sheet !== null) {
@@ -35,7 +27,6 @@ async function waitForLink(link: HTMLLinkElement): Promise<void> {
   });
 }
 
-/** Resolves after the browser has rendered the next animation frame. */
 export async function nextFrame(): Promise<void> {
   await new Promise<void>((resolve) => {
     requestAnimationFrame(() => {
@@ -44,7 +35,6 @@ export async function nextFrame(): Promise<void> {
   });
 }
 
-/** Resolves after `ms` milliseconds have elapsed. */
 export async function settle(ms: number): Promise<void> {
   await new Promise<void>((resolve) => {
     setTimeout(() => {

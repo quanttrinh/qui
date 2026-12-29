@@ -7,14 +7,21 @@ import { token } from "#styled-system/tokens";
 
 import type { PopoverDismissEvent } from "../../../qui-popover/qui-popover";
 import type { ListEntry, ListWindow } from "../list-window/model";
-import type { OptionItem, OptionRender, OptionRenderState } from "./option";
+import type { OptionItem } from "./option";
 
 import { CheckIcon } from "../../../qui-icon/icons";
 
-/** Maximum height of the list panel. */
+/** Listbox id. It is unique enough: ids are scoped to each shadow root. */
+export const LIST_ID = "listbox";
+
+/** The id of the row at `index`, for `aria-activedescendant`. */
+export function optionId(index: number): string | undefined {
+  return index === -1 ? undefined : `${LIST_ID}-${index}`;
+}
+
 export const PANEL_MAX_HEIGHT = 320;
 
-export const listStyles = {
+const listStyles = {
   listbox: css({
     display: "flex",
     flexDir: "column",
@@ -22,18 +29,17 @@ export const listStyles = {
     minH: "0",
     overflow: "hidden",
     w: "full",
-    py: "1.5",
-    bgColor: `var(--qui-option-list-container-color, ${token("colors.surface")})`,
+    p: "1",
+    bgColor: `var(--qui-option-list-container-color, ${token("colors.surfaceContainer")})`,
     borderWidth: "1px",
     borderColor: `var(--qui-option-list-border-color, ${token("colors.outlineVariant")})`,
-    rounded: "xl",
-    shadow: "md",
+    rounded: "floating",
+    shadow: "floating",
   }),
   viewport: css({
     flex: "1 1 auto",
     minH: "0",
     overflowY: "auto",
-    py: "1",
   }),
   canvas: css({ pos: "relative" }),
   block: css({ pos: "absolute", insetX: "0", insetBlockStart: "0" }),
@@ -59,20 +65,36 @@ export const listStyles = {
     justifyContent: "space-between",
     gap: "2",
     w: "full",
-    minH: "10",
+    // A 36px pill in a 38px row. Rows are measured, so the gap has to be inside them.
+    minH: "38px",
+    borderBlockWidth: "1px",
+    borderColor: "transparent",
+    backgroundClip: "padding-box",
+    rounded: "control",
     px: "3",
     fontSize: "sm",
     color: `var(--qui-option-list-option-color, ${token("colors.onSurface")})`,
     cursor: "pointer",
     "&[data-highlighted]": {
       bgColor: `var(--qui-option-list-option-hover-color, ${token("colors.surfaceContainerHighest")})`,
+      // Forced colors replace every background, and show this instead.
+      outlineStyle: "solid",
+      ringWidth: "2px",
+      ringColor: "transparent",
+      ringOffset: "-3px",
     },
     "&[data-state=checked]": {
-      bgColor: `var(--qui-option-list-option-selected-color, ${token("colors.secondaryContainer")})`,
-      color: `var(--qui-option-list-option-selected-text-color, ${token("colors.onSecondaryContainer")})`,
+      bgColor: `var(--qui-option-list-option-selected-color, ${token("colors.primary")})`,
+      color: `var(--qui-option-list-option-selected-text-color, ${token("colors.onPrimary")})`,
       fontWeight: "medium",
+      rounded: "plate",
     },
-    "&[data-disabled]": { opacity: 0.38, cursor: "not-allowed" },
+    // The same fill, one shade lighter or darker, so a selected option also shows it is active.
+    "&[data-state=checked][data-highlighted]": {
+      bgColor:
+        "color-mix(in srgb, var(--qui-option-list-option-selected-color, {colors.primary}), currentColor 16%)",
+    },
+    "&[data-disabled]": { opacity: 0.45, cursor: "not-allowed" },
   }),
   itemText: css({
     flex: "1",
@@ -86,48 +108,63 @@ export const listStyles = {
     justifyContent: "center",
     flexShrink: 0,
     w: "5",
-    color: `var(--qui-option-list-indicator-color, ${token("colors.primary")})`,
+    color: `var(--qui-option-list-indicator-color, currentColor)`,
     fontSize: "sm",
   }),
 };
 
 interface OptionListProps<TItem extends OptionItem> {
   list: ListWindow<TItem>;
-  listId: string;
   open: boolean;
   multiple: boolean;
+  /** Announced to assistive technology, and shown when the list is empty. */
   status: string;
+  loading?: boolean;
+  activeValue?: string;
+  selected: readonly string[];
   viewportRef: (element?: HTMLDivElement) => void;
   onDismiss: (event: CustomEvent<PopoverDismissEvent>) => void;
   onScroll: (event: Event) => void;
-  renderItem: (entry: ListEntry<TItem>) => VNode;
-  renderEmpty?: () => VNode;
+  // One stable listener serves every row and reads the row's data from `currentTarget`.
+  onRowClick: (event: MouseEvent) => void;
+  onRowPointerMove: (event: PointerEvent) => void;
 }
 
-interface OptionRowProps<TItem extends OptionItem> {
+interface OptionRowProps<TItem extends OptionItem> extends Pick<
+  OptionListProps<TItem>,
+  "activeValue" | "onRowClick" | "onRowPointerMove"
+> {
   entry: ListEntry<TItem>;
-  listId: string;
   total: number;
-  activeValue?: string;
   selected: boolean;
-  optionRender?: OptionRender<TItem>;
-  onSelect: (value: string) => void;
-  onHighlight: (value: string) => void;
+}
+
+/** Pressing a row leaves focus on the control. */
+function keepFocus(event: MouseEvent): void {
+  event.preventDefault();
+}
+
+/** The slot that replaces an option's label. */
+export function optionSlot({ value }: OptionItem): string {
+  return `option:${value}`;
 }
 
 /** Shared popover + listbox markup used by select and combobox. */
 export function renderOptionList<TItem extends OptionItem>({
   list,
-  listId,
   open,
   multiple,
   status,
+  loading = false,
+  activeValue,
+  selected,
   viewportRef,
   onDismiss,
   onScroll,
-  renderItem,
-  renderEmpty,
+  onRowClick,
+  onRowPointerMove,
 }: OptionListProps<TItem>): VNode {
+  const selectedValues = new Set(selected);
   return (
     <qui-popover
       open={open}
@@ -135,11 +172,10 @@ export function renderOptionList<TItem extends OptionItem>({
       placement="bottom-start"
       maxHeight={PANEL_MAX_HEIGHT}
       bare
-      closeOnEscape={false}
       onDismiss={onDismiss}
     >
       <div
-        id={listId}
+        id={LIST_ID}
         role="listbox"
         class={listStyles.listbox}
         part="listbox"
@@ -149,10 +185,23 @@ export function renderOptionList<TItem extends OptionItem>({
           {/* Stencil applies style objects through CSSOM, which is CSP-safe. */}
           <div class={listStyles.canvas} style={{ height: `${list.totalSize}px` }}>
             <div class={listStyles.block} style={{ transform: `translateY(${list.offset}px)` }}>
-              {list.entries.map((entry) => renderItem(entry))}
+              {list.entries.map((entry) =>
+                renderOptionRow({
+                  entry,
+                  total: list.total,
+                  activeValue,
+                  selected: selectedValues.has(entry.item.value),
+                  onRowClick,
+                  onRowPointerMove,
+                }),
+              )}
             </div>
           </div>
-          {list.total === 0 ? renderEmpty?.() : undefined}
+          {list.total === 0 ? (
+            <div class={listStyles.empty} part={loading ? "loading" : "empty"}>
+              {status}
+            </div>
+          ) : undefined}
           <output class={listStyles.srOnly} aria-live="polite">
             {status}
           </output>
@@ -162,28 +211,20 @@ export function renderOptionList<TItem extends OptionItem>({
   );
 }
 
-/** Shared option row used by select and combobox. */
-export function renderOptionRow<TItem extends OptionItem>({
+function renderOptionRow<TItem extends OptionItem>({
   entry,
-  listId,
   total,
   activeValue,
   selected,
-  optionRender,
-  onSelect,
-  onHighlight,
+  onRowClick,
+  onRowPointerMove,
 }: OptionRowProps<TItem>): VNode {
   const { item } = entry;
-  const state: OptionRenderState = {
-    index: entry.index,
-    selected,
-    active: item.value === activeValue,
-    disabled: item.disabled,
-  };
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- The control keeps focus and handles keys through `aria-activedescendant`.
     <div
       key={entry.index}
-      id={`${listId}-${entry.index}`}
+      id={optionId(entry.index)}
       role="option"
       class={listStyles.item}
       part="option"
@@ -196,33 +237,16 @@ export function renderOptionRow<TItem extends OptionItem>({
       aria-disabled={item.disabled ? "true" : undefined}
       aria-posinset={entry.index + 1}
       aria-setsize={total}
-      onMouseDown={(event) => {
-        event.preventDefault();
-      }}
-      onPointerMove={() => {
-        if (!item.disabled) {
-          onHighlight(item.value);
-        }
-      }}
-      onClick={() => {
-        onSelect(item.value);
-      }}
+      onMouseDown={keepFocus}
+      onPointerMove={onRowPointerMove}
+      onClick={onRowClick}
     >
-      {optionRender === undefined
-        ? [
-            <span key="text" class={listStyles.itemText} part="option-text">
-              {item.label}
-            </span>,
-            <span
-              key="indicator"
-              class={listStyles.itemIndicator}
-              part="option-indicator"
-              hidden={!selected}
-            >
-              <CheckIcon />
-            </span>,
-          ]
-        : optionRender(item, state)}
+      <span class={listStyles.itemText} part="option-text">
+        <slot name={optionSlot(item)}>{item.label}</slot>
+      </span>
+      <span class={listStyles.itemIndicator} part="option-indicator" hidden={!selected}>
+        <CheckIcon />
+      </span>
     </div>
   );
 }

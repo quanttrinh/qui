@@ -1,53 +1,14 @@
-import type { AccordionTriggerRegistration } from "./controller";
+import type { AccordionController } from "./controller";
 
-import { createContextStore } from "../shared/context";
+import { createContext } from "../shared/context";
 
-export interface AccordionItem {
-  value: string;
-  disabled?: boolean;
-}
-
-/** The accordion state and ids shared with descendant parts. */
-export interface AccordionContext {
-  isExpanded: (value: string) => boolean;
-  isFocused: (value: string) => boolean;
+/** One item's resolved state, shared with its trigger and content. */
+export interface AccordionItemContext {
+  readonly accordion: AccordionController;
+  value: () => string;
+  isExpanded: () => boolean;
   isDisabled: () => boolean;
-  orientation: () => "horizontal" | "vertical";
-  textDirection: () => "ltr" | "rtl" | undefined;
-  toggle: (value: string) => void;
-  focus: (value: string) => void;
-  blur: () => void;
-  move: (fromValue: string, delta: 1 | -1) => void;
-  edge: (edge: "first" | "last") => void;
-  /** Registers a trigger host and its internal button. Returns an unregister function. */
-  registerTrigger: (value: string, host: HTMLElement, trigger: HTMLButtonElement) => () => void;
-  /** Registers a content host. Returns an unregister function. */
-  registerContent: (value: string, host: HTMLElement) => () => void;
-  /** The registered trigger for a value. */
-  getTrigger: (value: string) => AccordionTriggerRegistration | undefined;
-  /** The registered content host for a value. */
-  getContent: (value: string) => HTMLElement | undefined;
-  /** Moves DOM focus to the internal trigger button for a value. */
-  focusTrigger: (value: string) => void;
-  /** Clears cached trigger state after a trigger's disabled state changes. */
-  invalidateTriggers: () => void;
-  rootId: () => string;
-  itemId: (value: string) => string;
-  triggerId: (value: string) => string;
-  contentId: (value: string) => string;
-  subscribe: (listener: () => void) => () => void;
 }
 
-export interface AccordionItemContext extends AccordionContext {
-  item: () => AccordionItem;
-  /** Whether this item or its accordion is disabled. */
-  isItemDisabled: () => boolean;
-}
-
-export const accordionContext = createContextStore<AccordionContext>();
-export const accordionItemContext = createContextStore<AccordionItemContext>();
-
-const { provide: provideAccordion, clear: clearAccordion } = accordionContext;
-const { provide: provideAccordionItem, clear: clearAccordionItem } = accordionItemContext;
-
-export { clearAccordion, clearAccordionItem, provideAccordion, provideAccordionItem };
+export const accordionContext = createContext<AccordionController>();
+export const accordionItemContext = createContext<AccordionItemContext>();

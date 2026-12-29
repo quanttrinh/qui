@@ -14,8 +14,9 @@ Every controller is constructed with its host component and registers itself:
 export class QuiExample extends Mixin(ControllerHostMixin) {
     @Element() host!: HTMLQuiExampleElement;
 
+    // The controller reads `internals`, `disabled`, etc. from the host.
     private readonly form = new FormController(this, {
-        getInternals: () => this.internals,
+        state: () => ({ values: [this.value] }),
         // ...
     });
 }
@@ -32,8 +33,6 @@ to every registered controller:
 | `hostDidLoad`      | `componentDidLoad`     |
 | `hostWillRender`   | `componentWillRender`  |
 | `hostDidRender`    | `componentDidRender`   |
-| `hostWillUpdate`   | `componentWillUpdate`  |
-| `hostDidUpdate`    | `componentDidUpdate`   |
 
 Controllers can request work in two ways:
 
@@ -43,30 +42,33 @@ Controllers can request work in two ways:
 
 ## Controllers
 
-| Folder                                                           | Responsibility                                           |
-| ---------------------------------------------------------------- | -------------------------------------------------------- |
-| [`reactive-controller`](./reactive-controller/README.md)         | Host contract, lifecycle hooks, base class               |
-| [`controlled-controller`](./controlled-controller/README.md)     | Controlled/uncontrolled value state                      |
-| [`checkable-controller`](./checkable-controller/README.md)       | Checked/indeterminate state for checkbox-like controls   |
-| [`context-part-controller`](./context-part-controller/README.md) | Discover a provider, subscribe, retry on late providers  |
-| [`field-controller`](./field-controller/README.md)               | Provider side of `qui-field`                             |
-| [`field-part-controller`](./field-part-controller/README.md)     | Label/helper/error/required parts of a field             |
-| [`form-controller`](./form-controller/README.md)                 | Form value, validity, reset, restore, field integration  |
-| [`list-window-controller`](./list-window-controller/README.md)   | Virtualized/overflow list measurement and windows        |
-| [`option`](./option/README.md)                                   | Shared select/combobox selection, navigation, and source |
+| Folder                                                                  | Responsibility                                           |
+| ----------------------------------------------------------------------- | -------------------------------------------------------- |
+| [`reactive-controller`](./reactive-controller/README.md)                | Host contract, lifecycle hooks, base class               |
+| [`controlled-controller`](./controlled-controller/README.md)            | Controlled/uncontrolled value state                      |
+| [`checkable-controller`](./checkable-controller/README.md)              | Checked/indeterminate state for checkbox-like controls   |
+| [`context-part-controller`](./context-part-controller/README.md)        | Discover a provider, subscribe, retry on late providers  |
+| [`context-provider-controller`](./context-provider-controller/index.ts) | Publish a context value while the host is connected      |
+| [`form-controller`](./form-controller/README.md)                        | Form value, validity, reset, restore, field integration  |
+| [`list-window-controller`](./list-window-controller/README.md)          | Virtualized list measurement and windows                 |
+| [`option`](./option/README.md)                                          | Shared select/combobox selection, navigation, and source |
 
 ## Support utilities
 
-These live here because the controllers depend on them, but they are not
-reactive controllers themselves:
+These live in [`../helpers`](../helpers) because they are plain classes and
+functions, not reactive controllers:
 
-| Folder                                                           | Responsibility                                                 |
-| ---------------------------------------------------------------- | -------------------------------------------------------------- |
-| [`focus-state`](./focus-state/README.md)                         | Focused value, focus-within, focus-visible bookkeeping         |
-| [`keyed-host-registry`](./keyed-host-registry/README.md)         | Value-keyed registration registry with scoped change callbacks |
-| [`listener-store`](./listener-store/README.md)                   | Set of change listeners used by context providers              |
-| [`registration-reconciler`](./registration-reconciler/README.md) | Re-run a registration only when its signature changes          |
-| [`roving-focus`](./roving-focus/README.md)                       | Roving-focus registries, index movement, and edge handling     |
+| Folder                                                            | Responsibility                                                 |
+| ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| [`keyed-host-registry`](../helpers/keyed-host-registry/README.md) | Value-keyed registration registry with scoped change callbacks |
+| [`roving-focus`](../helpers/roving-focus/README.md)               | Single tab stop, arrow-key navigation, and document ordering   |
+
+## Related
+
+- [`../context`](../context/README.md) — event-based context protocol and
+  provider/consumer helpers
+- [`../mixins/context-provider`](../mixins/context-provider/README.md) —
+  render-on-demand provider roots
 
 ## Component-owned controllers
 

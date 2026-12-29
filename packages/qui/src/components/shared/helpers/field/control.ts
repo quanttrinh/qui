@@ -1,30 +1,23 @@
-import type { FieldControlHandle } from "./registry";
-
-/**
- * Creates a field control handle backed by a lazily resolved focusable element.
- *
- * The element is looked up on every call so the handle stays valid across
- * renders and upgrades.
- */
-export interface FieldControlOptions {
-  /** Click the control as well as focusing it when a label is activated. */
-  activateOnLabel?: boolean;
+/** A focusable control registered with a field. */
+export interface FieldControlHandle {
+  focus: (options?: FocusOptions) => void;
+  /** Activates the control when its label is clicked, e.g. for checkboxes. */
+  click?: () => void;
 }
 
+/** Creates a handle that looks its element up on every call, so it survives renders. */
 export function createFieldControl(
   getElement: () => HTMLElement | undefined,
-  options: FieldControlOptions = {},
+  { activateOnLabel = false }: { activateOnLabel?: boolean } = {},
 ): FieldControlHandle {
   return {
-    focus: (focusOptions) => {
-      getElement()?.focus(focusOptions);
+    focus: (options) => {
+      getElement()?.focus(options);
     },
-    ...(options.activateOnLabel
-      ? {
-          click: () => {
-            getElement()?.click();
-          },
+    click: activateOnLabel
+      ? () => {
+          getElement()?.click();
         }
-      : {}),
+      : undefined,
   };
 }

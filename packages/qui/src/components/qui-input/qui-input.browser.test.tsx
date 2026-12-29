@@ -10,7 +10,7 @@ import { nextFrame, waitForShadowStyles } from "../../../tests/test-utils/dom-re
 import { expectFocusedDeep, typeInto } from "../../../tests/test-utils/interactions";
 
 function queryVisibilityTrigger(host: Element): HTMLButtonElement {
-  return queryControl<HTMLButtonElement>(host, "[data-part=visibility-trigger]");
+  return queryControl<HTMLButtonElement>(host, "[part=visibility-trigger]");
 }
 
 describe("qui-input", () => {
@@ -40,7 +40,7 @@ describe("qui-input", () => {
 
   it("accepts a native Maskito mask expression", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
-      <qui-input maskExpression={[/\d/u, /\d/u, "-", /\d/u, /\d/u]} />,
+      <qui-input mask={[/\d/u, /\d/u, "-", /\d/u, /\d/u]} />,
     );
     const spy = spyOnEvent("valuechange");
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
@@ -51,20 +51,29 @@ describe("qui-input", () => {
 
     expect(input.value).toBe("12-34");
     expect(spy).toHaveReceivedEventDetail({ value: "12-34", unmaskedValue: "1234" });
-    expect(host.hasAttribute("mask-expression")).toBe(false);
   });
 
-  it("prefers a native mask expression over the string mask", async () => {
-    const { root, waitForChanges } = await render(
-      <qui-input mask="###" maskExpression={[/\d/u, /\d/u, "-", /\d/u, /\d/u]} />,
-    );
+  it("switches between token masks and Maskito masks", async () => {
+    const { root, setProps } = await render(<qui-input mask="##-##" value="1234" />);
+    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    expect(input.value).toBe("12-34");
+
+    await setProps({ mask: [/\d/u, "/", /\d/u] });
+    expect(input.value).toBe("1/2");
+
+    await setProps({ mask: undefined });
+    typeInto(input, "free text");
+    expect(input.value).toBe("free text");
+  });
+
+  it("uses inputModeHint only as a keyboard hint", async () => {
+    const { root } = await render(<qui-input inputModeHint="numeric" value="a-01" />);
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
     const input = queryControl<HTMLInputElement>(host, "input");
 
-    typeInto(input, "1234");
-    await waitForChanges();
-
-    expect(input.value).toBe("12-34");
+    expect(input.inputMode).toBe("numeric");
+    expect(input.value).toBe("a-01");
   });
 
   it("revalidates when the input pattern changes", async () => {
@@ -84,32 +93,13 @@ describe("qui-input", () => {
     expect(form.checkValidity()).toBe(true);
   });
 
-  it("steps number inputs and respects min/max", async () => {
-    const { root, waitForChanges } = await render(
-      <qui-input inputType="number" value={2} min={1} max={3} step={1} />,
-    );
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-    const increment = queryControl<HTMLButtonElement>(host, "[data-part=increment-trigger]");
-    const decrement = queryControl<HTMLButtonElement>(host, "[data-part=decrement-trigger]");
-
-    increment.click();
-    await waitForChanges();
-    expect(input.value).toBe("3");
-    expect(increment.disabled).toBe(true);
-
-    decrement.click();
-    await waitForChanges();
-    expect(input.value).toBe("2");
-  });
-
   it("renders url inputs with keyboard hints", async () => {
     const { root } = await render(<qui-input inputType="url" keyboardHint="go" />);
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
     const input = queryControl<HTMLInputElement>(host, "input");
 
     expect(input.type).toBe("url");
-    expect(input.enterKeyHint).toBe("go");
+    expect(input).toHaveAttribute("enterkeyhint", "go");
   });
 
   it("clears the keyboard hint when reset", async () => {
@@ -123,20 +113,12 @@ describe("qui-input", () => {
     expect(input.hasAttribute("enterkeyhint")).toBe(false);
   });
 
-  it("forwards spellcheck hints to supported inputs", async () => {
-    const { root } = await render(<qui-input spellcheckHint={false} />);
+  it("turns off spellcheck", async () => {
+    const { root } = await render(<qui-input noSpellcheck />);
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
     const input = queryControl<HTMLInputElement>(host, "input");
 
     expect(input.spellcheck).toBe(false);
-  });
-
-  it("does not forward spellcheck to unsupported inputs", async () => {
-    const { root } = await render(<qui-input inputType="password" spellcheckHint={false} />);
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-
-    expect(input.hasAttribute("spellcheck")).toBe(false);
   });
 
   it("toggles password visibility", async () => {
@@ -173,8 +155,8 @@ describe("qui-input", () => {
     await waitForChanges();
     await nextFrame();
 
-    const prefix = queryControl<HTMLSpanElement>(host, "[data-part=prefix]");
-    const suffix = queryControl<HTMLSpanElement>(host, "[data-part=suffix]");
+    const prefix = queryControl<HTMLSpanElement>(host, "[part=prefix]");
+    const suffix = queryControl<HTMLSpanElement>(host, "[part=suffix]");
     expect(getComputedStyle(prefix).paddingInlineStart).toBe("0px");
     expect(getComputedStyle(suffix).paddingInlineEnd).toBe("0px");
   });
@@ -191,8 +173,8 @@ describe("qui-input", () => {
     await waitForChanges();
     await nextFrame();
 
-    const prefix = queryControl<HTMLSpanElement>(host, "[data-part=prefix]");
-    const suffix = queryControl<HTMLSpanElement>(host, "[data-part=suffix]");
+    const prefix = queryControl<HTMLSpanElement>(host, "[part=prefix]");
+    const suffix = queryControl<HTMLSpanElement>(host, "[part=suffix]");
     expect(getComputedStyle(prefix).paddingInlineStart).toBe("12px");
     expect(getComputedStyle(suffix).paddingInlineEnd).toBe("12px");
   });
@@ -315,5 +297,28 @@ describe("qui-input form integration", () => {
     expect(host.matches(":invalid")).toBe(true);
     expect(form.reportValidity()).toBe(false);
     expectFocusedDeep(input);
+  });
+
+  it("exposes required on the native input and uses its validation message", async () => {
+    const { root, waitForChanges } = await render(<qui-input required />);
+    await waitForChanges();
+    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    expect(input.required).toBe(true);
+    expect(host.matches(":invalid")).toBe(true);
+    expect(input.validationMessage).not.toBe("");
+
+    typeInto(input, "a");
+    await waitForChanges();
+    expect(host.matches(":invalid")).toBe(false);
+  });
+
+  it("does not report a read-only required input as missing", async () => {
+    const { root, waitForChanges } = await render(<qui-input required readOnly />);
+    await waitForChanges();
+    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
+
+    expect(host.matches(":invalid")).toBe(false);
   });
 });

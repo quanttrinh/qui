@@ -1,0 +1,56 @@
+<div class="columns">
+    <qui-nav label="Mixer">
+        <a href="#overview" aria-current="page">
+            Overview
+        </a>
+        <a href="#scenes">Scenes</a>
+        <qui-nav-group label="Channels" default-open>
+            <a href="#inputs">Inputs</a>
+            <a href="#outputs">Outputs</a>
+        </qui-nav-group>
+        <qui-nav-group label="System">
+            <a href="#network">Network</a>
+            <a href="#updates">Updates</a>
+        </qui-nav-group>
+    </qui-nav>
+    <qui-nav label="Mixer pages" orientation="horizontal">
+        <a href="#live" aria-current="page">
+            Live
+        </a>
+        <a href="#setup">Setup</a>
+        <qui-nav-group>
+            <span slot="label">
+                Products <small>New</small>
+            </span>
+            <div class="products">
+                <qui-nav-item>
+                    <a href="#mixer">Mixer</a>
+                </qui-nav-item>
+                <qui-nav-item>
+                    <a href="#adc">ADC board</a>
+                </qui-nav-item>
+                <qui-card variant="filled">
+                    <span slot="title">Firmware 2.1</span>
+                    <qui-button size="sm">Update</qui-button>
+                </qui-card>
+            </div>
+        </qui-nav-group>
+    </qui-nav>
+</div>
+
+<style>
+    .products {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        width: 320px;
+    }
+
+    .products qui-card {
+        grid-column: 1 / -1;
+    }
+
+    small {
+        color: var(--md-sys-color-primary);
+    }
+</style>

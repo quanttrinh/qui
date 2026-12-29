@@ -1,8 +1,6 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
 import {
-  Mixin,
-  resolveVar,
   AttachInternals,
   Component,
   Element,
@@ -10,27 +8,27 @@ import {
   h,
   Host,
   Method,
+  Mixin,
   Prop,
   Watch,
 } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { CheckedState, FormValidity } from "../shared/controllers";
-
 import { CheckIcon, RemoveIcon } from "../qui-icon/icons";
-import { CheckableController, FormController } from "../shared/controllers";
+import { CheckableController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
-import { focusElement } from "../shared/helpers/dom/focus";
-import { nextId } from "../shared/helpers/dom/id";
-import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
-import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
+import {
+  CheckableControlMixin,
+  ControllerHostMixin,
+  FormControlMixin,
+  ShadowStylesMixin,
+} from "../shared/mixins";
 import { focusableInputOverlay, focusRing, requiredIndicatorStyle } from "../shared/styles";
 
 const styles = {
-  host: css({ display: "inline-flex" }),
+  host: css({ display: "inline-flex", verticalAlign: "middle" }),
   root: css({
     pos: "relative",
     display: "inline-flex",
@@ -39,7 +37,7 @@ const styles = {
     minH: "11",
     cursor: "pointer",
     userSelect: "none",
-    "&[data-disabled]": { cursor: "not-allowed", opacity: 0.38 },
+    "&[data-disabled]": { cursor: "not-allowed", opacity: 0.45 },
   }),
   control: css({
     display: "inline-flex",
@@ -48,25 +46,30 @@ const styles = {
     flexShrink: 0,
     w: "5",
     h: "5",
-    rounded: "sm",
-    borderWidth: "0.5",
+    rounded: "check",
+    borderWidth: "2px",
     borderStyle: "solid",
     borderColor: `var(--qui-checkbox-outline-color, ${token("colors.outline")})`,
     color: "transparent",
     bgColor: "transparent",
-    transition: "background-color 150ms, border-color 150ms, color 150ms",
-    "&:hover": {
-      borderColor: `var(--qui-checkbox-hover-outline-color, ${token("colors.onSurface")})`,
+    transitionProperty: "border-radius, background-color, border-color",
+    transitionDuration: "state",
+    transitionTimingFunction: "fitted",
+    "[data-state=unchecked]:not([data-disabled], [data-invalid]) > &": {
+      "&:hover": {
+        borderColor: `var(--qui-checkbox-hover-outline-color, ${token("colors.onSurface")})`,
+      },
     },
-    "&[data-state=checked], &[data-state=indeterminate]": {
+    ":is([data-state=checked], [data-state=indeterminate]) > &": {
+      rounded: "checked",
       borderColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       bgColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       color: `var(--qui-checkbox-checked-text-color, ${token("colors.onPrimary")})`,
     },
-    "&[data-invalid]": {
+    "[data-state][data-invalid] > &": {
       borderColor: `var(--qui-checkbox-error-color, ${token("colors.error")})`,
     },
-    "&[data-focus-visible]": {
+    "label:has(:focus-visible) > &": {
       ...focusRing,
       ringColor: `var(--qui-checkbox-focus-ring-color, ${token("colors.primary")})`,
     },
@@ -79,242 +82,67 @@ const styles = {
     lineHeight: "none",
   }),
   label: css({
-    cursor: "pointer",
     textStyle: "sm",
     fontWeight: "medium",
     color: `var(--qui-checkbox-label-color, ${token("colors.onSurface")})`,
   }),
-  // oxlint-disable-next-line @pandacss/no-margin-properties -- the shared overlay resets native input margins.
   input: css(focusableInputOverlay),
 };
 
-/**
- * MD3 checkbox.
- *
- * @slot - Label content. Falls back to the `label` prop.
- */
 @Component({
   tag: "qui-checkbox",
-  styleUrl: resolveVar(styleUrls.quiCheckbox),
-  shadow: true,
-  formAssociated: true,
+  encapsulation: { type: "shadow" },
 })
-export class QuiCheckbox extends Mixin(ShadowStylesMixin, ControllerHostMixin, FormControlMixin) {
+export class QuiCheckbox extends Mixin(
+  ShadowStylesMixin,
+  CheckableControlMixin,
+  ControllerHostMixin,
+  FormControlMixin,
+) {
   @Element() host!: HTMLQuiCheckboxElement;
   @AttachInternals() internals!: ElementInternals;
 
   /** The controlled checked state. Leave unset for an uncontrolled checkbox. */
-  @Prop({ mutable: true }) checked?: CheckedState;
+  @Prop() checked?: boolean;
   /** The initial checked state for an uncontrolled checkbox. */
-  @Prop() defaultChecked?: CheckedState;
-  /** Renders the indeterminate state instead of checked/unchecked. */
+  @Prop() defaultChecked = false;
+  /** Shows the indeterminate state, whatever `checked` is, until you unset it. */
   @Prop() indeterminate = false;
-  /** Disables the control. */
-  @Prop() disabled = false;
-  /** Marks the control invalid. */
-  @Prop() invalid = false;
-  /** Marks the control required. */
-  @Prop() required = false;
-  /** Makes the control read-only. */
-  @Prop() readOnly = false;
-  /** The form field name. */
-  @Prop({ reflect: true }) name?: string;
-  /** The form field value. */
-  @Prop() value?: string;
-  /** Plain-text label fallback when no slot content is supplied. */
-  @Prop() label?: string;
 
   /** Emitted whenever the checked state changes. */
-  @Event({ eventName: "checkedchange", bubbles: true, composed: true })
-  checkedChange!: EventEmitter<{ checked: CheckedState }>;
+  @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: boolean }>;
 
-  private inputEl?: HTMLInputElement;
-  private labelEl?: HTMLElement;
-  private readonly defaultMarker = "*";
-  private readonly generatedId = nextId("qui-checkbox");
-  private readonly fieldControl = createFieldControl(() => this.inputEl, {
-    activateOnLabel: true,
-  });
-  private readonly checkable = new CheckableController(this, {
-    getChecked: (): CheckedState | undefined => this.checked,
-    getDefaultChecked: (): CheckedState | undefined => this.defaultChecked,
+  protected readonly checkable = new CheckableController(this, {
+    getChecked: (): boolean | undefined => this.checked,
+    getDefaultChecked: (): boolean => this.defaultChecked,
     getIndeterminate: (): boolean => this.indeterminate,
     isDisabled: (): boolean => this.form.isDisabled,
     isReadOnly: (): boolean => this.form.isReadOnly,
-    onChange: (checked: CheckedState): void => {
+    onChange: (checked: boolean): void => {
       this.checkedChange.emit({ checked });
       this.form.sync();
     },
   });
-  protected readonly form = new FormController(this, {
-    internals: (): ElementInternals => this.internals,
-    state: () => ({
-      name: this.name,
-      multiple: false,
-      values: this.checkable.isChecked ? [this.value ?? "on"] : [],
-      validationElement: this.inputEl,
-    }),
-    validity: ({ required, invalid }) => this.validity(required, invalid),
-    disabled: (): boolean => this.disabled,
-    readOnly: (): boolean => this.readOnly,
-    required: (): boolean => this.required,
-    invalid: (): boolean => this.invalid,
-    onReset: (): void => {
-      this.checked = this.checkable.initialChecked;
-      this.checkable.reset();
-    },
-    onRestore: (values): void => {
-      // Restore state is the controller's values array.
-      const checked = values.includes(this.value ?? "on");
-      this.checked = checked;
-      this.checkable.restore(checked);
-    },
-  });
-
-  constructor() {
-    super();
-    this.form.setControl(this.fieldControl);
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.checkable.setInput(this.inputEl);
-  }
-
-  componentDidRender(): void {
-    super.componentDidRender();
-    applyFieldAria(this.inputEl, this.form.fieldApi, {
-      labelledBy: this.labelEl === undefined ? [] : [this.labelEl],
-    });
-  }
-
-  /** Moves focus to the internal native input. */
-  @Method()
-  async focusControl(options?: FocusOptions): Promise<void> {
-    await focusElement(this.inputEl, options);
-  }
 
   /** Returns the current checked state, including uncontrolled changes. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the state is available synchronously.
-  async getChecked(): Promise<CheckedState> {
-    return this.checkable.checked;
+  async getChecked(): Promise<boolean> {
+    return this.checkable.isChecked;
   }
 
-  @Watch("checked")
   @Watch("indeterminate")
-  @Watch("disabled")
-  @Watch("invalid")
-  @Watch("required")
-  @Watch("readOnly")
-  @Watch("name")
-  @Watch("value")
-  private syncForm(): void {
+  syncIndeterminate(): void {
     this.form.sync();
   }
 
-  private get rootId(): string {
-    return `checkbox:${this.host.id || this.generatedId}`;
-  }
-
-  private get labelId(): string {
-    return `${this.rootId}:label`;
-  }
-
-  private get inputId(): string {
-    return this.form.fieldApi?.ids.control ?? `${this.rootId}:input`;
-  }
-
-  private get controlId(): string {
-    return `${this.rootId}:control`;
-  }
-
-  private get inputProps(): Record<string, string | number | boolean | undefined> {
-    const field = this.form.fieldApi;
-    const props: Record<string, string | number | boolean | undefined> =
-      field === undefined
-        ? {
-            id: this.inputId,
-            disabled: this.form.isDisabled,
-            "aria-invalid": this.form.isInvalid ? "true" : "false",
-            "data-scope": "checkbox",
-            "data-part": "input",
-            "data-invalid": dataAttr(this.form.isInvalid),
-            "data-required": dataAttr(this.form.isRequired),
-            "data-readonly": dataAttr(this.form.isReadOnly),
-          }
-        : { ...field.getInputProps() };
-    delete props.required;
-    if (this.form.isRequired) {
-      props["aria-required"] = "true";
-    }
-    return props;
-  }
-
-  private validity(required: boolean, invalid: boolean): FormValidity {
-    if (invalid) {
-      return {
-        flags: { customError: true },
-        message: "Invalid value",
-        element: this.inputEl,
-      };
-    }
-    if (required && !this.checkable.isChecked) {
-      return {
-        flags: { valueMissing: true },
-        message: "Please check this box if you want to proceed.",
-        element: this.inputEl,
-      };
-    }
-    return { flags: {} };
-  }
-
   render(): VNode {
-    const {
-      state,
-      isChecked: checked,
-      isIndeterminate: indeterminate,
-      hasFocus,
-      hasFocusVisible,
-    } = this.checkable;
-    const stateAttrs = {
-      "data-state": state,
-      "data-disabled": dataAttr(this.form.isDisabled),
-      "data-readonly": dataAttr(this.form.isReadOnly),
-      "data-invalid": dataAttr(this.form.isInvalid),
-      "data-required": dataAttr(this.form.isRequired),
-      "data-focus": dataAttr(hasFocus),
-      "data-focus-visible": dataAttr(hasFocusVisible),
-    };
+    const { isChecked: checked, isIndeterminate: indeterminate } = this.checkable;
 
     return (
       <Host class={styles.host}>
-        <label
-          data-scope="checkbox"
-          data-part="root"
-          {...stateAttrs}
-          id={this.rootId}
-          htmlFor={this.inputId}
-          class={styles.root}
-          part="root"
-        >
-          <span
-            data-scope="checkbox"
-            data-part="control"
-            {...stateAttrs}
-            id={this.controlId}
-            aria-hidden="true"
-            class={styles.control}
-            part="control"
-          >
-            <span
-              data-scope="checkbox"
-              data-part="indicator"
-              {...stateAttrs}
-              hidden={!checked && !indeterminate}
-              class={styles.indicator}
-              part="indicator"
-            >
+        <label {...this.stateAttrs} class={styles.root} part="root">
+          <span aria-hidden="true" class={styles.control} part="control">
+            <span hidden={!checked && !indeterminate} class={styles.indicator} part="indicator">
               {indeterminate ? <RemoveIcon /> : <CheckIcon />}
             </span>
           </span>
@@ -322,34 +150,28 @@ export class QuiCheckbox extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
             ref={(el) => {
               this.labelEl = el;
             }}
-            data-scope="checkbox"
-            data-part="label"
-            {...stateAttrs}
-            id={this.labelId}
             class={styles.label}
             part="label"
           >
             <slot>{this.label}</slot>
             <span
-              data-scope="checkbox"
-              data-part="required-indicator"
               aria-hidden="true"
               data-required={dataAttr(this.form.isRequired)}
               class={requiredIndicatorStyle}
               part="required-indicator"
             >
-              {this.defaultMarker}
+              *
             </span>
           </span>
           <input
-            {...this.inputProps}
+            {...this.form.controlProps}
             ref={(el) => {
               this.inputEl = el;
               this.checkable.setInput(el);
             }}
+            onChange={this.checkable.handleChange}
             type="checkbox"
-            value={this.value ?? "on"}
-            aria-labelledby={this.labelId}
+            value={this.submitValue}
             class={styles.input}
             part="input"
           />

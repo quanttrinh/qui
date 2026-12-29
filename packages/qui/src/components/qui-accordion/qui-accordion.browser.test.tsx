@@ -1,4 +1,5 @@
 import { describe, expect, getComponentSpies, h, it, render } from "@stencil/vitest";
+import { userEvent } from "vitest/browser";
 
 import { expectLinked } from "../../../tests/test-utils/aria";
 import { queryHost, queryPartIn } from "../../../tests/test-utils/component";
@@ -36,6 +37,32 @@ function renderCount(element: HTMLElement): number {
 }
 
 describe("qui-accordion", () => {
+  it("renders triggers at the page's heading level and keeps them working when it changes", async () => {
+    const { root, setProps, waitForChanges } = await render(
+      <qui-accordion heading-level="2">
+        <qui-accordion-item value="one">
+          <qui-accordion-trigger>One</qui-accordion-trigger>
+          <qui-accordion-content>One content</qui-accordion-content>
+        </qui-accordion-item>
+      </qui-accordion>,
+    );
+    const heading = () => items(root)[0].trigger.parentElement?.localName;
+    expect(heading()).toBe("h2");
+
+    await setProps({ headingLevel: 4 });
+    await waitForChanges();
+    expect(heading()).toBe("h4");
+    const [item] = items(root);
+    item.trigger.click();
+    await waitForChanges();
+    expect(item.trigger).toHaveAttribute("aria-expanded", "true");
+    expectItemLinked(item);
+
+    await setProps({ headingLevel: 7 });
+    await waitForChanges();
+    expect(heading()).toBe("h3");
+  });
+
   it("expands an item and emits the new values", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <qui-accordion>
@@ -58,7 +85,7 @@ describe("qui-accordion", () => {
     expect(spy).toHaveReceivedEventDetail({ value: ["two"] });
     expect(parts[1].trigger).toHaveAttribute("aria-expanded", "true");
     expect(parts[1].content.inert).toBe(false);
-    expect(parts[1].content).toHaveAttribute("data-state", "open");
+    expect(parts[1].content).not.toHaveAttribute("inert");
 
     parts[0].trigger.click();
     await waitForChanges();
@@ -147,7 +174,7 @@ describe("qui-accordion", () => {
     await waitForChanges();
 
     expect(parts[1].trigger.disabled).toBe(true);
-    expect(parts[1].content).toHaveAttribute("data-disabled");
+    expect(parts[1].trigger.disabled).toBe(true);
 
     parts[1].trigger.click();
     await waitForChanges();
@@ -236,24 +263,6 @@ describe("qui-accordion prop updates", () => {
 
     expect(parts[0].trigger).toHaveAttribute("aria-expanded", "true");
     expect(parts[1].trigger).toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("re-renders the root when a template prop changes", async () => {
-    const { root, setProps } = await render(
-      <qui-accordion>
-        <qui-accordion-item value="one">
-          <qui-accordion-trigger>One</qui-accordion-trigger>
-          <qui-accordion-content>One content</qui-accordion-content>
-        </qui-accordion-item>
-      </qui-accordion>,
-    );
-    const part = queryPartIn(root, "root");
-
-    expect(part.dataset.orientation).toBe("vertical");
-
-    await setProps({ orientation: "horizontal" });
-
-    expect(part.dataset.orientation).toBe("horizontal");
   });
 
   it("skips the root for every context-only prop", async () => {
@@ -395,7 +404,6 @@ describe("qui-accordion render scoping", () => {
 
 function setAccordionColors(host: HTMLElement): void {
   host.style.setProperty("--qui-accordion-container-color", "rgb(1, 2, 3)");
-  host.style.setProperty("--qui-accordion-border-color", "rgb(4, 5, 6)");
   host.style.setProperty("--qui-accordion-trigger-color", "rgb(7, 8, 9)");
   host.style.setProperty("--qui-accordion-indicator-color", "rgb(10, 11, 12)");
   host.style.setProperty("--qui-accordion-content-text-color", "rgb(13, 14, 15)");
@@ -415,7 +423,6 @@ describe("qui-accordion colors", () => {
     const itemHost = queryHost(root, "qui-accordion-item");
     const triggerHost = queryHost(root, "qui-accordion-trigger");
     const contentHost = queryHost(root, "qui-accordion-content");
-    const container = queryPartIn(accordionHost, "root");
     const item = queryPartIn(itemHost, "item");
     const trigger = queryPartIn<HTMLButtonElement>(triggerHost, "trigger");
     const indicator = queryPartIn(triggerHost, "indicator");
@@ -424,11 +431,80 @@ describe("qui-accordion colors", () => {
 
     setAccordionColors(accordionHost);
 
-    expect(getComputedStyle(container).backgroundColor).toBe("rgb(1, 2, 3)");
-    expect(getComputedStyle(container).borderTopColor).toBe("rgb(4, 5, 6)");
-    expect(getComputedStyle(item).borderBlockEndColor).toBe("rgb(4, 5, 6)");
+    expect(getComputedStyle(item).backgroundColor).toBe("rgb(1, 2, 3)");
     expect(getComputedStyle(trigger).color).toBe("rgb(7, 8, 9)");
     expect(getComputedStyle(indicator).color).toBe("rgb(10, 11, 12)");
     expect(getComputedStyle(content).color).toBe("rgb(13, 14, 15)");
+  });
+});
+
+function hoverFill(trigger: HTMLElement): CSSStyleDeclaration {
+  return getComputedStyle(trigger, "::before");
+}
+
+describe("qui-accordion shape", () => {
+  it("rounds the open item and widens the seams around it", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-accordion>
+        <qui-accordion-item value="one">
+          <qui-accordion-trigger>One</qui-accordion-trigger>
+        </qui-accordion-item>
+        <qui-accordion-item value="two">
+          <qui-accordion-trigger>Two</qui-accordion-trigger>
+        </qui-accordion-item>
+        <qui-accordion-item value="three">
+          <qui-accordion-trigger>Three</qui-accordion-trigger>
+        </qui-accordion-item>
+      </qui-accordion>,
+    );
+    const [first, second, third] = [...root.querySelectorAll("qui-accordion-item")].map((host) => {
+      const item = queryPartIn(host, "item");
+      item.style.setProperty("transition", "none", "important");
+      return item;
+    });
+    await expect.poll(() => getComputedStyle(first).borderRadius).toBe("12px 12px 3px 3px");
+    expect(getComputedStyle(second).borderRadius).toBe("3px");
+    expect(getComputedStyle(third).borderRadius).toBe("3px 3px 12px 12px");
+
+    queryPartIn<HTMLButtonElement>(
+      queryHost(root, "qui-accordion-item:nth-child(2) qui-accordion-trigger"),
+      "trigger",
+    ).click();
+    await waitForChanges();
+
+    expect(getComputedStyle(second).borderRadius).toBe("16px");
+    const gap = second.getBoundingClientRect().top - first.getBoundingClientRect().bottom;
+    expect(gap).toBeCloseTo(5);
+  });
+
+  it("fills the whole open item on trigger hover, but not disabled items", async () => {
+    const { root } = await render(
+      <qui-accordion defaultValue={["one"]}>
+        <qui-accordion-item value="one">
+          <qui-accordion-trigger>One</qui-accordion-trigger>
+          <qui-accordion-content>Content</qui-accordion-content>
+        </qui-accordion-item>
+        <qui-accordion-item value="two" disabled>
+          <qui-accordion-trigger>Two</qui-accordion-trigger>
+        </qui-accordion-item>
+      </qui-accordion>,
+    );
+    const [enabled, disabled] = [...root.querySelectorAll("qui-accordion-trigger")].map((host) =>
+      queryPartIn(host, "trigger"),
+    );
+
+    await userEvent.hover(enabled);
+    await expect.poll(() => hoverFill(enabled).opacity).toBe("1");
+    const item = queryPartIn(queryHost(root, "qui-accordion-item"), "item");
+    expect(item.offsetHeight).toBeGreaterThan(enabled.offsetHeight);
+    expect(Number.parseFloat(hoverFill(enabled).height)).toBeCloseTo(item.offsetHeight, 0);
+
+    await userEvent.hover(queryHost(root, "qui-accordion-content"));
+    await expect.poll(() => hoverFill(enabled).opacity).toBe("0");
+
+    await userEvent.hover(disabled, { force: true });
+    await expect.poll(() => hoverFill(enabled).opacity).toBe("0");
+    expect(hoverFill(disabled).opacity).toBe("0");
+    await userEvent.unhover(disabled, { force: true });
   });
 });

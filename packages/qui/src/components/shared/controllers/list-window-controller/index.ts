@@ -1,8 +1,9 @@
-import type { ListMode, ListWindow } from "../../helpers/list-window/model";
+import { Build } from "@stencil/core";
+
+import type { ListWindow } from "../../helpers/list-window/model";
 import type { ReactiveControllerHost } from "../reactive-controller";
 
 import { ListMetrics, scrollIndexIntoView } from "../../helpers/list-window/model";
-import { ListSizeObserver } from "../../helpers/list-window/size-observer";
 import { ReactiveControllerBase } from "../reactive-controller";
 
 interface ListWindowControllerOptions {
@@ -11,57 +12,27 @@ interface ListWindowControllerOptions {
   getOverscan: () => number;
 }
 
-interface ListWindowOverrides {
-  mode?: ListMode;
-  reserveSize?: number;
-  /** Available height for overflow mode, or to override the measured viewport. */
-  viewportSize?: number;
-}
-
-/**
- * Owns list windowing: measured offsets, scroll offset, viewport, reveal, and
- * both virtualization and overflow window computation.
- */
+/** List virtualization: measured sizes, scroll offset, viewport, and reveal. */
 export class ListWindowController extends ReactiveControllerBase {
   private readonly options: ListWindowControllerOptions;
   private readonly metrics: ListMetrics;
-  private readonly sizeObserver: ListSizeObserver;
   private offset = 0;
   private viewport?: HTMLElement;
-  private viewportObserver?: ResizeObserver;
+  private resizeObserver?: ResizeObserver;
+  private observedRows = new WeakSet<Element>();
   private viewportHeight = 0;
 
   constructor(host: ReactiveControllerHost, options: ListWindowControllerOptions) {
     super(host);
     this.options = options;
     this.metrics = new ListMetrics({ estimate: options.getEstimateSize() });
-    this.sizeObserver = new ListSizeObserver({
-      onMeasured: (index: number, size: number) => this.metrics.setSize(index, size),
-      onResize: () => {
-        this.requestUpdate();
-      },
-    });
   }
 
-  getList<TItem>(
-    items: readonly TItem[],
-    { mode = "virtualize", reserveSize = 0, viewportSize = 0 }: ListWindowOverrides = {},
-  ): ListWindow<TItem> {
+  getList<TItem>(items: readonly TItem[]): ListWindow<TItem> {
     this.metrics.setEstimate(this.options.getEstimateSize());
-    const measuredViewport = viewportSize > 0 ? viewportSize : this.viewportHeight;
-    if (mode === "overflow") {
-      return this.metrics.window({
-        mode: "overflow",
-        items,
-        viewportSize: measuredViewport,
-        fallbackViewportSize: this.options.fallbackViewportSize,
-        reserveSize,
-      });
-    }
     return this.metrics.window({
-      mode: "virtualize",
       items,
-      viewportSize: measuredViewport,
+      viewportSize: this.viewportHeight,
       fallbackViewportSize: this.options.fallbackViewportSize,
       scrollOffset: this.offset,
       overscan: this.options.getOverscan(),
@@ -72,34 +43,61 @@ export class ListWindowController extends ReactiveControllerBase {
     if (element === this.viewport) {
       return;
     }
-    this.viewportObserver?.disconnect();
-    this.viewportObserver = undefined;
+    this.stopObserving();
     this.viewport = element;
-    this.viewportHeight = element?.clientHeight ?? 0;
-    this.observeViewport();
+    this.viewportHeight = 0;
+    this.observe();
   }
 
   hostConnected(): void {
     if (this.viewport !== undefined) {
       this.offset = this.viewport.scrollTop;
-      this.observeViewport();
+      this.observe();
       this.requestUpdate();
     }
   }
 
-  private observeViewport(): void {
+  /** Observes the viewport and any new rows; the observer reports their first size too. */
+  private observe(): void {
     const { viewport } = this;
-    if (viewport === undefined || this.viewportObserver !== undefined) {
+    if (!Build.isBrowser || viewport === undefined) {
       return;
     }
-    if (typeof ResizeObserver === "function") {
-      this.viewportObserver = new ResizeObserver(() => {
-        this.viewportHeight = viewport.clientHeight;
-        this.requestUpdate();
-      });
-      this.viewportObserver.observe(viewport);
+    if (this.resizeObserver === undefined) {
+      this.resizeObserver = new ResizeObserver(this.handleResize);
+      this.resizeObserver.observe(viewport);
+    }
+    for (const row of viewport.querySelectorAll('[role="option"]')) {
+      if (!this.observedRows.has(row)) {
+        this.observedRows.add(row);
+        this.resizeObserver.observe(row);
+      }
     }
   }
+
+  private stopObserving(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
+    this.observedRows = new WeakSet();
+  }
+
+  private readonly handleResize = (entries: readonly ResizeObserverEntry[]): void => {
+    let changed = false;
+    for (const { borderBoxSize, target } of entries) {
+      const [{ blockSize }] = borderBoxSize;
+      if (target === this.viewport) {
+        changed ||= blockSize !== this.viewportHeight;
+        this.viewportHeight = blockSize;
+      } else if (!target.isConnected) {
+        this.resizeObserver?.unobserve(target);
+      } else if (blockSize > 0 && target instanceof HTMLElement) {
+        changed = this.metrics.setSize(Number(target.dataset.index), blockSize) || changed;
+      }
+    }
+    if (changed) {
+      this.requestUpdate();
+    }
+  };
 
   scrollToStart(): void {
     const changed = this.offset !== 0 || (this.viewport?.scrollTop ?? 0) !== 0;
@@ -136,30 +134,10 @@ export class ListWindowController extends ReactiveControllerBase {
   }
 
   hostDidRender(): void {
-    if (this.viewport !== undefined) {
-      const height = this.viewport.clientHeight;
-      if (height !== this.viewportHeight) {
-        this.viewportHeight = height;
-        this.requestUpdate();
-      }
-    }
-    if (this.sizeObserver.sync(this.renderedRows())) {
-      this.requestUpdate();
-    }
+    this.observe();
   }
 
   hostDisconnected(): void {
-    this.sizeObserver.disconnect();
-    this.viewportObserver?.disconnect();
-    this.viewportObserver = undefined;
-  }
-
-  private renderedRows(): { element: Element; index: number }[] {
-    if (this.viewport === undefined) {
-      return [];
-    }
-    return [...this.viewport.querySelectorAll<HTMLElement>('[role="option"][data-index]')]
-      .map((element) => ({ element, index: Number(element.dataset.index) }))
-      .filter(({ index }) => Number.isInteger(index) && index >= 0);
+    this.stopObserving();
   }
 }

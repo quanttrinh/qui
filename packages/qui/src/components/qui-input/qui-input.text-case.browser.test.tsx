@@ -149,18 +149,6 @@ describe("qui-input text case", () => {
     expect(input.value).toBe("hello");
   });
 
-  it("ignores textCase for number inputs", async () => {
-    const { root, waitForChanges } = await render(
-      <qui-input inputType="number" textCase="uppercase" value="123" />,
-    );
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-
-    await waitForChanges();
-    expect(input.value).toBe("123");
-    expect(input.hasAttribute("autocapitalize")).toBe(false);
-  });
-
   it("derives the native autocapitalize hint from textCase", async () => {
     const { root, setProps, waitForChanges } = await render(<qui-input />);
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");

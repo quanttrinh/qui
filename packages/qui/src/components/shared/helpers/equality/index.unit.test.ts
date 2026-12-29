@@ -18,8 +18,14 @@ describe("shallowEqual", () => {
     expect(shallowEqual([{}], [{}])).toBe(false);
   });
 
-  it("returns false for mismatched or non-array values", () => {
-    expect(shallowEqual([], {})).toBe(false);
+  it("compares plain object entries", () => {
+    expect(shallowEqual({ open: true }, { open: true })).toBe(true);
+    expect(shallowEqual({ open: true }, { open: false })).toBe(false);
+    expect(shallowEqual({ open: undefined }, { label: undefined })).toBe(false);
     expect(shallowEqual({ length: 0 }, [])).toBe(false);
+  });
+
+  it("compares class instances by identity", () => {
+    expect(shallowEqual(new Map(), new Map())).toBe(false);
   });
 });

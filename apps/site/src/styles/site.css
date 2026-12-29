@@ -1,0 +1,287 @@
+@view-transition {
+    navigation: auto;
+}
+
+:root {
+    --page: 1080px;
+    --edge: clamp(16px, 4vw, 32px);
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    font:
+        400 14px/1.43 "Avenir Next",
+        Avenir,
+        "Segoe UI",
+        Ubuntu,
+        sans-serif;
+    accent-color: var(--md-sys-color-primary);
+    scrollbar-color: color-mix(in srgb, var(--md-sys-color-outline) 85%, transparent) transparent;
+}
+
+*,
+::before,
+::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+::selection {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+}
+
+:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 500;
+}
+
+h1 {
+    font-size: 28px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+h2 {
+    font-size: 17px;
+}
+
+h3 {
+    font-size: 14px;
+}
+
+a {
+    color: var(--md-sys-color-primary);
+    text-underline-offset: 3px;
+    border-radius: 3px;
+}
+
+main,
+.top {
+    width: min(100% - 2 * var(--edge), var(--page));
+    margin-inline: auto;
+}
+
+main {
+    padding-block: 32px 80px;
+}
+
+.skip:not(:focus) {
+    position: absolute;
+    clip-path: inset(50%);
+}
+
+/* Top bar */
+.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    padding-block: 14px;
+}
+
+.mark {
+    font-size: 20px;
+    font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+}
+
+.top qui-nav {
+    flex: 1;
+}
+
+.theme-panel {
+    display: grid;
+    gap: 16px;
+    padding: 10px;
+    min-width: 160px;
+}
+
+@media (width < 620px) {
+    .top qui-nav {
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    .top > div {
+        margin-inline-start: auto;
+    }
+}
+
+/* Shared pieces */
+.lead {
+    max-width: 62ch;
+    margin-top: 10px;
+    font-size: 16px;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.stack {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+}
+
+.stack > qui-field,
+.stack > .fill {
+    justify-self: stretch;
+}
+
+.choices > * {
+    display: flex;
+}
+
+h3.label {
+    margin-block-end: 0.5rem;
+    padding-block-start: 4px;
+    font-size: 0.8125rem;
+    line-height: 1.34;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+/* One panel whose sections meet at seams */
+.fitted {
+    display: grid;
+    gap: 2px;
+}
+
+.fitted > * {
+    padding: 14px;
+    border-radius: 3px;
+    background: var(--md-sys-color-surface-container);
+}
+
+.fitted > :first-child {
+    border-start-start-radius: 12px;
+    border-start-end-radius: 12px;
+}
+
+.fitted > :last-child {
+    border-end-start-radius: 12px;
+    border-end-end-radius: 12px;
+}
+
+/* Rendered READMEs and code */
+code,
+pre {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.93em;
+}
+
+pre.astro-code {
+    margin: 0;
+    padding: 14px;
+    overflow-x: auto;
+    border-radius: 12px;
+    background: var(--md-sys-color-surface-container) !important;
+    font-size: 13px;
+    line-height: 1.55;
+    scrollbar-width: thin;
+}
+
+.dark .astro-code,
+.dark .astro-code span {
+    color: var(--shiki-dark) !important;
+}
+
+.prose {
+    min-width: 0;
+}
+
+.prose > * + * {
+    margin-top: 14px;
+}
+
+.prose > pre.astro-code {
+    margin-top: 14px;
+}
+
+.prose > h2 {
+    margin-top: 40px;
+}
+
+.prose > h3 {
+    margin-top: 28px;
+}
+
+.prose > :is(p, ul, ol) {
+    max-width: 70ch;
+}
+
+.prose :is(ul, ol) {
+    padding-inline-start: 20px;
+}
+
+.prose li + li {
+    margin-top: 6px;
+}
+
+.prose .table {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.prose table {
+    border-spacing: 0;
+}
+
+.prose :is(th, td) {
+    padding: 8px 20px 8px 0;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    text-align: start;
+    vertical-align: top;
+}
+
+.prose th {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.prose td:last-child {
+    min-width: 22ch;
+}
+
+.prose :is(p, li, td) a {
+    text-decoration: underline;
+}
+
+/* Types are long, so they wrap. Names do not. */
+.prose td:nth-child(-n + 3) code {
+    white-space: nowrap;
+}

@@ -1,6 +1,6 @@
 # `qui-select`
 
-MD3 select backed by a native popover with measured, virtualized option rows.
+Select backed by a native popover with measured, virtualized option rows.
 Options come from `qui-option` children or the `items` property.
 
 ## Tags
@@ -27,37 +27,63 @@ select.items = [
 ];
 ```
 
+### Custom option content
+
+`optionrows` lists the options on screen as `{ slot, item, selected }`. Render one
+child per row into its `slot`, with any framework or plain DOM code. Your page's
+styles apply to it.
+
+```tsx
+// React 19. In Stencil, use `onOptionrows` and state on the component.
+const [rows, setRows] = useState<OptionRow[]>([]);
+
+<qui-select items={countries} onoptionrows={(event) => setRows(event.detail)}>
+    {rows.map(({ slot, item }) => (
+        <span key={slot} slot={slot}>
+            <Flag code={item.value} /> {item.label}
+        </span>
+    ))}
+</qui-select>;
+```
+
+- A row without a child shows its `label`, so late content never leaves a blank row.
+- The list is empty while closed, and holds only the visible rows of a long list.
+- The check indicator stays. Hide it with `::part(option-indicator)`.
+- `label` is still used for the selected text and typing to find an option, so always set it.
+- Keep the content presentational. Links and buttons inside an option cannot be
+  reached with a screen reader.
+- Values must be unique. If you add fields to `items`, do not create new objects
+  for them on every render, because each one sends the event again.
+
 ## Properties
 
-| Tag          | Property        | Attribute         | Type             | Default              | Description                                      |
-| ------------ | --------------- | ----------------- | ---------------- | -------------------- | ------------------------------------------------ |
-| `qui-select` | `items`         | _(property only)_ | `OptionItem[]`   | —                    | Options as data; overrides `qui-option` children |
-| `qui-select` | `optionRender`  | _(property only)_ | `OptionRender`   | —                    | Replaces option row content                      |
-| `qui-select` | `value`         | _(property only)_ | `string[]`       | —                    | Controlled selected values                       |
-| `qui-select` | `defaultValue`  | _(property only)_ | `string[]`       | —                    | Initial selected values                          |
-| `qui-select` | `name`          | `name`            | `string`         | —                    | Form field name                                  |
-| `qui-select` | `disabled`      | `disabled`        | `boolean`        | `false`              | Disables the control                             |
-| `qui-select` | `invalid`       | `invalid`         | `boolean`        | `false`              | Marks invalid                                    |
-| `qui-select` | `readOnly`      | `read-only`       | `boolean`        | `false`              | Makes read-only                                  |
-| `qui-select` | `required`      | `required`        | `boolean`        | `false`              | Marks required                                   |
-| `qui-select` | `multiple`      | `multiple`        | `boolean`        | `false`              | Allows multiple selected values                  |
-| `qui-select` | `closeOnSelect` | `close-on-select` | `boolean`        | `true`               | Close the list after selecting                   |
-| `qui-select` | `open`          | `open`            | `boolean`        | —                    | Controlled open state                            |
-| `qui-select` | `defaultOpen`   | `default-open`    | `boolean`        | `false`              | Initial open state                               |
-| `qui-select` | `textDirection` | `text-direction`  | `"ltr" \| "rtl"` | —                    | Text direction                                   |
-| `qui-select` | `overscan`      | `overscan`        | `number`         | `6`                  | Extra rows above/below the window                |
-| `qui-select` | `estimateSize`  | `estimate-size`   | `number`         | `40`                 | Initial row-height estimate                      |
-| `qui-select` | `placeholder`   | `placeholder`     | `string`         | `"Select an option"` | Trigger text when empty                          |
-| `qui-select` | `loopFocus`     | `loop-focus`      | `boolean`        | `false`              | Wrap keyboard navigation                         |
-| `qui-select` | `deselectable`  | `deselectable`    | `boolean`        | `false`              | Selecting the current value clears it            |
-| `qui-select` | `emptyText`     | `empty-text`      | `string`         | `"No options"`       | Message when there are no options                |
+| Tag          | Property       | Attribute         | Type                 | Default              | Description                                                  |
+| ------------ | -------------- | ----------------- | -------------------- | -------------------- | ------------------------------------------------------------ |
+| `qui-select` | `items`        | _(property only)_ | `OptionItem[]`       | —                    | Options as data; overrides `qui-option` children             |
+| `qui-select` | `value`        | `value`           | `string \| string[]` | —                    | Controlled selection; `""` selects nothing                   |
+| `qui-select` | `defaultValue` | `default-value`   | `string \| string[]` | —                    | Initial selection                                            |
+| `qui-select` | `name`         | `name`            | `string`             | —                    | Form field name                                              |
+| `qui-select` | `disabled`     | `disabled`        | `boolean`            | `false`              | Disables the control                                         |
+| `qui-select` | `invalid`      | `invalid`         | `boolean`            | `false`              | Marks invalid                                                |
+| `qui-select` | `readOnly`     | `read-only`       | `boolean`            | `false`              | Makes read-only                                              |
+| `qui-select` | `required`     | `required`        | `boolean`            | `false`              | Marks required                                               |
+| `qui-select` | `multiple`     | `multiple`        | `boolean`            | `false`              | Allows multiple selected values                              |
+| `qui-select` | `keepOpen`     | `keep-open`       | `boolean`            | `false`              | Keep the list open after a selection; `multiple` always does |
+| `qui-select` | `open`         | `open`            | `boolean`            | —                    | Controlled open state                                        |
+| `qui-select` | `defaultOpen`  | `default-open`    | `boolean`            | `false`              | Initial open state                                           |
+| `qui-select` | `overscan`     | `overscan`        | `number`             | `6`                  | Extra rows above/below the window                            |
+| `qui-select` | `estimateSize` | `estimate-size`   | `number`             | `38`                 | Initial row-height estimate                                  |
+| `qui-select` | `placeholder`  | `placeholder`     | `string`             | `"Select an option"` | Trigger text when empty                                      |
+| `qui-select` | `deselectable` | `deselectable`    | `boolean`            | `false`              | Selecting the current value clears it                        |
+| `qui-select` | `emptyText`    | `empty-text`      | `string`             | `"No options"`       | Message when there are no options                            |
 
 ## Events
 
-| Tag          | Event         | Detail                                       | Description                               |
-| ------------ | ------------- | -------------------------------------------- | ----------------------------------------- |
-| `qui-select` | `valuechange` | `{ value: string[]; items: SelectOption[] }` | Emitted whenever the selection changes    |
-| `qui-select` | `openchange`  | `{ open: boolean; reason: string }`          | Emitted whenever the list opens or closes |
+| Tag          | Event         | Detail                                       | Description                                                                                    |
+| ------------ | ------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `qui-select` | `valuechange` | `{ value: string[]; items: SelectOption[] }` | Emitted whenever the selection changes                                                         |
+| `qui-select` | `openchange`  | `{ open: boolean; reason: string }`          | Emitted whenever the list opens or closes                                                      |
+| `qui-select` | `optionrows`  | `OptionRow[]`                                | Rendered options changed; see [custom option content](#custom-option-content). Does not bubble |
 
 ## Methods
 
@@ -68,9 +94,10 @@ select.items = [
 
 ## Slots
 
-| Tag          | Slot        | Description           |
-| ------------ | ----------- | --------------------- |
-| `qui-select` | _(default)_ | `qui-option` children |
+| Tag          | Slot             | Description                                      |
+| ------------ | ---------------- | ------------------------------------------------ |
+| `qui-select` | _(default)_      | `qui-option` children                            |
+| `qui-select` | `option:<value>` | Replaces the label of the option with that value |
 
 ## CSS parts
 
@@ -92,9 +119,9 @@ select.items = [
 
 | Property                          | Default                             | Description            |
 | --------------------------------- | ----------------------------------- | ---------------------- |
-| `--qui-field-container-color`     | `--md-sys-color-surface`            | Control background     |
-| `--qui-field-outline-color`       | `--md-sys-color-outline-variant`    | Resting border         |
-| `--qui-field-outline-hover-color` | `--md-sys-color-outline`            | Hover border           |
+| `--qui-field-container-color`     | `--md-sys-color-surface-container`  | Control background     |
+| `--qui-field-outline-color`       | `--md-sys-color-outline`            | Resting border         |
+| `--qui-field-outline-hover-color` | `--md-sys-color-on-surface-variant` | Hover border           |
 | `--qui-field-text-color`          | `--md-sys-color-on-surface`         | Value and trigger text |
 | `--qui-field-placeholder-color`   | `--md-sys-color-on-surface-variant` | Placeholder text       |
 | `--qui-field-focus-ring-color`    | `--md-sys-color-primary`            | Focus ring             |
@@ -118,14 +145,14 @@ These are shared by the field-surface family (`qui-input`, `qui-textarea`,
 
 | Property                                       | Default                                    | Description                   |
 | ---------------------------------------------- | ------------------------------------------ | ----------------------------- |
-| `--qui-option-list-container-color`            | `--md-sys-color-surface`                   | Listbox background            |
+| `--qui-option-list-container-color`            | `--md-sys-color-surface-container`         | Listbox background            |
 | `--qui-option-list-border-color`               | `--md-sys-color-outline-variant`           | Listbox border                |
 | `--qui-option-list-empty-color`                | `--md-sys-color-on-surface-variant`        | Empty/loading text            |
 | `--qui-option-list-option-color`               | `--md-sys-color-on-surface`                | Option text                   |
 | `--qui-option-list-option-hover-color`         | `--md-sys-color-surface-container-highest` | Highlighted option background |
-| `--qui-option-list-option-selected-color`      | `--md-sys-color-secondary-container`       | Selected option background    |
-| `--qui-option-list-option-selected-text-color` | `--md-sys-color-on-secondary-container`    | Selected option text          |
-| `--qui-option-list-indicator-color`            | `--md-sys-color-primary`                   | Selected check indicator      |
+| `--qui-option-list-option-selected-color`      | `--md-sys-color-primary`                   | Selected option background    |
+| `--qui-option-list-option-selected-text-color` | `--md-sys-color-on-primary`                | Selected option text          |
+| `--qui-option-list-indicator-color`            | `currentColor`                             | Selected check indicator      |
 
 ## Behavior
 
@@ -133,11 +160,12 @@ These are shared by the field-surface family (`qui-input`, `qui-textarea`,
   Property items are not copied and take precedence.
 - Rows are measured and virtualized; `overscan` and `estimate-size` tune the
   window.
-- `value` and `defaultValue` are property-only string arrays.
+- In HTML, `value` and `default-value` take one value. Set an array from
+  JavaScript for several. `valuechange` and `getValue()` always give an array.
 - Disabled options cannot be selected; `deselectable` clears a single selection.
-- `closeOnSelect` and `open` provide controlled open behavior.
+- While `open` is set, the list follows it; see [state props](../README.md#state-props).
 - The list renders in the top layer with `popover="manual"` and is positioned
-  with JavaScript.
+  with CSS anchor positioning.
 
 ## Related
 

@@ -1,57 +1,32 @@
-/** How a list is presented: a scrolling window or an overflow split. */
-export type ListMode = "virtualize" | "overflow";
-
 /** One rendered item with its absolute position in the source list. */
 export interface ListEntry<TItem> {
   index: number;
   item: TItem;
 }
 
-/** The shared render model produced for both list modes. */
 export interface ListWindow<TItem> {
-  /** Total number of source items. */
   total: number;
-  /** Items inside the window. */
   entries: readonly ListEntry<TItem>[];
-  /** Items that move to an overflow submenu. Empty in virtualize mode. */
-  overflow: readonly TItem[];
   /** Pixels to translate the rendered entries block. */
   offset: number;
-  /** Height of the scrolling canvas (virtualize) or rendered block (overflow). */
+  /** Height of the scrolling canvas. */
   totalSize: number;
 }
 
-interface ListWindowBase<TItem> {
+interface ListWindowOptions<TItem> {
   items: readonly TItem[];
-  /** Measured size of the scroll viewport or available menu space. */
   viewportSize: number;
   /** Size used before the viewport has been measured. */
   fallbackViewportSize?: number;
+  scrollOffset?: number;
+  /** Extra items rendered on each side. */
+  overscan?: number;
 }
 
-type ListWindowOptions<TItem> =
-  | (ListWindowBase<TItem> & {
-      mode: "virtualize";
-      /** Current scroll offset. */
-      scrollOffset?: number;
-      /** Extra items rendered on each side. */
-      overscan?: number;
-    })
-  | (ListWindowBase<TItem> & {
-      mode: "overflow";
-      /** Space reserved for the trailing overflow entry, in pixels. */
-      reserveSize?: number;
-    });
-
 interface ListRevealOptions {
-  /** Index of the item to reveal. */
   index: number;
-  /** Current scroll offset. */
   scrollOffset: number;
-  /** Measured viewport size. */
   viewportSize: number;
-  /** Space kept between the revealed item and the viewport edge. */
-  padding?: number;
 }
 
 interface ListMetricsOptions {
@@ -69,196 +44,86 @@ interface RangeOptions {
   viewportSize: number;
   fallbackViewportSize: number;
   overscan: number;
-  includePartial: boolean;
 }
 
-interface BuildOptions<TItem> {
-  items: readonly TItem[];
-  start: number;
-  end: number;
-  offset: number;
-  totalSize: number;
-  overflow: boolean;
+function normalizeEstimate(estimate: number): number {
+  return Number.isFinite(estimate) ? Math.max(1, estimate) : 1;
 }
 
-function buildWindow<TItem>({
-  items,
-  start,
-  end,
-  offset,
-  totalSize,
-  overflow,
-}: BuildOptions<TItem>): ListWindow<TItem> {
-  const entries: ListEntry<TItem>[] = [];
-  for (let index = start; index < end; index += 1) {
-    entries.push({ index, item: items[index] });
-  }
-  return {
-    total: items.length,
-    entries,
-    overflow: overflow ? items.slice(end) : [],
-    offset,
-    totalSize,
-  };
-}
-
-function emptyWindow<TItem>(): ListWindow<TItem> {
-  return { total: 0, entries: [], overflow: [], offset: 0, totalSize: 0 };
-}
-
-/**
- * The sizing engine shared by virtualized lists and overflow menus. It keeps
- * measured row sizes in a cached prefix sum and turns them into a `ListWindow`.
- */
+/** Row sizes and offsets for virtualized lists, kept in a prefix sum. */
 export class ListMetrics {
   private count = 0;
   private estimate: number;
-  private readonly measured = new Map<number, number>();
-  private readonly offsets: number[] = [0];
+  /** Measured sizes by row index; unmeasured rows are `undefined`. */
+  private readonly measured: (number | undefined)[] = [];
+  /** Start offset of each row plus the total size; unset when out of date. */
+  private cachedOffsets?: readonly number[];
 
   constructor({ estimate }: ListMetricsOptions) {
-    this.estimate = Number.isFinite(estimate) ? Math.max(1, estimate) : 1;
-    this.rebuild();
+    this.estimate = normalizeEstimate(estimate);
   }
 
-  /** Updates the fallback size for unmeasured rows. */
-  setEstimate(estimate: number): boolean {
-    const next = Number.isFinite(estimate) ? Math.max(1, estimate) : 1;
-    if (next === this.estimate) {
-      return false;
+  setEstimate(estimate: number): void {
+    const next = normalizeEstimate(estimate);
+    if (next !== this.estimate) {
+      this.estimate = next;
+      this.cachedOffsets = undefined;
     }
-    this.estimate = next;
-    this.rebuild();
-    return true;
   }
 
-  /**
-   * Records a measured item size, e.g. from `ListSizeObserver`. Returns whether
-   * any offset changed, so callers can avoid unnecessary renders.
-   */
+  /** Returns whether any offset changed, so callers can skip a render. */
   setSize(index: number, size: number): boolean {
     if (index < 0 || index >= this.count || !Number.isFinite(size)) {
       return false;
     }
     const next = Math.max(0, size);
-    const previous = this.sizeOf(index);
-    if (next === previous && this.measured.has(index)) {
-      return false;
+    const changed = next !== this.sizeOf(index);
+    this.measured[index] = next;
+    if (changed) {
+      this.cachedOffsets = undefined;
     }
-    this.measured.set(index, next);
-    const delta = next - previous;
-    if (delta === 0) {
-      return false;
-    }
-    for (let cursor = index + 1; cursor <= this.count; cursor += 1) {
-      this.offsets[cursor] = (this.offsets[cursor] ?? 0) + delta;
-    }
-    return true;
+    return changed;
   }
 
   /** The scroll offset needed to reveal `index`, if it is not fully visible. */
-  reveal({
-    index,
-    scrollOffset,
-    viewportSize,
-    padding = 0,
-  }: ListRevealOptions): number | undefined {
+  reveal({ index, scrollOffset, viewportSize }: ListRevealOptions): number | undefined {
     if (this.count === 0) {
       return undefined;
     }
     const clamped = Math.min(Math.max(index, 0), this.count - 1);
-    const top = this.offsetOf(clamped);
-    const bottom = this.offsetOf(clamped + 1);
-    const visibleTop = scrollOffset + padding;
-    const visibleBottom = scrollOffset + viewportSize - padding;
-    if (top < visibleTop) {
-      return Math.max(0, top - padding);
+    const top = this.offsets[clamped];
+    const bottom = this.offsets[clamped + 1];
+    if (top < scrollOffset) {
+      return top;
     }
-    if (bottom > visibleBottom) {
-      return Math.max(0, bottom + padding - viewportSize);
-    }
-    return undefined;
+    return bottom > scrollOffset + viewportSize ? Math.max(0, bottom - viewportSize) : undefined;
   }
 
-  /**
-   * Computes the shared render model. Updates the item count from
-   * `options.items`, so callers do not need to synchronise it separately.
-   */
-  window<TItem>(options: ListWindowOptions<TItem>): ListWindow<TItem> {
-    this.setTotal(options.items.length);
-    return options.mode === "overflow" ? this.overflowWindow(options) : this.virtualWindow(options);
-  }
-
-  private virtualWindow<TItem>({
+  /** Computes the rows to render, and takes the item count from `items`. */
+  window<TItem>({
     items,
     viewportSize,
     fallbackViewportSize = 0,
     scrollOffset = 0,
     overscan = 0,
-  }: Extract<ListWindowOptions<TItem>, { mode: "virtualize" }>): ListWindow<TItem> {
-    if (items.length === 0) {
-      return emptyWindow<TItem>();
-    }
-    const range = this.range({
+  }: ListWindowOptions<TItem>): ListWindow<TItem> {
+    this.setTotal(items.length);
+    const { start, end } = this.range({
       scrollOffset,
       viewportSize,
       fallbackViewportSize,
       overscan,
-      includePartial: true,
     });
-    return buildWindow({
-      items,
-      start: range.start,
-      end: range.end,
-      offset: this.offsetOf(range.start),
-      totalSize: this.totalSize,
-      overflow: false,
-    });
-  }
-
-  private overflowWindow<TItem>({
-    items,
-    viewportSize,
-    fallbackViewportSize = 0,
-    reserveSize = 0,
-  }: Extract<ListWindowOptions<TItem>, { mode: "overflow" }>): ListWindow<TItem> {
-    if (items.length === 0) {
-      return emptyWindow<TItem>();
+    const entries: ListEntry<TItem>[] = [];
+    for (let index = start; index < end; index += 1) {
+      entries.push({ index, item: items[index] });
     }
-    const available = viewportSize > 0 ? viewportSize : Math.max(0, fallbackViewportSize);
-    const full = this.range({
-      scrollOffset: 0,
-      viewportSize: available,
-      fallbackViewportSize: 0,
-      overscan: 0,
-      includePartial: false,
-    });
-    if (full.end >= items.length) {
-      return buildWindow({
-        items,
-        start: 0,
-        end: items.length,
-        offset: 0,
-        totalSize: this.offsetOf(items.length),
-        overflow: false,
-      });
-    }
-    const fitted = this.range({
-      scrollOffset: 0,
-      viewportSize: Math.max(0, available - Math.max(0, reserveSize)),
-      fallbackViewportSize: 0,
-      overscan: 0,
-      includePartial: false,
-    });
-    const end = Math.min(items.length, fitted.end);
-    return buildWindow({
-      items,
-      start: 0,
-      end,
-      offset: 0,
-      totalSize: this.offsetOf(end),
-      overflow: true,
-    });
+    return {
+      total: items.length,
+      entries,
+      offset: this.offsets[start],
+      totalSize: this.offsets[this.count],
+    };
   }
 
   private range({
@@ -266,101 +131,65 @@ export class ListMetrics {
     viewportSize,
     fallbackViewportSize,
     overscan,
-    includePartial,
   }: RangeOptions): WindowRange {
     const viewport = viewportSize > 0 ? viewportSize : Math.max(0, fallbackViewportSize);
     const offset = Math.max(0, scrollOffset);
-    const first = this.indexAt(offset);
-    const end = Math.min(this.count, this.bound(offset + viewport, includePartial));
+    const next = this.firstOffset((top) => top > offset);
+    const first = Math.min(this.count, next) - 1;
+    const end = this.firstOffset((top) => top >= offset + viewport);
     const extra = Number.isFinite(overscan) ? Math.max(0, Math.floor(overscan)) : 0;
     return { start: Math.max(0, first - extra), end: Math.min(this.count, end + extra) };
   }
 
   private setTotal(total: number): void {
-    const next = Math.max(0, Math.floor(total));
-    if (next === this.count) {
+    if (total === this.count) {
       return;
     }
-    for (const index of this.measured.keys()) {
-      if (index >= next) {
-        this.measured.delete(index);
-      }
-    }
-    this.count = next;
-    this.rebuild();
+    this.measured.length = total;
+    this.count = total;
+    this.cachedOffsets = undefined;
   }
 
   private sizeOf(index: number): number {
-    return this.measured.get(index) ?? this.estimate;
+    return this.measured[index] ?? this.estimate;
   }
 
-  private get totalSize(): number {
-    return this.offsets[this.count] ?? 0;
-  }
-
-  private offsetOf(index: number): number {
-    const clamped = Math.min(Math.max(index, 0), this.count);
-    return this.offsets[clamped] ?? 0;
-  }
-
-  private rebuild(): void {
-    this.offsets.length = this.count + 1;
-    this.offsets[0] = 0;
-    for (let index = 0; index < this.count; index += 1) {
-      this.offsets[index + 1] = (this.offsets[index] ?? 0) + this.sizeOf(index);
-    }
-  }
-
-  private indexAt(offset: number): number {
-    let low = 0;
-    let high = Math.max(0, this.count - 1);
-    while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-      if ((this.offsets[middle] ?? 0) <= offset) {
-        low = middle;
-      } else {
-        high = middle - 1;
+  private get offsets(): readonly number[] {
+    if (this.cachedOffsets === undefined) {
+      const offsets = [0];
+      for (let index = 0; index < this.count; index += 1) {
+        offsets.push(offsets[index] + this.sizeOf(index));
       }
+      this.cachedOffsets = offsets;
     }
-    return low;
+    return this.cachedOffsets;
   }
 
-  private bound(limit: number, partial: boolean): number {
+  /** Binary search for the first offset that matches, or the offset count if none does. */
+  private firstOffset(matches: (offset: number) => boolean): number {
+    const { offsets } = this;
     let low = 0;
-    let high = this.count;
-    if (partial) {
-      while (low < high) {
-        const middle = Math.floor((low + high) / 2);
-        if ((this.offsets[middle] ?? 0) < limit) {
-          low = middle + 1;
-        } else {
-          high = middle;
-        }
-      }
-      return low;
-    }
+    let high = offsets.length;
     while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-      if ((this.offsets[middle] ?? 0) <= limit) {
-        low = middle;
+      const middle = Math.floor((low + high) / 2);
+      if (matches(offsets[middle])) {
+        high = middle;
       } else {
-        high = middle - 1;
+        low = middle + 1;
       }
     }
     return low;
   }
 }
-export interface ScrollIndexOptions {
+
+interface ScrollIndexOptions {
   viewport: HTMLElement | undefined;
   index: number;
   metrics: ListMetrics;
-  onScrollTo: (top: number, height: number) => void;
+  onScrollTo: (top: number) => void;
 }
 
-/**
- * Scrolls the item at `index` into view. When the row is outside the rendered
- * window its measured offset is used to move the viewport instead.
- */
+/** Rows outside the rendered window are revealed by their measured offset. */
 export function scrollIndexIntoView({
   viewport,
   index,
@@ -382,6 +211,6 @@ export function scrollIndexIntoView({
   });
   if (next !== undefined) {
     viewport.scrollTop = next;
-    onScrollTo(next, viewport.clientHeight);
+    onScrollTo(next);
   }
 }

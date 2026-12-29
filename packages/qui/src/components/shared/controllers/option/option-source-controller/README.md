@@ -8,12 +8,11 @@ Reactive controller. Extends `ReactiveControllerBase`.
 
 ## Options
 
-| Option            | Type                                       | Description                                          |
-| ----------------- | ------------------------------------------ | ---------------------------------------------------- |
-| `getItems`        | `() => readonly OptionItem[] \| undefined` | Property items, or `undefined` for DOM mode          |
-| `getRenderedRoot` | `() => HTMLElement \| undefined`           | Rendered list root used to ignore internal mutations |
-| `adapter`         | `OptionSourceAdapter`                      | `{ observerInit, read(host) }`                       |
-| `onInvalidate`    | `() => void` (optional)                    | Called when DOM items change                         |
+| Option         | Type                                       | Description                                 |
+| -------------- | ------------------------------------------ | ------------------------------------------- |
+| `getItems`     | `() => readonly OptionItem[] \| undefined` | Property items, or `undefined` for DOM mode |
+| `adapter`      | `OptionSourceAdapter`                      | `{ observerInit, read(host) }`              |
+| `onInvalidate` | `() => void` (optional)                    | Called when DOM items change                |
 
 ## API
 
@@ -32,8 +31,7 @@ Reactive controller. Extends `ReactiveControllerBase`.
 
 - `items` is safe to read from `render()` every pass; DOM reads are cached until
   invalidated.
-- Mutations inside the rendered list root and attribute changes on the host
-  itself are ignored; anything else invalidates, calls `onInvalidate`, and
-  requests a render.
+- After a mutation the options are read again. `onInvalidate` and a render follow
+  only if they changed, so slotted row content does not reset the list.
 - Observation is browser-only.
 - The adapter isolates all knowledge of the concrete option element.

@@ -1,10 +1,6 @@
-import { buildRecord } from "./record";
+import { buildRecord } from "./record.js";
 
-/**
- * Material Design 3 color roles and their CSS variable names. Kept free of the
- * Material color utilities so consumers such as the published Panda preset can
- * import it without pulling the runtime scheme code into their configs.
- */
+/** Free of the Material color utilities, so the Panda preset can import it without them. */
 export const colorRoles = [
   "primary",
   "onPrimary",
@@ -66,10 +62,8 @@ function toKebabCase(value: string): string {
   return value.replaceAll(UPPERCASE, (character) => `-${character.toLowerCase()}`);
 }
 
-/** MD3 role -> CSS custom property name. */
-export function cssVariableName(role: ColorRole): `--${string}` {
+function cssVariableName(role: ColorRole): `--${string}` {
   return `--md-sys-color-${toKebabCase(role)}`;
 }
 
-/** MD3 role -> CSS custom property name. */
 export const cssVariableNames = buildRecord(colorRoles, cssVariableName);

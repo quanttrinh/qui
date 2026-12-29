@@ -1,166 +1,66 @@
-import type { ReactiveControllerHost, TriggerRegistration } from "../shared/controllers";
+import type { ReactiveControllerHost } from "../shared/controllers";
+import type { RovingEntry } from "../shared/helpers/roving-focus";
 
-import {
-  ControlledControllerBase,
-  FocusState,
-  KeyedHostRegistry,
-  moveIndex,
-  RovingFocusRegistry,
-  sameTriggerRegistration,
-} from "../shared/controllers";
+import { ControlledControllerBase } from "../shared/controllers";
+import { KeyedHostRegistry } from "../shared/helpers/keyed-host-registry";
+import { RovingFocusRegistry } from "../shared/helpers/roving-focus";
 
-interface TabsControllerOptions {
-  getValue: () => string | undefined;
-  getDefaultValue: () => string | undefined;
-  getActivationMode: () => "manual" | "automatic";
-  getLoopFocus: () => boolean;
-  getDeselectable: () => boolean;
-  onChange: (value: string | undefined) => void;
+/** The `qui-tabs` props the controller reads. */
+export interface TabsHost extends ReactiveControllerHost {
+  readonly value?: string;
+  readonly defaultValue?: string;
+  readonly orientation: "horizontal" | "vertical";
+  readonly activationMode: "manual" | "automatic";
+  readonly deselectable: boolean;
 }
 
-/** A trigger button registered with the tabs root. */
-export type TabsTriggerRegistration = TriggerRegistration;
-
-const LIST_KEY = "list";
-
-/** Selection and keyboard navigation for `qui-tabs`. */
+/** Selection and keyboard navigation for `qui-tabs`; doubles as its context. */
 export class TabsController extends ControlledControllerBase<string | undefined> {
-  private readonly options: TabsControllerOptions;
-  private readonly panels: KeyedHostRegistry<HTMLElement>;
-  private readonly triggers: RovingFocusRegistry<TabsTriggerRegistration>;
-  private readonly lists: KeyedHostRegistry<HTMLElement>;
-  private readonly focusState = new FocusState();
+  /** The `qui-tabs` props, for parts that style themselves from them. */
+  readonly props: TabsHost;
+  readonly panels = new KeyedHostRegistry<HTMLElement>(() => {
+    this.requestNotify();
+  });
+  readonly triggers = new RovingFocusRegistry(() => {
+    this.requestNotify();
+  });
 
-  constructor(host: ReactiveControllerHost, options: TabsControllerOptions) {
+  constructor(host: TabsHost, onChange: (value: string | undefined) => void) {
     super(host, {
-      getValue: options.getValue,
-      getDefaultValue: options.getDefaultValue,
+      getValue: () => host.value,
+      getDefaultValue: () => host.defaultValue,
       getFallback: () => undefined,
-      onChange: options.onChange,
+      onChange,
     });
-    this.options = options;
-    const onChange = (): void => {
-      this.requestNotify();
-    };
-    this.panels = new KeyedHostRegistry({ onChange });
-    this.triggers = new RovingFocusRegistry({ onChange });
-    this.lists = new KeyedHostRegistry({ onChange });
+    this.props = host;
   }
 
-  get focusedValue(): string | undefined {
-    return this.focusState.focusedValue;
-  }
-
-  get hasFocus(): boolean {
-    return this.focusState.hasFocus;
-  }
-
-  hostWillLoad(): void {
-    super.hostWillLoad();
-    this.focusState.reset(this.initialValue);
-  }
-
-  /** Registers a tab list host. Returns an unregister function. */
-  registerList(host: HTMLElement): () => void {
-    return this.lists.register(LIST_KEY, host);
-  }
-
-  /** Registers a trigger host and its internal button. Returns an unregister function. */
-  registerTrigger(value: string, host: HTMLElement, trigger: HTMLButtonElement): () => void {
-    return this.triggers.register(value, { value, host, trigger }, sameTriggerRegistration);
-  }
-
-  /** Registers a tab panel host. Returns an unregister function. */
-  registerPanel(value: string, host: HTMLElement): () => void {
-    return this.panels.register(value, host);
-  }
-
-  /** The registered list host. */
-  getList(): HTMLElement | undefined {
-    return this.lists.get(LIST_KEY);
-  }
-
-  /** The registered trigger for `value`. */
-  getTrigger(value: string): TabsTriggerRegistration | undefined {
-    return this.triggers.get(value);
-  }
-
-  /** The registered panel host for `value`. */
-  getPanel(value: string): HTMLElement | undefined {
-    return this.panels.get(value);
-  }
-
-  /** Moves DOM focus to the internal tab button for `value`. */
-  focusTrigger(value: string): void {
-    this.triggers.focusTrigger(value);
-  }
-
-  /** Clears cached trigger state after a trigger's disabled state changes. */
-  invalidateTriggers(): void {
-    this.triggers.invalidate();
+  isSelected(value: string): boolean {
+    return this.value === value;
   }
 
   select(value: string): void {
-    const selected = this.value;
-    const next = this.options.getDeselectable() && selected === value ? undefined : value;
-    const focusChanged = this.focusState.focus(value, true);
-    if (next !== selected) {
-      this.commit(next);
-      return;
-    }
-    if (focusChanged) {
-      // The root template shows focus-within, so keep rendering for it.
-      this.requestUpdate();
+    if (!this.isSelected(value)) {
+      this.commit(value);
+    } else if (this.props.deselectable) {
+      this.commit(undefined);
     }
   }
 
-  focus(value: string): void {
-    if (this.focusState.focus(value, true)) {
-      this.requestUpdate();
-    }
-  }
-
-  blur(): void {
-    if (this.focusState.blur()) {
-      this.requestUpdate();
+  /** Moves focus from the trigger for `value`, selecting in automatic mode. */
+  handleKeyDown(event: KeyboardEvent, value: string): void {
+    const { activationMode, orientation } = this.props;
+    const next: RovingEntry | undefined = this.triggers.fromKey(event, value, {
+      orientation,
+      loop: true,
+    });
+    next?.control.focus();
+    if (next !== undefined && activationMode === "automatic" && !this.isSelected(next.value)) {
+      this.select(next.value);
     }
   }
 
   protected override onValueChanged(): void {
-    this.requestUpdate();
-  }
-
-  move(delta: 1 | -1): void {
-    const triggers = this.triggers.enabled();
-    if (triggers.length === 0) {
-      return;
-    }
-    const current = this.focusedValue ?? this.value;
-    const index = triggers.findIndex((trigger) => trigger.value === current);
-    const next = moveIndex(triggers, index, {
-      delta,
-      loop: this.options.getLoopFocus(),
-    });
-    if (next === undefined) {
-      return;
-    }
-    const trigger = triggers[next];
-    this.activate(trigger.trigger, trigger.value);
-  }
-
-  edge(edge: "first" | "last"): void {
-    const trigger = this.triggers.edge(edge);
-    if (trigger !== undefined) {
-      this.activate(trigger.trigger, trigger.value);
-    }
-  }
-
-  private activate(trigger: HTMLButtonElement, value: string): void {
-    trigger.focus();
-    if (this.options.getActivationMode() === "automatic") {
-      this.select(value);
-      return;
-    }
-    this.focus(value);
+    this.requestNotify();
   }
 }

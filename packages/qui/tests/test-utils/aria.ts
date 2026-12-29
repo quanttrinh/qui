@@ -1,13 +1,7 @@
-/**
- * Test-only helpers for asserting ARIA element-reflection relationships.
- *
- * These utilities are intentionally not exported from a package entry point.
- */
-
 import { expect } from "vitest";
 
 /** ARIA element-reflection properties that hold an ordered list of elements. */
-export type AriaElementProperty =
+type AriaElementProperty =
   | "ariaControlsElements"
   | "ariaDescribedByElements"
   | "ariaErrorMessageElements"
@@ -16,7 +10,6 @@ export type AriaElementProperty =
 /** Expected elements keyed by ARIA element-reflection property. */
 export type AriaExpectations = Partial<Record<AriaElementProperty, readonly Element[]>>;
 
-/** Direction of a trigger/target relationship. */
 export type AriaLinkDirection = "controls" | "describedby" | "labelledby";
 
 const linkedProperties: Record<AriaLinkDirection, AriaElementProperty> = {
@@ -38,18 +31,15 @@ const ariaElementProperties = [
   "ariaLabelledByElements",
 ] as const satisfies readonly AriaElementProperty[];
 
-/** Returns the elements reflected by `property` on `element`. */
-export function ariaElements(element: Element, property: AriaElementProperty): Element[] {
+function ariaElements(element: Element, property: AriaElementProperty): Element[] {
   const value: unknown = Reflect.get(element, property);
   if (value === null || value === undefined) {
     return [];
   }
-  // Chromium returns a reflected element list, which is array-like but not
-  // Guaranteed to satisfy Array.isArray() in every test environment.
+  // Chromium's reflected list is array-like but not always an array.
   return [...(value as Iterable<Element>)];
 }
 
-/** Asserts every ARIA element-reflection property provided in `expected`. */
 export function expectAriaElements(element: Element, expected: AriaExpectations): void {
   for (const property of ariaElementProperties) {
     const elements = expected[property];
@@ -61,10 +51,7 @@ export function expectAriaElements(element: Element, expected: AriaExpectations)
   }
 }
 
-/**
- * Asserts a trigger/target link using element reflection when available and
- * the IDREF attribute otherwise.
- */
+/** Uses element reflection when available, and the IDREF attribute otherwise. */
 export function expectLinked(
   element: Element,
   target: Element,

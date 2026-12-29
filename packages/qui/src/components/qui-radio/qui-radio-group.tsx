@@ -2,7 +2,6 @@ import type { EventEmitter, VNode } from "@stencil/core";
 
 import {
   Mixin,
-  resolveVar,
   AttachInternals,
   Component,
   Element,
@@ -14,16 +13,9 @@ import {
   Watch,
 } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
-import { css, cx } from "#styled-system/css";
+import { css } from "#styled-system/css";
 
-import type { FormValidity } from "../shared/controllers";
-import type { FieldControlHandle } from "../shared/helpers/field";
-import type { RadioGroupContext, RadioItem, RadioItemState } from "./context";
-
-import { createListenerStore, FormController } from "../shared/controllers";
-import { dataAttr } from "../shared/helpers/aria/attr";
-import { nextId } from "../shared/helpers/dom/id";
+import { ContextProviderController, FormController } from "../shared/controllers";
 import { applyFieldAria } from "../shared/helpers/field";
 import {
   ContextProviderMixin,
@@ -31,7 +23,7 @@ import {
   FormControlMixin,
   ShadowStylesMixin,
 } from "../shared/mixins";
-import { clearRadioGroup, provideRadioGroup } from "./context";
+import { radioGroupContext } from "./context";
 import { RadioGroupController } from "./controller";
 
 const styles = {
@@ -40,33 +32,25 @@ const styles = {
     pos: "relative",
     display: "flex",
     flexDir: "column",
-    gap: "2",
+    "&[aria-orientation=horizontal]": { flexDir: "row", gap: "2" },
   }),
-  horizontal: css({ flexDir: "row" }),
 };
 
-/**
- * MD3 radio group. Compose with `qui-radio` children.
- *
- * @slot - `qui-radio` items.
- */
 @Component({
   tag: "qui-radio-group",
-  styleUrl: resolveVar(styleUrls.quiRadioGroup),
-  shadow: true,
-  formAssociated: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiRadioGroup extends Mixin(
+  ShadowStylesMixin,
   ControllerHostMixin,
   FormControlMixin,
-  ShadowStylesMixin,
   ContextProviderMixin,
 ) {
   @Element() host!: HTMLQuiRadioGroupElement;
   @AttachInternals() internals!: ElementInternals;
 
   /** The controlled selected value. */
-  @Prop({ mutable: true }) value?: string;
+  @Prop() value?: string;
   /** The initial selected value for an uncontrolled group. */
   @Prop() defaultValue?: string;
   /** The form field name for the group. */
@@ -81,119 +65,52 @@ export class QuiRadioGroup extends Mixin(
   @Prop() readOnly = false;
   /** Layout orientation. */
   @Prop() orientation: "horizontal" | "vertical" = "vertical";
-  /** Text direction. */
-  @Prop() textDirection?: "ltr" | "rtl";
 
   /** Emitted whenever the selected value changes. */
-  @Event({ eventName: "valuechange", bubbles: true, composed: true })
-  valueChange!: EventEmitter<{ value: string | undefined }>;
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<{ value: string | undefined }>;
 
   private rootEl?: HTMLDivElement;
-  private idBase = "";
-  private readonly listeners = createListenerStore();
-  private readonly generatedId = nextId("qui-radio-group");
-  private readonly fieldControl: FieldControlHandle = {
-    focus: (options): void => {
-      this.controller.focusInput(options);
-    },
-  };
-  private readonly controller = new RadioGroupController(this, {
-    getValue: (): string | undefined => this.value,
-    getDefaultValue: (): string | undefined => this.defaultValue,
-    isDisabled: (): boolean => this.form.isDisabled,
-    isReadOnly: (): boolean => this.form.isReadOnly,
-    onChange: (value: string | undefined): void => {
+  private readonly controller: RadioGroupController = new RadioGroupController(
+    this,
+    () => this.form,
+    (value) => {
       this.valueChange.emit({ value });
       this.form.sync();
     },
-  });
-  protected readonly form = new FormController(this, {
-    internals: (): ElementInternals => this.internals,
+  );
+  private readonly provider = new ContextProviderController(
+    this,
+    radioGroupContext,
+    () => this.controller,
+  );
+  protected readonly form: FormController = new FormController(this, {
+    control: {
+      focus: (options): void => {
+        this.controller.tabStop()?.focus(options);
+      },
+    },
     state: () => {
       const { value } = this.controller;
       return {
-        name: this.name,
-        multiple: false,
         values: value === undefined ? [] : [value],
         validationElement: this.validationElement(),
       };
     },
-    validity: ({ required, invalid }) => this.validity(required, invalid),
-    disabled: (): boolean => this.disabled,
-    readOnly: (): boolean => this.readOnly,
-    required: (): boolean => this.required,
-    invalid: (): boolean => this.invalid,
     onReset: (): void => {
-      this.value = this.controller.initialValue;
       this.controller.reset();
     },
     onRestore: (values): void => {
-      const value = values.at(0);
-      this.value = value;
-      this.controller.restore(value);
+      this.controller.restore(values.at(0));
     },
     onChange: (): void => {
-      this.listeners.notify();
+      this.provider.notify();
     },
   });
-  private readonly context: RadioGroupContext = {
-    value: (): string | undefined => this.controller.value,
-    isDisabled: (): boolean => this.form.isDisabled,
-    isReadOnly: (): boolean => this.form.isReadOnly,
-    isInvalid: (): boolean => this.form.isInvalid,
-    isRequired: (): boolean => this.form.isRequired,
-    orientation: (): "horizontal" | "vertical" => this.orientation,
-    textDirection: (): "ltr" | "rtl" | undefined => this.textDirection,
-    itemState: (item: RadioItem): RadioItemState => this.itemState(item),
-    select: (value: string): void => {
-      this.controller.select(value);
-    },
-    focus: (value: string, focusVisible: boolean): void => {
-      this.controller.focus(value, focusVisible);
-    },
-    blur: (): void => {
-      this.controller.blur();
-    },
-    registerInput: (value: string, input: HTMLInputElement): (() => void) => {
-      const unregister = this.controller.registerInput(value, input);
-      this.form.sync();
-      return (): void => {
-        unregister();
-        this.form.sync();
-      };
-    },
-    refreshValidation: (): void => {
-      this.form.sync();
-    },
-    rootId: (): string => this.rootId,
-    itemId: (value: string): string => this.itemId(value),
-    inputId: (value: string): string => this.inputId(value),
-    controlId: (value: string): string => this.controlId(value),
-    labelId: (value: string): string => this.labelIdFor(value),
-    subscribe: this.listeners.subscribe,
-  };
-
-  constructor() {
-    super();
-    this.form.setControl(this.fieldControl);
-  }
 
   protected onRequestUpdate(): void {
-    this.listeners.notify();
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    if (this.idBase === "") {
-      this.idBase = this.host.id || this.generatedId;
-    }
-    provideRadioGroup(this.host, this.context);
-  }
-
-  componentWillLoad(): void {
-    super.componentWillLoad();
-    this.idBase = this.host.id || this.generatedId;
-    provideRadioGroup(this.host, this.context);
+    // Registered or disabled radios can move the validation anchor.
+    this.form.sync();
+    this.provider.notify();
   }
 
   componentDidRender(): void {
@@ -201,22 +118,15 @@ export class QuiRadioGroup extends Mixin(
     applyFieldAria(this.rootEl, this.form.fieldApi);
   }
 
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    clearRadioGroup(this.host);
-    this.listeners.clear();
-  }
-
   /** Focuses the selected radio, or the first enabled radio as a fallback. */
   @Method()
   async focusControl(options?: FocusOptions): Promise<void> {
     await Promise.resolve();
-    this.controller.focusInput(options);
+    this.controller.tabStop()?.focus(options);
   }
 
   /** Returns the current selected value, including uncontrolled changes. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the value is available synchronously.
   async getValue(): Promise<string | undefined> {
     return this.controller.value;
   }
@@ -227,82 +137,21 @@ export class QuiRadioGroup extends Mixin(
   @Watch("required")
   @Watch("readOnly")
   @Watch("orientation")
-  @Watch("textDirection")
-  private renderRoot(): void {
-    this.form.sync();
+  renderRoot(): void {
     this.requestUpdate();
   }
 
+  // `name` reflects through `@Prop({ reflect: true })`, which v5 writes immediately.
   @Watch("value")
-  private syncContext(): void {
-    this.form.sync();
-    this.listeners.notify();
-  }
-
   @Watch("name")
-  private syncName(): void {
-    // The root never renders `name`, so reflect it without scheduling a render.
-    if (this.name === undefined) {
-      this.host.removeAttribute("name");
-    } else {
-      this.host.setAttribute("name", this.name);
-    }
+  syncContext(): void {
     this.form.sync();
-    this.listeners.notify();
-  }
-
-  private get rootId(): string {
-    return `radio-group:${this.idBase || this.generatedId}`;
-  }
-
-  private itemId(value: string): string {
-    return `${this.rootId}:radio:${value}`;
-  }
-
-  private inputId(value: string): string {
-    return `${this.rootId}:radio:input:${value}`;
-  }
-
-  private controlId(value: string): string {
-    return `${this.rootId}:radio:control:${value}`;
-  }
-
-  private labelIdFor(value: string): string {
-    return `${this.rootId}:radio:label:${value}`;
-  }
-
-  private itemState(item: RadioItem): RadioItemState {
-    const checked = this.controller.value === item.value;
-    return {
-      checked,
-      disabled: (item.disabled ?? false) || this.form.isDisabled,
-      invalid: (item.invalid ?? false) || this.form.isInvalid,
-      focused: this.controller.focusedValue === item.value,
-      focusVisible: this.controller.focusVisibleValue === item.value,
-    };
-  }
-
-  private validity(required: boolean, invalid: boolean): FormValidity {
-    if (invalid) {
-      return {
-        flags: { customError: true },
-        message: "Invalid value",
-        element: this.validationElement(),
-      };
-    }
-    if (required && this.controller.value === undefined) {
-      return {
-        flags: { valueMissing: true },
-        message: "Please select an option.",
-        element: this.validationElement(),
-      };
-    }
-    return { flags: {} };
+    this.provider.notify();
   }
 
   /** Anchor validation on a focusable radio so `reportValidity()` can focus it. */
   private validationElement(): HTMLElement | undefined {
-    return this.controller.validationInput() ?? this.rootEl;
+    return this.controller.tabStop() ?? this.rootEl;
   }
 
   render(): VNode {
@@ -312,21 +161,14 @@ export class QuiRadioGroup extends Mixin(
           ref={(el) => {
             this.rootEl = el;
           }}
-          id={this.rootId}
           role="radiogroup"
           tabIndex={-1}
           aria-required={this.form.isRequired ? "true" : undefined}
+          aria-invalid={this.form.isInvalid ? "true" : undefined}
           aria-disabled={this.form.isDisabled ? "true" : undefined}
           aria-readonly={this.form.isReadOnly ? "true" : undefined}
           aria-orientation={this.orientation}
-          data-scope="radio-group"
-          data-part="root"
-          data-orientation={this.orientation}
-          data-disabled={dataAttr(this.form.isDisabled)}
-          data-invalid={dataAttr(this.form.isInvalid)}
-          data-required={dataAttr(this.form.isRequired)}
-          dir={this.textDirection}
-          class={cx(styles.root, this.orientation === "horizontal" ? styles.horizontal : "")}
+          class={styles.root}
           part="root"
         >
           <slot />

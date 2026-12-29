@@ -9,15 +9,15 @@ Reactive controller. Extends `ReactiveControllerBase`.
 
 ## Options
 
-| Option                                    | Type                                    | Description               |
-| ----------------------------------------- | --------------------------------------- | ------------------------- |
-| `getItems`                                | `() => readonly TItem[]`                | Items in render order     |
-| `getInitialActive`                        | `() => string \| undefined`             | Active value when opening |
-| `getOpen`                                 | `() => boolean \| undefined` (optional) | Controlled open state     |
-| `getDefaultOpen`                          | `() => boolean` (optional)              | Initial open state        |
-| `isDisabled` / `isReadOnly` / `isLooping` | `() => boolean`                         | Interaction state         |
-| `onOpenChange`                            | `(open, reason) => void` (optional)     | Open/close notification   |
-| `onReveal`                                | `(index) => void`                       | Active item changed       |
+| Option                                    | Type                                    | Description                                                   |
+| ----------------------------------------- | --------------------------------------- | ------------------------------------------------------------- |
+| `getItems`                                | `() => readonly TItem[]`                | Items in render order                                         |
+| `getSelected`                             | `() => readonly string[]`               | Selected values; the first enabled one is active when opening |
+| `getOpen`                                 | `() => boolean \| undefined` (optional) | Controlled open state                                         |
+| `getDefaultOpen`                          | `() => boolean` (optional)              | Initial open state                                            |
+| `isDisabled` / `isReadOnly` / `isLooping` | `() => boolean`                         | Interaction state                                             |
+| `onOpenChange`                            | `(open, reason) => void` (optional)     | Open/close notification                                       |
+| `onReveal`                                | `(index) => void`                       | Active item changed                                           |
 
 ## API
 
@@ -25,6 +25,7 @@ Reactive controller. Extends `ReactiveControllerBase`.
 | -------------------------------- | --------------------------------------- |
 | `open`                           | Current open state                      |
 | `activeValue`                    | Highlighted item value                  |
+| `activeIndex`                    | Highlighted item index, or `-1`         |
 | `openMenu(reason)`               | Opens unless disabled/read-only         |
 | `closeMenu(reason)`              | Closes and clears active/revealed state |
 | `toggleMenu(reason)`             | Opens or closes                         |

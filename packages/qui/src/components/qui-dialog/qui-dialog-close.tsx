@@ -1,10 +1,10 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host } from "@stencil/core";
+import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 
+import { consumeOnce } from "../shared/context";
 import { ShadowStylesMixin } from "../shared/mixins";
 import { dialogButtonBase } from "../shared/styles";
 import { dialogContext } from "./context";
@@ -14,15 +14,10 @@ const styles = {
   button: css({ ...dialogButtonBase }),
 };
 
-/**
- * A button that closes the surrounding `qui-dialog`.
- *
- * @slot - Close button label.
- */
+/** A button that closes the surrounding `qui-dialog`. */
 @Component({
   tag: "qui-dialog-close",
-  styleUrl: resolveVar(styleUrls.quiDialogClose),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiDialogClose extends Mixin(ShadowStylesMixin) {
   @Element() host!: HTMLQuiDialogCloseElement;
@@ -30,14 +25,13 @@ export class QuiDialogClose extends Mixin(ShadowStylesMixin) {
   render(): VNode {
     return (
       <Host class={styles.host}>
-        {/* The label is provided by the slotted button content. */}
-        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The label is slotted. */}
         <button
           class={styles.button}
           part="close"
           type="button"
           onClick={() => {
-            dialogContext.consume(this.host)?.requestClose();
+            consumeOnce(this.host, dialogContext)?.request(false);
           }}
         >
           <slot />

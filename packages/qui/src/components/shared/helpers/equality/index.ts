@@ -1,10 +1,23 @@
-/** Compares two values, or two arrays element by element, without deep recursion. */
+function isPlain(value: unknown): value is Record<string, unknown> {
+  return (
+    Array.isArray(value) ||
+    (typeof value === "object" &&
+      value !== null &&
+      Object.getPrototypeOf(value) === Object.prototype)
+  );
+}
+
+/** Compares two values, or the entries of two arrays or plain objects, without recursion. */
 export function shallowEqual(previous: unknown, next: unknown): boolean {
   if (Object.is(previous, next)) {
     return true;
   }
-  if (!Array.isArray(previous) || !Array.isArray(next) || previous.length !== next.length) {
+  if (!isPlain(previous) || !isPlain(next)) {
     return false;
   }
-  return previous.every((value, index) => Object.is(value, next[index]));
+  const keys = Object.keys(previous);
+  return (
+    keys.length === Object.keys(next).length &&
+    keys.every((key) => key in next && Object.is(previous[key], next[key]))
+  );
 }

@@ -7,24 +7,17 @@ import { ReactiveControllerBase } from "../../reactive-controller";
 
 /** DOM-specific half of an option source. Kept outside shared code. */
 export interface OptionSourceAdapter {
-  /** MutationObserver config for the host. */
   observerInit: MutationObserverInit;
-  /** Reads the current items from the host. */
   read: (host: HTMLElement) => OptionItem[];
 }
 
 interface OptionSourceControllerOptions {
   getItems: () => readonly OptionItem[] | undefined;
-  getRenderedRoot: () => HTMLElement | undefined;
   adapter: OptionSourceAdapter;
   onInvalidate?: () => void;
 }
 
-/**
- * Supplies options from the `items` property or from a DOM source, keeping the
- * source in sync with a MutationObserver. The adapter owns all knowledge of the
- * concrete option element.
- */
+/** Reads options from `items` or the DOM, and follows DOM changes with a MutationObserver. */
 export class OptionSourceController extends ReactiveControllerBase {
   private readonly options: OptionSourceControllerOptions;
   private dirty = true;
@@ -70,23 +63,20 @@ export class OptionSourceController extends ReactiveControllerBase {
     if (this.observer !== undefined || !Build.isBrowser) {
       return;
     }
-    const { adapter } = this.options;
-    const host = this.hostElement;
-    this.observer = new MutationObserver((records) => {
-      const root = this.options.getRenderedRoot();
-      if (
-        records.every(
-          (record) =>
-            Boolean(root?.contains(record.target)) ||
-            (record.type === "attributes" && record.target === host),
-        )
-      ) {
-        return;
-      }
-      this.dirty = true;
+    this.observer = new MutationObserver(this.handleMutation);
+    this.observer.observe(this.hostElement, this.options.adapter.observerInit);
+  }
+
+  /** Slotted row content also mutates the host, so only a change to the options counts. */
+  private readonly handleMutation = (): void => {
+    this.dirty = true;
+    if (this.options.getItems() !== undefined) {
+      return;
+    }
+    const previous = JSON.stringify(this.cached);
+    if (JSON.stringify(this.items) !== previous) {
       this.options.onInvalidate?.();
       this.requestUpdate();
-    });
-    this.observer.observe(this.hostElement, adapter.observerInit);
-  }
+    }
+  };
 }

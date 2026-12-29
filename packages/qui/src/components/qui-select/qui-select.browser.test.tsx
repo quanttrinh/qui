@@ -4,7 +4,7 @@ import type { OptionItem } from "../shared/helpers/option";
 
 import { queryPartIn, resolveForm, resolveHost } from "../../../tests/test-utils/component";
 import { settle } from "../../../tests/test-utils/dom-ready";
-import { expectFocusedDeep, pointerDown } from "../../../tests/test-utils/interactions";
+import { expectFocusedDeep, pointerDown, pressKey } from "../../../tests/test-utils/interactions";
 import { queryParts } from "../../../tests/test-utils/shadow";
 
 const accounts: OptionItem[] = Array.from({ length: 1000 }, (_entry, index) => ({
@@ -41,6 +41,70 @@ describe("qui-select", () => {
     expect(spy.lastEvent?.detail).toMatchObject({ value: ["account-2"] });
     expect(queryPartIn(root, "trigger").textContent).toContain("Account 0002");
     await expect(host.getValue()).resolves.toEqual(["account-2"]);
+  });
+
+  it("resets the scroll position when the trigger closes the list", async () => {
+    const { root, waitForChanges } = await render(<qui-select items={accounts} />);
+    const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
+    const trigger = queryPartIn<HTMLButtonElement>(host, "trigger");
+    trigger.click();
+    await waitForChanges();
+    await settle(50);
+
+    const viewport = queryPartIn(host, "viewport");
+    viewport.scrollTop = 4000;
+    await expect.poll(() => queryParts<HTMLElement>(root, "option")[0].dataset.index).not.toBe("0");
+
+    trigger.click();
+    await waitForChanges();
+    await settle(50);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    // A closed list keeps no rows.
+    expect(host.shadowRoot?.querySelectorAll('[role="option"]').length).toBe(0);
+
+    trigger.click();
+    await waitForChanges();
+    expect(queryParts<HTMLElement>(root, "option")[0].dataset.index).toBe("0");
+  });
+
+  it("opens on a selected option far down the list", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-select items={accounts} value={["account-30"]} />,
+    );
+    const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
+    queryPartIn<HTMLButtonElement>(host, "trigger").click();
+    await waitForChanges();
+
+    const viewport = queryPartIn(host, "viewport");
+    const selected = (): DOMRect | undefined =>
+      host.shadowRoot?.querySelector('[aria-selected="true"]')?.getBoundingClientRect();
+    await expect
+      .poll(() => selected()?.bottom)
+      .toBeLessThanOrEqual(viewport.getBoundingClientRect().bottom);
+    expect(selected()?.top).toBeGreaterThanOrEqual(viewport.getBoundingClientRect().top);
+  });
+
+  it("highlights the option under the pointer, except disabled ones", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-select
+        items={[
+          { value: "a", label: "A", disabled: false },
+          { value: "b", label: "B", disabled: false },
+          { value: "c", label: "C", disabled: true },
+        ]}
+      />,
+    );
+    const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
+    queryPartIn<HTMLButtonElement>(host, "trigger").click();
+    await waitForChanges();
+    const options = queryParts<HTMLElement>(root, "option");
+
+    options[1].dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    await waitForChanges();
+    options[2].dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    await waitForChanges();
+
+    expect(options.map((option) => option.dataset.highlighted)).toEqual([undefined, "", undefined]);
   });
 
   it("restores form state and clears an empty selection", async () => {
@@ -251,6 +315,9 @@ describe("qui-select option colors", () => {
     }
 
     setOptionListColors(host);
+    // The active option is shaded, so move on from it.
+    pressKey(trigger, "ArrowDown");
+    await waitForChanges();
 
     expect(getComputedStyle(listbox).backgroundColor).toBe("rgb(1, 2, 3)");
     expect(getComputedStyle(listbox).borderTopColor).toBe("rgb(4, 5, 6)");
@@ -258,6 +325,33 @@ describe("qui-select option colors", () => {
     expect(getComputedStyle(selected).color).toBe("rgb(13, 14, 15)");
     expect(getComputedStyle(indicator).color).toBe("rgb(16, 17, 18)");
   });
+
+  it.each([true, false])(
+    "shades the active selected option when multiple is %s",
+    async (multiple) => {
+      const { root, waitForChanges } = await render(
+        <qui-select
+          multiple={multiple}
+          items={accounts}
+          value={multiple ? ["account-1", "account-2"] : ["account-1"]}
+        />,
+      );
+      const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
+      const trigger = queryPartIn<HTMLButtonElement>(host, "trigger");
+      trigger.click();
+      await waitForChanges();
+      await settle(50);
+      const [first] = queryParts<HTMLElement>(root, "option");
+      expect(first.dataset.highlighted).toBe("");
+      const active = getComputedStyle(first).backgroundColor;
+
+      pressKey(trigger, "ArrowDown");
+      await waitForChanges();
+
+      expect(first.dataset.highlighted).toBeUndefined();
+      expect(getComputedStyle(first).backgroundColor).not.toBe(active);
+    },
+  );
 
   it("applies the empty-state color", async () => {
     const { root, waitForChanges } = await render(<qui-select items={[]} open />);

@@ -1,21 +1,12 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { loadHydrate } from "../../../tests/test-utils/hydrate";
-import { createConfig } from "../../../tooling/config";
-import { undefinedContentTagsFromSource } from "../../../tooling/panda/undefined-content-scan";
-import { resetQuiStylesHref, setQuiStylesHref } from "../styles";
 import { withShadowStylesheet } from "./index";
-
-const build = createConfig(process.cwd());
-let UNDEFINED_CONTENT_TAGS: string[] = [];
-
-beforeAll(async () => {
-  UNDEFINED_CONTENT_TAGS = await undefinedContentTagsFromSource(build);
-  expect(UNDEFINED_CONTENT_TAGS.length).toBeGreaterThan(0);
-});
 
 const SHADOW_LINK = /<link[^>]*data-qui-styles[^>]*>/gu;
 const INLINE_STYLE = /<style[^>]*>[^<]*\.d_inline-block/u;
+const HOST_OPEN_TAG = /<qui-[a-z-]+(?=[\s>])[^>]*>/gu;
+const HYDRATED_CLASS = /\bclass="(?:[^"]*\s)?hydrated(?:\s[^"]*)?"/u;
 const HEAD_STYLESHEET = /<head[\s\S]*?<link[^>]*data-qui-styles[^>]*>/u;
 
 const ALL_COMPONENTS = `
@@ -34,22 +25,31 @@ const ALL_COMPONENTS = `
   <qui-checkbox>Check</qui-checkbox>
   <qui-combobox></qui-combobox>
   <qui-dialog>
-    <qui-dialog-trigger>Open</qui-dialog-trigger>
-    <qui-dialog-content>
+    <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
       <qui-dialog-title>Title</qui-dialog-title>
       <qui-dialog-description>Description</qui-dialog-description>
       <qui-dialog-close>Close</qui-dialog-close>
       <qui-dialog-actions>Actions</qui-dialog-actions>
-    </qui-dialog-content>
   </qui-dialog>
   <qui-field id="field">
     <qui-field-label>Label</qui-field-label>
     <qui-field-required-indicator>*</qui-field-required-indicator>
     <qui-input></qui-input>
+    <qui-number-input></qui-number-input>
+    <qui-otp-input></qui-otp-input>
+    <qui-date-picker></qui-date-picker>
     <qui-field-helper-text>Help</qui-field-helper-text>
     <qui-field-error-text>Error</qui-field-error-text>
   </qui-field>
   <qui-icon label="Add" path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon>
+  <qui-menu>
+    <qui-button slot="trigger">Menu</qui-button>
+    <qui-menu-item>Rename</qui-menu-item>
+  </qui-menu>
+  <qui-nav>
+    <a href="/">Home</a>
+    <qui-nav-group label="More"><div><qui-nav-item><a href="/a">A</a></qui-nav-item></div></qui-nav-group>
+  </qui-nav>
   <qui-popover>Popover</qui-popover>
   <qui-radio-group>
     <qui-radio value="a">A</qui-radio>
@@ -76,10 +76,10 @@ const ALL_COMPONENT_TAGS = [
   "qui-card",
   "qui-checkbox",
   "qui-combobox",
+  "qui-date-picker",
   "qui-dialog",
   "qui-dialog-actions",
   "qui-dialog-close",
-  "qui-dialog-content",
   "qui-dialog-description",
   "qui-dialog-title",
   "qui-dialog-trigger",
@@ -90,7 +90,14 @@ const ALL_COMPONENT_TAGS = [
   "qui-field-required-indicator",
   "qui-icon",
   "qui-input",
+  "qui-menu",
+  "qui-menu-item",
+  "qui-nav",
+  "qui-nav-group",
+  "qui-nav-item",
+  "qui-number-input",
   "qui-option",
+  "qui-otp-input",
   "qui-popover",
   "qui-radio",
   "qui-radio-group",
@@ -119,8 +126,7 @@ describe("shadow DOM SSR", () => {
     expect(html).toContain('<template shadowrootmode="open">');
     expect(html).toContain('href="/assets/qui.css"');
     expect(html).toContain("data-qui-styles");
-    expect(html).toContain("data-qui-shadow-styles");
-    expect(html).toContain('<button data-scope="button" data-part="root"');
+    expect(html).toContain('<button part="button"');
     expect(html).not.toMatch(INLINE_STYLE);
   });
 
@@ -159,30 +165,14 @@ describe("shadow DOM SSR", () => {
     expect([...html.matchAll(/nonce="test-nonce"/gu)].length).toBeGreaterThanOrEqual(2);
   });
 
-  it("does not read the browser runtime href during SSR", async () => {
-    const { renderToString } = await loadHydrate();
-    setQuiStylesHref("/runtime.css");
-    try {
-      const { html } = await renderToString(
-        '<qui-button variant="filled">Save</qui-button>',
-        withShadowStylesheet({ href: "/ssr.css" }, { fullDocument: false }),
-      );
-
-      expect(html).toContain('href="/ssr.css"');
-      expect(html).not.toContain('href="/runtime.css"');
-    } finally {
-      resetQuiStylesHref();
-    }
-  });
-
-  it("supports hydrateDocument with the same style options", async () => {
-    const { createWindowFromHtml, hydrateDocument } = await loadHydrate();
+  it("supports ssrDocument with the same style options", async () => {
+    const { createWindowFromHtml, ssrDocument } = await loadHydrate();
     const window = createWindowFromHtml(
       '<!doctype html><html><head></head><body><qui-button variant="filled">Save</qui-button></body></html>',
       "ssr-document-test",
     );
 
-    const { html, diagnostics } = await hydrateDocument(window.document, {
+    const { html, diagnostics } = await ssrDocument(window.document, {
       ...withShadowStylesheet({ href: "/assets/qui.css" }),
       serializeToHtml: true,
     });
@@ -216,6 +206,17 @@ describe("shadow DOM SSR", () => {
     }
   });
 
+  it("pads slotted affixes in the server output", async () => {
+    const { renderToString } = await loadHydrate();
+    const suffixClass = async (content: string): Promise<string | undefined> => {
+      const { html } = await renderToString(`<qui-number-input>${content}</qui-number-input>`);
+      return /<span part="suffix" class="([^"]*)"/u.exec(html ?? "")?.[1];
+    };
+
+    expect(await suffixClass('<span slot="suffix">dB</span>')).toContain("pe_3");
+    expect(await suffixClass("")).not.toContain("pe_3");
+  });
+
   it("buffers streamToString into a single chunk", async () => {
     const { streamToString } = await loadHydrate();
     const chunks: string[] = [];
@@ -237,16 +238,12 @@ describe("shadow DOM SSR", () => {
     const { renderToString } = await loadHydrate();
     const { html } = await renderToString(
       '<qui-select><qui-option value="a">Apple</qui-option><qui-option value="b">Banana</qui-option></qui-select>',
-      withShadowStylesheet(
-        { href: ["/assets/theme-overrides.css", "/assets/qui.css"] },
-        { fullDocument: false },
-      ),
+      withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
     );
 
     expect(html).toContain("qui-popover");
-    expect(html).toContain('href="/assets/theme-overrides.css"');
     expect(html).toContain('href="/assets/qui.css"');
-    expect(shadowLinks(html).length).toBeGreaterThanOrEqual(4);
+    expect(shadowLinks(html).length).toBeGreaterThanOrEqual(2);
   });
 
   it("marks hideable content hosts as hydrated in SSR output", async () => {
@@ -257,8 +254,8 @@ describe("shadow DOM SSR", () => {
         <qui-select><qui-option value="a">Apple</qui-option></qui-select>
         <qui-combobox></qui-combobox>
         <qui-dialog>
-          <qui-dialog-trigger>Open</qui-dialog-trigger>
-          <qui-dialog-content>Body</qui-dialog-content>
+          <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+          Body
         </qui-dialog>
         <qui-tabs>
           <qui-tab-list><qui-tab-trigger value="a">A</qui-tab-trigger></qui-tab-list>
@@ -275,10 +272,10 @@ describe("shadow DOM SSR", () => {
     );
 
     expect(diagnostics).toEqual([]);
-    for (const tag of UNDEFINED_CONTENT_TAGS) {
-      expect(html).toMatch(
-        new RegExp(`<${tag}(?=[\\s>])[^>]*\\bclass="(?:[^"]*\\s)?hydrated(?:\\s[^"]*)?"`, "u"),
-      );
+    const hosts = html.match(HOST_OPEN_TAG) ?? [];
+    expect(hosts.length).toBeGreaterThan(0);
+    for (const host of hosts) {
+      expect(host).toMatch(HYDRATED_CLASS);
     }
   });
 });

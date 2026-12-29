@@ -1,0 +1,41 @@
+name: AI description
+
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- the pull request is only read, never run
+    types: [opened]
+  issue_comment: # zizmor: ignore[dangerous-triggers] -- the pull request is only read, never run
+    types: [created]
+
+permissions: {}
+
+jobs:
+  describe:
+    if: >-
+      (github.event.pull_request || github.event.issue.pull_request)
+      && contains(github.event.comment.body || github.event.pull_request.body, '/generate-pr-description')
+      && (github.event.comment.author_association || github.event.pull_request.author_association) == 'OWNER'
+    concurrency:
+      group: describe-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+    steps:
+      - uses: $/.github/actions/opencode
+        with:
+          pr: ${{ env.PR }}
+          prompts: describe
+          model: opencode-go/deepseek-v4-pro#high
+          api-key: ${{ secrets.OPENCODE_GO_API_KEY }}
+
+      - name: Update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" \
+            --title "$(cat /tmp/opencode-output/title.txt)" \
+            --body-file /tmp/opencode-output/body.md

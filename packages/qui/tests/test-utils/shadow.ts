@@ -1,10 +1,3 @@
-/**
- * Test-only helpers for inspecting open shadow roots.
- *
- * These utilities are intentionally not exported from a package entry point.
- * They rely on DOM APIs available in the browser test environment.
- */
-
 /* oxlint-disable typescript/no-unnecessary-type-parameters -- The public helpers mirror DOM query APIs so callers can provide the expected element type. */
 
 function hostDescription(host: Element): string {
@@ -39,7 +32,6 @@ function collectDeep(
   collectWithin(root, selector, results);
 }
 
-/** Returns the open shadow root of `host`, or throws a descriptive error. */
 export function shadowOf(host: Element): ShadowRoot {
   const root = host.shadowRoot;
   if (!root) {
@@ -51,7 +43,6 @@ export function shadowOf(host: Element): ShadowRoot {
   return root;
 }
 
-/** Returns the first element in `host`'s shadow root whose `part` contains `part`. */
 export function queryPart<TElement extends Element = Element>(
   host: Element,
   part: string,
@@ -66,7 +57,6 @@ export function queryPart<TElement extends Element = Element>(
   return element;
 }
 
-/** Returns every element in `host`'s shadow root whose `part` contains `part`. */
 export function queryParts<TElement extends Element = Element>(
   host: Element,
   part: string,
@@ -74,7 +64,6 @@ export function queryParts<TElement extends Element = Element>(
   return [...shadowOf(host).querySelectorAll<TElement>(`[part~="${CSS.escape(part)}"]`)];
 }
 
-/** Queries `selector` inside `host`'s shadow root, without crossing nested roots. */
 export function queryInside<TElement extends Element = Element>(
   host: Element,
   selector: string,
@@ -100,10 +89,7 @@ export function deepQuery<TElement extends Element = Element>(
   return deepQueryAll<TElement>(root, selector).at(0) ?? null;
 }
 
-/**
- * Returns the active element inside `root`, descending through open shadow
- * roots so the result is the element that actually holds focus.
- */
+/** The element that holds focus, through open shadow roots. */
 export function activeElementIn(root: Document | ShadowRoot): Element | null {
   const active = root.activeElement;
   if (!active) {
@@ -120,18 +106,10 @@ export function activeElementIn(root: Document | ShadowRoot): Element | null {
   return active;
 }
 
-/** Returns the deeply focused element for `doc`, if any. */
 export function deepActiveElement(doc: Document = document): Element | null {
   return activeElementIn(doc);
 }
 
-/** Returns whether `element` is the element that actually holds focus. */
 export function isDeepActiveElement(element: Element | null): boolean {
   return element !== null && deepActiveElement(element.ownerDocument) === element;
-}
-
-/** Focuses `host` and resolves after the focus operation settles. */
-export async function focusHost(host: HTMLElement): Promise<void> {
-  host.focus();
-  await Promise.resolve();
 }

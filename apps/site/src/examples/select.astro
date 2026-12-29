@@ -1,0 +1,68 @@
+<div class="columns">
+    <qui-field>
+        <qui-field-label>Sample rate</qui-field-label>
+        <qui-select name="rate" placeholder="Choose a rate">
+            <qui-option value="44100">44.1 kHz</qui-option>
+            <qui-option value="48000">48 kHz</qui-option>
+            <qui-option value="96000">96 kHz</qui-option>
+        </qui-select>
+    </qui-field>
+    <qui-field>
+        <qui-field-label>Outputs</qui-field-label>
+        <qui-select name="outputs" placeholder="Choose any" multiple>
+            <qui-option value="main">Main</qui-option>
+            <qui-option value="monitor">Monitor</qui-option>
+            <qui-option value="headphones">Headphones</qui-option>
+            <qui-option value="record">Recording</qui-option>
+        </qui-select>
+    </qui-field>
+    <qui-field>
+        <qui-field-label>Country</qui-field-label>
+        <qui-select id="country" name="country" placeholder="Choose a country">
+            <qui-option value="be">Belgium</qui-option>
+            <qui-option value="fr">France</qui-option>
+            <qui-option value="ie">Ireland</qui-option>
+            <qui-option value="it">Italy</qui-option>
+        </qui-select>
+    </qui-field>
+</div>
+
+<script>
+    const select = document.querySelector("#country");
+    select?.addEventListener("optionrows", ({ detail }) => {
+        const rows = detail.map(({ slot, item }) => {
+            const row = document.createElement("span");
+            row.slot = slot;
+            row.className = `country ${item.value}`;
+            row.textContent = item.label;
+            return row;
+        });
+        select.querySelectorAll(".country").forEach((row) => row.remove());
+        select.append(...rows);
+    });
+</script>
+
+<style is:global>
+    .country::before {
+        content: "";
+        display: inline-block;
+        width: 1.25rem;
+        aspect-ratio: 3 / 2;
+        margin-inline-end: 0.625rem;
+        border-radius: 2px;
+        vertical-align: -0.125em;
+        background: linear-gradient(to right, var(--flag));
+    }
+    .be {
+        --flag: #000 33.3%, #fdda24 33.3% 66.6%, #ef3340 66.6%;
+    }
+    .fr {
+        --flag: #002654 33.3%, #fff 33.3% 66.6%, #ce1126 66.6%;
+    }
+    .ie {
+        --flag: #169b62 33.3%, #fff 33.3% 66.6%, #ff883e 66.6%;
+    }
+    .it {
+        --flag: #009246 33.3%, #fff 33.3% 66.6%, #ce2b37 66.6%;
+    }
+</style>

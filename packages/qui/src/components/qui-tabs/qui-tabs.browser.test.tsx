@@ -49,7 +49,40 @@ function expectTabLinked(tab: TabParts): void {
   expectLinked(tab.panel, tab.triggerHost, "labelledby");
 }
 
+function plateOf(root: HTMLElement): HTMLElement {
+  return queryPartIn(queryHost(root, "qui-tab-list"), "indicator");
+}
+
+function triggers(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>("qui-tab-trigger")];
+}
+
+function expectPlateOn(root: HTMLElement, tab: HTMLElement): void {
+  const plate = plateOf(root).getBoundingClientRect();
+  const target = tab.getBoundingClientRect();
+  expect(plate.left).toBeCloseTo(target.left, 0);
+  expect(plate.width).toBeCloseTo(target.width, 0);
+  expect(plate.top).toBeCloseTo(target.top, 0);
+  expect(plate.height).toBeCloseTo(target.height, 0);
+}
+
+function glides(root: HTMLElement): Animation[] {
+  return plateOf(root)
+    .getAnimations()
+    .filter(({ id }) => id === "glide");
+}
+
 describe("qui-tabs", () => {
+  it("lays out the open panel at its real height, so the page below does not move", async () => {
+    const { root } = await render(
+      <qui-tabs default-value="one">
+        <qui-tab-panel value="one">One</qui-tab-panel>
+      </qui-tabs>,
+    );
+    const panel = queryPartIn(queryHost(root, "qui-tab-panel"), "panel");
+    expect(getComputedStyle(panel).contentVisibility).toBe("visible");
+  });
+
   it("selects a tab and shows the matching panel", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <qui-tabs defaultValue="one">
@@ -64,7 +97,7 @@ describe("qui-tabs", () => {
     const spy = spyOnEvent("valuechange");
     const parts = tabs(root);
 
-    expect(getComputedStyle(parts[0].triggerHost).display).toBe("contents");
+    expect(getComputedStyle(parts[0].triggerHost).display).toBe("flex");
     expect(getComputedStyle(parts[0].trigger).flexGrow).toBe("1");
     expect(getComputedStyle(parts[0].panelHost).display).toBe("contents");
 
@@ -75,7 +108,6 @@ describe("qui-tabs", () => {
     expect(parts[1].trigger).toHaveAttribute("aria-selected", "true");
     expect(parts[0].panel.hidden).toBe(true);
     expect(parts[1].panel.hidden).toBe(false);
-    expect(parts[1].panel).toHaveAttribute("data-selected");
   });
 
   it("does not add a panel tab stop when a nested control is focusable", async () => {
@@ -180,6 +212,25 @@ describe("qui-tabs controlled behavior", () => {
     expect(parts[1].panel.hidden).toBe(false);
   });
 
+  it("keeps one tab stop when nothing is selected", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-tabs>
+        <qui-tab-list>
+          <qui-tab-trigger value="one" disabled>
+            One
+          </qui-tab-trigger>
+          <qui-tab-trigger value="two">Two</qui-tab-trigger>
+          <qui-tab-trigger value="three">Three</qui-tab-trigger>
+        </qui-tab-list>
+        <qui-tab-panel value="one">One panel</qui-tab-panel>
+        <qui-tab-panel value="two">Two panel</qui-tab-panel>
+        <qui-tab-panel value="three">Three panel</qui-tab-panel>
+      </qui-tabs>,
+    );
+    await waitForChanges();
+    expect(tabs(root).map(({ trigger }) => trigger.tabIndex)).toEqual([-1, 0, -1]);
+  });
+
   it("does not select or focus a disabled tab", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <qui-tabs defaultValue="one">
@@ -199,7 +250,6 @@ describe("qui-tabs controlled behavior", () => {
     const parts = tabs(root);
 
     expect(parts[1].trigger.disabled).toBe(true);
-    expect(parts[1].trigger).toHaveAttribute("aria-disabled", "true");
 
     parts[1].trigger.click();
     await waitForChanges();
@@ -249,11 +299,35 @@ describe("qui-tabs controlled behavior", () => {
     );
     const part = queryPartIn(root, "root");
 
-    expect(part.dataset.variant).toBe("primary");
+    expect(part.dataset.orientation).toBe("horizontal");
 
-    await setProps({ variant: "secondary" });
+    await setProps({ orientation: "vertical" });
 
-    expect(part.dataset.variant).toBe("secondary");
+    expect(part.dataset.orientation).toBe("vertical");
+  });
+
+  it("mirrors horizontal arrows under an inherited dir=rtl", async () => {
+    const { root, waitForChanges } = await render(
+      <div dir="rtl">
+        <qui-tabs defaultValue="one">
+          <qui-tab-list>
+            <qui-tab-trigger value="one">One</qui-tab-trigger>
+            <qui-tab-trigger value="two">Two</qui-tab-trigger>
+          </qui-tab-list>
+          <qui-tab-panel value="one">One panel</qui-tab-panel>
+          <qui-tab-panel value="two">Two panel</qui-tab-panel>
+        </qui-tabs>
+      </div>,
+    );
+    await waitForChanges();
+    const parts = tabs(root);
+
+    parts[0].trigger.focus();
+    pressKey(parts[0].trigger, "ArrowLeft");
+    await waitForChanges();
+
+    expectFocusedDeep(parts[1].trigger);
+    expect(parts[1].trigger).toHaveAttribute("aria-selected", "true");
   });
 
   it("navigates with arrow, Home, and End keys", async () => {
@@ -311,7 +385,6 @@ describe("qui-tabs prop updates", () => {
 
     await setProps({ value: "one" });
     await setProps({ activationMode: "manual" });
-    await setProps({ loopFocus: false });
     await setProps({ deselectable: true });
 
     expect(rootRenders()).toBe(baseline);
@@ -385,51 +458,10 @@ describe("qui-tabs render scoping", () => {
     expect(panelDeltas[1]).toBeGreaterThan(0);
     expect(panelDeltas[2]).toBe(0);
   });
-
-  it("re-renders only the parts that read a shared context prop", async () => {
-    const { root, waitForChanges } = await render(
-      <qui-tabs defaultValue="one">
-        <qui-tab-list>
-          <qui-tab-trigger value="one">One</qui-tab-trigger>
-          <qui-tab-trigger value="two">Two</qui-tab-trigger>
-          <qui-tab-trigger value="three">Three</qui-tab-trigger>
-        </qui-tab-list>
-        <qui-tab-panel value="one">One panel</qui-tab-panel>
-        <qui-tab-panel value="two">Two panel</qui-tab-panel>
-        <qui-tab-panel value="three">Three panel</qui-tab-panel>
-      </qui-tabs>,
-      {
-        spyOn: {
-          components: {
-            "qui-tab-trigger": { lifecycle: ["render"] },
-            "qui-tab-panel": { lifecycle: ["render"] },
-          },
-        },
-      },
-    );
-    const triggerHosts = [...root.querySelectorAll<HTMLElement>("qui-tab-trigger")];
-    const panelHosts = [...root.querySelectorAll<HTMLElement>("qui-tab-panel")];
-    const baselineTriggers = triggerHosts.map((host) => renderCount(host));
-    const baselinePanels = panelHosts.map((host) => renderCount(host));
-
-    root.setAttribute("variant", "secondary");
-    await waitForChanges();
-
-    const triggerDeltas = triggerHosts.map(
-      (host, index) => renderCount(host) - (baselineTriggers[index] ?? 0),
-    );
-    const panelDeltas = panelHosts.map(
-      (host, index) => renderCount(host) - (baselinePanels[index] ?? 0),
-    );
-    // Exact counts lock in that the shared prop produces one scoped pass,
-    // Not a duplicate notification through the provider and part selectors.
-    expect(triggerDeltas).toEqual([1, 1, 1]);
-    expect(panelDeltas).toEqual([0, 0, 0]);
-  });
 });
 
 describe("qui-tabs colors", () => {
-  it("applies selected, indicator, border, and panel color custom properties", async () => {
+  it("applies selected, indicator, list, and panel color custom properties", async () => {
     const { root } = await render(
       <qui-tabs defaultValue="one">
         <qui-tab-list>
@@ -443,19 +475,112 @@ describe("qui-tabs colors", () => {
     const listHost = queryHost(root, "qui-tab-list");
     const panelHost = queryHost(root, "qui-tab-panel");
     const trigger = queryPartIn<HTMLButtonElement>(triggerHost, "trigger");
-    const indicator = queryPartIn(triggerHost, "indicator");
+    const indicator = queryPartIn(listHost, "indicator");
     const list = queryPartIn(listHost, "list");
     const panel = queryPartIn(panelHost, "panel");
     trigger.style.setProperty("transition", "none", "important");
 
     tabsHost.style.setProperty("--qui-tabs-label-selected-color", "rgb(1, 2, 3)");
     tabsHost.style.setProperty("--qui-tabs-indicator-color", "rgb(4, 5, 6)");
-    tabsHost.style.setProperty("--qui-tabs-list-border-color", "rgb(7, 8, 9)");
+    tabsHost.style.setProperty("--qui-tabs-list-color", "rgb(7, 8, 9)");
     tabsHost.style.setProperty("--qui-tabs-panel-text-color", "rgb(10, 11, 12)");
 
     expect(getComputedStyle(trigger).color).toBe("rgb(1, 2, 3)");
     expect(getComputedStyle(indicator).backgroundColor).toBe("rgb(4, 5, 6)");
-    expect(getComputedStyle(list).borderBlockEndColor).toBe("rgb(7, 8, 9)");
+    expect(getComputedStyle(list).backgroundColor).toBe("rgb(7, 8, 9)");
     expect(getComputedStyle(panel).color).toBe("rgb(10, 11, 12)");
+  });
+});
+
+describe("qui-tabs plate", () => {
+  const labels = ["One", "A much longer label", "Three"];
+
+  async function renderTabs(
+    props: { orientation?: "vertical"; deselectable?: boolean; dir?: "rtl" } = {},
+  ): Promise<{ root: HTMLElement; waitForChanges: () => Promise<void> }> {
+    const { root, waitForChanges } = await render(
+      <qui-tabs defaultValue="0" {...props}>
+        <qui-tab-list>
+          {labels.map((label, index) => (
+            <qui-tab-trigger value={String(index)}>{label}</qui-tab-trigger>
+          ))}
+        </qui-tab-list>
+      </qui-tabs>,
+    );
+    await expect.poll(() => getComputedStyle(plateOf(root)).position).toBe("absolute");
+    return { root, waitForChanges };
+  }
+
+  it.each([{}, { orientation: "vertical" }, { dir: "rtl" }] as const)(
+    "covers the selected tab for %o and stretches on the way",
+    async (props) => {
+      const { root, waitForChanges } = await renderTabs(props);
+      const hosts = triggers(root);
+      const cover = (index: number): void => {
+        expectPlateOn(root, hosts[index]);
+      };
+      const length = (element: HTMLElement): number => {
+        const { height, width } = element.getBoundingClientRect();
+        return "orientation" in props ? height : width;
+      };
+      cover(0);
+
+      queryPartIn<HTMLButtonElement>(hosts[2], "trigger").click();
+      await waitForChanges();
+
+      const animations = glides(root);
+      expect(animations).toHaveLength(2);
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+      cover(0);
+      for (const animation of animations) {
+        animation.currentTime = 50;
+      }
+      expect(length(plateOf(root))).toBeGreaterThan(length(hosts[2]) * 1.02);
+      expect(length(plateOf(root))).toBeLessThan(length(hosts[2]) * 1.5);
+      for (const animation of animations) {
+        animation.finish();
+      }
+      cover(2);
+    },
+  );
+
+  it("matches the panel corners only at its ends", async () => {
+    const { root, waitForChanges } = await renderTabs();
+    const plate = plateOf(root);
+    plate.style.setProperty("transition", "none", "important");
+    const corners = (): string[] => {
+      const style = getComputedStyle(plate);
+      return [style.borderTopLeftRadius, style.borderTopRightRadius];
+    };
+    expect(corners()).toEqual(["12px", "20px"]);
+
+    const [, second, third] = triggers(root);
+
+    queryPartIn<HTMLButtonElement>(second, "trigger").click();
+    await waitForChanges();
+    expect(corners()).toEqual(["20px", "20px"]);
+
+    queryPartIn<HTMLButtonElement>(third, "trigger").click();
+    await waitForChanges();
+    expect(corners()).toEqual(["20px", "12px"]);
+  });
+
+  it("removes the plate without a selection and does not glide back in", async () => {
+    const { root, waitForChanges } = await renderTabs({ deselectable: true });
+    const [first, second] = triggers(root);
+
+    queryPartIn<HTMLButtonElement>(first, "trigger").click();
+    await waitForChanges();
+    expect(
+      queryHost(root, "qui-tab-list").shadowRoot?.querySelector("[part=indicator]"),
+    ).toBeNull();
+
+    queryPartIn<HTMLButtonElement>(second, "trigger").click();
+    await waitForChanges();
+    expectPlateOn(root, second);
+    expect(glides(root)).toHaveLength(0);
   });
 });

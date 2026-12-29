@@ -1,37 +1,45 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop, Watch } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Prop, Watch } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { AccordionContext, AccordionItem, AccordionItemContext } from "./accordion-context";
+import type { ContextProviderHandle } from "../shared/context";
+import type { AccordionItemContext } from "./accordion-context";
+import type { AccordionController } from "./controller";
 
-import { ContextPartController, createListenerStore } from "../shared/controllers";
+import { provideContext } from "../shared/context";
+import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
-import { clearAccordionItem, accordionContext, provideAccordionItem } from "./accordion-context";
+import { accordionContext, accordionItemContext } from "./accordion-context";
 
 const styles = {
   host: css({ display: "block" }),
   item: css({
-    borderBlockEndWidth: "1px",
-    borderColor: `var(--qui-accordion-border-color, ${token("colors.outlineVariant")})`,
-    "&:last-child": { borderBlockEndWidth: "0" },
-    "&[data-disabled]": { opacity: 0.38, cursor: "not-allowed" },
+    // Contains and clips the hover fill of the trigger.
+    pos: "relative",
+    isolation: "isolate",
+    overflow: "hidden",
+    rounded: "seam",
+    bgColor: `var(--qui-accordion-container-color, ${token("colors.surfaceContainer")})`,
+    transitionProperty: "border-radius, margin",
+    transitionDuration: "state",
+    transitionTimingFunction: "fitted",
+    // An open item rounds off and pushes its neighbors away.
+    "&[data-expanded]": { rounded: "itemOpen" },
+    ":host(:first-child) &": { "&:not([data-expanded])": { roundedTop: "panel" } },
+    ":host(:last-child) &": { "&:not([data-expanded])": { roundedBottom: "panel" } },
+    ":host(:not(:first-child)) &": { "&[data-expanded]": { marginBlockStart: "3px" } },
+    ":host(:not(:last-child)) &": { "&[data-expanded]": { marginBlockEnd: "3px" } },
+    "&[data-disabled]": { opacity: 0.45, cursor: "not-allowed" },
   }),
 };
 
-/**
- * A single accordion item.
- *
- * @slot - An accordion trigger and content.
- */
 @Component({
   tag: "qui-accordion-item",
-  styleUrl: resolveVar(styleUrls.quiAccordionItem),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiAccordionItem extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiAccordionItemElement;
@@ -41,77 +49,54 @@ export class QuiAccordionItem extends Mixin(ShadowStylesMixin, ControllerHostMix
   /** Disables this item. */
   @Prop() disabled = false;
 
-  private readonly listeners = createListenerStore();
+  private itemProvider?: ContextProviderHandle<AccordionItemContext>;
 
   protected readonly contextPart = new ContextPartController(this, {
     context: accordionContext,
-    // Keep in sync with render() and the post-render sync.
-    select: (accordion) => [
-      accordion.isExpanded(this.value),
-      accordion.isFocused(this.value),
-      this.isDisabled(accordion),
-      accordion.orientation(),
-      accordion.textDirection(),
-      accordion.itemId(this.value),
-    ],
+    select: (accordion) => ({
+      disabled: this.disabled || (accordion?.props.disabled ?? false),
+      expanded: accordion?.isExpanded(this.value) ?? false,
+    }),
     setup: (accordion): (() => void) => {
-      provideAccordionItem(this.host, this.context(accordion));
+      this.itemProvider = provideContext(
+        this.host,
+        accordionItemContext,
+        this.itemContext(accordion),
+      );
       return () => {
-        clearAccordionItem(this.host);
+        this.itemProvider?.clear();
+        this.itemProvider = undefined;
       };
+    },
+    // Item state derives from the root, so forward root changes to item subscribers.
+    onNotify: (): void => {
+      this.itemProvider?.notify();
     },
   });
 
   @Watch("disabled")
   @Watch("value")
-  private notifyItem(): void {
-    this.listeners.notify();
+  notifyItem(): void {
+    this.itemProvider?.notify();
   }
 
-  private isDisabled(accordion: AccordionContext): boolean {
-    return this.disabled || accordion.isDisabled();
-  }
-
-  private item(): AccordionItem {
+  private itemContext(accordion: AccordionController): AccordionItemContext {
     return {
-      value: this.value,
-      disabled: this.disabled ? true : undefined,
-    };
-  }
-
-  private context(accordion: AccordionContext): AccordionItemContext {
-    return {
-      ...accordion,
-      item: () => this.item(),
-      isItemDisabled: () => this.isDisabled(accordion),
-      subscribe: (listener) => {
-        const stopItem = this.listeners.subscribe(listener);
-        const stopAccordion = accordion.subscribe(listener);
-        return () => {
-          stopItem();
-          stopAccordion();
-        };
-      },
+      accordion,
+      value: () => this.value,
+      isExpanded: () => accordion.isExpanded(this.value),
+      isDisabled: () => this.contextPart.selected.disabled,
     };
   }
 
   render(): VNode {
-    const accordion = this.contextPart.context;
-    const expanded = accordion?.isExpanded(this.value) ?? false;
-    const focused = accordion?.isFocused(this.value) ?? false;
-    const disabled = accordion === undefined ? this.disabled : this.isDisabled(accordion);
+    const { disabled, expanded } = this.contextPart.selected;
 
     return (
       <Host class={styles.host}>
         <div
-          id={accordion?.itemId(this.value)}
-          data-scope="accordion"
-          data-part="item"
-          data-state={expanded ? "open" : "closed"}
-          data-focus={dataAttr(focused)}
           data-disabled={dataAttr(disabled)}
-          data-orientation={accordion?.orientation() ?? "vertical"}
-          dir={accordion?.textDirection()}
+          data-expanded={dataAttr(expanded)}
           class={styles.item}
           part="item"
         >

@@ -1,17 +1,12 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host } from "@stencil/core";
+import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { AccordionItemContext } from "./accordion-context";
-import type { AccordionTriggerRegistration } from "./controller";
-
-import { ContextPartController, RegistrationReconciler } from "../shared/controllers";
-import { setAriaControls, setAriaLabelledBy } from "../shared/helpers/aria/aria";
-import { dataAttr } from "../shared/helpers/aria/attr";
+import { ContextPartController } from "../shared/controllers";
+import { setAriaLabelledBy } from "../shared/helpers/aria/aria";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { accordionItemContext } from "./accordion-context";
 
@@ -22,8 +17,10 @@ const styles = {
     gridTemplateRows: "0fr",
     opacity: 0,
     color: `var(--qui-accordion-content-text-color, ${token("colors.onSurfaceVariant")})`,
-    transition: "grid-template-rows 200ms ease, opacity 200ms ease",
-    "&[data-state=open]": {
+    transitionProperty: "grid-template-rows, opacity",
+    transitionDuration: "state",
+    transitionTimingFunction: "fitted",
+    "&:not([inert])": {
       gridTemplateRows: "1fr",
       opacity: 1,
     },
@@ -31,118 +28,59 @@ const styles = {
   body: css({
     overflow: "hidden",
     minH: "0",
-    // Skips layout/paint for collapsed or off-screen bodies. The intrinsic size
-    // Reuses the last rendered height to keep the placeholder stable.
+    // Skips work for collapsed or off-screen bodies, and remembers their last height.
     contentVisibility: "auto",
     containIntrinsicSize: "auto 100px",
   }),
   padding: css({
-    px: "4",
-    py: "3",
+    px: "3.5",
+    paddingBlockEnd: "3.5",
     fontSize: "sm",
   }),
 };
 
-/**
- * The collapsible content for a `qui-accordion-item`.
- *
- * @slot - Accordion body content.
- * @undefinedContent
- */
+/** The collapsible content of a `qui-accordion-item`. */
 @Component({
   tag: "qui-accordion-content",
-  styleUrl: resolveVar(styleUrls.quiAccordionContent),
-  shadow: true,
+  encapsulation: { type: "shadow" },
+  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
+  globalStyle: "qui-accordion-content:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiAccordionContent extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiAccordionContentElement;
 
   private contentEl?: HTMLElement;
-  private ariaContentEl?: HTMLElement;
-  private ariaTrigger?: AccordionTriggerRegistration;
-  private readonly registration = new RegistrationReconciler();
 
   protected readonly contextPart = new ContextPartController(this, {
     context: accordionItemContext,
-    // Keep in sync with render() and the post-render sync.
-    select: (item) => [
-      item.isExpanded(item.item().value),
-      item.isFocused(item.item().value),
-      item.isItemDisabled(),
-      item.orientation(),
-      item.textDirection(),
-      item.contentId(item.item().value),
-      item.triggerId(item.item().value),
-      item.getTrigger(item.item().value),
-    ],
+    select: (item) => ({
+      expanded: item?.isExpanded() ?? false,
+      value: item?.value(),
+      trigger: item?.accordion.triggers.get(item.value())?.host,
+    }),
   });
 
-  private get item(): AccordionItemContext | undefined {
-    return this.contextPart.context;
-  }
-
   componentDidRender(): void {
-    this.syncRegistration();
-    this.syncAria();
-  }
-
-  disconnectedCallback(): void {
-    this.registration.clear();
-    super.disconnectedCallback();
-  }
-
-  private syncRegistration(): void {
-    const item = this.contextPart.context;
-    if (item === undefined) {
-      return;
-    }
-    const { value } = item.item();
-    this.registration.reconcile([item, value], () => item.registerContent(value, this.host));
-  }
-
-  private syncAria(): void {
-    const { item } = this;
-    const { contentEl } = this;
-    if (!item || !contentEl) {
-      return;
-    }
-    const trigger = item.getTrigger(item.item().value);
-    if (this.ariaContentEl === contentEl && this.ariaTrigger === trigger) {
-      return;
-    }
-    this.ariaContentEl = contentEl;
-    this.ariaTrigger = trigger;
-    setAriaLabelledBy(contentEl, trigger === undefined ? [] : [trigger.host]);
-    if (trigger !== undefined) {
-      // Set the reverse relationship so a late trigger registration is reflected too.
-      setAriaControls(trigger.trigger, [this.host]);
+    super.componentDidRender();
+    const { trigger, value } = this.contextPart.selected;
+    this.contextPart.register([value], (item) =>
+      item.accordion.contents.register(item.value(), this.host),
+    );
+    if (this.contentEl !== undefined) {
+      setAriaLabelledBy(this.contentEl, trigger === undefined ? [] : [trigger]);
     }
   }
 
   render(): VNode {
-    const item = this.contextPart.context;
-    const value = item?.item().value ?? "";
-    const expanded = item?.isExpanded(value) ?? false;
-    const focused = item?.isFocused(value) ?? false;
-    const disabled = item?.isItemDisabled() ?? false;
-
     return (
-      <Host id={item?.contentId(value)} class={styles.host}>
+      <Host class={styles.host}>
         <section
           ref={(el) => {
             this.contentEl = el;
           }}
-          aria-labelledby={item?.triggerId(value)}
-          data-scope="accordion"
-          data-part="item-content"
-          data-state={expanded ? "open" : "closed"}
-          data-disabled={dataAttr(disabled)}
-          data-focus={dataAttr(focused)}
-          data-orientation={item?.orientation() ?? "vertical"}
-          dir={item?.textDirection()}
           class={styles.content}
           part="content"
-          inert={expanded ? undefined : true}
+          inert={!this.contextPart.selected.expanded}
         >
           <div class={styles.body}>
             <div class={styles.padding}>

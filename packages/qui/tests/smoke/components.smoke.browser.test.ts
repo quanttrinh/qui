@@ -40,11 +40,9 @@ describe("cross-browser smoke", () => {
     await waitForChanges();
 
     const labelHost = queryHost(root, "qui-field-label");
-    const label = queryPartIn<HTMLLabelElement>(labelHost, "label");
     const input = queryPartIn<HTMLInputElement>(queryHost(root, "qui-input"), "input");
 
-    expect(label.htmlFor).toBe(input.id);
-    expect(label).toHaveAttribute("data-required");
+    expect(input.required).toBe(true);
     expect(input.type).toBe("text");
     expectLinked(input, labelHost, "labelledby");
   });
@@ -54,18 +52,14 @@ describe("cross-browser smoke", () => {
       h(
         "qui-dialog",
         { open: true },
-        h(
-          "qui-dialog-content",
-          null,
-          h("qui-dialog-title", null, "Delete item?"),
-          h("qui-dialog-description", null, "This cannot be undone."),
-        ),
+        h("qui-dialog-title", null, "Delete item?"),
+        h("qui-dialog-description", null, "This cannot be undone."),
       ),
     );
 
     await waitForChanges();
 
-    const dialog = queryPartIn<HTMLDialogElement>(queryHost(root, "qui-dialog-content"), "dialog");
+    const dialog = queryPartIn<HTMLDialogElement>(root, "dialog");
     const titleHost = queryHost(root, "qui-dialog-title");
     const descriptionHost = queryHost(root, "qui-dialog-description");
 

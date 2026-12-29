@@ -5,7 +5,6 @@ import {
   deepActiveElement,
   deepQuery,
   deepQueryAll,
-  focusHost,
   isDeepActiveElement,
   queryInside,
   queryPart,
@@ -145,10 +144,10 @@ describe("shadow test helpers", () => {
     ]);
   });
 
-  it("focuses shadow hosts and nested elements", async () => {
+  it("focuses shadow hosts and nested elements", () => {
     fixture = createFixture();
 
-    await focusHost(fixture.middleHost);
+    fixture.middleHost.focus();
     expect(document.activeElement).toBe(fixture.outer);
     expect(activeElementIn(fixture.outerRoot)).toBe(fixture.middleHost);
     expect(activeElementIn(fixture.middleRoot)).toBeNull();
@@ -156,7 +155,7 @@ describe("shadow test helpers", () => {
     expect(isDeepActiveElement(fixture.middleHost)).toBe(true);
     expect(isDeepActiveElement(fixture.deepButton)).toBe(false);
 
-    await focusHost(fixture.deepButton);
+    fixture.deepButton.focus();
     expect(document.activeElement).toBe(fixture.outer);
     expect(activeElementIn(fixture.outerRoot)).toBe(fixture.deepButton);
     expect(activeElementIn(fixture.middleRoot)).toBe(fixture.deepButton);
@@ -165,10 +164,10 @@ describe("shadow test helpers", () => {
     expect(isDeepActiveElement(fixture.outerLabel)).toBe(false);
   });
 
-  it("reports the deepest active element across multiple shadow roots", async () => {
+  it("reports the deepest active element across multiple shadow roots", () => {
     fixture = createFixture();
 
-    await focusHost(fixture.innermost);
+    fixture.innermost.focus();
     expect(activeElementIn(fixture.outerRoot)).toBe(fixture.innermost);
     expect(activeElementIn(fixture.middleRoot)).toBe(fixture.innermost);
     expect(activeElementIn(fixture.innerRoot)).toBe(fixture.innermost);

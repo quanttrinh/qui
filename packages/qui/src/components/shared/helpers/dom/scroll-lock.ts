@@ -1,11 +1,6 @@
 const locks = new WeakMap<Document, number>();
 
-/**
- * Locks document scrolling and returns an idempotent release function.
- *
- * Multiple modal surfaces can be open at once, so the lock is reference-counted
- * and only removed when the last owner releases it.
- */
+/** Counts owners, because several modals can be open at once. Releasing twice is safe. */
 export function lockDocumentScroll(document: Document): () => void {
   locks.set(document, (locks.get(document) ?? 0) + 1);
   document.documentElement.dataset.quiScrollLocked = "";

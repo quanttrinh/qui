@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -17,19 +16,18 @@ const styles = {
     flexDir: "column",
     gap: "3",
     p: "4",
-    rounded: "2xl",
-    transition: "box-shadow 200ms, background-color 200ms",
+    rounded: "card",
     "&[data-variant=elevated]": {
-      bgColor: `var(--qui-card-container-color, ${token("colors.surfaceContainerLow")})`,
-      shadow: "sm",
+      bgColor: `var(--qui-card-container-color, ${token("colors.surfaceContainer")})`,
+      shadow: "raised",
     },
     "&[data-variant=filled]": {
       bgColor: `var(--qui-card-container-color, ${token("colors.surfaceContainerHighest")})`,
     },
     "&[data-variant=outlined]": {
-      bgColor: `var(--qui-card-container-color, ${token("colors.surface")})`,
+      bgColor: `var(--qui-card-container-color, transparent)`,
       borderWidth: "1px",
-      borderColor: `var(--qui-card-border-color, ${token("colors.outlineVariant")})`,
+      borderColor: `var(--qui-card-border-color, ${token("colors.outline")})`,
     },
   }),
   title: css({
@@ -56,21 +54,12 @@ const styles = {
   }),
 };
 
-/**
- * MD3 card container.
- *
- * @slot title - Optional card title.
- * @slot description - Optional supporting text.
- * @slot actions - Optional action row.
- * @slot - Default card content.
- */
 @Component({
   tag: "qui-card",
-  styleUrl: resolveVar(styleUrls.quiCard),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiCard extends Mixin(ShadowStylesMixin) {
-  @Element() host!: HTMLElement;
+  @Element() host!: HTMLQuiCardElement;
 
   /** The visual style. */
   @Prop() variant: CardVariant = "elevated";
@@ -78,23 +67,17 @@ export class QuiCard extends Mixin(ShadowStylesMixin) {
   render(): VNode {
     return (
       <Host class={styles.host}>
-        <div
-          data-scope="card"
-          data-part="root"
-          part="root"
-          data-variant={this.variant}
-          class={styles.root}
-        >
-          <div data-scope="card" data-part="title" class={styles.title}>
+        <div part="root" data-variant={this.variant} class={styles.root}>
+          <div part="title" class={styles.title}>
             <slot name="title" />
           </div>
-          <div data-scope="card" data-part="description" class={styles.description}>
+          <div part="description" class={styles.description}>
             <slot name="description" />
           </div>
-          <div data-scope="card" data-part="content" class={styles.content}>
+          <div part="content" class={styles.content}>
             <slot />
           </div>
-          <div data-scope="card" data-part="actions" class={styles.actions}>
+          <div part="actions" class={styles.actions}>
             <slot name="actions" />
           </div>
         </div>

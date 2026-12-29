@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host } from "@stencil/core";
+import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 
 import { ShadowStylesMixin } from "../shared/mixins";
@@ -18,18 +17,13 @@ const styles = {
   }),
 };
 
-/**
- * A right-aligned row of dialog actions.
- *
- * @slot - Action buttons.
- */
+/** A right-aligned row of dialog actions. */
 @Component({
   tag: "qui-dialog-actions",
-  styleUrl: resolveVar(styleUrls.quiDialogActions),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiDialogActions extends Mixin(ShadowStylesMixin) {
-  @Element() host!: HTMLElement;
+  @Element() host!: HTMLQuiDialogActionsElement;
 
   render(): VNode {
     return (

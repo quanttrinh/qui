@@ -1,0 +1,116 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="Event form">
+    <h1>Plan an event</h1>
+    <p class="lead">An example form. The browser validates it, and nothing is sent.</p>
+
+    <form id="event" class="fitted" novalidate>
+        <section>
+            <h2>Event</h2>
+            <div class="columns">
+                <qui-field required>
+                    <qui-field-label>Name<qui-field-required-indicator></qui-field-required-indicator>
+                    </qui-field-label>
+                    <qui-input name="name" max-length="60"></qui-input>
+                    <qui-field-error-text>Give the event a name.</qui-field-error-text>
+                </qui-field>
+                <qui-field required>
+                    <qui-field-label>Room<qui-field-required-indicator></qui-field-required-indicator>
+                    </qui-field-label>
+                    <qui-combobox name="room" placeholder="Search rooms" open-on="click">
+                        <qui-option value="hall" keywords="large stage">Main hall</qui-option>
+                        <qui-option value="studio" keywords="small recording">Studio</qui-option>
+                        <qui-option value="garden" keywords="outside outdoor">Garden stage</qui-option>
+                        <qui-option value="cafe" keywords="small food">Café</qui-option>
+                    </qui-combobox>
+                    <qui-field-error-text>Choose a room from the list.</qui-field-error-text>
+                </qui-field>
+                <qui-field required>
+                    <qui-field-label>Date<qui-field-required-indicator></qui-field-required-indicator>
+                    </qui-field-label>
+                    <qui-date-picker name="date"></qui-date-picker>
+                    <qui-field-error-text>Enter a full date.</qui-field-error-text>
+                </qui-field>
+                <qui-field required>
+                    <qui-field-label>Guests<qui-field-required-indicator></qui-field-required-indicator>
+                    </qui-field-label>
+                    <qui-number-input
+                        name="guests"
+                        min="1"
+                        max="200"
+                        default-value="40"
+                    ></qui-number-input>
+                    <qui-field-helper-text>The largest room holds 200.</qui-field-helper-text>
+                    <qui-field-error-text>Enter a number from 1 to 200.</qui-field-error-text>
+                </qui-field>
+            </div>
+        </section>
+
+        <section>
+            <h2>Sound</h2>
+            <div class="columns">
+                <qui-field required>
+                    <qui-field-label>Performance<qui-field-required-indicator></qui-field-required-indicator>
+                    </qui-field-label>
+                    <qui-radio-group name="kind">
+                        <qui-radio value="speech">Speech</qui-radio>
+                        <qui-radio value="acoustic">Acoustic set</qui-radio>
+                        <qui-radio value="band">Full band</qui-radio>
+                    </qui-radio-group>
+                    <qui-field-error-text>Choose what will be performed.</qui-field-error-text>
+                </qui-field>
+                <div class="choices" role="group" aria-labelledby="gear">
+                    <h3 id="gear" class="label">
+                        Equipment
+                    </h3>
+                    <qui-checkbox name="gear" value="microphones" default-checked>Wireless
+                        microphones</qui-checkbox>
+                    <qui-checkbox name="gear" value="monitors">Stage monitors</qui-checkbox>
+                    <qui-checkbox name="gear" value="recording">Recording</qui-checkbox>
+                </div>
+            </div>
+            <qui-field>
+                <qui-field-label>Notes for the technician</qui-field-label>
+                <qui-textarea
+                    name="notes"
+                    rows="3"
+                    resize="auto"
+                    max-rows="8"
+                    max-length="400"
+                    show-count
+                ></qui-textarea>
+            </qui-field>
+        </section>
+
+        <section class="row">
+            <qui-button type="submit">Request booking</qui-button>
+            <qui-button type="reset" variant="text">Clear form</qui-button>
+        </section>
+    </form>
+
+    <qui-dialog id="done">
+        <qui-dialog-title>Ready to send</qui-dialog-title>
+        <qui-dialog-description id="summary"></qui-dialog-description>
+        <qui-dialog-actions>
+            <qui-dialog-close>Done</qui-dialog-close>
+        </qui-dialog-actions>
+    </qui-dialog>
+    <script>
+        import { setUpEventForm } from "../../scripts/event";
+
+        setUpEventForm();
+    </script>
+</Layout>
+
+<style>
+    form {
+        margin-top: 28px;
+    }
+
+    section:not(.row) {
+        display: grid;
+        gap: 16px;
+    }
+</style>

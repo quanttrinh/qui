@@ -1,118 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { AccordionContext, AccordionItemContext } from "../../qui-accordion/accordion-context";
-import type { DialogContext } from "../../qui-dialog/context";
-import type { RadioGroupContext } from "../../qui-radio/context";
-import type { TabsContext } from "../../qui-tabs/context";
-import type { ContextPartOptions, ContextPartSource } from "../controllers";
+import type { AccordionItemContext } from "../../qui-accordion/accordion-context";
+import type { ContextPartOptions } from "../controllers";
 import type { FieldApi } from "../helpers/field";
 
-import {
-  accordionContext,
-  accordionItemContext,
-  clearAccordion,
-  clearAccordionItem,
-  provideAccordion,
-  provideAccordionItem,
-} from "../../qui-accordion/accordion-context";
-import { clearDialog, dialogContext, provideDialog } from "../../qui-dialog/context";
-import { clearRadioGroup, radioGroupContext, provideRadioGroup } from "../../qui-radio/context";
-import { clearTabs, provideTabs, tabsContext } from "../../qui-tabs/context";
+import { createTestControllerHost } from "../../../../tests/test-utils/controller-host";
+import { accordionContext, accordionItemContext } from "../../qui-accordion/accordion-context";
+import { AccordionController } from "../../qui-accordion/controller";
 import { ContextPartController, FormController } from "../controllers";
-import { clearField, fieldContext, provideField } from "../helpers/field";
+import { createFieldApi, fieldContext } from "../helpers/field";
+import { clearContext, provideContext } from "./index";
 
-function createFieldApi(): FieldApi {
+function createField(): FieldApi {
+  const state = { disabled: false, readOnly: false, required: false, invalid: false };
+  return createFieldApi(state, () => undefined);
+}
+
+function createItemContext(accordion: AccordionController, value: string): AccordionItemContext {
   return {
-    ids: {
-      root: "field",
-      control: "field-control",
-      label: "field-label",
-      errorText: "field-error",
-      helperText: "field-helper",
-    },
-    invalid: () => false,
-    disabled: () => false,
-    readOnly: () => false,
-    required: () => false,
-    getInputProps: () => ({
-      id: "field-control",
-      disabled: false,
-      required: false,
-      "data-scope": "field",
-      "data-part": "input",
-    }),
-    getLabelProps: () => ({
-      id: "field-label",
-      htmlFor: "field-control",
-      "data-scope": "field",
-      "data-part": "label",
-    }),
-    getHelperTextProps: () => ({
-      id: "field-helper",
-      "data-scope": "field",
-      "data-part": "helper-text",
-    }),
-    getErrorTextProps: () => ({
-      id: "field-error",
-      "data-scope": "field",
-      "data-part": "error-text",
-    }),
-    getLabelHost: () => undefined,
-    getHelperTextHosts: () => [],
-    getErrorTextHosts: () => [],
-    registerLabel: () => () => undefined,
-    registerHelperText: () => () => undefined,
-    registerErrorText: () => () => undefined,
-    registerControl: () => () => undefined,
-    focusControl: () => undefined,
-    clickControl: () => undefined,
-    subscribe: () => () => undefined,
-  };
-}
-
-function createTabsContext(): TabsContext {
-  return { subscribe: () => () => undefined } as unknown as TabsContext;
-}
-
-function createRadioGroupContext(): RadioGroupContext {
-  return { subscribe: () => () => undefined } as unknown as RadioGroupContext;
-}
-
-function createDialogContext(): DialogContext {
-  return { subscribe: () => () => undefined } as unknown as DialogContext;
-}
-
-function createAccordionContext(): AccordionContext {
-  return {
+    accordion,
+    value: () => value,
     isExpanded: () => false,
-    isFocused: () => false,
     isDisabled: () => false,
-    orientation: () => "vertical",
-    textDirection: () => undefined,
-    toggle: () => undefined,
-    focus: () => undefined,
-    blur: () => undefined,
-    move: () => undefined,
-    edge: () => undefined,
-    registerTrigger: () => () => undefined,
-    registerContent: () => () => undefined,
-    getTrigger: () => undefined,
-    getContent: () => undefined,
-    focusTrigger: () => undefined,
-    invalidateTriggers: () => undefined,
-    rootId: () => "accordion",
-    itemId: (value) => `accordion-item-${value}`,
-    triggerId: (value) => `accordion-trigger-${value}`,
-    contentId: (value) => `accordion-content-${value}`,
-    subscribe: () => () => undefined,
-  };
-}
-
-function createItemContext(accordion: AccordionContext, value: string): AccordionItemContext {
-  return {
-    ...accordion,
-    item: () => ({ value }),
-    isItemDisabled: () => accordion.isDisabled(),
   };
 }
 
@@ -124,7 +33,7 @@ function createTree(): { provider: HTMLElement; consumer: HTMLElement } {
   return { provider, consumer };
 }
 
-function createPart<TContext extends ContextPartSource>(
+function createPart<TContext>(
   hostElement: HTMLElement,
   options: ContextPartOptions<TContext>,
 ): ContextPartController<TContext> {
@@ -132,7 +41,6 @@ function createPart<TContext extends ContextPartSource>(
     {
       hostElement,
       addController: (): void => undefined,
-      removeController: (): void => undefined,
       requestUpdate: (): void => undefined,
     },
     options,
@@ -142,7 +50,7 @@ function createPart<TContext extends ContextPartSource>(
 describe("context provider notifications", () => {
   it("notifies a waiting part when a real field provider registers", async () => {
     const { provider, consumer } = createTree();
-    const field = createFieldApi();
+    const field = createField();
     const update = vi.fn((): void => undefined);
     const part = createPart(consumer, {
       context: fieldContext,
@@ -152,71 +60,66 @@ describe("context provider notifications", () => {
     part.hostWillLoad();
     expect(part.context).toBeUndefined();
 
-    provideField(provider, field);
+    provideContext(provider, fieldContext, field);
     await Promise.resolve();
 
     expect(part.context).toBe(field);
     expect(update).toHaveBeenCalledOnce();
 
     part.hostDisconnected();
-    clearField(provider);
+    clearContext(provider, fieldContext);
     provider.remove();
   });
 
   it("attaches a FormController after a late field provider", async () => {
     const { provider, consumer } = createTree();
-    const field = createFieldApi();
+    const field = createField();
     const onChange = vi.fn((): void => undefined);
     const requestUpdate = vi.fn((): void => undefined);
     const internals = {
       setFormValue: vi.fn(),
       setValidity: vi.fn(),
     } as unknown as ElementInternals;
-    const controller = new FormController(
-      {
-        hostElement: consumer,
-        addController: (): void => undefined,
-        removeController: (): void => undefined,
-        requestUpdate,
-      },
-      {
-        internals: () => internals,
-        state: () => ({ name: "test", multiple: false, values: [] }),
-        disabled: () => false,
-        readOnly: () => false,
-        required: () => false,
-        invalid: () => false,
-        onReset: (): void => undefined,
-        onRestore: (): void => undefined,
-        onChange,
-      },
-    );
+    const host = Object.assign(createTestControllerHost(consumer), {
+      requestUpdate,
+      internals,
+      disabled: false,
+      readOnly: false,
+      required: false,
+      invalid: false,
+    });
+    const controller = new FormController(host, {
+      state: () => ({ values: [] }),
+      onReset: (): void => undefined,
+      onRestore: (): void => undefined,
+      onChange,
+    });
 
-    controller.hostConnected();
+    host.run("hostConnected");
     expect(controller.fieldApi).toBeUndefined();
 
-    provideField(provider, field);
+    provideContext(provider, fieldContext, field);
     await Promise.resolve();
 
     expect(controller.fieldApi).toBe(field);
     expect(onChange).toHaveBeenCalledOnce();
     expect(requestUpdate).toHaveBeenCalledOnce();
 
-    clearField(provider);
+    clearContext(provider, fieldContext);
     await Promise.resolve();
 
     expect(controller.fieldApi).toBeUndefined();
     expect(onChange).toHaveBeenCalledTimes(2);
     expect(requestUpdate).toHaveBeenCalledTimes(2);
 
-    controller.hostDisconnected();
+    host.run("hostDisconnected");
     provider.remove();
   });
 
   it("replaces a field and tears down the previous registration", async () => {
     const { provider, consumer } = createTree();
-    const first = createFieldApi();
-    const second = createFieldApi();
+    const first = createField();
+    const second = createField();
     const teardown = vi.fn();
     const setup = vi.fn(() => teardown);
     const part = createPart(consumer, {
@@ -225,11 +128,11 @@ describe("context provider notifications", () => {
     });
 
     part.hostWillLoad();
-    provideField(provider, first);
+    provideContext(provider, fieldContext, first);
     await Promise.resolve();
     expect(part.context).toBe(first);
 
-    provideField(provider, second);
+    provideContext(provider, fieldContext, second);
     await Promise.resolve();
 
     expect(part.context).toBe(second);
@@ -237,75 +140,19 @@ describe("context provider notifications", () => {
     expect(setup).toHaveBeenLastCalledWith(second);
 
     part.hostDisconnected();
-    clearField(provider);
-    provider.remove();
-  });
-});
-
-describe("late providers for other context families", () => {
-  it("attaches a tabs part after its provider", async () => {
-    const { provider, consumer } = createTree();
-    const tabs = createTabsContext();
-    const part = createPart(consumer, {
-      context: tabsContext,
-    });
-
-    part.hostWillLoad();
-    provideTabs(provider, tabs);
-    await Promise.resolve();
-
-    expect(part.context).toBe(tabs);
-
-    part.hostDisconnected();
-    clearTabs(provider);
-    provider.remove();
-  });
-
-  it("attaches a radio part after its group", async () => {
-    const { provider, consumer } = createTree();
-    const group = createRadioGroupContext();
-    const part = createPart(consumer, {
-      context: radioGroupContext,
-    });
-
-    part.hostWillLoad();
-    provideRadioGroup(provider, group);
-    await Promise.resolve();
-
-    expect(part.context).toBe(group);
-
-    part.hostDisconnected();
-    clearRadioGroup(provider);
-    provider.remove();
-  });
-
-  it("attaches a dialog part after its provider", async () => {
-    const { provider, consumer } = createTree();
-    const dialog = createDialogContext();
-    const part = createPart(consumer, {
-      context: dialogContext,
-    });
-
-    part.hostWillLoad();
-    provideDialog(provider, dialog);
-    await Promise.resolve();
-
-    expect(part.context).toBe(dialog);
-
-    part.hostDisconnected();
-    clearDialog(provider);
+    clearContext(provider, fieldContext);
     provider.remove();
   });
 });
 
 function createAccordionTree(values: string[]): {
   host: HTMLElement;
-  itemParts: ContextPartController<AccordionContext>[];
+  itemParts: ContextPartController<AccordionController>[];
   contentParts: ContextPartController<AccordionItemContext>[];
 } {
   const host = document.createElement("div");
   document.body.append(host);
-  const itemParts: ContextPartController<AccordionContext>[] = [];
+  const itemParts: ContextPartController<AccordionController>[] = [];
   const contentParts: ContextPartController<AccordionItemContext>[] = [];
 
   for (const value of values) {
@@ -316,10 +163,10 @@ function createAccordionTree(values: string[]): {
 
     const itemPart = createPart(itemHost, {
       context: accordionContext,
-      setup: (accordion: AccordionContext) => {
-        provideAccordionItem(itemHost, createItemContext(accordion, value));
+      setup: (accordion: AccordionController) => {
+        provideContext(itemHost, accordionItemContext, createItemContext(accordion, value));
         return () => {
-          clearAccordionItem(itemHost);
+          clearContext(itemHost, accordionItemContext);
         };
       },
     });
@@ -340,7 +187,7 @@ function destroyAccordionTree(tree: ReturnType<typeof createAccordionTree>): voi
   for (const part of [...tree.itemParts, ...tree.contentParts]) {
     part.hostDisconnected();
   }
-  clearAccordion(tree.host);
+  clearContext(tree.host, accordionContext);
   tree.host.remove();
 }
 
@@ -350,8 +197,17 @@ describe("accordion cascading notifications", () => {
     expect(tree.itemParts.every((part) => part.context === undefined)).toBe(true);
     expect(tree.contentParts.every((part) => part.context === undefined)).toBe(true);
 
-    const accordion = createAccordionContext();
-    provideAccordion(tree.host, accordion);
+    const accordion = new AccordionController(
+      Object.assign(createTestControllerHost(), {
+        multiple: false,
+        collapsible: false,
+        disabled: false,
+        orientation: "vertical" as const,
+        headingLevel: 3,
+      }),
+      () => undefined,
+    );
+    provideContext(tree.host, accordionContext, accordion);
     await Promise.resolve();
 
     expect(tree.itemParts.every((part) => part.context === accordion)).toBe(true);

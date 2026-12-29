@@ -1,0 +1,120 @@
+---
+import type { InferGetStaticPropsType } from "astro";
+
+import { Code } from "astro:components";
+import { getEntry } from "astro:content";
+
+import { examples } from "../../examples";
+import Layout from "../../layouts/Layout.astro";
+import { readmeParts, route } from "../../readme";
+
+export function getStaticPaths() {
+    return examples.map((example) => ({ params: { name: example.name }, props: example }));
+}
+
+const { name, Live, code } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
+const entry = await getEntry("readmes", name);
+if (entry === undefined) {
+    throw new Error(`packages/qui/src/components/qui-${name}/README.md is missing.`);
+}
+const [intro, reference] = readmeParts(entry);
+---
+
+<Layout title={`qui-${name}`}>
+    <div class="page">
+        {/* A column beside the article, or a row above it on a phone. Only one is displayed. */}
+        {(["vertical", "horizontal"] as const).map((orientation) => (
+            <qui-nav label="Components" orientation={orientation} class={orientation}>
+                {examples.map((example) => (
+                    <a
+                        href={route(`components/${example.name}/`)}
+                        aria-current={example.name === name ? "page" : undefined}
+                    >
+                        {example.title}
+                    </a>
+                ))}
+            </qui-nav>
+        ))}
+        <article>
+            <div class="prose" set:html={intro} />
+            <h2 class="unseen">Example</h2>
+            <div class="example">
+                <div>
+                    <Live />
+                </div>
+                <Code
+                    code={code}
+                    lang="astro"
+                    themes={{
+                        light: "github-light-high-contrast",
+                        dark: "github-dark-high-contrast",
+                    }}
+                />
+            </div>
+            <div class="prose" set:html={reference} />
+        </article>
+    </div>
+    <script>
+        import { ready } from "../../scripts/ready";
+
+        const row = document.querySelector<HTMLQuiNavElement>("qui-nav.horizontal");
+        if (row !== null) {
+            await ready(row);
+            row.querySelector("[aria-current]")?.scrollIntoView({
+                block: "nearest",
+                inline: "center",
+            });
+        }
+    </script>
+</Layout>
+
+<style>
+    /* Only screen readers need it: the example is plain to see. */
+    .unseen {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .page {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 40px;
+        align-items: start;
+    }
+
+    .vertical {
+        position: sticky;
+        top: 16px;
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    .horizontal {
+        display: none;
+    }
+
+    .example {
+        display: grid;
+        gap: 24px;
+        margin-top: 28px;
+    }
+
+    @media (width < 760px) {
+        .page {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 24px;
+        }
+
+        .vertical {
+            display: none;
+        }
+
+        .horizontal {
+            display: block;
+        }
+    }
+</style>

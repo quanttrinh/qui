@@ -1,0 +1,25 @@
+---
+import Gallery from "../components/Gallery.astro";
+import Layout from "../layouts/Layout.astro";
+import { route } from "../readme";
+---
+
+<Layout>
+    <h1>Web components that fit together</h1>
+    <p class="lead">
+        qui draws Material Design 3 controls as parts of one flat panel. Corners get rounder when
+        something is active, and colour marks what matters. Everything here is live: press it, or
+        change the theme at the top.
+    </p>
+    <div class="row links">
+        <qui-button href={route("screens/mixer/")}>See a full screen</qui-button>
+        <qui-button href={route("guide/")} variant="outlined">Read the guide</qui-button>
+    </div>
+    <Gallery />
+</Layout>
+
+<style>
+    .links {
+        margin-block: 20px 40px;
+    }
+</style>

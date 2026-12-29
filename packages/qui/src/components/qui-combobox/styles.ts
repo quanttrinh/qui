@@ -1,7 +1,7 @@
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { fieldSurface, focusRingFlush, focusRingInset } from "../shared/styles";
+import { fieldFocus, fieldInvalid, fieldSurface, focusRingInset } from "../shared/styles";
 
 export const comboboxStyles = {
   host: css({ display: "block" }),
@@ -12,13 +12,9 @@ export const comboboxStyles = {
     alignItems: "center",
     w: "full",
     h: "10",
-    "&:focus-within": {
-      ...focusRingFlush,
-      ringColor: `var(--qui-field-focus-ring-color, ${token("colors.primary")})`,
-      borderColor: `var(--qui-field-focus-border-color, ${token("colors.primary")})`,
-    },
-    "&[data-invalid]": { borderColor: `var(--qui-field-error-color, ${token("colors.error")})` },
-    "&[data-disabled]": { opacity: 0.38, cursor: "not-allowed" },
+    "&:focus-within": fieldFocus,
+    "&[data-invalid]": fieldInvalid,
+    "&[data-disabled]": { opacity: 0.45, cursor: "not-allowed" },
   }),
   input: css({
     flex: "1",
@@ -34,6 +30,7 @@ export const comboboxStyles = {
     "&::placeholder": {
       color: `var(--qui-field-placeholder-color, ${token("colors.onSurfaceVariant")})`,
     },
+    "&:disabled": { cursor: "not-allowed" },
   }),
   trigger: css({
     display: "flex",

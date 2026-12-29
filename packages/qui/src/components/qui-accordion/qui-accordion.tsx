@@ -1,46 +1,27 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, Event, h, Host, Prop, Watch } from "@stencil/core";
+import { Mixin, Component, Element, Event, h, Host, Prop, Watch } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
-import { token } from "#styled-system/tokens";
 
-import type { AccordionContext } from "./accordion-context";
-
-import { createListenerStore } from "../shared/controllers";
-import { nextId } from "../shared/helpers/dom/id";
+import { ContextProviderController } from "../shared/controllers";
 import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
-import { clearAccordion, provideAccordion } from "./accordion-context";
+import { accordionContext } from "./accordion-context";
 import { AccordionController } from "./controller";
 
 const styles = {
   host: css({ display: "block" }),
-  root: css({
-    w: "full",
-    borderWidth: "1px",
-    borderColor: `var(--qui-accordion-border-color, ${token("colors.outlineVariant")})`,
-    rounded: "xl",
-    bgColor: `var(--qui-accordion-container-color, ${token("colors.surface")})`,
-    overflow: "hidden",
-  }),
+  root: css({ display: "flex", flexDir: "column", gap: "2px", w: "full" }),
 };
 
-/** Emitted whenever the expanded values change. */
 export interface AccordionValueChangeDetails {
   value: string[];
 }
 
-/**
- * MD3 accordion. Compose with `qui-accordion-item`, `qui-accordion-trigger`, and
- * `qui-accordion-content`.
- *
- * @slot - Accordion items.
- */
+/** Accordion of `qui-accordion-item`s, each with a `qui-accordion-trigger` and `qui-accordion-content`. */
 @Component({
   tag: "qui-accordion",
-  styleUrl: resolveVar(styleUrls.quiAccordion),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiAccordion extends Mixin(
   ShadowStylesMixin,
@@ -53,140 +34,44 @@ export class QuiAccordion extends Mixin(
   @Prop() multiple = false;
   /** Whether an expanded item may be collapsed. */
   @Prop() collapsible = false;
-  /** The controlled expanded values. Property-only. */
-  @Prop({ attribute: null }) value?: string[];
-  /** The initial expanded values. Property-only. */
-  @Prop({ attribute: null }) defaultValue?: string[];
+  /** The controlled expanded items: one value, or an array. An empty string expands nothing. */
+  @Prop() value?: string | string[];
+  /** The initial expanded items: one value, or an array. */
+  @Prop() defaultValue?: string | string[];
   /** Disables every item. */
   @Prop() disabled = false;
-  /** Layout orientation. */
+  /** Which arrow keys move between triggers. */
   @Prop() orientation: "horizontal" | "vertical" = "vertical";
-  /** Text direction. */
-  @Prop() textDirection?: "ltr" | "rtl";
+  /** Heading level of the triggers, from 1 to 6, to fit the page's outline. */
+  @Prop() headingLevel = 3;
 
   /** Emitted whenever the expanded values change. */
-  @Event({ eventName: "valuechange", bubbles: true, composed: true })
-  valueChange!: EventEmitter<AccordionValueChangeDetails>;
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<AccordionValueChangeDetails>;
 
-  private idBase = "";
-  private readonly listeners = createListenerStore();
-  private readonly generatedId = nextId("qui-accordion");
-  private readonly controller = new AccordionController(this, {
-    getValue: (): string[] | undefined => this.value,
-    getDefaultValue: (): string[] | undefined => this.defaultValue,
-    getMultiple: (): boolean => this.multiple,
-    getCollapsible: (): boolean => this.collapsible,
-    onChange: (value: string[]): void => {
-      this.valueChange.emit({ value });
-    },
+  private readonly controller = new AccordionController(this, (value) => {
+    this.valueChange.emit({ value });
   });
-  private readonly context: AccordionContext = {
-    isExpanded: (value: string): boolean => this.controller.value.includes(value),
-    isFocused: (value: string): boolean => this.controller.focusedValue === value,
-    isDisabled: (): boolean => this.disabled,
-    orientation: (): "horizontal" | "vertical" => this.orientation,
-    textDirection: (): "ltr" | "rtl" | undefined => this.textDirection,
-    toggle: (value: string): void => {
-      this.controller.toggle(value);
-    },
-    focus: (value: string): void => {
-      this.controller.focus(value);
-    },
-    blur: (): void => {
-      this.controller.blur();
-    },
-    move: (fromValue: string, delta: 1 | -1): void => {
-      this.controller.move(fromValue, delta);
-    },
-    edge: (edge: "first" | "last"): void => {
-      this.controller.edge(edge);
-    },
-    registerTrigger: (value: string, triggerHost: HTMLElement, trigger: HTMLButtonElement) =>
-      this.controller.registerTrigger(value, triggerHost, trigger),
-    registerContent: (value: string, contentHost: HTMLElement) =>
-      this.controller.registerContent(value, contentHost),
-    getTrigger: (value: string) => this.controller.getTrigger(value),
-    getContent: (value: string): HTMLElement | undefined => this.controller.getContent(value),
-    focusTrigger: (value: string): void => {
-      this.controller.focusTrigger(value);
-    },
-    invalidateTriggers: (): void => {
-      this.controller.invalidateTriggers();
-    },
-    rootId: (): string => this.rootId,
-    itemId: (value: string): string => this.itemId(value),
-    triggerId: (value: string): string => this.triggerId(value),
-    contentId: (value: string): string => this.contentId(value),
-    subscribe: this.listeners.subscribe,
-  };
+  private readonly provider = new ContextProviderController(
+    this,
+    accordionContext,
+    () => this.controller,
+  );
 
   protected onRequestUpdate(): void {
-    this.listeners.notify();
+    this.provider.notify();
   }
 
-  connectedCallback(): void {
-    super.connectedCallback();
-    if (this.idBase === "") {
-      this.idBase = this.host.id || this.generatedId;
-    }
-    provideAccordion(this.host, this.context);
-  }
-
-  componentWillLoad(): void {
-    super.componentWillLoad();
-    this.idBase = this.host.id || this.generatedId;
-    provideAccordion(this.host, this.context);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    clearAccordion(this.host);
-    this.listeners.clear();
-  }
-
-  // Every prop read by the root template must be listed here.
-  @Watch("orientation")
-  @Watch("textDirection")
-  private renderRoot(): void {
-    this.requestUpdate();
-  }
-
-  @Watch("multiple")
-  @Watch("collapsible")
   @Watch("value")
   @Watch("disabled")
-  private syncContext(): void {
-    this.listeners.notify();
-  }
-
-  private get rootId(): string {
-    return `accordion:${this.idBase || this.generatedId}`;
-  }
-
-  private itemId(value: string): string {
-    return `${this.rootId}:item:${value}`;
-  }
-
-  private triggerId(value: string): string {
-    return `${this.rootId}:trigger:${value}`;
-  }
-
-  private contentId(value: string): string {
-    return `${this.rootId}:content:${value}`;
+  @Watch("headingLevel")
+  syncContext(): void {
+    this.provider.notify();
   }
 
   render(): VNode {
     return (
       <Host class={styles.host}>
-        <div
-          id={this.rootId}
-          data-scope="accordion"
-          data-part="root"
-          data-orientation={this.orientation}
-          dir={this.textDirection}
-          class={styles.root}
-          part="root"
-        >
+        <div class={styles.root} part="root">
           <slot />
         </div>
       </Host>

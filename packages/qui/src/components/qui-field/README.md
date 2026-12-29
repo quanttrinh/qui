@@ -1,7 +1,7 @@
 # `qui-field`
 
 Groups a form control with its label, helper text, error text, and required
-marker. The field owns ids and disabled/invalid/read-only/required state;
+marker. The field owns disabled/invalid/read-only/required state;
 descendant controls read it through a DOM context.
 
 ## Tags
@@ -25,23 +25,18 @@ descendant controls read it through a DOM context.
 </qui-field>
 ```
 
-Use one field per control. Supported controls: `qui-input`, `qui-textarea`,
+Use one field per control. Supported controls: `qui-input`, `qui-number-input`,
+`qui-date-picker`, `qui-otp-input`, `qui-textarea`,
 `qui-checkbox`, `qui-switch`, `qui-radio-group`, `qui-select`, `qui-combobox`.
 
 ## Properties
 
-| Tag         | Property       | Attribute        | Type      | Default   | Description                                |
-| ----------- | -------------- | ---------------- | --------- | --------- | ------------------------------------------ |
-| `qui-field` | `fieldId`      | `field-id`       | `string`  | host id   | Base id used to derive part ids            |
-| `qui-field` | `rootId`       | `root-id`        | `string`  | generated | Overrides the root id                      |
-| `qui-field` | `controlId`    | `control-id`     | `string`  | generated | Overrides the control id                   |
-| `qui-field` | `labelId`      | `label-id`       | `string`  | generated | Overrides the label id                     |
-| `qui-field` | `errorTextId`  | `error-text-id`  | `string`  | generated | Overrides the error-text id                |
-| `qui-field` | `helperTextId` | `helper-text-id` | `string`  | generated | Overrides the helper-text id               |
-| `qui-field` | `invalid`      | `invalid`        | `boolean` | `false`   | Marks the field invalid                    |
-| `qui-field` | `disabled`     | `disabled`       | `boolean` | `false`   | Disables the field and its controls        |
-| `qui-field` | `readOnly`     | `read-only`      | `boolean` | `false`   | Makes the field and its controls read-only |
-| `qui-field` | `required`     | `required`       | `boolean` | `false`   | Marks the field required                   |
+| Tag         | Property   | Attribute   | Type      | Default | Description                                |
+| ----------- | ---------- | ----------- | --------- | ------- | ------------------------------------------ |
+| `qui-field` | `invalid`  | `invalid`   | `boolean` | `false` | Marks the field invalid                    |
+| `qui-field` | `disabled` | `disabled`  | `boolean` | `false` | Disables the field and its controls        |
+| `qui-field` | `readOnly` | `read-only` | `boolean` | `false` | Makes the field and its controls read-only |
+| `qui-field` | `required` | `required`  | `boolean` | `false` | Marks the field required                   |
 
 ## Events
 
@@ -75,7 +70,7 @@ None.
 
 | Property                       | Default                             | Description |
 | ------------------------------ | ----------------------------------- | ----------- |
-| `--qui-field-label-color`      | `--md-sys-color-on-surface`         | Label text  |
+| `--qui-field-label-color`      | `--md-sys-color-on-surface-variant` | Label text  |
 | `--qui-field-helper-color`     | `--md-sys-color-on-surface-variant` | Helper text |
 | `--qui-field-error-text-color` | `--md-sys-color-error`              | Error text  |
 
@@ -86,15 +81,13 @@ and also apply to descendants of this field.
 
 - The field value wins over a control's own `disabled`, `readOnly`, `required`,
   and `invalid` props.
-- Part ids are generated as `${base}::control`, `${base}::label`,
-  `${base}::error-text`, and `${base}::helper-text` unless overridden.
-- The label is wired to the control and ARIA relationships are applied across
-  shadow roots; helper and error hosts are registered automatically.
+- The label, helper text, and error text are linked to the control with ARIA
+  element reflection, which works across shadow roots and needs no ids.
+- Clicking the label focuses the control, and toggles a checkbox or switch.
 - Error text is only visible while the field is invalid.
 
 ## Related
 
-- [`FieldController`](../shared/controllers/field-controller/README.md)
 - [`qui-input`](../qui-input/README.md), [`qui-textarea`](../qui-textarea/README.md),
   [`qui-checkbox`](../qui-checkbox/README.md), [`qui-switch`](../qui-switch/README.md),
   [`qui-radio`](../qui-radio/README.md), [`qui-select`](../qui-select/README.md),

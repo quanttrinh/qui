@@ -2,11 +2,14 @@
 
 Monorepo for the `qui` Material Design 3 web components.
 
-| Package                                           | Purpose                                                   |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| [`@quanttrinh/qui`](./packages/qui)               | Web components, runtime, theme and component CSS          |
-| [`@quanttrinh/qui-server`](./packages/server)     | Server-first SSR/SSG rendering and streaming helpers      |
-| [`@quanttrinh/qui-unplugin`](./packages/unplugin) | Bundler plugin for auto-registration and stylesheet setup |
+| Path                             | Purpose                                         |
+| -------------------------------- | ----------------------------------------------- |
+| [`packages/qui`](./packages/qui) | `@quanttrinh/qui`: components, theme and CSS    |
+| [`apps/site`](./apps/site)       | Example site: components, docs and full screens |
+
+[`ARCHITECTURE.md`](./ARCHITECTURE.md) explains how the library is built and why,
+[`DESIGN.md`](./DESIGN.md) defines how it looks, and [`AGENTS.md`](./AGENTS.md)
+holds the working rules for coding agents.
 
 ## Commit messages
 
@@ -29,7 +32,7 @@ chore(deps): update dependency oxlint to v1.89.0
 ```
 
 Because pull requests are squash-merged, the PR title becomes the commit
-message. The `Commit Message / PR title` check validates it, and the local
+message. The `PR title` check validates it, and the local
 `commit-msg` hook validates individual commits before they are created.
 
 Keep the repository's merge settings on **Squash and merge** only, with the
@@ -40,33 +43,54 @@ workflow generates a Conventional Commit title.
 
 ## Development
 
-```sh
-bun install
-
-bun run build       # build all packages
-bun run test        # run all package tests
-bun run lint
-bun run fmt:check
-```
-
-`bun run lint` runs the package-level Oxlint configs in `packages/qui`,
-`packages/server`, and `packages/unplugin`. The Panda rules are loaded through
-`packages/qui/tooling/plugins/pandacss/oxlint.mjs`, which points them at the
-package's `panda.config.ts`, so they lint against its actual tokens and
-recipes.
-
-Package-specific commands:
+Open the repository in its dev container (`.devcontainer/`), which installs
+everything. Without it, install [mise](https://mise.jdx.dev/) and run:
 
 ```sh
-bun run --cwd packages/qui dev
-bun run --cwd packages/qui build
-bun run --cwd packages/server build
-bun run --cwd packages/unplugin build
+mise install     # Node, aube and the other tools, as locked in mise.lock
+mise run setup   # dependencies and git hooks
 ```
 
-Run `bun run build` before hydrate-based suites. Plugin tests do not require a prior build. Server package tests read the built `@quanttrinh/qui` hydrate output, and the framework type check reads the built declarations, so run `bun run build` before `bun run test` as well.
+`mise.toml` is the only place that pins tools and defines commands. GitHub
+Actions and the git hooks run the same tasks:
 
-See [`packages/qui/README.md`](./packages/qui/README.md) for installation,
-components, styling, and Panda integration, and
-[`packages/server/README.md`](./packages/server/README.md) for server rendering
-and streaming.
+```sh
+mise tasks                  # list every task
+mise run dev                # component dev server on port 3333
+mise run dev:site           # example site on port 4321
+mise run build
+mise run check              # formatting, lint, unused code and workflow files
+mise run setup:browsers     # once, before the first test run
+mise run test               # library tests
+mise run test:browsers      # the same tests in Chromium, Firefox and WebKit
+```
+
+Tasks that need the built library build it first, and skip that when nothing changed.
+
+The package manager is [aube](https://aube.sh/). Its lockfile is
+`pnpm-lock.yaml`, which Renovate can update. After changing a tool version, run
+`mise lock`.
+
+aube has no Intel Mac build. There, install Rust and create `mise.local.toml`:
+
+```toml
+[settings]
+disable_tools = ["aube"]
+
+[tools]
+"cargo:aube" = "2.14.0"
+```
+
+Tooling scripts are TypeScript run directly by Node's type
+stripping (`node script.ts`), so they must use erasable syntax only.
+
+`mise run check` runs Oxlint on the whole repository with one config
+(`oxlint.config.ts`). It uses Oxlint's correctness, suspicious and perf
+categories plus the type-aware typescript-eslint recommended rules, and type
+checks every file, so there is no separate `tsc` step. `packages/qui/src` adds
+the Stencil and Panda plugin presets; Panda rules load through
+`packages/qui/tooling/oxlint-panda.ts`, so they lint against the
+package's actual tokens.
+
+See [`packages/qui/README.md`](./packages/qui/README.md) for installation, server
+rendering, styling and Panda integration.

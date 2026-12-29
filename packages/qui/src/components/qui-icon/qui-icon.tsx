@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 
 import { ShadowStylesMixin } from "../shared/mixins";
@@ -28,25 +27,13 @@ const styles = {
   }),
 };
 
-/**
- * An inline SVG icon. Pass an SVG path and its viewBox. The icon inherits
- * `font-size` and `color`.
- *
- * ```html
- * <qui-icon
- *   label="Add"
- *   view-box="0 0 24 24"
- *   path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"
- * ></qui-icon>
- * ```
- */
+/** An inline SVG icon that inherits `font-size` and `color`. */
 @Component({
   tag: "qui-icon",
-  styleUrl: resolveVar(styleUrls.quiIcon),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiIcon extends Mixin(ShadowStylesMixin) {
-  @Element() host!: HTMLElement;
+  @Element() host!: HTMLQuiIconElement;
 
   /** The SVG path data (`d` attribute). Required. */
   @Prop() path!: string;

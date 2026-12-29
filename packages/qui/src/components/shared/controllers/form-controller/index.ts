@@ -1,11 +1,13 @@
 import { Build } from "@stencil/core";
 
 import type { FieldApi } from "../../helpers/field/context";
-import type { FieldControlHandle } from "../../helpers/field/registry";
+import type { FieldControlHandle } from "../../helpers/field/control";
 import type { ReactiveControllerHost } from "../reactive-controller";
 
+import { ariaAttr } from "../../helpers/aria/attr";
 import { shallowEqual } from "../../helpers/equality";
 import { fieldContext } from "../../helpers/field/context";
+import { ContextPartController } from "../context-part-controller";
 import { ReactiveControllerBase } from "../reactive-controller";
 
 export interface FormValidity {
@@ -14,35 +16,62 @@ export interface FormValidity {
   element?: HTMLElement;
 }
 
+interface NativeControlProps {
+  disabled: boolean;
+  required: boolean;
+  "aria-invalid"?: "true";
+}
+
+/** An author-set `invalid` wins. Otherwise the native control's validity and localized message apply. */
+export function nativeControlValidity(
+  element: HTMLInputElement | HTMLTextAreaElement | undefined,
+  invalid: boolean,
+): FormValidity {
+  if (element === undefined) {
+    return { flags: {} };
+  }
+  if (invalid) {
+    return { flags: { customError: true }, message: "Invalid value", element };
+  }
+  const { validity } = element;
+  return validity.valid
+    ? { flags: {} }
+    : { flags: validity, message: element.validationMessage, element };
+}
+
 /** The current form value and its focusable validation anchor. */
-export interface FormState {
-  name: string | undefined;
-  multiple: boolean;
+interface FormState {
+  /** Submit every value as a separate entry. Defaults to `false`. */
+  multiple?: boolean;
   values: readonly string[];
   validationElement?: HTMLElement | undefined;
 }
 
 /** Field-resolved control state passed to custom validity builders. */
-export interface ResolvedFormState {
+interface ResolvedFormState {
   required: boolean;
   invalid: boolean;
 }
 
+/** The props every form-associated component exposes to its controller. */
+export interface FormControlHost extends ReactiveControllerHost {
+  readonly internals: ElementInternals;
+  readonly name?: string;
+  readonly disabled: boolean;
+  readonly readOnly: boolean;
+  readonly required: boolean;
+  readonly invalid: boolean;
+}
+
 export interface FormControllerOptions {
-  internals: () => ElementInternals;
-  /** Current value and validation anchor. */
+  /** The internal focusable control that field labels focus or click. */
+  control?: FieldControlHandle;
   state: () => FormState;
   /** Resolved field flags for custom validity builders. */
   validity?: (state: ResolvedFormState, form: FormState) => FormValidity;
-  disabled: () => boolean;
-  readOnly: () => boolean;
-  required: () => boolean;
-  invalid: () => boolean;
-  /** Resets the component-owned value state. */
   onReset: () => void;
-  /** Applies values restored from form state. */
   onRestore: (values: readonly string[]) => void;
-  /** Called when field/disabled state changes, e.g. to refresh machine props. */
+  /** Called when field/disabled state changes, e.g. to notify child context. */
   onChange?: () => void;
 }
 
@@ -59,14 +88,14 @@ function parseRestoredValues(state: string | File | FormData | null): string[] |
   }
 }
 
-function resolveFormValue(state: FormState): string | FormData | null {
-  if (!state.multiple) {
-    return state.values.length === 0 ? null : (state.values[0] ?? null);
+function resolveFormValue(name: string | undefined, state: FormState): string | FormData | null {
+  if (state.multiple !== true) {
+    return state.values[0] ?? null;
   }
   const data = new FormData();
-  if (state.name !== undefined) {
+  if (name !== undefined) {
     for (const value of state.values) {
-      data.append(state.name, value);
+      data.append(name, value);
     }
   }
   return data;
@@ -90,53 +119,64 @@ function defaultValidity(state: ResolvedFormState, form: FormState): FormValidit
   return { flags: {} };
 }
 
-/**
- * Form/field behaviour shared by every form-associated control: `qui-field`
- * integration, form value, validity, reset, and state restoration.
- */
-export class FormController extends ReactiveControllerBase {
+/** `qui-field` integration, form value, validity, reset, and restore for every form control. */
+export class FormController extends ReactiveControllerBase<FormControlHost> {
   private readonly options: FormControllerOptions;
-  private field?: FieldApi;
-  private loaded = false;
-  private control?: FieldControlHandle;
+  private readonly fieldPart: ContextPartController<FieldApi>;
   private unregisterControl?: () => void;
-  private unsubscribe?: () => void;
-  private stopListening?: () => void;
   private formDisabled = false;
   private appliedValueKey?: readonly (string | boolean | undefined)[];
 
-  constructor(host: ReactiveControllerHost, options: FormControllerOptions) {
+  constructor(host: FormControlHost, options: FormControllerOptions) {
     super(host);
     this.options = options;
+    this.fieldPart = new ContextPartController<FieldApi>(host, {
+      context: fieldContext,
+      setup: () => {
+        this.registerControl();
+        this.sync();
+        return () => {
+          this.unregisterControl?.();
+          this.unregisterControl = undefined;
+          // The control outlived its field, so its own props apply again.
+          if (this.hostElement.isConnected) {
+            this.changed();
+          }
+        };
+      },
+      update: () => {
+        this.changed();
+      },
+    });
   }
 
   get fieldApi(): FieldApi | undefined {
-    return this.field;
+    return this.fieldPart.context;
   }
 
   get isDisabled(): boolean {
-    return this.formDisabled || (this.field?.disabled() ?? this.options.disabled());
+    return this.formDisabled || (this.fieldApi?.state.disabled ?? this.host.disabled);
   }
 
   get isReadOnly(): boolean {
-    return this.field?.readOnly() ?? this.options.readOnly();
+    return this.fieldApi?.state.readOnly ?? this.host.readOnly;
   }
 
   get isRequired(): boolean {
-    return this.field?.required() ?? this.options.required();
+    return this.fieldApi?.state.required ?? this.host.required;
   }
 
   get isInvalid(): boolean {
-    return this.field?.invalid() ?? this.options.invalid();
+    return this.fieldApi?.state.invalid ?? this.host.invalid;
   }
 
-  /**
-   * Registers the internal focusable control with the current field, or clears
-   * it when passed `undefined`. Label clicks use the registered handle.
-   */
-  setControl(control: FieldControlHandle | undefined): void {
-    this.control = control;
-    this.registerControl();
+  /** `readOnly` is left to text controls, because HTML does not allow it on checkboxes. */
+  get controlProps(): NativeControlProps {
+    return {
+      disabled: this.isDisabled,
+      required: this.isRequired,
+      "aria-invalid": ariaAttr(this.isInvalid),
+    };
   }
 
   setDisabled(disabled: boolean): void {
@@ -170,92 +210,40 @@ export class FormController extends ReactiveControllerBase {
       invalid: this.isInvalid,
     };
     const form = this.options.state();
-    const valueKey = [disabled, form.name, form.multiple, ...form.values] as const;
-    const internals = this.options.internals();
+    const { internals, name } = this.host;
+    const valueKey = [disabled, name, form.multiple, ...form.values] as const;
 
     if (!shallowEqual(this.appliedValueKey, valueKey)) {
-      const value = disabled ? null : resolveFormValue(form);
-      // Restore state is JSON so empty and missing values stay distinct.
-      // This matters for empty inputs and unchecked checkboxes.
+      const value = disabled ? null : resolveFormValue(name, form);
+      // JSON keeps empty and missing values distinct, e.g. for unchecked checkboxes.
       internals.setFormValue(value, JSON.stringify(form.values));
       this.appliedValueKey = valueKey;
     }
 
-    // Validity writes are cheap and idempotent, so apply them on every sync.
-    // This keeps late validation anchors and native validity current.
+    // Applied on every sync, so late anchors and native validity stay current.
     const validity = disabled
       ? { flags: {} }
       : (this.options.validity?.(resolved, form) ?? defaultValidity(resolved, form));
     internals.setValidity(validity.flags, validity.message, validity.element);
   }
 
-  hostConnected(): void {
-    this.listenForField();
-    const attached = this.attach();
-    if (attached && this.loaded) {
-      this.requestUpdate();
-    }
-  }
-
-  hostWillLoad(): void {
-    this.listenForField();
-    this.attach();
-  }
-
-  hostDidLoad(): void {
-    this.loaded = true;
-    this.attach();
-    this.sync();
-  }
-
   hostDidRender(): void {
     this.sync();
   }
 
-  hostDisconnected(): void {
-    this.stopListening?.();
-    this.stopListening = undefined;
-    this.unregisterControl?.();
-    this.unregisterControl = undefined;
-    this.unsubscribe?.();
-    this.unsubscribe = undefined;
-    this.field = undefined;
-  }
-
-  private listenForField(): void {
-    this.stopListening ??= fieldContext.onProvided(this.hostElement, () => {
-      if (this.attach()) {
-        this.options.onChange?.();
-        this.requestUpdate();
-      }
-    });
-  }
-
-  private attach(): boolean {
-    const field = fieldContext.consume(this.hostElement);
-    if (field === this.field) {
-      return false;
-    }
-    this.unsubscribe?.();
-    this.unsubscribe = undefined;
-    this.field = field;
-    this.registerControl();
-    if (field !== undefined) {
-      this.unsubscribe = field.subscribe(() => {
-        this.options.onChange?.();
-        this.requestUpdate();
-        this.sync();
-      });
-    }
+  private changed(): void {
     this.sync();
-    return true;
+    this.options.onChange?.();
+    this.requestUpdate();
   }
 
   private registerControl(): void {
     this.unregisterControl?.();
     this.unregisterControl = undefined;
-    if (this.field !== undefined && this.control !== undefined) {
-      this.unregisterControl = this.field.registerControl(this.control);
+    const field = this.fieldApi;
+    const { control } = this.options;
+    if (field !== undefined && control !== undefined) {
+      this.unregisterControl = field.registerControl(control);
     }
   }
 }

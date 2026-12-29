@@ -1,17 +1,12 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, Event, h, Host, Prop, Watch } from "@stencil/core";
+import { Mixin, Component, Element, Event, h, Host, Prop, Watch } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 
-import type { TabsContext, TabsVariant } from "./context";
-
-import { createListenerStore } from "../shared/controllers";
-import { dataAttr } from "../shared/helpers/aria/attr";
-import { nextId } from "../shared/helpers/dom/id";
+import { ContextProviderController } from "../shared/controllers";
 import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
-import { clearTabs, provideTabs } from "./context";
+import { tabsContext } from "./context";
 import { TabsController } from "./controller";
 
 const styles = {
@@ -28,20 +23,14 @@ const styles = {
   }),
 };
 
-/** Emitted whenever the selected tab changes. */
 export interface TabsValueChangeDetails {
   value: string | undefined;
 }
 
-/**
- * MD3 tabs. Compose with `qui-tab-list`, `qui-tab-trigger`, and `qui-tab-panel`.
- *
- * @slot - Tab list and panels.
- */
+/** Tabs. Compose with `qui-tab-list`, `qui-tab-trigger`, and `qui-tab-panel`. */
 @Component({
   tag: "qui-tabs",
-  styleUrl: resolveVar(styleUrls.quiTabs),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, ContextProviderMixin) {
   @Element() host!: HTMLQuiTabsElement;
@@ -54,147 +43,40 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Prop() orientation: "horizontal" | "vertical" = "horizontal";
   /** Whether focus activates a tab or Enter/Space is required. */
   @Prop() activationMode: "manual" | "automatic" = "automatic";
-  /** Whether keyboard navigation wraps. */
-  @Prop() loopFocus?: boolean;
   /** Whether clicking the active tab clears the selection. */
   @Prop() deselectable = false;
-  /** Text direction. */
-  @Prop() textDirection?: "ltr" | "rtl";
-  /** The MD3 tab style. */
-  @Prop() variant: TabsVariant = "primary";
 
   /** Emitted whenever the selected tab changes. */
-  @Event({ eventName: "valuechange", bubbles: true, composed: true })
-  valueChange!: EventEmitter<TabsValueChangeDetails>;
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<TabsValueChangeDetails>;
 
-  private readonly listeners = createListenerStore();
-  private readonly generatedId = nextId("qui-tabs");
-  private idBase = "";
-  private readonly controller = new TabsController(this, {
-    getValue: (): string | undefined => this.value,
-    getDefaultValue: (): string | undefined => this.defaultValue,
-    getActivationMode: (): "manual" | "automatic" => this.activationMode,
-    getLoopFocus: (): boolean => this.loopFocus ?? true,
-    getDeselectable: (): boolean => this.deselectable,
-    onChange: (value: string | undefined): void => {
-      this.valueChange.emit({ value });
-    },
+  private readonly controller = new TabsController(this, (value) => {
+    this.valueChange.emit({ value });
   });
-  private readonly context: TabsContext = {
-    value: (): string | undefined => this.controller.value,
-    focusedValue: (): string | undefined => this.controller.focusedValue,
-    hasFocus: (): boolean => this.controller.hasFocus,
-    isSelected: (value: string): boolean => this.controller.value === value,
-    isFocused: (value: string): boolean => this.controller.focusedValue === value,
-    select: (value: string): void => {
-      this.controller.select(value);
-    },
-    focus: (value: string): void => {
-      this.controller.focus(value);
-    },
-    blur: (): void => {
-      this.controller.blur();
-    },
-    move: (delta: 1 | -1): void => {
-      this.controller.move(delta);
-    },
-    edge: (edge: "first" | "last"): void => {
-      this.controller.edge(edge);
-    },
-    registerList: (host: HTMLElement) => this.controller.registerList(host),
-    registerTrigger: (value: string, triggerHost: HTMLElement, trigger: HTMLButtonElement) =>
-      this.controller.registerTrigger(value, triggerHost, trigger),
-    registerPanel: (value: string, panelHost: HTMLElement) =>
-      this.controller.registerPanel(value, panelHost),
-    getList: (): HTMLElement | undefined => this.controller.getList(),
-    getTrigger: (value: string) => this.controller.getTrigger(value),
-    getPanel: (value: string): HTMLElement | undefined => this.controller.getPanel(value),
-    focusTrigger: (value: string): void => {
-      this.controller.focusTrigger(value);
-    },
-    invalidateTriggers: (): void => {
-      this.controller.invalidateTriggers();
-    },
-    variant: (): TabsVariant => this.variant,
-    orientation: (): "horizontal" | "vertical" => this.orientation,
-    textDirection: (): "ltr" | "rtl" => this.textDirection ?? "ltr",
-    rootId: (): string => this.rootId,
-    listId: (): string => this.listId,
-    triggerId: (value: string): string => this.triggerId(value),
-    panelId: (value: string): string => this.panelId(value),
-    subscribe: this.listeners.subscribe,
-  };
+  private readonly provider = new ContextProviderController(
+    this,
+    tabsContext,
+    () => this.controller,
+  );
 
   protected onRequestUpdate(): void {
-    this.listeners.notify();
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    if (this.idBase === "") {
-      this.idBase = this.host.id || this.generatedId;
-    }
-    provideTabs(this.host, this.context);
-  }
-
-  componentWillLoad(): void {
-    super.componentWillLoad();
-    this.idBase = this.host.id || this.generatedId;
-    provideTabs(this.host, this.context);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    clearTabs(this.host);
-    this.listeners.clear();
+    this.provider.notify();
   }
 
   // Every prop read by the root template must be listed here.
   @Watch("orientation")
-  @Watch("textDirection")
-  @Watch("variant")
-  private renderRoot(): void {
+  renderRoot(): void {
     this.requestUpdate();
   }
 
   @Watch("value")
-  @Watch("activationMode")
-  @Watch("loopFocus")
-  @Watch("deselectable")
-  private syncContext(): void {
-    this.listeners.notify();
-  }
-
-  private get rootId(): string {
-    return `tabs:${this.idBase || this.generatedId}`;
-  }
-
-  private get listId(): string {
-    return `${this.rootId}:list`;
-  }
-
-  private triggerId(value: string): string {
-    return `${this.rootId}:trigger-${value}`;
-  }
-
-  private panelId(value: string): string {
-    return `${this.rootId}:content-${value}`;
+  syncContext(): void {
+    this.provider.notify();
   }
 
   render(): VNode {
     return (
       <Host class={styles.host}>
-        <div
-          id={this.rootId}
-          data-scope="tabs"
-          data-part="root"
-          data-orientation={this.orientation}
-          data-focus={dataAttr(this.controller.hasFocus)}
-          data-variant={this.variant}
-          dir={this.textDirection ?? "ltr"}
-          class={styles.root}
-          part="root"
-        >
+        <div data-orientation={this.orientation} class={styles.root} part="root">
           <slot />
         </div>
       </Host>

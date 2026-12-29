@@ -6,8 +6,11 @@ const testDefaults = {
   hookTimeout: 30_000,
 };
 
+const allBrowsers = ["chromium", "firefox", "webkit"] as const;
+const mainBrowsers =
+  process.env.TEST_ALL_BROWSERS === undefined ? (["chromium"] as const) : allBrowsers;
+
 export default defineVitestConfig({
-  stencilConfig: "./stencil.config.ts",
   optimizeDeps: {
     include: ["@stencil/vitest"],
   },
@@ -17,7 +20,11 @@ export default defineVitestConfig({
         test: {
           ...testDefaults,
           name: "unit",
-          include: ["src/**/*.unit.test.{ts,tsx}", "tooling/**/*.unit.test.{ts,tsx}"],
+          include: [
+            "src/**/*.unit.test.{ts,tsx}",
+            "tooling/**/*.unit.test.{ts,tsx}",
+            "tests/**/*.unit.test.ts",
+          ],
           environment: "node",
         },
       },
@@ -40,7 +47,7 @@ export default defineVitestConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{ browser: "chromium" }],
+            instances: mainBrowsers.map((browser) => ({ browser })),
           },
         },
       },
@@ -54,7 +61,7 @@ export default defineVitestConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
+            instances: allBrowsers.map((browser) => ({ browser })),
           },
         },
       },

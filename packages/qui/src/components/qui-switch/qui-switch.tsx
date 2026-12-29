@@ -1,8 +1,6 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
 import {
-  Mixin,
-  resolveVar,
   AttachInternals,
   Component,
   Element,
@@ -10,27 +8,24 @@ import {
   h,
   Host,
   Method,
+  Mixin,
   Prop,
-  Watch,
 } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { CheckedState, FormValidity } from "../shared/controllers";
-
-import { CheckIcon } from "../qui-icon/icons";
-import { CheckableController, FormController } from "../shared/controllers";
-import { dataAttr } from "../shared/helpers/aria/attr";
-import { focusElement } from "../shared/helpers/dom/focus";
-import { nextId } from "../shared/helpers/dom/id";
-import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
-import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
+import { CheckableController } from "../shared/controllers";
+import {
+  CheckableControlMixin,
+  ControllerHostMixin,
+  FormControlMixin,
+  ShadowStylesMixin,
+} from "../shared/mixins";
 import { focusableInputOverlay, focusRing } from "../shared/styles";
 
 const styles = {
-  host: css({ display: "inline-flex" }),
+  host: css({ display: "inline-flex", verticalAlign: "middle" }),
   root: css({
     pos: "relative",
     display: "inline-flex",
@@ -38,315 +33,119 @@ const styles = {
     gap: "2",
     cursor: "pointer",
     userSelect: "none",
-    "&[data-disabled]": { cursor: "not-allowed", opacity: 0.38 },
+    "&[data-disabled]": { cursor: "not-allowed", opacity: 0.45 },
   }),
   control: css({
     pos: "relative",
     display: "inline-flex",
     flexShrink: 0,
-    w: "12",
-    h: "8",
+    w: "46px",
+    h: "27px",
     rounded: "full",
-    borderWidth: "0.5",
+    borderWidth: "2px",
     borderStyle: "solid",
     borderColor: `var(--qui-switch-outline-color, ${token("colors.outline")})`,
-    bgColor: `var(--qui-switch-track-color, ${token("colors.surfaceContainerHighest")})`,
-    transition: "background-color 150ms ease, border-color 150ms ease",
-    "&[data-state=checked]": {
+    bgColor: `var(--qui-switch-track-color, transparent)`,
+    transitionProperty: "background-color, border-color",
+    transitionDuration: "state",
+    "[data-state=checked] > &": {
       bgColor: `var(--qui-switch-checked-track-color, ${token("colors.primary")})`,
       borderColor: `var(--qui-switch-checked-track-color, ${token("colors.primary")})`,
     },
-    "&[data-invalid]": {
+    "[data-state][data-invalid] > &": {
       borderColor: `var(--qui-switch-error-color, ${token("colors.error")})`,
     },
-    "&[data-focus-visible]": {
+    "label:has(:focus-visible) > &": {
       ...focusRing,
       ringColor: `var(--qui-switch-focus-ring-color, ${token("colors.primary")})`,
     },
   }),
   thumb: css({
     pos: "absolute",
-    insetBlockStart: "50%",
-    start: "1.5",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    w: "4",
-    h: "4",
+    insetBlock: "4px",
+    start: "4px",
+    aspectRatio: "square",
     rounded: "full",
-    overflow: "hidden",
-    color: `var(--qui-switch-thumb-icon-color, ${token("colors.primary")})`,
     bgColor: `var(--qui-switch-thumb-color, ${token("colors.outline")})`,
-    transform: "translateY(-50%)",
-    transition:
-      "inset-inline-start 150ms ease, width 150ms ease, height 150ms ease, background-color 150ms ease",
-    "--thumb-icon-opacity": "0",
-    "&[data-state=checked]": {
-      start: "calc(100% - 1.65rem)",
-      w: "6",
-      h: "6",
+    transitionProperty: "inset-inline-start, background-color",
+    transitionDuration: "state",
+    transitionTimingFunction: "fitted",
+    "[data-state=checked] &": {
+      start: "23px",
       bgColor: `var(--qui-switch-checked-thumb-color, ${token("colors.onPrimary")})`,
-      "--thumb-icon-opacity": "1",
     },
   }),
-  thumbIcon: css({
-    opacity: "var(--thumb-icon-opacity)",
-    transition: "opacity 150ms ease",
-  }),
   label: css({
-    cursor: "pointer",
     textStyle: "sm",
     fontWeight: "medium",
     color: `var(--qui-switch-label-color, ${token("colors.onSurface")})`,
   }),
-  // oxlint-disable-next-line @pandacss/no-margin-properties -- the shared overlay resets native input margins.
   input: css(focusableInputOverlay),
 };
 
-/**
- * MD3 switch.
- *
- * @slot - Label content. Falls back to the `label` prop.
- */
 @Component({
   tag: "qui-switch",
-  styleUrl: resolveVar(styleUrls.quiSwitch),
-  shadow: true,
-  formAssociated: true,
+  encapsulation: { type: "shadow" },
 })
-export class QuiSwitch extends Mixin(ShadowStylesMixin, ControllerHostMixin, FormControlMixin) {
+export class QuiSwitch extends Mixin(
+  ShadowStylesMixin,
+  CheckableControlMixin,
+  ControllerHostMixin,
+  FormControlMixin,
+) {
   @Element() host!: HTMLQuiSwitchElement;
   @AttachInternals() internals!: ElementInternals;
 
   /** The controlled checked state. Leave unset for an uncontrolled switch. */
-  @Prop({ mutable: true }) checked?: boolean;
+  @Prop() checked?: boolean;
   /** The initial checked state for an uncontrolled switch. */
-  @Prop() defaultChecked?: boolean;
-  /** Disables the control. */
-  @Prop() disabled = false;
-  /** Marks the control invalid. */
-  @Prop() invalid = false;
-  /** Marks the control required. */
-  @Prop() required = false;
-  /** Makes the control read-only. */
-  @Prop() readOnly = false;
-  /** The form field name. */
-  @Prop({ reflect: true }) name?: string;
-  /** The form field value. */
-  @Prop() value?: string;
-  /** Plain-text label fallback when no slot content is supplied. */
-  @Prop() label?: string;
+  @Prop() defaultChecked = false;
 
   /** Emitted whenever the checked state changes. */
-  @Event({ eventName: "checkedchange", bubbles: true, composed: true })
-  checkedChange!: EventEmitter<{ checked: boolean }>;
+  @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: boolean }>;
 
-  private inputEl?: HTMLInputElement;
-  private labelEl?: HTMLElement;
-  private readonly generatedId = nextId("qui-switch");
-  private readonly fieldControl = createFieldControl(() => this.inputEl, {
-    activateOnLabel: true,
-  });
-  private readonly checkable = new CheckableController(this, {
+  protected readonly checkable = new CheckableController(this, {
     getChecked: (): boolean | undefined => this.checked,
-    getDefaultChecked: (): boolean | undefined => this.defaultChecked,
-    supportsIndeterminate: false,
+    getDefaultChecked: (): boolean => this.defaultChecked,
     isDisabled: (): boolean => this.form.isDisabled,
     isReadOnly: (): boolean => this.form.isReadOnly,
-    onChange: (checked: CheckedState): void => {
-      this.checkedChange.emit({ checked: checked === true });
+    onChange: (checked: boolean): void => {
+      this.checkedChange.emit({ checked });
       this.form.sync();
     },
   });
-  protected readonly form = new FormController(this, {
-    internals: (): ElementInternals => this.internals,
-    state: () => ({
-      name: this.name,
-      multiple: false,
-      values: this.checkable.isChecked ? [this.value ?? "on"] : [],
-      validationElement: this.inputEl,
-    }),
-    validity: ({ required, invalid }) => this.validity(required, invalid),
-    disabled: (): boolean => this.disabled,
-    readOnly: (): boolean => this.readOnly,
-    required: (): boolean => this.required,
-    invalid: (): boolean => this.invalid,
-    onReset: (): void => {
-      this.checked = this.checkable.initialChecked === true;
-      this.checkable.reset();
-    },
-    onRestore: (values): void => {
-      // Restore state is the controller's values array.
-      const checked = values.includes(this.value ?? "on");
-      this.checked = checked;
-      this.checkable.restore(checked);
-    },
-  });
-
-  constructor() {
-    super();
-    this.form.setControl(this.fieldControl);
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.checkable.setInput(this.inputEl);
-  }
-
-  componentDidRender(): void {
-    super.componentDidRender();
-    applyFieldAria(this.inputEl, this.form.fieldApi, {
-      labelledBy: this.labelEl === undefined ? [] : [this.labelEl],
-    });
-  }
-
-  /** Moves focus to the internal native input. */
-  @Method()
-  async focusControl(options?: FocusOptions): Promise<void> {
-    await focusElement(this.inputEl, options);
-  }
 
   /** Returns the current checked state, including uncontrolled changes. */
   @Method()
-  // oxlint-disable-next-line eslint/require-await, typescript/require-await -- Stencil @Method requires async, but the state is available synchronously.
   async getChecked(): Promise<boolean> {
     return this.checkable.isChecked;
   }
 
-  @Watch("checked")
-  @Watch("disabled")
-  @Watch("invalid")
-  @Watch("required")
-  @Watch("readOnly")
-  @Watch("name")
-  @Watch("value")
-  private syncForm(): void {
-    this.form.sync();
-  }
-
-  private get rootId(): string {
-    return `switch:${this.host.id || this.generatedId}`;
-  }
-
-  private get labelId(): string {
-    return `${this.rootId}:label`;
-  }
-
-  private get inputId(): string {
-    return this.form.fieldApi?.ids.control ?? `${this.rootId}:input`;
-  }
-
-  private get controlId(): string {
-    return `${this.rootId}:control`;
-  }
-
-  private get thumbId(): string {
-    return `${this.rootId}:thumb`;
-  }
-
-  private get inputProps(): Record<string, string | number | boolean | undefined> {
-    const field = this.form.fieldApi;
-    const props: Record<string, string | number | boolean | undefined> =
-      field === undefined
-        ? {
-            id: this.inputId,
-            disabled: this.form.isDisabled,
-            "aria-invalid": this.form.isInvalid ? "true" : "false",
-            "data-scope": "switch",
-            "data-part": "input",
-            "data-invalid": dataAttr(this.form.isInvalid),
-            "data-required": dataAttr(this.form.isRequired),
-            "data-readonly": dataAttr(this.form.isReadOnly),
-          }
-        : { ...field.getInputProps() };
-    delete props.required;
-    return props;
-  }
-
-  private validity(required: boolean, invalid: boolean): FormValidity {
-    if (invalid) {
-      return {
-        flags: { customError: true },
-        message: "Invalid value",
-        element: this.inputEl,
-      };
-    }
-    if (required && !this.checkable.isChecked) {
-      return {
-        flags: { valueMissing: true },
-        message: "Please check this box if you want to proceed.",
-        element: this.inputEl,
-      };
-    }
-    return { flags: {} };
-  }
-
   render(): VNode {
-    const { state, hasFocus, hasFocusVisible } = this.checkable;
-    const stateAttrs = {
-      "data-state": state,
-      "data-disabled": dataAttr(this.form.isDisabled),
-      "data-readonly": dataAttr(this.form.isReadOnly),
-      "data-invalid": dataAttr(this.form.isInvalid),
-      "data-required": dataAttr(this.form.isRequired),
-      "data-focus": dataAttr(hasFocus),
-      "data-focus-visible": dataAttr(hasFocusVisible),
-    };
-
     return (
       <Host class={styles.host}>
-        <label
-          data-scope="switch"
-          data-part="root"
-          {...stateAttrs}
-          id={this.rootId}
-          htmlFor={this.inputId}
-          class={styles.root}
-          part="root"
-        >
+        <label {...this.stateAttrs} class={styles.root} part="root">
           <input
-            {...this.inputProps}
+            {...this.form.controlProps}
             ref={(el) => {
               this.inputEl = el;
               this.checkable.setInput(el);
             }}
+            onChange={this.checkable.handleChange}
             type="checkbox"
-            value={this.value ?? "on"}
-            aria-labelledby={this.labelId}
+            // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- a checkbox input exposes its own checked state; ARIA in HTML forbids aria-checked here, and upstream jsx-a11y exempts this pattern.
+            role="switch"
+            value={this.submitValue}
             class={styles.input}
             part="input"
           />
-          <span
-            data-scope="switch"
-            data-part="control"
-            {...stateAttrs}
-            id={this.controlId}
-            aria-hidden="true"
-            class={styles.control}
-            part="control"
-          >
-            <span
-              data-scope="switch"
-              data-part="thumb"
-              {...stateAttrs}
-              id={this.thumbId}
-              aria-hidden="true"
-              class={styles.thumb}
-              part="thumb"
-            >
-              <span class={styles.thumbIcon}>
-                <CheckIcon />
-              </span>
-            </span>
+          <span aria-hidden="true" class={styles.control} part="control">
+            <span class={styles.thumb} part="thumb" />
           </span>
           <span
             ref={(el) => {
               this.labelEl = el;
             }}
-            data-scope="switch"
-            data-part="label"
-            {...stateAttrs}
-            id={this.labelId}
             class={styles.label}
             part="label"
           >

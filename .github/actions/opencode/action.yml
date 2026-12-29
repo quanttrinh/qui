@@ -1,0 +1,76 @@
+name: Run OpenCode on a pull request
+description: Sends prompts and the pull request's diff to OpenCode, which writes its answer to /tmp/opencode-output
+
+inputs:
+  pr:
+    description: Pull request number
+    required: true
+  prompts:
+    description: Names of files in prompts/, in order
+    required: true
+  model:
+    description: Model as opencode-go/<model>#<variant>
+    required: true
+  agent:
+    description: OpenCode agent
+    default: build
+  api-key:
+    description: OpenCode Go API key
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The workspace root holds the default branch, so nothing from the pull request can run.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.repository.default_branch }}
+        persist-credentials: false
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: refs/pull/${{ inputs.pr }}/head
+        path: pr
+        persist-credentials: false
+
+    - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      with:
+        install_args: opencode
+        cache: false
+
+    - name: Run OpenCode
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ inputs.pr }}
+        PROMPTS: ${{ inputs.prompts }}
+        MODEL: ${{ inputs.model }}
+        AGENT: ${{ inputs.agent }}
+        API_KEY: ${{ inputs.api-key }}
+        OPENCODE_DISABLE_AUTOUPDATE: "1"
+        OPENCODE_DISABLE_CLAUDE_CODE: "1"
+        OPENCODE_DISABLE_CLAUDE_CODE_SKILLS: "1"
+        OPENCODE_DISABLE_PROJECT_CONFIG: "1"
+      run: |
+        umask 077
+        export OPENCODE_CONFIG="$GITHUB_ACTION_PATH/opencode.json"
+        mkdir -p /tmp/opencode-output
+        for name in $PROMPTS diff; do
+          cat "$GITHUB_ACTION_PATH/prompts/$name.md"
+        done > /tmp/prompt.md
+        gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" >> /tmp/prompt.md
+
+        # The absolute path skips mise's shims, which would load the pull request's mise.toml.
+        opencode="$(mise which opencode)"
+
+        # The credential store keeps the key out of the agent's environment.
+        jq -n '[{
+          id: "cred_ci",
+          integrationID: "opencode-go",
+          label: "ci",
+          active: true,
+          value: { type: "key", key: env.API_KEY }
+        }]' | env -u API_KEY -u GH_TOKEN "$opencode" auth import --standalone
+
+        cd pr
+        env -u API_KEY -u GH_TOKEN "$opencode" run --standalone --auto \
+          --model "$MODEL" --agent "$AGENT" < /tmp/prompt.md

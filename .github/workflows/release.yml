@@ -3,13 +3,9 @@ name: Release
 on:
   push:
     branches: [main]
-    paths:
-      - "packages/**"
-      - "tooling/**"
-      - "package.json"
-      - "bun.lock"
-      - ".changeset/**"
   workflow_dispatch:
+
+permissions: {}
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
@@ -18,54 +14,33 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write
       packages: write
       pull-requests: write
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
-          node-version: 26.13.1
-          package-manager-cache: false
+          cache: false
+      - run: aube install --frozen-lockfile
 
-      - name: Setup Bun
-        uses: ./.github/actions/setup-bun
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Add changesets for dependency updates
+        run: mise run release:dependencies
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Sign in to GitHub Packages
         env:
-          BUN_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOKEN: ${{ github.token }}
+        run: echo "//npm.pkg.github.com/:_authToken=$TOKEN" > ~/.npmrc
 
-      - name: Generate dependency changesets
-        env:
-          HEAD_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          BASE="$(git log --format=%H --grep='^chore: version packages' -n 1)"
-          if [ -z "$BASE" ]; then
-            echo "::notice::No version commit found; skipping dependency changesets."
-            exit 0
-          fi
-          bun packages/qui/tooling/scripts/generate-release-changeset.ts "$BASE" "$HEAD_SHA"
-
-      - name: Create Release Pull Request or Publish
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      - name: Open the release PR or publish
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          publish-script: bun run release
-          version-script: bun run version
+          publish-script: mise run release:publish
+          version-script: mise run release:version
           commit-message: "chore: version packages"
           pr-title: "chore: version packages"
           create-github-releases: false
           push-git-tags: false
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          BUN_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ github.token }}

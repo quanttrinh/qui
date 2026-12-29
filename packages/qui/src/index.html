@@ -4,26 +4,18 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>qui web components</title>
-        <link rel="stylesheet" href="theme.css" />
-        <link rel="stylesheet" href="styles.css" data-qui-styles />
+        <link rel="stylesheet" href="build/styles.css" data-qui-styles />
         <script>
-            // The Stencil `www` target rewrites <link rel="stylesheet"> tags out
-            // of the built index. Re-add the generated Panda sheets so the demo
-            // works in both dev and production builds.
-            for (const href of ["theme.css", "styles.css"]) {
-                if (!document.querySelector(`link[href="${href}"]`)) {
-                    const link = document.createElement("link");
-                    link.rel = "stylesheet";
-                    link.href = href;
-                    if (href === "styles.css") {
-                        link.setAttribute("data-qui-styles", "");
-                    }
-                    document.head.append(link);
-                }
+            // Stencil's production `www` build drops the stylesheet link above.
+            if (!document.querySelector("link[data-qui-styles]")) {
+                const link = document.createElement("link");
+                link.rel = "stylesheet";
+                link.href = "build/styles.css";
+                link.setAttribute("data-qui-styles", "");
+                document.head.append(link);
             }
         </script>
-        <script type="module" src="build/qui.esm.js"></script>
-        <script nomodule src="build/qui.js"></script>
+        <script type="module" src="build/qui.js"></script>
         <style>
             body {
                 margin: 0;
@@ -46,12 +38,6 @@
             .row-start {
                 align-items: flex-start;
                 gap: 32px;
-            }
-            :root {
-                color-scheme: light;
-            }
-            :root.dark {
-                color-scheme: dark;
             }
             .grid {
                 display: grid;
@@ -119,7 +105,7 @@
                 <h2>Checkbox</h2>
                 <div class="row">
                     <qui-checkbox>Unchecked</qui-checkbox>
-                    <qui-checkbox checked>Checked</qui-checkbox>
+                    <qui-checkbox default-checked>Checked</qui-checkbox>
                     <qui-checkbox indeterminate>Indeterminate</qui-checkbox>
                     <qui-checkbox disabled>Disabled</qui-checkbox>
                     <qui-checkbox checked disabled>Disabled checked</qui-checkbox>
@@ -134,7 +120,7 @@
                 <h2>Switch</h2>
                 <div class="row">
                     <qui-switch>Off</qui-switch>
-                    <qui-switch checked>On</qui-switch>
+                    <qui-switch default-checked>On</qui-switch>
                     <qui-switch disabled>Disabled</qui-switch>
                     <qui-switch checked disabled>Disabled on</qui-switch>
                 </div>
@@ -176,23 +162,6 @@
                         <qui-field-error-text>Use at least three characters.</qui-field-error-text>
                     </qui-field>
 
-                    <qui-field id="field-numeric">
-                        <qui-field-label>Numeric only</qui-field-label>
-                        <qui-input
-                            input-mode-hint="numeric"
-                            placeholder="Digits and leading minus"
-                        ></qui-input>
-                        <qui-field-helper-text>Letters are removed.</qui-field-helper-text>
-                    </qui-field>
-
-                    <qui-field id="field-decimal">
-                        <qui-field-label>Decimal input</qui-field-label>
-                        <qui-input input-mode-hint="decimal" placeholder="1,234.56"></qui-input>
-                        <qui-field-helper-text
-                            >Decimal punctuation is preserved.</qui-field-helper-text
-                        >
-                    </qui-field>
-
                     <qui-field id="field-mask">
                         <qui-field-label>Card number</qui-field-label>
                         <qui-input
@@ -230,21 +199,31 @@
                         <qui-field-label>Native Maskito mask</qui-field-label>
                         <qui-input id="native-mask" placeholder="12-34"></qui-input>
                         <qui-field-helper-text
-                            >Set through the property-only
-                            <code>maskExpression</code>.</qui-field-helper-text
+                            >Set from JavaScript with <code>mask</code>.</qui-field-helper-text
                         >
                     </qui-field>
 
                     <qui-field id="field-number">
                         <qui-field-label>Quantity</qui-field-label>
-                        <qui-input
-                            input-type="number"
-                            input-mode-hint="numeric"
+                        <qui-number-input
+                            integer
                             value="3"
                             min="0"
                             max="10"
                             step="1"
-                        ></qui-input>
+                        ></qui-number-input>
+                    </qui-field>
+
+                    <qui-field id="field-date">
+                        <qui-field-label>Start date</qui-field-label>
+                        <qui-date-picker min="2026-01-01" max="2027-12-31"></qui-date-picker>
+                        <qui-field-helper-text>Any day in 2026 or 2027.</qui-field-helper-text>
+                    </qui-field>
+
+                    <qui-field id="field-otp">
+                        <qui-field-label>Verification code</qui-field-label>
+                        <qui-otp-input></qui-otp-input>
+                        <qui-field-helper-text>Paste or type six digits.</qui-field-helper-text>
                     </qui-field>
 
                     <qui-field id="field-password">
@@ -314,6 +293,28 @@
             </section>
 
             <section>
+                <h2>Menu</h2>
+                <qui-menu>
+                    <qui-button slot="trigger" variant="tonal">Actions</qui-button>
+                    <qui-menu-item>Rename<span slot="suffix">F2</span></qui-menu-item>
+                    <qui-menu-item disabled>Export</qui-menu-item>
+                    <hr />
+                    <qui-menu-item destructive>Delete</qui-menu-item>
+                </qui-menu>
+            </section>
+
+            <section>
+                <h2>Navigation</h2>
+                <qui-nav label="Example">
+                    <a href="#overview" aria-current="page">Overview</a>
+                    <qui-nav-group label="Forms">
+                        <a href="#input">Input</a>
+                        <a href="#select">Select</a>
+                    </qui-nav-group>
+                </qui-nav>
+            </section>
+
+            <section>
                 <h2>Tabs</h2>
                 <qui-tabs default-value="overview">
                     <qui-tab-list>
@@ -338,6 +339,19 @@
                             <qui-option value="dragonfruit" disabled>Dragon fruit</qui-option>
                         </qui-select>
                         <qui-field-helper-text>Select one option.</qui-field-helper-text>
+                    </qui-field>
+
+                    <qui-field id="field-select-multiple">
+                        <qui-field-label>Fruits</qui-field-label>
+                        <qui-select id="multiple-select" placeholder="Pick a few" multiple>
+                            <qui-option value="apple">Apple</qui-option>
+                            <qui-option value="banana">Banana</qui-option>
+                            <qui-option value="cherry">Cherry</qui-option>
+                            <qui-option value="dragonfruit">Dragon fruit</qui-option>
+                        </qui-select>
+                        <qui-field-helper-text>
+                            Multiple choice. A ring marks the active selected option.
+                        </qui-field-helper-text>
                     </qui-field>
 
                     <qui-field id="field-combobox">
@@ -397,16 +411,12 @@
             <section>
                 <h2>Dialog</h2>
                 <qui-dialog>
-                    <qui-dialog-trigger>Open dialog</qui-dialog-trigger>
-                    <qui-dialog-content>
-                        <qui-dialog-title>Delete item?</qui-dialog-title>
-                        <qui-dialog-description>
-                            This action cannot be undone.
-                        </qui-dialog-description>
-                        <qui-dialog-actions>
-                            <qui-dialog-close>Cancel</qui-dialog-close>
-                        </qui-dialog-actions>
-                    </qui-dialog-content>
+                    <qui-dialog-trigger slot="trigger">Open dialog</qui-dialog-trigger>
+                    <qui-dialog-title>Delete item?</qui-dialog-title>
+                    <qui-dialog-description> This action cannot be undone. </qui-dialog-description>
+                    <qui-dialog-actions>
+                        <qui-dialog-close>Cancel</qui-dialog-close>
+                    </qui-dialog-actions>
                 </qui-dialog>
             </section>
 
@@ -454,10 +464,18 @@
                 }
             });
 
+            customElements.whenDefined("qui-select").then(() => {
+                const select = document.getElementById("multiple-select");
+                select.value = ["apple", "banana"];
+                select.addEventListener("valuechange", (event) => {
+                    select.value = event.detail.value;
+                });
+            });
+
             customElements.whenDefined("qui-input").then(() => {
                 const input = document.getElementById("native-mask");
                 if (input) {
-                    input.maskExpression = [/\d/u, /\d/u, "-", /\d/u, /\d/u];
+                    input.mask = [/\d/u, /\d/u, "-", /\d/u, /\d/u];
                 }
             });
 

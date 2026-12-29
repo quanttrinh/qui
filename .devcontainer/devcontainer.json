@@ -1,24 +1,28 @@
 {
   "name": "qui",
-  "build": {
-    "dockerfile": "Containerfile",
-    "context": ".."
+  "image": "mcr.microsoft.com/devcontainers/base:trixie",
+  "features": {
+    "ghcr.io/devcontainers-extra/features/mise:1": {}
   },
-  "remoteUser": "dev",
-  "secrets": {
-    "DOCKERHUB_USER": {},
-    "DOCKERHUB_TOKEN": {}
-  },
-  "initializeCommand": [
-    ".devcontainer/initialize.sh"
+  "mounts": [
+    {
+      "source": "qui-mise-data",
+      "target": "/mnt/mise-data",
+      "type": "volume"
+    }
   ],
-  "postStartCommand": "bun install --frozen-lockfile",
+  "containerEnv": {
+    "MISE_DATA_DIR": "/mnt/mise-data",
+    "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}"
+  },
+  "remoteEnv": {
+    "PATH": "${containerEnv:PATH}:/mnt/mise-data/shims"
+  },
+  "postCreateCommand": "sudo chown vscode:vscode /mnt/mise-data && mise install && mise run setup",
+  "forwardPorts": [3333],
   "customizations": {
     "vscode": {
-      "extensions": [
-        "oven.bun-vscode",
-        "oxc.oxc-vscode"
-      ],
+      "extensions": ["hverlin.mise-vscode", "oxc.oxc-vscode"],
       "settings": {
         "editor.codeActionsOnSave": {
           "source.fixAll.oxc": "always"

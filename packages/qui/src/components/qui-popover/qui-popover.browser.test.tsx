@@ -1,7 +1,15 @@
-import { describe, expect, getComponentSpies, h, it, render } from "@stencil/vitest";
+import { describe, expect, h, it, render } from "@stencil/vitest";
 
 import { queryPartIn, resolveHost } from "../../../tests/test-utils/component";
 import { settle } from "../../../tests/test-utils/dom-ready";
+
+function anchorIn(root: Element): HTMLButtonElement {
+  const anchor = root.querySelector("button");
+  if (!(anchor instanceof HTMLButtonElement)) {
+    throw new TypeError("Expected a button anchor");
+  }
+  return anchor;
+}
 
 describe("qui-popover", () => {
   it("shows next to its sibling anchor and dismisses on Escape", async () => {
@@ -20,8 +28,10 @@ describe("qui-popover", () => {
     await settle(30);
 
     expect(panel.matches(":popover-open")).toBe(true);
-    expect(panel.style.top).not.toBe("");
-    expect(panel.style.left).not.toBe("");
+    const anchorRect = anchorIn(root).getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    expect(Math.round(panelRect.top)).toBe(Math.round(anchorRect.bottom + 4));
+    expect(Math.round(panelRect.left)).toBe(Math.round(anchorRect.left));
 
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
@@ -57,8 +67,9 @@ describe("qui-popover", () => {
     await settle(30);
 
     expect(panel.matches(":popover-open")).toBe(true);
-    expect(panel.style.top).not.toBe("");
-    expect(panel.style.left).not.toBe("");
+    expect(Math.round(panel.getBoundingClientRect().top)).toBe(
+      Math.round(anchor.getBoundingClientRect().bottom + 4),
+    );
   });
 
   it("dismisses when the pointer goes outside", async () => {
@@ -80,32 +91,127 @@ describe("qui-popover", () => {
   });
 });
 
-describe("qui-popover render scoping", () => {
-  it("skips the root when a positioning prop changes", async () => {
+describe("qui-popover placement", () => {
+  it("honours placement, offset, and sameWidth", async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ paddingTop: "300px" }}>
+        <button type="button" style={{ width: "200px" }}>
+          Anchor
+        </button>
+        <qui-popover placement="top-start" offset={12} sameWidth open>
+          Popover content
+        </qui-popover>
+      </div>,
+    );
+    await waitForChanges();
+    await settle(30);
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    const anchor = anchorIn(root).getBoundingClientRect();
+    const panel = queryPartIn(popover, "content").getBoundingClientRect();
+
+    expect(Math.round(panel.bottom)).toBe(Math.round(anchor.top - 12));
+    expect(Math.round(panel.width)).toBe(Math.round(anchor.width));
+  });
+
+  it("flips to the other side when the preferred side is too small", async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ position: "fixed", bottom: "20px", left: "20px" }}>
+        <button type="button">Anchor</button>
+        <qui-popover open>
+          <div style={{ height: "120px" }}>Popover content</div>
+        </qui-popover>
+      </div>,
+    );
+    await waitForChanges();
+    await settle(30);
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    const anchor = anchorIn(root).getBoundingClientRect();
+    const panel = queryPartIn(popover, "content").getBoundingClientRect();
+
+    expect(panel.bottom).toBeLessThanOrEqual(anchor.top);
+  });
+
+  it("flips and slides into view when it is too wide for either edge", async () => {
+    const width = window.innerWidth - 60;
+    const { root, waitForChanges } = await render(
+      <div style={{ position: "fixed", bottom: "20px", left: "100px" }}>
+        <button type="button">Anchor</button>
+        <qui-popover placement="bottom-end" open>
+          <div style={{ height: "120px", width: `${width}px` }}>Popover content</div>
+        </qui-popover>
+      </div>,
+    );
+    await waitForChanges();
+    await settle(30);
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    const panel = queryPartIn(popover, "content").getBoundingClientRect();
+
+    expect(panel.bottom).toBeLessThanOrEqual(anchorIn(root).getBoundingClientRect().top);
+    expect(panel.left).toBeGreaterThanOrEqual(0);
+    expect(panel.right).toBeLessThanOrEqual(window.innerWidth);
+  });
+
+  // Firefox 162 mirrors the alignment when the section and page directions differ.
+  it.skipIf(navigator.userAgent.includes("Firefox"))(
+    "follows the direction of its section, not the page",
+    async () => {
+      const { root, waitForChanges } = await render(
+        <div dir="rtl" style={{ position: "fixed", top: "20px", left: "40px" }}>
+          <button type="button">Anchor</button>
+          <qui-popover placement="bottom-end" open>
+            <div style={{ width: "200px" }}>Popover content</div>
+          </qui-popover>
+        </div>,
+      );
+      await waitForChanges();
+      await settle(30);
+      const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+      const panel = queryPartIn(popover, "content").getBoundingClientRect();
+
+      expect(Math.round(panel.left)).toBe(Math.round(anchorIn(root).getBoundingClientRect().left));
+    },
+  );
+
+  it("shrinks and scrolls when neither side has room", async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ position: "fixed", top: "80px", left: "20px" }}>
+        <button type="button">Anchor</button>
+        <qui-popover open>
+          <div style={{ minHeight: "3000px" }}>Popover content</div>
+        </qui-popover>
+      </div>,
+    );
+    await waitForChanges();
+    const content = queryPartIn(resolveHost<HTMLQuiPopoverElement>(root, "qui-popover"), "content");
+
+    await expect
+      .poll(() => content.getBoundingClientRect().bottom)
+      .toBeLessThanOrEqual(window.innerHeight);
+    expect(content.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
+    // The Firefox runner forces `scrollbar-width: none`, so check the color.
+    expect(getComputedStyle(content).scrollbarColor).not.toBe("auto");
+  });
+});
+
+describe("qui-popover focus", () => {
+  it("focuses autofocus content when it opens", async () => {
     const { root, waitForChanges } = await render(
       <div>
         <button type="button">Anchor</button>
-        <qui-popover>Popover content</qui-popover>
+        <qui-popover>
+          <button type="button">First</button>
+          <button type="button" autofocus>
+            Second
+          </button>
+        </qui-popover>
       </div>,
-      {
-        spyOn: {
-          components: {
-            "qui-popover": { lifecycle: ["render"] },
-          },
-        },
-      },
     );
-    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
-    const renders = (): number =>
-      getComponentSpies(popover)?.lifecycle.render?.mock.calls.length ?? 0;
-    const baseline = renders();
 
-    popover.placement = "top-start";
-    popover.offset = 12;
-    popover.sameWidth = true;
+    resolveHost<HTMLQuiPopoverElement>(root, "qui-popover").open = true;
     await waitForChanges();
 
-    expect(renders()).toBe(baseline);
+    expect(document.activeElement).toBe(root.querySelector("[autofocus]"));
   });
 });
 

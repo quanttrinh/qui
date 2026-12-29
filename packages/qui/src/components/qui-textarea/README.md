@@ -1,7 +1,7 @@
 # `qui-textarea`
 
 Multi-line, form-associated text input with optional auto-growth and a character
-counter. Inside `qui-field`, it inherits field ids and state.
+counter. Inside `qui-field`, it inherits the field's state and label.
 
 ## Tags
 
@@ -27,25 +27,24 @@ counter. Inside `qui-field`, it inherits field ids and state.
 
 ## Properties
 
-| Tag            | Property         | Attribute         | Type             | Default      | Description                                |
-| -------------- | ---------------- | ----------------- | ---------------- | ------------ | ------------------------------------------ |
-| `qui-textarea` | `value`          | `value` (mutable) | `string`         | —            | Controlled value                           |
-| `qui-textarea` | `defaultValue`   | `default-value`   | `string`         | —            | Initial value for uncontrolled use         |
-| `qui-textarea` | `name`           | `name`            | `string`         | —            | Form field name                            |
-| `qui-textarea` | `inputId`        | `input-id`        | `string`         | generated    | Overrides the inner textarea id            |
-| `qui-textarea` | `placeholder`    | `placeholder`     | `string`         | —            | Placeholder text                           |
-| `qui-textarea` | `rows`           | `rows`            | `number`         | `4`          | Visible rows; minimum when `resize="auto"` |
-| `qui-textarea` | `resize`         | `resize`          | `TextareaResize` | `"vertical"` | `none`, `vertical`, or `auto`              |
-| `qui-textarea` | `maxRows`        | `max-rows`        | `number`         | —            | Maximum rows when `resize="auto"`          |
-| `qui-textarea` | `showCount`      | `show-count`      | `boolean`        | `false`      | Shows a character counter                  |
-| `qui-textarea` | `maxLength`      | `max-length`      | `number`         | —            | Maximum characters                         |
-| `qui-textarea` | `minLength`      | `min-length`      | `number`         | —            | Minimum characters                         |
-| `qui-textarea` | `autocomplete`   | `autocomplete`    | `string`         | —            | Autocomplete hint                          |
-| `qui-textarea` | `spellcheckHint` | `spellcheck-hint` | `boolean`        | —            | Native spellcheck hint                     |
-| `qui-textarea` | `invalid`        | `invalid`         | `boolean`        | `false`      | Marks invalid; ignored inside a field      |
-| `qui-textarea` | `disabled`       | `disabled`        | `boolean`        | `false`      | Disables; ignored inside a field           |
-| `qui-textarea` | `readOnly`       | `read-only`       | `boolean`        | `false`      | Read-only; ignored inside a field          |
-| `qui-textarea` | `required`       | `required`        | `boolean`        | `false`      | Required; ignored inside a field           |
+| Tag            | Property       | Attribute       | Type             | Default      | Description                                               |
+| -------------- | -------------- | --------------- | ---------------- | ------------ | --------------------------------------------------------- |
+| `qui-textarea` | `value`        | `value`         | `string`         | —            | Text to show; see [state props](../README.md#state-props) |
+| `qui-textarea` | `defaultValue` | `default-value` | `string`         | —            | Initial value for uncontrolled use                        |
+| `qui-textarea` | `name`         | `name`          | `string`         | —            | Form field name                                           |
+| `qui-textarea` | `placeholder`  | `placeholder`   | `string`         | —            | Placeholder text                                          |
+| `qui-textarea` | `rows`         | `rows`          | `number`         | `4`          | Visible rows; minimum when `resize="auto"`                |
+| `qui-textarea` | `resize`       | `resize`        | `TextareaResize` | `"vertical"` | `none`, `vertical`, or `auto`                             |
+| `qui-textarea` | `maxRows`      | `max-rows`      | `number`         | —            | Maximum rows when `resize="auto"`                         |
+| `qui-textarea` | `showCount`    | `show-count`    | `boolean`        | `false`      | Shows a character counter                                 |
+| `qui-textarea` | `maxLength`    | `max-length`    | `number`         | —            | Maximum characters                                        |
+| `qui-textarea` | `minLength`    | `min-length`    | `number`         | —            | Minimum characters                                        |
+| `qui-textarea` | `autocomplete` | `autocomplete`  | `string`         | —            | Autocomplete hint                                         |
+| `qui-textarea` | `noSpellcheck` | `no-spellcheck` | `boolean`        | `false`      | Turn off the browser's spellcheck                         |
+| `qui-textarea` | `invalid`      | `invalid`       | `boolean`        | `false`      | Marks invalid; ignored inside a field                     |
+| `qui-textarea` | `disabled`     | `disabled`      | `boolean`        | `false`      | Disables; ignored inside a field                          |
+| `qui-textarea` | `readOnly`     | `read-only`     | `boolean`        | `false`      | Read-only; ignored inside a field                         |
+| `qui-textarea` | `required`     | `required`      | `boolean`        | `false`      | Required; ignored inside a field                          |
 
 ## Events
 
@@ -77,9 +76,9 @@ None.
 
 | Property                          | Default                             | Description            |
 | --------------------------------- | ----------------------------------- | ---------------------- |
-| `--qui-field-container-color`     | `--md-sys-color-surface`            | Control background     |
-| `--qui-field-outline-color`       | `--md-sys-color-outline-variant`    | Resting border         |
-| `--qui-field-outline-hover-color` | `--md-sys-color-outline`            | Hover border           |
+| `--qui-field-container-color`     | `--md-sys-color-surface-container`  | Control background     |
+| `--qui-field-outline-color`       | `--md-sys-color-outline`            | Resting border         |
+| `--qui-field-outline-hover-color` | `--md-sys-color-on-surface-variant` | Hover border           |
 | `--qui-field-text-color`          | `--md-sys-color-on-surface`         | Value and trigger text |
 | `--qui-field-placeholder-color`   | `--md-sys-color-on-surface-variant` | Placeholder text       |
 | `--qui-field-focus-ring-color`    | `--md-sys-color-primary`            | Focus ring             |
@@ -106,8 +105,8 @@ These are shared by the field-surface family (`qui-input`, `qui-textarea`,
   `max-rows`; if `max-rows` is smaller than `rows`, `rows` stays the minimum.
 - `show-count` renders a character counter; with `max-length` it shows
   `current/max`.
-- Auto-resize is driven by value changes, input events, resize props, and host
-  width changes; renders alone do not trigger measurement.
+- Auto-growth is native CSS `field-sizing: content`; no script measures the
+  control. The row limits assume the default block padding.
 - Works with `qui-field`; field state overrides local disabled/invalid/required.
 
 ## Related

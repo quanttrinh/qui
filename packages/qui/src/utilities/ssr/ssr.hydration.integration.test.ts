@@ -1,6 +1,7 @@
+/// <reference types="node" />
+
 import type { Browser, BrowserType, Page } from "playwright";
 
-/// <reference types="node" />
 import { once } from "node:events";
 import { readdir, readFile } from "node:fs/promises";
 import http from "node:http";
@@ -9,26 +10,25 @@ import { chromium, firefox, webkit } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { loadHydrate } from "../../../tests/test-utils/hydrate";
-import { createConfig } from "../../../tooling/config";
-import { undefinedContentTagsFromSource } from "../../../tooling/panda/undefined-content-scan";
 import { withShadowStylesheet } from "./index";
-
-const build = createConfig(process.cwd());
-let UNDEFINED_CONTENT_TAGS: string[] = [];
 
 const { join } = path;
 const repoRoot = join(import.meta.dirname, "../../..");
-const styledSystemRoot = join(repoRoot, "styled-system");
-const testBuildRoot = join(repoRoot, ".stencil-test");
+const distRoot = join(repoRoot, "dist");
 const serverFiles = new Map<string, { contentType: string; file: string }>([
-  ["/theme.css", { contentType: "text/css", file: join(styledSystemRoot, "theme.css") }],
-  ["/styles.css", { contentType: "text/css", file: join(styledSystemRoot, "styles.css") }],
-  [
-    "/build/qui.esm.js",
-    { contentType: "text/javascript", file: join(testBuildRoot, "build/qui.esm.js") },
-  ],
+  ["/styles.css", { contentType: "text/css", file: join(distRoot, "assets/styles.css") }],
 ]);
 const serverFileContents = new Map<string, Buffer>();
+
+/** Components whose `globalStyle` hides slotted content before definition. */
+const UNDEFINED_CONTENT_TAGS = [
+  "qui-accordion-content",
+  "qui-combobox",
+  "qui-dialog",
+  "qui-popover",
+  "qui-select",
+  "qui-tab-panel",
+];
 
 const engines: { name: string; type: BrowserType }[] = [
   { name: "chromium", type: chromium },
@@ -47,8 +47,8 @@ const compositeMarkup = `
   <qui-select><qui-option value="a">Apple</qui-option></qui-select>
   <qui-combobox></qui-combobox>
   <qui-dialog>
-    <qui-dialog-trigger>Open</qui-dialog-trigger>
-    <qui-dialog-content>Body</qui-dialog-content>
+    <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+    Body
   </qui-dialog>
   <qui-tabs>
     <qui-tab-list><qui-tab-trigger value="a">A</qui-tab-trigger></qui-tab-list>
@@ -74,14 +74,14 @@ let fieldHtml: string;
 let iconHtml: string;
 let iconButtonHtml: string;
 let compositeHtml: string;
+let diagnostics: unknown[] = [];
 
 function buildPage(hydrate: boolean, content = buttonHtml): string {
   return `<!doctype html><html><head>
-<link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/styles.css" data-qui-styles>
 </head><body>
 ${content}
-${hydrate ? '<script type="module" src="/build/qui.esm.js"></script>' : ""}
+${hydrate ? '<script type="module" src="/standalone/loader.js"></script>' : ""}
 </body></html>`;
 }
 
@@ -108,8 +108,8 @@ function serveStatic(response: http.ServerResponse, url: string | undefined): bo
     return true;
   }
 
-  if (url?.startsWith("/build/") && url.endsWith(".js")) {
-    serveFile(response, join(testBuildRoot, url.slice(1)), "text/javascript");
+  if (url?.startsWith("/standalone/") && url.endsWith(".js")) {
+    serveFile(response, join(distRoot, url.slice(1)), "text/javascript");
     return true;
   }
 
@@ -181,7 +181,7 @@ async function startServer(): Promise<void> {
     ...[...serverFiles.values()].map(async (entry) => {
       serverFileContents.set(entry.file, await readFile(entry.file));
     }),
-    preloadBuildFiles(join(testBuildRoot, "build")),
+    preloadBuildFiles(join(distRoot, "standalone")),
   ]);
   server = http.createServer(handleRequest);
   server.listen(0, "127.0.0.1");
@@ -267,8 +267,6 @@ async function accessibilityTree(page: Page): Promise<AxNode[]> {
 }
 
 beforeAll(async () => {
-  UNDEFINED_CONTENT_TAGS = await undefinedContentTagsFromSource(build);
-  expect(UNDEFINED_CONTENT_TAGS.length).toBeGreaterThan(0);
   const { renderToString } = await loadHydrate();
   const [buttonResult, fieldResult, iconResult, iconButtonResult, compositeResult] =
     await Promise.all([
@@ -298,16 +296,15 @@ beforeAll(async () => {
   iconHtml = iconResult.html;
   iconButtonHtml = iconButtonResult.html;
   compositeHtml = compositeResult.html;
-  expect(buttonResult.diagnostics).toEqual([]);
-  expect(fieldResult.diagnostics).toEqual([]);
-  expect(iconResult.diagnostics).toEqual([]);
-  expect(iconButtonResult.diagnostics).toEqual([]);
-  expect(compositeResult.diagnostics).toEqual([]);
-  // SSR emits the IDREF fallback; cross-root reflection is wired on hydration.
-  expect(fieldHtml).toContain('aria-labelledby="email::label"');
-  expect(fieldHtml).toContain('aria-describedby="email::helper-text"');
+  diagnostics = [buttonResult, fieldResult, iconResult, iconButtonResult, compositeResult].flatMap(
+    (result) => result.diagnostics,
+  );
   await startServer();
 }, 15_000);
+
+it("renders the fixtures without diagnostics", () => {
+  expect(diagnostics).toEqual([]);
+});
 
 afterAll(async () => {
   if (server !== undefined) {
@@ -382,6 +379,27 @@ describe.each(engines)("shadow DOM hydration in $name", ({ type }) => {
         expect(displays[tag]).toBe("none");
       }
       expect(displays["qui-button"]).not.toBe("none");
+    } finally {
+      await page.close();
+    }
+  }, 15_000);
+
+  it("styles client-rendered components under a CSP that needs a nonce", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.route(`${origin}/csp`, (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          headers: { "content-security-policy": "style-src 'nonce-abc'" },
+          body: `<!doctype html><link rel="stylesheet" href="/styles.css" nonce="abc" data-qui-styles>
+            <qui-button>Save</qui-button>
+            <script type="module" src="/standalone/loader.js"></script>`,
+        }),
+      );
+      await page.goto(`${origin}/csp`);
+      await waitForShadowStylesheet(page, "qui-button");
+
+      expect((await buttonMetrics(page)).height).toBe("40px");
     } finally {
       await page.close();
     }

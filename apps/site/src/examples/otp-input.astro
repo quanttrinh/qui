@@ -1,0 +1,16 @@
+<div class="columns">
+    <qui-field>
+        <qui-field-label>Verification code</qui-field-label>
+        <qui-otp-input name="code"></qui-otp-input>
+        <qui-field-helper-text>Enter the 6 digits we sent to your phone.</qui-field-helper-text>
+    </qui-field>
+    <qui-field>
+        <qui-field-label>Backup code</qui-field-label>
+        <qui-otp-input
+            name="backup"
+            code-length="8"
+            alphanumeric
+            text-case="uppercase"
+        ></qui-otp-input>
+    </qui-field>
+</div>

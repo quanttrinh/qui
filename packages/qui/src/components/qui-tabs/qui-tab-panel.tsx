@@ -1,17 +1,12 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop, State } from "@stencil/core";
+import { Build, Mixin, Component, Element, h, Host, Prop, State } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { TabsContext } from "./context";
-import type { TabsTriggerRegistration } from "./controller";
-
-import { ContextPartController, RegistrationReconciler } from "../shared/controllers";
-import { setAriaControls, setAriaLabelledBy } from "../shared/helpers/aria/aria";
-import { dataAttr } from "../shared/helpers/aria/attr";
+import { ContextPartController } from "../shared/controllers";
+import { setAriaLabelledBy } from "../shared/helpers/aria/aria";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRing } from "../shared/styles";
 import { tabsContext } from "./context";
@@ -25,25 +20,16 @@ const styles = {
     outlineStyle: "none",
     fontSize: "sm",
     color: `var(--qui-tabs-panel-text-color, ${token("colors.onSurfaceVariant")})`,
-    // Defers layout/paint of off-screen panels. Inactive panels are also hidden,
-    // So this mainly helps long, active panels below the fold.
-    contentVisibility: "auto",
-    containIntrinsicSize: "auto 100px",
     "&[data-orientation=vertical]": { py: "0", ps: "4" },
     "&:focus-visible": focusRing,
   }),
 };
 
-/**
- * A tab panel. Must be inside `qui-tabs`.
- *
- * @slot - Panel content.
- * @undefinedContent
- */
 @Component({
   tag: "qui-tab-panel",
-  styleUrl: resolveVar(styleUrls.quiTabPanel),
-  shadow: true,
+  encapsulation: { type: "shadow" },
+  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
+  globalStyle: "qui-tab-panel:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiTabPanelElement;
@@ -54,146 +40,74 @@ export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @State() private tabbable = false;
 
   private panelEl?: HTMLDivElement;
-  private tabIndexQueued = false;
-  private lastSelected?: boolean;
-  private ariaPanelEl?: HTMLDivElement;
-  private ariaTrigger?: TabsTriggerRegistration;
   private contentObserver?: MutationObserver;
-  private readonly registration = new RegistrationReconciler();
+  private frame?: number;
 
   protected readonly contextPart = new ContextPartController(this, {
     context: tabsContext,
-    // Keep in sync with render() and the post-render sync.
-    select: (tabs) => [
-      tabs.isSelected(this.value),
-      tabs.orientation(),
-      tabs.textDirection(),
-      tabs.panelId(this.value),
-      tabs.triggerId(this.value),
-      tabs.listId(),
-      tabs.getTrigger(this.value),
-    ],
+    select: (tabs) => ({
+      selected: tabs?.isSelected(this.value) ?? false,
+      orientation: tabs?.props.orientation ?? "horizontal",
+      trigger: tabs?.triggers.get(this.value)?.host,
+    }),
   });
 
-  private get tabs(): TabsContext | undefined {
-    return this.contextPart.context;
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    if (typeof MutationObserver !== "undefined") {
-      this.contentObserver = new MutationObserver(() => {
-        this.scheduleTabIndex();
-      });
-      this.contentObserver.observe(this.host, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ["disabled", "hidden", "inert", "tabindex"],
-      });
-    }
-  }
-
   componentDidRender(): void {
-    this.syncRegistration();
-    this.syncAria();
-    // Only re-walk on selection changes; content mutations schedule their own check.
-    const selected = this.tabs?.isSelected(this.value) ?? false;
-    if (selected !== this.lastSelected) {
-      this.lastSelected = selected;
-      this.scheduleTabIndex();
+    super.componentDidRender();
+    this.contextPart.register([this.value], (tabs) => tabs.panels.register(this.value, this.host));
+    const { selected, trigger } = this.contextPart.selected;
+    if (this.panelEl !== undefined) {
+      setAriaLabelledBy(this.panelEl, trigger === undefined ? [] : [trigger]);
+    }
+    if (selected) {
+      this.watchContent();
+    } else {
+      this.unwatchContent();
     }
   }
 
   disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.unwatchContent();
+  }
+
+  /** A panel is a tab stop only while nothing inside it can take focus. */
+  private watchContent(): void {
+    if (!Build.isBrowser || this.contentObserver !== undefined) {
+      return;
+    }
+    const sync = (): void => {
+      this.tabbable = !hasFocusableDescendant(this.host);
+    };
+    // Any attribute can change focusability (`href`, `contenteditable`, ...).
+    this.contentObserver = new MutationObserver(sync);
+    this.contentObserver.observe(this.host, { subtree: true, childList: true, attributes: true });
+    // Nested custom elements attach their shadow roots by the next frame.
+    this.frame = requestAnimationFrame(sync);
+  }
+
+  private unwatchContent(): void {
     this.contentObserver?.disconnect();
     this.contentObserver = undefined;
-    this.lastSelected = undefined;
-    this.registration.clear();
-    super.disconnectedCallback();
-  }
-
-  private syncRegistration(): void {
-    const { tabs } = this;
-    if (tabs === undefined) {
-      return;
-    }
-    this.registration.reconcile([tabs, this.value], () =>
-      tabs.registerPanel(this.value, this.host),
-    );
-  }
-
-  private syncAria(): void {
-    const { tabs, panelEl } = this;
-    if (!tabs || !panelEl) {
-      return;
-    }
-    const trigger = tabs.getTrigger(this.value);
-    if (this.ariaPanelEl === panelEl && this.ariaTrigger === trigger) {
-      return;
-    }
-    this.ariaPanelEl = panelEl;
-    this.ariaTrigger = trigger;
-    setAriaLabelledBy(panelEl, trigger === undefined ? [] : [trigger.host]);
-    if (trigger !== undefined) {
-      // Set the reverse relationship so a late trigger registration is reflected too.
-      setAriaControls(trigger.trigger, [this.host]);
-    }
-  }
-
-  private scheduleTabIndex(): void {
-    if (this.tabIndexQueued) {
-      return;
-    }
-    this.tabIndexQueued = true;
-    const sync = (): void => {
-      if (!this.host.isConnected) {
-        return;
-      }
-      this.syncTabIndex(this.tabs?.isSelected(this.value) ?? false);
-    };
-    // Read slotted content after the current render commits, then confirm after
-    // The first paint so nested custom elements have attached their shadow roots.
-    queueMicrotask(() => {
-      this.tabIndexQueued = false;
-      sync();
-    });
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(sync);
-    }
-  }
-
-  private syncTabIndex(selected: boolean): void {
-    if (!selected) {
-      return;
-    }
-    const tabbable = !hasFocusableDescendant(this.host);
-    if (this.tabbable !== tabbable) {
-      this.tabbable = tabbable;
+    if (this.frame !== undefined) {
+      cancelAnimationFrame(this.frame);
+      this.frame = undefined;
     }
   }
 
   render(): VNode {
-    const selected = this.tabs?.isSelected(this.value) ?? false;
-    const orientation = this.tabs?.orientation() ?? "horizontal";
-    const textDirection = this.tabs?.textDirection() ?? "ltr";
+    const { orientation, selected } = this.contextPart.selected;
 
     return (
-      <Host id={this.tabs?.panelId(this.value)} class={styles.host}>
+      <Host class={styles.host}>
         <div
           ref={(el) => {
             this.panelEl = el;
           }}
           role="tabpanel"
-          aria-labelledby={this.tabs?.triggerId(this.value)}
           tabIndex={this.tabbable ? 0 : undefined}
           hidden={!selected}
-          data-scope="tabs"
-          data-part="content"
-          data-selected={dataAttr(selected)}
           data-orientation={orientation}
-          data-ownedby={this.tabs?.listId()}
-          dir={textDirection}
           class={styles.panel}
           part="panel"
         >

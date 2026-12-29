@@ -1,75 +1,65 @@
-import type { ReactiveControllerHost } from "../shared/controllers";
+import type { FormController, ReactiveControllerHost } from "../shared/controllers";
+import type { RovingEntry } from "../shared/helpers/roving-focus";
 
-import { ControlledControllerBase, FocusState, KeyedHostRegistry } from "../shared/controllers";
+import { ControlledControllerBase } from "../shared/controllers";
+import { RovingFocusRegistry } from "../shared/helpers/roving-focus";
 
-interface RadioGroupControllerOptions {
-  getValue: () => string | undefined;
-  getDefaultValue: () => string | undefined;
-  isDisabled: () => boolean;
-  isReadOnly: () => boolean;
-  onChange: (value: string | undefined) => void;
+/** The group form state radios inherit. */
+type RadioGroupForm = Pick<FormController, "isDisabled" | "isInvalid" | "isReadOnly">;
+
+/** The `qui-radio-group` props the controller reads. */
+export interface RadioGroupHost extends ReactiveControllerHost {
+  readonly value?: string;
+  readonly defaultValue?: string;
 }
 
-/** Selected and focused state for `qui-radio-group`. */
+/** Selection and keyboard navigation for `qui-radio-group`; doubles as its context. */
 export class RadioGroupController extends ControlledControllerBase<string | undefined> {
-  private readonly options: RadioGroupControllerOptions;
-  private readonly focusState = new FocusState();
-  private readonly inputs = new KeyedHostRegistry<HTMLInputElement>();
+  private readonly getForm: () => RadioGroupForm;
+  readonly inputs = new RovingFocusRegistry(() => {
+    this.requestNotify();
+  });
 
-  constructor(host: ReactiveControllerHost, options: RadioGroupControllerOptions) {
+  constructor(
+    host: RadioGroupHost,
+    getForm: () => RadioGroupForm,
+    onChange: (value: string | undefined) => void,
+  ) {
     super(host, {
-      getValue: options.getValue,
-      getDefaultValue: options.getDefaultValue,
+      getValue: () => host.value,
+      getDefaultValue: () => host.defaultValue,
       getFallback: () => undefined,
-      onChange: options.onChange,
+      onChange,
     });
-    this.options = options;
+    this.getForm = getForm;
   }
 
-  get focusedValue(): string | undefined {
-    return this.focusState.focusedValue;
+  /** Effective group state, including any surrounding field. */
+  get form(): RadioGroupForm {
+    return this.getForm();
   }
 
-  get focusVisibleValue(): string | undefined {
-    return this.focusState.focusVisibleValue;
+  isSelected(value: string): boolean {
+    return this.value === value;
   }
 
   select(value: string): void {
-    if (this.options.isDisabled() || this.options.isReadOnly() || this.value === value) {
-      return;
-    }
-    this.commit(value);
-  }
-
-  /** Register a radio input so the group can focus it from a field label. */
-  registerInput(value: string, input: HTMLInputElement): () => void {
-    return this.inputs.register(value, input);
-  }
-
-  /** Return the selected radio, falling back to the first enabled radio. */
-  validationInput(): HTMLInputElement | undefined {
-    const selected = this.value === undefined ? undefined : this.inputs.get(this.value);
-    return (
-      (selected !== undefined && !selected.disabled && selected.isConnected
-        ? selected
-        : undefined) ?? this.inputs.values().find((input) => !input.disabled && input.isConnected)
-    );
-  }
-
-  /** Focus the selected radio, falling back to the first enabled radio. */
-  focusInput(options?: FocusOptions): void {
-    this.validationInput()?.focus(options);
-  }
-
-  focus(value: string, focusVisible: boolean): void {
-    if (this.focusState.focus(value, false, focusVisible)) {
-      this.requestNotify();
+    if (!this.form.isDisabled && !this.form.isReadOnly && !this.isSelected(value)) {
+      this.commit(value);
     }
   }
 
-  blur(): void {
-    if (this.focusState.blur()) {
-      this.requestNotify();
+  /** The radio that Tab, field labels, and validation focus. */
+  tabStop(): RovingEntry["control"] | undefined {
+    return this.inputs.tabStop(this.value)?.control;
+  }
+
+  /** Moves focus and selection, because native radio groups do not cross shadow roots. */
+  handleKeyDown(event: KeyboardEvent, value: string): void {
+    const next = this.inputs.fromKey(event, value, { loop: true });
+    if (next !== undefined) {
+      next.control.focus();
+      this.select(next.value);
     }
   }
 

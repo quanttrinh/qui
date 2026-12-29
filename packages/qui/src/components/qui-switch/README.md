@@ -1,6 +1,6 @@
 # `qui-switch`
 
-MD3 switch. Form-associated; checked state is boolean (no indeterminate).
+Switch. Form-associated; checked state is boolean (no indeterminate).
 
 ## Tags
 
@@ -20,17 +20,17 @@ MD3 switch. Form-associated; checked state is boolean (no indeterminate).
 
 ## Properties
 
-| Tag          | Property         | Attribute           | Type      | Default | Description                                    |
-| ------------ | ---------------- | ------------------- | --------- | ------- | ---------------------------------------------- |
-| `qui-switch` | `checked`        | `checked` (mutable) | `boolean` | —       | Controlled state; leave unset for uncontrolled |
-| `qui-switch` | `defaultChecked` | `default-checked`   | `boolean` | —       | Initial state for uncontrolled use             |
-| `qui-switch` | `disabled`       | `disabled`          | `boolean` | `false` | Disables the control                           |
-| `qui-switch` | `invalid`        | `invalid`           | `boolean` | `false` | Marks the control invalid                      |
-| `qui-switch` | `required`       | `required`          | `boolean` | `false` | Marks the control required                     |
-| `qui-switch` | `readOnly`       | `read-only`         | `boolean` | `false` | Makes the control read-only                    |
-| `qui-switch` | `name`           | `name`              | `string`  | —       | Form field name                                |
-| `qui-switch` | `value`          | `value`             | `string`  | `"on"`  | Form field value when checked                  |
-| `qui-switch` | `label`          | `label`             | `string`  | —       | Plain-text label fallback                      |
+| Tag          | Property         | Attribute         | Type      | Default | Description                                    |
+| ------------ | ---------------- | ----------------- | --------- | ------- | ---------------------------------------------- |
+| `qui-switch` | `checked`        | `checked`         | `boolean` | —       | Controlled state; leave unset for uncontrolled |
+| `qui-switch` | `defaultChecked` | `default-checked` | `boolean` | —       | Initial state for uncontrolled use             |
+| `qui-switch` | `disabled`       | `disabled`        | `boolean` | `false` | Disables the control                           |
+| `qui-switch` | `invalid`        | `invalid`         | `boolean` | `false` | Marks the control invalid                      |
+| `qui-switch` | `required`       | `required`        | `boolean` | `false` | Marks the control required                     |
+| `qui-switch` | `readOnly`       | `read-only`       | `boolean` | `false` | Makes the control read-only                    |
+| `qui-switch` | `name`           | `name`            | `string`  | —       | Form field name                                |
+| `qui-switch` | `value`          | `value`           | `string`  | `"on"`  | Form field value when checked                  |
+| `qui-switch` | `label`          | `label`           | `string`  | —       | Plain-text label fallback                      |
 
 ## Events
 
@@ -63,17 +63,16 @@ MD3 switch. Form-associated; checked state is boolean (no indeterminate).
 
 ## CSS custom properties
 
-| Property                           | Default                                    | Description              |
-| ---------------------------------- | ------------------------------------------ | ------------------------ |
-| `--qui-switch-track-color`         | `--md-sys-color-surface-container-highest` | Unchecked track          |
-| `--qui-switch-outline-color`       | `--md-sys-color-outline`                   | Unchecked track border   |
-| `--qui-switch-checked-track-color` | `--md-sys-color-primary`                   | Checked track and border |
-| `--qui-switch-thumb-color`         | `--md-sys-color-outline`                   | Unchecked thumb          |
-| `--qui-switch-checked-thumb-color` | `--md-sys-color-on-primary`                | Checked thumb            |
-| `--qui-switch-thumb-icon-color`    | `--md-sys-color-primary`                   | Checked thumb icon       |
-| `--qui-switch-error-color`         | `--md-sys-color-error`                     | Invalid border           |
-| `--qui-switch-label-color`         | `--md-sys-color-on-surface`                | Label text               |
-| `--qui-switch-focus-ring-color`    | `--md-sys-color-primary`                   | Focus ring               |
+| Property                           | Default                     | Description              |
+| ---------------------------------- | --------------------------- | ------------------------ |
+| `--qui-switch-track-color`         | `transparent`               | Unchecked track          |
+| `--qui-switch-outline-color`       | `--md-sys-color-outline`    | Unchecked track border   |
+| `--qui-switch-checked-track-color` | `--md-sys-color-primary`    | Checked track and border |
+| `--qui-switch-thumb-color`         | `--md-sys-color-outline`    | Unchecked thumb          |
+| `--qui-switch-checked-thumb-color` | `--md-sys-color-on-primary` | Checked thumb            |
+| `--qui-switch-error-color`         | `--md-sys-color-error`      | Invalid border           |
+| `--qui-switch-label-color`         | `--md-sys-color-on-surface` | Label text               |
+| `--qui-switch-focus-ring-color`    | `--md-sys-color-primary`    | Focus ring               |
 
 ## Behavior
 

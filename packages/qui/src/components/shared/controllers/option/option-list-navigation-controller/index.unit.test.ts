@@ -12,13 +12,13 @@ const items: OptionItem[] = [
   { value: "three", label: "Three", disabled: false },
 ];
 
-function createController(options?: { looping?: boolean; initial?: string }) {
+function createController(options?: { looping?: boolean; selected?: string[] }) {
   const opened: { open: boolean; reason: string }[] = [];
   const revealed: number[] = [];
   let readOnly = false;
   const controller = new OptionListNavigationController<OptionItem>(createTestControllerHost(), {
     getItems: () => items,
-    getInitialActive: () => options?.initial,
+    getSelected: () => options?.selected ?? [],
     isDisabled: () => false,
     isReadOnly: () => readOnly,
     isLooping: () => options?.looping ?? true,
@@ -41,7 +41,7 @@ function createController(options?: { looping?: boolean; initial?: string }) {
 
 describe("OptionListNavigationController", () => {
   it("opens with the initial active item and closes", () => {
-    const { controller, opened } = createController({ initial: "two" });
+    const { controller, opened } = createController({ selected: ["two"] });
     controller.openMenu("test");
     expect(controller.open).toBe(true);
     expect(controller.activeValue).toBe("two");
@@ -53,6 +53,21 @@ describe("OptionListNavigationController", () => {
     expect(opened.at(-1)).toEqual({ open: false, reason: "test" });
   });
 
+  it("falls back to the first enabled item when no enabled item is selected", () => {
+    const { controller } = createController({ selected: ["disabled", "missing"] });
+    controller.openMenu("test");
+    expect(controller.activeValue).toBe("one");
+  });
+
+  it("reports the active index only while open", () => {
+    const { controller } = createController({ selected: ["three"] });
+    expect(controller.activeIndex).toBe(-1);
+    controller.openMenu("test");
+    expect(controller.activeIndex).toBe(3);
+    controller.closeMenu("test");
+    expect(controller.activeIndex).toBe(-1);
+  });
+
   it("does not open while read-only", () => {
     const { controller, setReadOnly } = createController();
     setReadOnly(true);
@@ -61,7 +76,7 @@ describe("OptionListNavigationController", () => {
   });
 
   it("moves through enabled items and loops", () => {
-    const { controller } = createController({ initial: "one" });
+    const { controller } = createController({ selected: ["one"] });
     controller.openMenu("test");
     controller.move(1);
     expect(controller.activeValue).toBe("two");
@@ -74,7 +89,7 @@ describe("OptionListNavigationController", () => {
   });
 
   it("stops at the ends without looping", () => {
-    const { controller } = createController({ initial: "one", looping: false });
+    const { controller } = createController({ selected: ["one"], looping: false });
     controller.openMenu("test");
     controller.move(-1);
     expect(controller.activeValue).toBe("one");
@@ -98,7 +113,7 @@ describe("OptionListNavigationController", () => {
   });
 
   it("reveals a newly active item after render", () => {
-    const { controller, revealed } = createController({ initial: "one" });
+    const { controller, revealed } = createController({ selected: ["one"] });
     controller.openMenu("test");
     controller.setActive("three");
     controller.hostDidRender();
