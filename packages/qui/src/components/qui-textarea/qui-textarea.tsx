@@ -2,7 +2,6 @@ import type { EventEmitter, VNode } from "@stencil/core";
 
 import {
   Mixin,
-  resolveVar,
   AttachInternals,
   Build,
   Component,
@@ -15,8 +14,6 @@ import {
   State,
   Watch,
 } from "@stencil/core";
-
-import { styleUrls } from "#qui-style-url";
 
 import type { FormValidity } from "../shared/controllers";
 
@@ -52,9 +49,7 @@ const IMPERATIVE_PROPS = new Set(["value"]);
  */
 @Component({
   tag: "qui-textarea",
-  styleUrl: resolveVar(styleUrls.quiTextarea),
-  shadow: true,
-  formAssociated: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, FormControlMixin) {
   @Element() host!: HTMLQuiTextareaElement;
@@ -169,8 +164,9 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
     });
   }
 
-  componentShouldUpdate(_newValue: unknown, _oldValue: unknown, propName: string): boolean {
-    return !IMPERATIVE_PROPS.has(propName);
+  componentShouldUpdate(changes: Record<string, { newVal: unknown; oldVal: unknown }>): boolean {
+    const propNames = Object.keys(changes ?? {});
+    return propNames.some((propName) => !IMPERATIVE_PROPS.has(propName));
   }
 
   disconnectedCallback(): void {

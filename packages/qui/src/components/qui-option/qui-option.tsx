@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Component, Element, h, Host, Prop, resolveVar } from "@stencil/core";
+import { Component, Element, h, Host, Prop } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 
 const styles = {
@@ -16,8 +15,7 @@ const styles = {
  */
 @Component({
   tag: "qui-option",
-  styleUrl: resolveVar(styleUrls.quiOption),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiOption {
   @Element() host!: HTMLQuiOptionElement;

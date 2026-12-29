@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import "@quanttrinh/qui/types/react";
+import "@quanttrinh/qui/react";
 
 export const buttonProps: ComponentProps<"qui-button"> = {
   variant: "filled",

@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 
 import type { DialogContext } from "./context";
@@ -27,8 +26,7 @@ const styles = {
  */
 @Component({
   tag: "qui-dialog-trigger",
-  styleUrl: resolveVar(styleUrls.quiDialogTrigger),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiDialogTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiDialogTriggerElement;

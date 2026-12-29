@@ -1,4 +1,4 @@
-import "@quanttrinh/qui/types/preact";
+import "@quanttrinh/qui/preact";
 
 export const button = <qui-button variant="filled" size="sm" />;
 

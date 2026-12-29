@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -95,11 +94,10 @@ const styles = {
  */
 @Component({
   tag: "qui-button",
-  styleUrl: resolveVar(styleUrls.quiButton),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiButton extends Mixin(ShadowStylesMixin) {
-  @Element() host!: HTMLElement;
+  @Element() host!: HTMLQuiButtonElement;
 
   /** The visual style. */
   @Prop() variant: ButtonVariant = "filled";

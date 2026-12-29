@@ -1,18 +1,9 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { loadHydrate } from "../../../tests/test-utils/hydrate";
-import { createConfig } from "../../../tooling/config";
-import { undefinedContentTagsFromSource } from "../../../tooling/panda/undefined-content-scan";
+import { UNDEFINED_CONTENT_TAGS } from "../../../tooling/panda/undefined-content";
 import { resetQuiStylesHref, setQuiStylesHref } from "../styles";
 import { withShadowStylesheet } from "./index";
-
-const build = createConfig(process.cwd());
-let UNDEFINED_CONTENT_TAGS: string[] = [];
-
-beforeAll(async () => {
-  UNDEFINED_CONTENT_TAGS = await undefinedContentTagsFromSource(build);
-  expect(UNDEFINED_CONTENT_TAGS.length).toBeGreaterThan(0);
-});
 
 const SHADOW_LINK = /<link[^>]*data-qui-styles[^>]*>/gu;
 const INLINE_STYLE = /<style[^>]*>[^<]*\.d_inline-block/u;
@@ -175,14 +166,14 @@ describe("shadow DOM SSR", () => {
     }
   });
 
-  it("supports hydrateDocument with the same style options", async () => {
-    const { createWindowFromHtml, hydrateDocument } = await loadHydrate();
+  it("supports ssrDocument with the same style options", async () => {
+    const { createWindowFromHtml, ssrDocument } = await loadHydrate();
     const window = createWindowFromHtml(
       '<!doctype html><html><head></head><body><qui-button variant="filled">Save</qui-button></body></html>',
       "ssr-document-test",
     );
 
-    const { html, diagnostics } = await hydrateDocument(window.document, {
+    const { html, diagnostics } = await ssrDocument(window.document, {
       ...withShadowStylesheet({ href: "/assets/qui.css" }),
       serializeToHtml: true,
     });

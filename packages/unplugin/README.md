@@ -63,7 +63,7 @@ inserted before `</head>`, matching the main package's SSR helper:
 ```ts
 import { renderPage } from "@quanttrinh/qui-server";
 import { ensureStylesheetLinks, type QuiStylesOptions } from "@quanttrinh/qui-unplugin";
-import { resolveStylesheetHrefs } from "@quanttrinh/qui/ssr";
+import { resolveStylesheetHrefs } from "@quanttrinh/qui/ssr-styles";
 
 const styles = {
     href: ({ command, bundle }) => {

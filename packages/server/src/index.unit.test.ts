@@ -44,7 +44,7 @@ describe("server SSR helpers", () => {
     expect(result.diagnostics).toEqual([]);
     expect(result.components).toEqual(["qui-button"]);
     expect(result.registration.components).toEqual(["qui-button"]);
-    expect(result.registration.module).toContain('from "@quanttrinh/qui/shared/qui-button"');
+    expect(result.registration.module).toContain('from "@quanttrinh/qui/qui-button"');
     expect(JSON.parse(result.registration.manifest)).toEqual({
       components: ["qui-button"],
     });

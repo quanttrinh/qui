@@ -1,3 +1,5 @@
+import type { KeyedHostRegistryOptions } from "../keyed-host-registry";
+
 import { KeyedHostRegistry } from "../keyed-host-registry";
 
 /** A trigger registered with a composite widget. */
@@ -94,22 +96,13 @@ export class RovingFocusRegistry<
 > extends KeyedHostRegistry<TEntry> {
   private enabledCache?: readonly TEntry[];
 
-  override register(
-    value: string,
-    entry: TEntry,
-    sameEntry: (existing: TEntry, next: TEntry) => boolean = Object.is,
-  ): () => void {
-    const unregister = super.register(value, entry, sameEntry);
-    this.enabledCache = undefined;
-    return () => {
-      this.enabledCache = undefined;
-      unregister();
-    };
-  }
-
-  override clear(): void {
-    super.clear();
-    this.enabledCache = undefined;
+  constructor({ onChange }: KeyedHostRegistryOptions = {}) {
+    super({
+      onChange: (value) => {
+        this.enabledCache = undefined;
+        onChange?.(value);
+      },
+    });
   }
 
   /** Clears the cached enabled list after a trigger's state changes. */

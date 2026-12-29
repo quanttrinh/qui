@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop, Watch } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Prop, Watch } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -136,8 +135,7 @@ function renderIndicator(
  */
 @Component({
   tag: "qui-tab-trigger",
-  styleUrl: resolveVar(styleUrls.quiTabTrigger),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiTabTriggerElement;

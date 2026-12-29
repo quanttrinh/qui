@@ -70,7 +70,7 @@ describe("vite adapter", () => {
 
     const code = await load.handler(resolved);
     expect(code).toContain('import "virtual:qui/styles";');
-    expect(code).toContain('from "@quanttrinh/qui/shared/qui-button"');
+    expect(code).toContain('from "@quanttrinh/qui/qui-button"');
     expect(code).toContain("defineComponents(__qui_0);");
   });
 
@@ -94,8 +94,8 @@ describe("vite adapter", () => {
     }
 
     const code = await load.handler(resolved);
-    expect(code).toContain('from "@quanttrinh/qui/shared/qui-button"');
-    expect(code).toContain('from "@quanttrinh/qui/shared/qui-card"');
+    expect(code).toContain('from "@quanttrinh/qui/qui-button"');
+    expect(code).toContain('from "@quanttrinh/qui/qui-card"');
     expect(code).not.toContain("not-a-component");
   });
 

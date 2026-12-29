@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop, State } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Prop, State } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -38,12 +37,10 @@ const styles = {
  * A tab panel. Must be inside `qui-tabs`.
  *
  * @slot - Panel content.
- * @undefinedContent
  */
 @Component({
   tag: "qui-tab-panel",
-  styleUrl: resolveVar(styleUrls.quiTabPanel),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiTabPanelElement;

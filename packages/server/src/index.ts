@@ -1,35 +1,35 @@
-import type { HydrateRenderOptions, ShadowStylesheetOptions } from "@quanttrinh/qui/ssr";
+import type { SsrRenderOptions, ShadowStylesheetOptions } from "@quanttrinh/qui/ssr-styles";
 import type { DefaultTreeAdapterTypes } from "parse5";
 
-import {
-  createWindowFromHtml as stencilCreateWindowFromHtml,
-  hydrateDocument as stencilHydrateDocument,
-  renderToString as stencilRenderToString,
-} from "@quanttrinh/qui/hydrate";
 import {
   componentRegistrationModule,
   normalizeComponentTags,
   stylesheetLinkHtml,
   uniqueHrefs,
 } from "@quanttrinh/qui/internal";
-import { withShadowStylesheet } from "@quanttrinh/qui/ssr";
+import {
+  createWindowFromHtml as stencilCreateWindowFromHtml,
+  renderToString as stencilRenderToString,
+  ssrDocument,
+} from "@quanttrinh/qui/ssr";
+import { withShadowStylesheet } from "@quanttrinh/qui/ssr-styles";
 import { escapeAttribute, escapeText } from "entities";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseFragment } from "parse5";
 
-export { isStylesHrefValue, resolveStylesheetHrefs } from "@quanttrinh/qui/ssr";
+export { isStylesHrefValue, resolveStylesheetHrefs } from "@quanttrinh/qui/ssr-styles";
 export type {
   QuiStylesBundleAsset,
   QuiStylesHref,
   QuiStylesHrefResolver,
   QuiStylesHrefValue,
   QuiStylesResolverContext,
-} from "@quanttrinh/qui/ssr";
+} from "@quanttrinh/qui/ssr-styles";
 export { stylesheetLinkHtml, type StylesheetLinkOptions } from "@quanttrinh/qui/internal";
 
-export interface ServerRenderOptions extends HydrateRenderOptions {
+export interface ServerRenderOptions extends SsrRenderOptions {
   /** Component/app stylesheet managed in documents and shadow roots. */
   styles?: ShadowStylesheetOptions;
 }
@@ -249,14 +249,14 @@ function pageParts(
   return { prefix, suffix: "</body></html>" };
 }
 
-function renderOptions(options: ServerRenderOptions): HydrateRenderOptions {
+function renderOptions(options: ServerRenderOptions): SsrRenderOptions {
   const { styles, ...render } = options;
   return styles === undefined ? render : withShadowStylesheet(styles, render);
 }
 
 /**
  * Hydrates a document or HTML string and always returns serialized HTML. This
- * wraps Stencil's `hydrateDocument`, which otherwise returns `html: null` unless
+ * wraps Stencil's `ssrDocument`, which otherwise returns `html: null` unless
  * a non-public serialization option is supplied.
  *
  * Pass a string for request-specific HTML: Stencil creates and destroys a
@@ -271,7 +271,7 @@ export async function hydrateDocument(
     ...renderOptions(options),
     serializeToHtml: true,
   };
-  const result = await stencilHydrateDocument(document, hydrateOptions);
+  const result = await ssrDocument(document, hydrateOptions);
   const html = result.html ?? "";
   const registration = registrationMetadata(html);
   return {

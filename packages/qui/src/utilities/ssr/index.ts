@@ -1,3 +1,5 @@
+import type { SerializeDocumentOptions } from "@stencil/core/compiler";
+
 import { SHADOW_STYLES_HOST_SELECTOR, uniqueHrefs } from "../internal";
 import {
   reconcileDocumentStylesheetLinks,
@@ -27,41 +29,9 @@ export interface ShadowStylesheetOptions {
   nonce?: string;
 }
 
-/**
- * Stencil's hydrate type is not exported through a resolvable subpath in the
- * installed package, so mirror the options this package supports.
- */
-export interface HydrateRenderOptions {
-  approximateLineWidth?: number;
-  afterHydrate?: (document: Document) => unknown;
-  beforeHydrate?: (document: Document) => unknown;
-  buildId?: string;
-  canonicalUrl?: string;
-  clientHydrateAnnotations?: boolean;
-  constrainTimeouts?: boolean;
-  cookie?: string;
-  direction?: string;
-  excludeComponents?: string[];
-  fullDocument?: boolean;
-  language?: string;
-  maxHydrateCount?: number;
-  prettyHtml?: boolean;
-  referrer?: string;
-  removeAttributeQuotes?: boolean;
-  removeBooleanAttributeQuotes?: boolean;
-  removeEmptyAttributes?: boolean;
-  removeHtmlComments?: boolean;
-  removeScripts?: boolean;
-  removeUnusedStyles?: boolean;
-  resourcesUrl?: string;
-  runtimeLogging?: boolean;
+/** Stencil's render options, limited to the serialization mode qui supports. */
+export interface SsrRenderOptions extends Omit<SerializeDocumentOptions, "serializeShadowRoot"> {
   serializeShadowRoot?: "declarative-shadow-dom" | false;
-  staticComponents?: string[];
-  timeout?: number;
-  title?: string;
-  url?: string;
-  userAgent?: string;
-  [key: string]: unknown;
 }
 
 interface InjectionContext {
@@ -136,9 +106,9 @@ export function injectShadowStylesheet(document: Document, options: ShadowStyles
  */
 export function withShadowStylesheet(
   options: ShadowStylesheetOptions,
-  renderOptions: HydrateRenderOptions = {},
-): HydrateRenderOptions {
-  const { beforeHydrate } = renderOptions;
+  renderOptions: SsrRenderOptions = {},
+): SsrRenderOptions {
+  const { beforeSsr } = renderOptions;
   const serializeShadowRoot: unknown = renderOptions.serializeShadowRoot;
   if (
     serializeShadowRoot !== undefined &&
@@ -152,9 +122,9 @@ export function withShadowStylesheet(
 
   return {
     ...renderOptions,
-    beforeHydrate(document: Document) {
+    beforeSsr(document: Document) {
       injectDocumentStylesheet(document, options);
-      return beforeHydrate?.(document);
+      return beforeSsr?.(document);
     },
   };
 }

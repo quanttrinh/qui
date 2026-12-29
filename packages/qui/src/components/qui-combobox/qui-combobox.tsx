@@ -10,11 +10,8 @@ import {
   Host,
   Method,
   Prop,
-  resolveVar,
   Watch,
 } from "@stencil/core";
-
-import { styleUrls } from "#qui-style-url";
 
 import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { OptionItem } from "../shared/helpers/option";
@@ -86,13 +83,10 @@ function displayValueFor(
  *
  * The list renders in the top layer with `popover="manual"` and is positioned
  * with JavaScript, so it does not depend on CSS anchor positioning.
- * @undefinedContent
  */
 @Component({
   tag: "qui-combobox",
-  styleUrl: resolveVar(styleUrls.quiCombobox),
-  shadow: true,
-  formAssociated: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiCombobox extends Mixin(
   ShadowStylesMixin,

@@ -42,7 +42,7 @@ input.value = "hello";
 const props: Components.QuiButton = button;
 ```
 
-Component subpath imports such as `@quanttrinh/qui/shared/qui-button` load the
+Component subpath imports such as `@quanttrinh/qui/qui-button` load the
 same declarations.
 
 ### React, Solid, and Preact
@@ -53,13 +53,13 @@ in the app's type entry:
 
 ```ts
 // React 19+
-import "@quanttrinh/qui/types/react";
+import "@quanttrinh/qui/react";
 
 // Solid
-// import "@quanttrinh/qui/types/solid";
+// import "@quanttrinh/qui/solid";
 
 // Preact
-// import "@quanttrinh/qui/types/preact";
+// import "@quanttrinh/qui/preact";
 ```
 
 Each file augments that framework's `JSX.IntrinsicElements` with every `qui-*`
@@ -74,7 +74,7 @@ props match the dispatched event names.
 Solid uses Stencil's prefixed props and events:
 
 ```tsx
-import "@quanttrinh/qui/types/solid";
+import "@quanttrinh/qui/solid";
 
 <qui-button prop:variant="filled" prop:size="sm" />;
 <qui-checkbox prop:checked on:checkedchange={(event) => event.detail.checked} />;
@@ -84,7 +84,7 @@ Preact uses the exact Stencil prop and event names. Preact assigns properties
 when they exist, so use `iconOnly`, not `icon-only`:
 
 ```tsx
-import "@quanttrinh/qui/types/preact";
+import "@quanttrinh/qui/preact";
 
 <qui-button variant="filled" size="sm" iconOnly label="Add" />;
 <qui-checkbox oncheckedchange={(event) => event.detail.checked} />;
@@ -145,9 +145,9 @@ component CSS separately or use a real marked `<link>`.
 Register only the components used by the page:
 
 ```ts
+import { defineCustomElement as defineButton } from "@quanttrinh/qui/qui-button";
+import { defineCustomElement as defineInput } from "@quanttrinh/qui/qui-input";
 import { defineComponents } from "@quanttrinh/qui/register";
-import { defineCustomElement as defineButton } from "@quanttrinh/qui/shared/qui-button";
-import { defineCustomElement as defineInput } from "@quanttrinh/qui/shared/qui-input";
 
 defineComponents(defineButton, defineInput);
 ```
@@ -172,16 +172,16 @@ links to usage, properties, events, methods, slots, CSS parts, and behavior.
 Every generated component module exports a `defineCustomElement` function:
 
 ```ts
-import { defineCustomElement } from "@quanttrinh/qui/shared/qui-button";
+import { defineCustomElement } from "@quanttrinh/qui/qui-button";
 defineCustomElement();
 ```
 
 Use the root `register` helper to register several definitions in one place:
 
 ```ts
+import { defineCustomElement as defineButton } from "@quanttrinh/qui/qui-button";
+import { defineCustomElement as defineSelect } from "@quanttrinh/qui/qui-select";
 import { defineComponents } from "@quanttrinh/qui/register";
-import { defineCustomElement as defineButton } from "@quanttrinh/qui/shared/qui-button";
-import { defineCustomElement as defineSelect } from "@quanttrinh/qui/shared/qui-select";
 
 defineComponents(defineButton, defineSelect);
 ```
@@ -272,7 +272,7 @@ roots always use their final URLs. The marked link must exist when components
 connect; add it in the initial document head.
 
 For SSR pages, rendered HTML does not pass through Vite's HTML transform. Resolve
-the final URL(s) with `resolveStylesheetHrefs` from `@quanttrinh/qui/ssr`, then
+the final URL(s) with `resolveStylesheetHrefs` from `@quanttrinh/qui/ssr-styles`, then
 ensure they are marked with `ensureStylesheetLinks` from
 `@quanttrinh/qui-unplugin`. It marks existing links and inserts missing ones into
 the document head. `resolveStylesheetHrefs` applies the Vite base, so pass the
@@ -314,8 +314,8 @@ The plugin generates static imports, not a loader:
 
 ```ts
 import "virtual:qui/styles";
+import { defineCustomElement as __qui_0 } from "@quanttrinh/qui/qui-button";
 import { defineComponents } from "@quanttrinh/qui/register";
-import { defineCustomElement as __qui_0 } from "@quanttrinh/qui/shared/qui-button";
 
 defineComponents(__qui_0);
 ```
@@ -348,8 +348,8 @@ that manages the component stylesheet link in the document and in each
 declarative shadow root.
 
 ```ts
-import { renderToString } from "@quanttrinh/qui/hydrate";
-import { withShadowStylesheet } from "@quanttrinh/qui/ssr";
+import { renderToString } from "@quanttrinh/qui/ssr";
+import { withShadowStylesheet } from "@quanttrinh/qui/ssr-styles";
 
 const { html, diagnostics } = await renderToString(
     markup,
@@ -434,7 +434,7 @@ Use `createWindowFromHtml()` only when you need a `Document` before hydration. I
 retains one parsed template per distinct content for the process lifetime, so it
 must receive stable template HTML, never per-request rendered markup.
 
-Use the lower-level `@quanttrinh/qui/hydrate` functions only when you need direct
+Use the lower-level `@quanttrinh/qui/ssr` functions only when you need direct
 control. If you hydrate a document you manage yourself, you can call
 `injectShadowStylesheet(document, options)` and `injectDocumentStylesheet(document,
 options)` directly after hydration.
@@ -462,10 +462,10 @@ components alongside source-scanned tags.
 
 ### Static components
 
-Stencil's `staticComponents` and `clientHydrateAnnotations` options are passed
+Stencil's `staticComponents` and `clientSsrAnnotations` options are passed
 through unchanged. Use `staticComponents` only for genuinely static content:
 those hosts render on the server but are not hydrated on the client. Rendering
-still emits the `hydrated` class, so `@undefinedContent` styles do not hide them.
+still emits the `hydrated` class, so the pre-definition styles do not hide them.
 
 ### Streaming
 
@@ -524,7 +524,7 @@ const { html } = await renderToString(`<qui-button variant="filled">Save</qui-bu
 
 <script>
   import { defineComponents } from "@quanttrinh/qui/register";
-  import { defineCustomElement as defineButton } from "@quanttrinh/qui/shared/qui-button";
+  import { defineCustomElement as defineButton } from "@quanttrinh/qui/qui-button";
   defineComponents(defineButton);
 </script>
 ```
@@ -659,28 +659,28 @@ styled-system/               generated Panda CSS and types
 
 Published entry points:
 
-| Entry                          | Purpose                               |
-| ------------------------------ | ------------------------------------- |
-| `@quanttrinh/qui`              | Components                            |
-| `@quanttrinh/qui/shared/*`     | Individual component                  |
-| `@quanttrinh/qui/register`     | Static component registration helper  |
-| `@quanttrinh/qui/types/react`  | Generated React 19+ JSX declarations  |
-| `@quanttrinh/qui/types/solid`  | Generated Solid JSX declarations      |
-| `@quanttrinh/qui/types/preact` | Generated Preact JSX declarations     |
-| `@quanttrinh/qui-unplugin`     | Auto-registration bundler plugin      |
-| `@quanttrinh/qui/hydrate`      | SSR/SSG renderer                      |
-| `@quanttrinh/qui/ssr`          | Document and shadow stylesheet helper |
-| `@quanttrinh/qui/runtime`      | Client stylesheet configuration       |
-| `@quanttrinh/qui/theme`        | Runtime color scheme helpers          |
-| `@quanttrinh/qui/theme.css`    | Theme custom properties               |
-| `@quanttrinh/qui/styles.css`   | Component CSS                         |
-| `@quanttrinh/qui/panda/*`      | Panda manifest, preset and build info |
-| `@quanttrinh/qui/css`          | Generated Panda CSS helper            |
-| `@quanttrinh/qui/patterns`     | Generated Panda patterns              |
-| `@quanttrinh/qui/jsx`          | Generated Panda JSX helpers           |
-| `@quanttrinh/qui/tokens`       | Generated Panda tokens                |
-| `@quanttrinh/qui/helpers`      | Generated Panda helpers               |
-| `@quanttrinh/qui/types`        | Generated Panda types                 |
+| Entry                        | Purpose                               |
+| ---------------------------- | ------------------------------------- |
+| `@quanttrinh/qui`            | Components                            |
+| `@quanttrinh/qui/*`          | Individual component                  |
+| `@quanttrinh/qui/register`   | Static component registration helper  |
+| `@quanttrinh/qui/react`      | Generated React 19+ JSX declarations  |
+| `@quanttrinh/qui/solid`      | Generated Solid JSX declarations      |
+| `@quanttrinh/qui/preact`     | Generated Preact JSX declarations     |
+| `@quanttrinh/qui-unplugin`   | Auto-registration bundler plugin      |
+| `@quanttrinh/qui/ssr`        | SSR/SSG renderer                      |
+| `@quanttrinh/qui/ssr-styles` | Document and shadow stylesheet helper |
+| `@quanttrinh/qui/runtime`    | Client stylesheet configuration       |
+| `@quanttrinh/qui/theme`      | Runtime color scheme helpers          |
+| `@quanttrinh/qui/theme.css`  | Theme custom properties               |
+| `@quanttrinh/qui/styles.css` | Component CSS                         |
+| `@quanttrinh/qui/panda/*`    | Panda manifest, preset and build info |
+| `@quanttrinh/qui/css`        | Generated Panda CSS helper            |
+| `@quanttrinh/qui/patterns`   | Generated Panda patterns              |
+| `@quanttrinh/qui/jsx`        | Generated Panda JSX helpers           |
+| `@quanttrinh/qui/tokens`     | Generated Panda tokens                |
+| `@quanttrinh/qui/helpers`    | Generated Panda helpers               |
+| `@quanttrinh/qui/types`      | Generated Panda types                 |
 
 ## Development
 

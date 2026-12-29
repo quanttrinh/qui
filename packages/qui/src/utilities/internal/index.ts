@@ -75,7 +75,7 @@ export function componentRegistrationModule(
     'import { defineComponents } from "@quanttrinh/qui/register";',
     ...tags.map(
       (tag, index) =>
-        `import { defineCustomElement as ${bindings[index]} } from "@quanttrinh/qui/shared/${tag}";`,
+        `import { defineCustomElement as ${bindings[index]} } from "@quanttrinh/qui/${tag}";`,
     ),
     `defineComponents(${bindings.join(", ")});`,
     "",

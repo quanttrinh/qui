@@ -2,7 +2,6 @@ import type { EventEmitter, VNode } from "@stencil/core";
 
 import {
   Mixin,
-  resolveVar,
   AttachInternals,
   Component,
   Element,
@@ -14,7 +13,6 @@ import {
   Watch,
 } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -110,9 +108,7 @@ const styles = {
  */
 @Component({
   tag: "qui-switch",
-  styleUrl: resolveVar(styleUrls.quiSwitch),
-  shadow: true,
-  formAssociated: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiSwitch extends Mixin(ShadowStylesMixin, ControllerHostMixin, FormControlMixin) {
   @Element() host!: HTMLQuiSwitchElement;

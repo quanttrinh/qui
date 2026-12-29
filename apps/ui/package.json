@@ -1,0 +1,16 @@
+{
+  "name": "@quanttrinh/qui-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun scripts/sync-components.ts && astro dev",
+    "build": "bun scripts/sync-components.ts && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@quanttrinh/qui": "workspace:*",
+    "@quanttrinh/qui-control-plane": "workspace:*",
+    "astro": "7.4.8"
+  }
+}

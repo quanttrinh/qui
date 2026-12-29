@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host } from "@stencil/core";
+import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css, cx } from "#styled-system/css";
 
 import type { FieldApi } from "../shared/helpers/field";
@@ -23,8 +22,7 @@ const styles = {
  */
 @Component({
   tag: "qui-field-helper-text",
-  styleUrl: resolveVar(styleUrls.quiFieldHelperText),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiFieldHelperText extends Mixin(ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldHelperTextElement;

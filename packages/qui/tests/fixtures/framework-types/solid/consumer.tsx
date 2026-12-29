@@ -1,4 +1,4 @@
-import "@quanttrinh/qui/types/solid";
+import "@quanttrinh/qui/solid";
 
 export const button = <qui-button prop:variant="filled" prop:size="sm" />;
 

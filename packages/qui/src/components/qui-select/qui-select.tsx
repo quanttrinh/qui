@@ -10,11 +10,8 @@ import {
   Host,
   Method,
   Prop,
-  resolveVar,
   Watch,
 } from "@stencil/core";
-
-import { styleUrls } from "#qui-style-url";
 
 import type { OptionItem } from "../shared/helpers/option";
 
@@ -72,13 +69,10 @@ function labelsForValues(
 /**
  * MD3 select. Provide options with `qui-option` children or an `items`
  * property. The list and popover are shared with `qui-combobox`.
- * @undefinedContent
  */
 @Component({
   tag: "qui-select",
-  styleUrl: resolveVar(styleUrls.quiSelect),
-  shadow: true,
-  formAssociated: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiSelect extends Mixin(
   ShadowStylesMixin,

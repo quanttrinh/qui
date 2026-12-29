@@ -3,7 +3,7 @@ import type { MixedInCtor } from "@stencil/core";
 /* oxlint-disable typescript/method-signature-style -- Mixin instance members are methods so subclasses can override them. */
 export interface ContextProviderMixinInstance {
   readonly hostElement: HTMLElement;
-  componentShouldUpdate(newValue?: unknown, oldValue?: unknown, propName?: string): boolean;
+  componentShouldUpdate?(changes?: Record<string, { newVal: unknown; oldVal: unknown }>): boolean;
 }
 
 /**
@@ -26,7 +26,9 @@ const ContextProviderMixin = (Base: MixedInCtor): MixedInCtor<ContextProviderMix
   class extends Base implements ContextProviderMixinInstance {
     declare readonly hostElement: HTMLElement;
 
-    componentShouldUpdate(_newValue?: unknown, _oldValue?: unknown, _propName?: string): boolean {
+    componentShouldUpdate(
+      _changes?: Record<string, { newVal: unknown; oldVal: unknown }>,
+    ): boolean {
       return !this.hostElement.isConnected;
     }
   };

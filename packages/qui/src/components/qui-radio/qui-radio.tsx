@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Method, Prop } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Method, Prop } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -73,8 +72,7 @@ const styles = {
  */
 @Component({
   tag: "qui-radio",
-  styleUrl: resolveVar(styleUrls.quiRadio),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiRadioElement;

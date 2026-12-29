@@ -2,12 +2,13 @@
 import type { Config } from "@stencil/core";
 
 import { createNodeLogger } from "@stencil/core/sys/node";
+import { typesOutputTarget } from "@stencil/types-output-target";
 
 import { createConfig } from "./tooling/config";
 import { createPandaDriver } from "./tooling/panda/panda-driver";
 import { pandacssTransform } from "./tooling/plugins/rollup/pandacss";
 import { stylesPlugin } from "./tooling/plugins/stencil/styles";
-import { frameworkTypesOutputTarget } from "./tooling/stencil/framework-types-output-target";
+import { preactTypesOutputTarget } from "./tooling/stencil/preact-types";
 import { utilitiesOutputTarget } from "./tooling/stencil/utilities-output-target";
 
 /** Test, spec, and e2e source files are not part of the Stencil build. */
@@ -48,18 +49,32 @@ const outputTargets: NonNullable<Config["outputTargets"]> = [
 
 if (!isTest) {
   outputTargets.push({
-    type: "dist-custom-elements",
+    type: "standalone",
     dir: build.output.shared,
-    generateTypeDeclarations: true,
     customElementsExportBehavior: "single-export-module",
-    externalRuntime: false,
   });
 }
 
+outputTargets.push(
+  {
+    type: "global-style",
+    input: "./src/styles-entry.css",
+    fileName: "qui.css",
+    inject: "none",
+  },
+  {
+    type: "global-style",
+    input: "./src/theme-entry.css",
+    fileName: "theme.css",
+    inject: "none",
+  },
+);
+
 if (needsHydrate) {
   outputTargets.push({
-    type: "dist-hydrate-script",
+    type: "ssr",
     dir: build.output.hydrate,
+    skipInDev: false,
     minify: !isTest && !isDev,
   });
 }
@@ -69,14 +84,21 @@ if (!isTest) {
 }
 
 if (!isTest && !isDev) {
-  outputTargets.push(frameworkTypesOutputTarget({ config: build }));
+  outputTargets.push(
+    typesOutputTarget({
+      reactTypesPath: "dist/types/react.d.ts",
+      solidTypesPath: "dist/types/solid.d.ts",
+    }),
+    preactTypesOutputTarget(build.output.types),
+  );
 }
 
 export const config: Config = {
   namespace: "qui",
+  generateExportMaps: true,
   logger,
   plugins: [stylesPlugin({ config: build, driver: pandaDriver, logger })],
-  rollupPlugins: {
+  rolldownPlugins: {
     before: pandacssTransform({ config: build, driver: pandaDriver, logger }),
   },
   tsconfig: build.file.tsconfig,

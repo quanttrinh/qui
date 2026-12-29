@@ -5,7 +5,6 @@ import { Maskito, maskitoTransform } from "@maskito/core";
 import {
   Mixin,
   Build,
-  resolveVar,
   AttachInternals,
   Component,
   Element,
@@ -18,7 +17,6 @@ import {
   Watch,
 } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { cx } from "#styled-system/css";
 
 import type { FormValidity } from "../shared/controllers";
@@ -86,9 +84,7 @@ const IMPERATIVE_PROPS = new Set(["value"]);
  */
 @Component({
   tag: "qui-input",
-  styleUrl: resolveVar(styleUrls.quiInput),
-  shadow: true,
-  formAssociated: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, FormControlMixin) {
   @Element() host!: HTMLQuiInputElement;
@@ -244,8 +240,9 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
     applyFieldAria(this.inputEl, this.form.fieldApi);
   }
 
-  componentShouldUpdate(_newValue: unknown, _oldValue: unknown, propName: string): boolean {
-    return !IMPERATIVE_PROPS.has(propName);
+  componentShouldUpdate(changes: Record<string, { newVal: unknown; oldVal: unknown }>): boolean {
+    const propNames = Object.keys(changes ?? {});
+    return propNames.some((propName) => !IMPERATIVE_PROPS.has(propName));
   }
 
   disconnectedCallback(): void {

@@ -22,32 +22,21 @@
   "sideEffects": [
     "**/*.css"
   ],
-  "main": "./dist/shared/index.js",
-  "module": "./dist/shared/index.js",
+  "main": "./dist/standalone/index.js",
+  "module": "./dist/standalone/index.js",
   "types": "./dist/types/index.d.ts",
   "imports": {
     "#styled-system/css": "./styled-system/css/index.js",
-    "#qui-style-url": "./styled-system/style-urls/index.js",
     "#styled-system/tokens": "./styled-system/tokens/index.js"
   },
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "default": "./dist/shared/index.js"
+      "import": "./dist/standalone/index.js"
     },
     "./register": {
       "types": "./dist/utilities/register/index.d.ts",
       "default": "./dist/utilities/register/index.js"
-    },
-    "./hydrate": {
-      "types": "./dist/hydrate/index.d.ts",
-      "import": "./dist/hydrate/index.mjs",
-      "require": "./dist/hydrate/index.js",
-      "default": "./dist/hydrate/index.js"
-    },
-    "./ssr": {
-      "types": "./dist/utilities/ssr/index.d.ts",
-      "default": "./dist/utilities/ssr/index.js"
     },
     "./internal": {
       "types": "./dist/utilities/internal/index.d.ts",
@@ -60,10 +49,6 @@
     "./theme": {
       "types": "./dist/utilities/theme/index.d.ts",
       "default": "./dist/utilities/theme/index.js"
-    },
-    "./shared/*": {
-      "types": "./dist/shared/*.d.ts",
-      "default": "./dist/shared/*.js"
     },
     "./theme.css": "./styled-system/theme.css",
     "./styles.css": "./styled-system/styles.css",
@@ -104,18 +89,167 @@
     "./types": {
       "types": "./styled-system/types/index.d.ts"
     },
-    "./types/react": {
-      "types": "./dist/types/react.d.ts",
-      "default": "./dist/types/react.js"
+    "./react": {
+      "types": "./dist/types/react.d.ts"
     },
-    "./types/solid": {
-      "types": "./dist/types/solid.d.ts",
-      "default": "./dist/types/solid.js"
+    "./solid": {
+      "types": "./dist/types/solid.d.ts"
     },
-    "./types/preact": {
-      "types": "./dist/types/preact.d.ts",
-      "default": "./dist/types/preact.js"
-    }
+    "./preact": {
+      "types": "./dist/types/preact.d.ts"
+    },
+    "./ssr-styles": {
+      "types": "./dist/utilities/ssr/index.d.ts",
+      "default": "./dist/utilities/ssr/index.js"
+    },
+    "./standalone": {
+      "types": "./dist/standalone/index.d.ts",
+      "import": "./dist/standalone/index.js"
+    },
+    "./qui-accordion": {
+      "types": "./dist/standalone/qui-accordion.d.ts",
+      "import": "./dist/standalone/qui-accordion.js"
+    },
+    "./qui-accordion-content": {
+      "types": "./dist/standalone/qui-accordion-content.d.ts",
+      "import": "./dist/standalone/qui-accordion-content.js"
+    },
+    "./qui-accordion-item": {
+      "types": "./dist/standalone/qui-accordion-item.d.ts",
+      "import": "./dist/standalone/qui-accordion-item.js"
+    },
+    "./qui-accordion-trigger": {
+      "types": "./dist/standalone/qui-accordion-trigger.d.ts",
+      "import": "./dist/standalone/qui-accordion-trigger.js"
+    },
+    "./qui-button": {
+      "types": "./dist/standalone/qui-button.d.ts",
+      "import": "./dist/standalone/qui-button.js"
+    },
+    "./qui-card": {
+      "types": "./dist/standalone/qui-card.d.ts",
+      "import": "./dist/standalone/qui-card.js"
+    },
+    "./qui-checkbox": {
+      "types": "./dist/standalone/qui-checkbox.d.ts",
+      "import": "./dist/standalone/qui-checkbox.js"
+    },
+    "./qui-combobox": {
+      "types": "./dist/standalone/qui-combobox.d.ts",
+      "import": "./dist/standalone/qui-combobox.js"
+    },
+    "./qui-dialog": {
+      "types": "./dist/standalone/qui-dialog.d.ts",
+      "import": "./dist/standalone/qui-dialog.js"
+    },
+    "./qui-dialog-actions": {
+      "types": "./dist/standalone/qui-dialog-actions.d.ts",
+      "import": "./dist/standalone/qui-dialog-actions.js"
+    },
+    "./qui-dialog-close": {
+      "types": "./dist/standalone/qui-dialog-close.d.ts",
+      "import": "./dist/standalone/qui-dialog-close.js"
+    },
+    "./qui-dialog-content": {
+      "types": "./dist/standalone/qui-dialog-content.d.ts",
+      "import": "./dist/standalone/qui-dialog-content.js"
+    },
+    "./qui-dialog-description": {
+      "types": "./dist/standalone/qui-dialog-description.d.ts",
+      "import": "./dist/standalone/qui-dialog-description.js"
+    },
+    "./qui-dialog-title": {
+      "types": "./dist/standalone/qui-dialog-title.d.ts",
+      "import": "./dist/standalone/qui-dialog-title.js"
+    },
+    "./qui-dialog-trigger": {
+      "types": "./dist/standalone/qui-dialog-trigger.d.ts",
+      "import": "./dist/standalone/qui-dialog-trigger.js"
+    },
+    "./qui-field": {
+      "types": "./dist/standalone/qui-field.d.ts",
+      "import": "./dist/standalone/qui-field.js"
+    },
+    "./qui-field-error-text": {
+      "types": "./dist/standalone/qui-field-error-text.d.ts",
+      "import": "./dist/standalone/qui-field-error-text.js"
+    },
+    "./qui-field-helper-text": {
+      "types": "./dist/standalone/qui-field-helper-text.d.ts",
+      "import": "./dist/standalone/qui-field-helper-text.js"
+    },
+    "./qui-field-label": {
+      "types": "./dist/standalone/qui-field-label.d.ts",
+      "import": "./dist/standalone/qui-field-label.js"
+    },
+    "./qui-field-required-indicator": {
+      "types": "./dist/standalone/qui-field-required-indicator.d.ts",
+      "import": "./dist/standalone/qui-field-required-indicator.js"
+    },
+    "./qui-icon": {
+      "types": "./dist/standalone/qui-icon.d.ts",
+      "import": "./dist/standalone/qui-icon.js"
+    },
+    "./qui-input": {
+      "types": "./dist/standalone/qui-input.d.ts",
+      "import": "./dist/standalone/qui-input.js"
+    },
+    "./qui-option": {
+      "types": "./dist/standalone/qui-option.d.ts",
+      "import": "./dist/standalone/qui-option.js"
+    },
+    "./qui-popover": {
+      "types": "./dist/standalone/qui-popover.d.ts",
+      "import": "./dist/standalone/qui-popover.js"
+    },
+    "./qui-radio": {
+      "types": "./dist/standalone/qui-radio.d.ts",
+      "import": "./dist/standalone/qui-radio.js"
+    },
+    "./qui-radio-group": {
+      "types": "./dist/standalone/qui-radio-group.d.ts",
+      "import": "./dist/standalone/qui-radio-group.js"
+    },
+    "./qui-select": {
+      "types": "./dist/standalone/qui-select.d.ts",
+      "import": "./dist/standalone/qui-select.js"
+    },
+    "./qui-switch": {
+      "types": "./dist/standalone/qui-switch.d.ts",
+      "import": "./dist/standalone/qui-switch.js"
+    },
+    "./qui-tab-list": {
+      "types": "./dist/standalone/qui-tab-list.d.ts",
+      "import": "./dist/standalone/qui-tab-list.js"
+    },
+    "./qui-tab-panel": {
+      "types": "./dist/standalone/qui-tab-panel.d.ts",
+      "import": "./dist/standalone/qui-tab-panel.js"
+    },
+    "./qui-tab-trigger": {
+      "types": "./dist/standalone/qui-tab-trigger.d.ts",
+      "import": "./dist/standalone/qui-tab-trigger.js"
+    },
+    "./qui-tabs": {
+      "types": "./dist/standalone/qui-tabs.d.ts",
+      "import": "./dist/standalone/qui-tabs.js"
+    },
+    "./qui-textarea": {
+      "types": "./dist/standalone/qui-textarea.d.ts",
+      "import": "./dist/standalone/qui-textarea.js"
+    },
+    "./components": {
+      "types": "./dist/types/components.d.ts"
+    },
+    "./ssr": {
+      "types": "./dist/ssr/index.d.ts",
+      "import": "./dist/ssr/index.js"
+    },
+    "./ssr-prop": {
+      "types": "./dist/ssr/ssr-prop.d.ts",
+      "import": "./dist/ssr/ssr-prop.js"
+    },
+    "./assets/*": "./dist/assets/*"
   },
   "publishConfig": {
     "access": "public",
@@ -125,7 +259,7 @@
     "dev": "stencil build --dev --watch --serve",
     "build": "stencil build",
     "build:all": "bun run build && panda lib --files './**/*.{js,mjs}'",
-    "postbuild": "bun tooling/scripts/finalize-types.ts && publint",
+    "postbuild": "publint",
     "codegen": "panda codegen",
     "test": "bun tooling/scripts/stencil-test.ts && bun run test:framework-types",
     "test:unit": "bun tooling/scripts/stencil-test.ts --project unit",
@@ -133,13 +267,13 @@
     "test:browser": "bun tooling/scripts/stencil-test.ts --project browser",
     "test:smoke": "bun tooling/scripts/stencil-test.ts --project smoke",
     "test:watch": "bun tooling/scripts/stencil-test.ts --watch",
-    "test:framework-types": "bun tooling/scripts/require-built-types.ts && tsc -p tests/fixtures/framework-types/react/tsconfig.json && tsc -p tests/fixtures/framework-types/solid/tsconfig.json && tsc -p tests/fixtures/framework-types/preact/tsconfig.json",
+    "test:framework-types": "tsc -p tests/fixtures/framework-types/react && tsc -p tests/fixtures/framework-types/solid && tsc -p tests/fixtures/framework-types/preact",
     "prepublishOnly": "bun run build:all"
   },
   "dependencies": {
     "@maskito/core": "^5.6.1",
     "@material/material-color-utilities": "^0.4.0",
-    "@stencil/core": "^4.45.6"
+    "@stencil/core": "5.0.0-rc.27"
   },
   "devDependencies": {
     "@oxlint/plugins": "^1.97.0",
@@ -154,16 +288,14 @@
     "@stencil/vitest": "^1.16.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19",
-    "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/browser-playwright": "^5.1.2",
     "jiti": "^2.7.0",
-    "oxc-parser": "^0.160.0",
     "playwright": "^1.65.2",
     "postcss": "^8.5.34",
     "preact": "^11",
     "rollup": "^4.69.1",
     "solid-js": "^1",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
@@ -187,6 +319,7 @@
     }
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
-  }
+    "node": ">=22.12.0"
+  },
+  "collection": "dist/collection/collection-manifest.json"
 }

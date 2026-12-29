@@ -104,8 +104,8 @@ function* singleUseComponents(): Generator<string> {
 
 describe("registration order", () => {
   const DEFINITION_PATTERN =
-    /defineCustomElement as __qui_\d+\s+\} from "@quanttrinh\/qui\/shared\/(?<tag>qui-[^"]+)"/gu;
-  const IMPORT_PATTERN = /from "@quanttrinh\/qui\/shared\/(?<tag>qui-[^"]+)"/gu;
+    /defineCustomElement as __qui_\d+\s+\} from "@quanttrinh\/qui\/(?<tag>qui-[^"]+)"/gu;
+  const IMPORT_PATTERN = /from "@quanttrinh\/qui\/(?<tag>qui-[^"]+)"/gu;
 
   it("sorts normalized components alphabetically", () => {
     expect(
@@ -154,9 +154,9 @@ describe("component dependencies", () => {
 
   it("includes internal dependencies in generated registration modules", () => {
     const code = createRegistrationModule(["qui-select"], { styles: false });
-    const definitions = [
-      ...code.matchAll(/from "@quanttrinh\/qui\/shared\/(?<tag>qui-[^"]+)"/gu),
-    ].map((match) => match.groups?.tag);
+    const definitions = [...code.matchAll(/from "@quanttrinh\/qui\/(?<tag>qui-[^"]+)"/gu)].map(
+      (match) => match.groups?.tag,
+    );
 
     expect(definitions).toEqual(["qui-popover", "qui-select"]);
   });
@@ -179,7 +179,7 @@ describe("virtual registration module", () => {
     const code = createRegistrationModule(["qui-button"]);
 
     expect(code).toContain('from "@quanttrinh/qui/register"');
-    expect(code).toContain('from "@quanttrinh/qui/shared/qui-button"');
+    expect(code).toContain('from "@quanttrinh/qui/qui-button"');
     expect(code).toContain('import "virtual:qui/styles";');
     expect(code).toContain("defineComponents(__qui_0);");
   });

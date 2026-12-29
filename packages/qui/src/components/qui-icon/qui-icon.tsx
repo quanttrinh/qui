@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 
 import { ShadowStylesMixin } from "../shared/mixins";
@@ -42,11 +41,10 @@ const styles = {
  */
 @Component({
   tag: "qui-icon",
-  styleUrl: resolveVar(styleUrls.quiIcon),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiIcon extends Mixin(ShadowStylesMixin) {
-  @Element() host!: HTMLElement;
+  @Element() host!: HTMLQuiIconElement;
 
   /** The SVG path data (`d` attribute). Required. */
   @Prop() path!: string;

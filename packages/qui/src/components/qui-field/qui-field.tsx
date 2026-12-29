@@ -1,8 +1,6 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host, Prop, Watch } from "@stencil/core";
-
-import { styleUrls } from "#qui-style-url";
+import { Mixin, Component, Element, h, Host, Prop, Watch } from "@stencil/core";
 
 import { FieldController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
@@ -23,8 +21,7 @@ const RENDER_INDEPENDENT_PROPS = new Set(["required"]);
  */
 @Component({
   tag: "qui-field",
-  styleUrl: resolveVar(styleUrls.quiField),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiField extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldElement;
@@ -79,9 +76,10 @@ export class QuiField extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     this.field.notify();
   }
 
-  componentShouldUpdate(_newValue: unknown, _oldValue: unknown, propName: string): boolean {
+  componentShouldUpdate(changes: Record<string, { newVal: unknown; oldVal: unknown }>): boolean {
+    const propNames = Object.keys(changes ?? {});
     // `required` only feeds the field context; the field template ignores it.
-    return !RENDER_INDEPENDENT_PROPS.has(propName);
+    return propNames.some((propName) => !RENDER_INDEPENDENT_PROPS.has(propName));
   }
 
   render(): VNode {

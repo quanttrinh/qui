@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, Build, resolveVar, Component, Element, h, Host, State } from "@stencil/core";
+import { Mixin, Build, Component, Element, h, Host, State } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -55,12 +54,10 @@ const styles = {
  * The native `<dialog>` surface for `qui-dialog`.
  *
  * @slot - Dialog title, description, body, and actions.
- * @undefinedContent
  */
 @Component({
   tag: "qui-dialog-content",
-  styleUrl: resolveVar(styleUrls.quiDialogContent),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiDialogContentElement;

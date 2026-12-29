@@ -1,0 +1,5 @@
+dist/
+.astro/
+public/standalone/
+public/styles.css
+public/theme.css

@@ -1,6 +1,7 @@
+/// <reference types="node" />
+
 import type { Browser, BrowserType, Page } from "playwright";
 
-/// <reference types="node" />
 import { once } from "node:events";
 import { readdir, readFile } from "node:fs/promises";
 import http from "node:http";
@@ -9,12 +10,8 @@ import { chromium, firefox, webkit } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { loadHydrate } from "../../../tests/test-utils/hydrate";
-import { createConfig } from "../../../tooling/config";
-import { undefinedContentTagsFromSource } from "../../../tooling/panda/undefined-content-scan";
+import { UNDEFINED_CONTENT_TAGS } from "../../../tooling/panda/undefined-content";
 import { withShadowStylesheet } from "./index";
-
-const build = createConfig(process.cwd());
-let UNDEFINED_CONTENT_TAGS: string[] = [];
 
 const { join } = path;
 const repoRoot = join(import.meta.dirname, "../../..");
@@ -267,8 +264,6 @@ async function accessibilityTree(page: Page): Promise<AxNode[]> {
 }
 
 beforeAll(async () => {
-  UNDEFINED_CONTENT_TAGS = await undefinedContentTagsFromSource(build);
-  expect(UNDEFINED_CONTENT_TAGS.length).toBeGreaterThan(0);
   const { renderToString } = await loadHydrate();
   const [buttonResult, fieldResult, iconResult, iconButtonResult, compositeResult] =
     await Promise.all([

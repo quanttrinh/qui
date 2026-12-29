@@ -1,12 +1,16 @@
-import { UNDEFINED_CONTENT_TAGS } from "./generated/undefined-content-tags";
-
 /**
- * Suppresses content while its custom element is undefined, but keeps
- * server-rendered hosts visible through Stencil's `hydrated` marker.
+ * Components whose slotted content must not take up space before they are
+ * defined, such as closed dialogs and inactive tab panels. Stencil already
+ * makes every undefined component invisible, but that keeps its layout box.
  */
-function undefinedContentSelector(tags: readonly string[] = UNDEFINED_CONTENT_TAGS): string {
-  const selector = tags.length === 0 ? ":where(:not(*))" : `:where(${tags.join(", ")})`;
-  return `${selector}:not(:defined):not(.hydrated)`;
-}
+export const UNDEFINED_CONTENT_TAGS = [
+  "qui-accordion-content",
+  "qui-combobox",
+  "qui-dialog-content",
+  "qui-popover",
+  "qui-select",
+  "qui-tab-panel",
+];
 
-export { undefinedContentSelector };
+/** Keeps server-rendered hosts visible through Stencil's `hydrated` marker. */
+export const undefinedContentSelector = `:where(${UNDEFINED_CONTENT_TAGS.join(", ")}):not(:defined):not(.hydrated)`;

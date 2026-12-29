@@ -22,8 +22,7 @@ export interface PandaDriver {
  * Creates the shared Panda driver.
  *
  * The initial `panda codegen` bootstrap must stay synchronous because Stencil
- * needs `styled-system/css` and the style-url module before it scans component
- * decorators. The drivers below handle CSS generation and transform work.
+ * needs `styled-system/css` before it reads the components. The drivers below handle CSS generation and transform work.
  */
 export function createPandaDriver(config: Config): PandaDriver {
   const requireFromRoot = createRequire(config.file.packageJson);

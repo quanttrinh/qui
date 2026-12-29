@@ -10,11 +10,9 @@ import {
   Host,
   Method,
   Prop,
-  resolveVar,
   Watch,
 } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -143,15 +141,13 @@ function placePopover(
  * or presses Escape, and the owner closes it by setting `open` to `false`.
  *
  * @slot - The popover content.
- * @undefinedContent
  */
 @Component({
   tag: "qui-popover",
-  styleUrl: resolveVar(styleUrls.quiPopover),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiPopover extends Mixin(ShadowStylesMixin) {
-  @Element() host!: HTMLElement;
+  @Element() host!: HTMLQuiPopoverElement;
 
   /** Whether the popover is visible. */
   @Prop() open = false;
@@ -192,8 +188,9 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
     this.sync();
   }
 
-  componentShouldUpdate(_newValue: unknown, _oldValue: unknown, propName: string): boolean {
-    return !POSITION_ONLY_PROPS.has(propName);
+  componentShouldUpdate(changes: Record<string, { newVal: unknown; oldVal: unknown }>): boolean {
+    const propNames = Object.keys(changes ?? {});
+    return propNames.some((propName) => !POSITION_ONLY_PROPS.has(propName));
   }
 
   @Watch("anchor")

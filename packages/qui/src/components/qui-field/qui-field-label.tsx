@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host } from "@stencil/core";
+import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 
 import type { FieldApi } from "../shared/helpers/field";
@@ -26,8 +25,7 @@ const INTERACTIVE_DESCENDANT =
  */
 @Component({
   tag: "qui-field-label",
-  styleUrl: resolveVar(styleUrls.quiFieldLabel),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiFieldLabel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldLabelElement;

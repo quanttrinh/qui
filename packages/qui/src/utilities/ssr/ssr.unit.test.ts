@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { FakeNode } from "../../../tests/test-utils/fake-dom";
-import type { HydrateRenderOptions } from "./index";
+import type { SsrRenderOptions } from "./index";
 
 import { createFakeDocument, createHost, linkHrefs } from "../../../tests/test-utils/fake-dom";
 import { SHADOW_STYLES_MARKER, STYLESHEET_ATTRIBUTE } from "../styles";
@@ -259,7 +259,7 @@ describe("injectDocumentStylesheet", () => {
 });
 
 describe("withShadowStylesheet", () => {
-  it("preserves the caller's afterHydrate", () => {
+  it("preserves the caller's afterSsr", () => {
     const document = createFakeDocument();
     const calls: string[] = [];
 
@@ -267,27 +267,27 @@ describe("withShadowStylesheet", () => {
       { href: "components.css" },
       {
         prettyHtml: true,
-        afterHydrate(hydrated: Document) {
+        afterSsr(hydrated: Document) {
           calls.push("caller");
           expect(hydrated).toBe(document);
         },
       },
     );
 
-    options.afterHydrate?.(document as unknown as Document);
+    options.afterSsr?.(document);
 
     expect(calls).toEqual(["caller"]);
     expect(options.prettyHtml).toBe(true);
   });
 
-  it("adds the document link before running the caller's beforeHydrate", () => {
+  it("adds the document link before running the caller's beforeSsr", () => {
     const document = createFakeDocument();
     const calls: string[] = [];
 
     const options = withShadowStylesheet(
       { href: "components.css" },
       {
-        beforeHydrate(hydrated: Document) {
+        beforeSsr(hydrated: Document) {
           calls.push("caller");
           expect(linkHrefs(document.head)).toEqual(["components.css"]);
           expect(hydrated).toBe(document);
@@ -295,7 +295,7 @@ describe("withShadowStylesheet", () => {
       },
     );
 
-    options.beforeHydrate?.(document as unknown as Document);
+    options.beforeSsr?.(document);
 
     expect(calls).toEqual(["caller"]);
     expect(document.head.children[0]?.getAttribute(STYLESHEET_ATTRIBUTE)).toBe("");
@@ -304,7 +304,7 @@ describe("withShadowStylesheet", () => {
   it("rejects unsupported shadow root serialization modes", () => {
     const renderOptions = {
       serializeShadowRoot: "scoped",
-    } as unknown as HydrateRenderOptions;
+    } as unknown as SsrRenderOptions;
 
     expect(() => withShadowStylesheet({ href: "components.css" }, renderOptions)).toThrow(
       /declarative shadow DOM/u,

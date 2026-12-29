@@ -1,8 +1,7 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, resolveVar, Component, Element, h, Host } from "@stencil/core";
+import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
-import { styleUrls } from "#qui-style-url";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
@@ -47,12 +46,10 @@ const styles = {
  * The collapsible content for a `qui-accordion-item`.
  *
  * @slot - Accordion body content.
- * @undefinedContent
  */
 @Component({
   tag: "qui-accordion-content",
-  styleUrl: resolveVar(styleUrls.quiAccordionContent),
-  shadow: true,
+  encapsulation: { type: "shadow" },
 })
 export class QuiAccordionContent extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiAccordionContentElement;

@@ -3,14 +3,18 @@
   "version": "0.0.0",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "type": "module",
   "scripts": {
     "prepare": "bun -e \"try{require('husky')()}catch{}\"",
     "dev": "bun run --cwd packages/qui dev",
+    "dev:control": "bun run --cwd apps/control-plane dev",
+    "dev:ui": "bun run --cwd apps/ui dev",
+    "build:ui": "bun run --cwd apps/ui build",
     "build": "bun run --workspaces --sequential build",
-    "test": "bun run --workspaces --sequential test",
+    "test": "bun run --cwd packages/qui test && bun run --cwd packages/server test && bun run --cwd packages/unplugin test",
     "lint": "oxlint packages/qui/src packages/server/src packages/unplugin/src",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
@@ -27,9 +31,9 @@
     "oxlint-tsgolint": "^7.0.2009",
     "publint": "^0.3.25",
     "tsdown": "^0.23.8",
-    "typescript": "npm:@typescript/typescript6@^6.0.2"
+    "typescript": "^6.0.3"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=22.12.0"
   }
 }

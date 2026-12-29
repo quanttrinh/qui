@@ -98,7 +98,7 @@ you render and import `virtual:qui/registration-manifest`:
 ```astro
 <script>
   import { defineComponents } from "@quanttrinh/qui/register";
-  import { defineCustomElement as defineButton } from "@quanttrinh/qui/shared/qui-button";
+  import { defineCustomElement as defineButton } from "@quanttrinh/qui/qui-button";
   defineComponents(defineButton);
 </script>
 ```

@@ -1,13 +1,13 @@
 /**
  * Registers only the component definitions passed in.
  *
- * Import component modules from `@quanttrinh/qui/shared/*` and pass their
+ * Import component modules from `@quanttrinh/qui/*` and pass their
  * `defineCustomElement` exports:
  *
  * ```ts
  * import { defineComponents } from "@quanttrinh/qui/register";
- * import { defineCustomElement as defineButton } from "@quanttrinh/qui/shared/qui-button";
- * import { defineCustomElement as defineInput } from "@quanttrinh/qui/shared/qui-input";
+ * import { defineCustomElement as defineButton } from "@quanttrinh/qui/qui-button";
+ * import { defineCustomElement as defineInput } from "@quanttrinh/qui/qui-input";
  *
  * defineComponents(defineButton, defineInput);
  * ```
