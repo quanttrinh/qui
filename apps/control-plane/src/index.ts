@@ -7,8 +7,10 @@
  *   POST /api/render                  { html, options } -> rendered HTML + preloads
  *   GET  /api/preloads?components=...  modulepreload tags for a component list
  */
-import { findComponent, listComponents } from "./registry";
-import { renderFragment, type RenderOptions } from "./render";
+import { serve } from "srvx";
+
+import { findComponent, listComponents } from "./registry.ts";
+import { renderFragment, type RenderOptions } from "./render.ts";
 
 export interface ControlPlaneOptions {
   port?: number;
@@ -20,7 +22,7 @@ export function createControlPlane(defaults: ControlPlaneOptions = {}) {
   const stylesHref = defaults.stylesHref ?? "/styles.css";
   const moduleBase = defaults.moduleBase ?? "/standalone/";
 
-  return Bun.serve({
+  return serve({
     port: defaults.port ?? Number(process.env.PORT ?? 8787),
     async fetch(request) {
       const url = new URL(request.url);
@@ -72,8 +74,8 @@ export function createControlPlane(defaults: ControlPlaneOptions = {}) {
 }
 
 if (import.meta.main) {
-  const server = createControlPlane();
+  const server = await createControlPlane().ready();
   console.log(`control-plane listening on ${server.url}`);
 }
 
-export { renderFragment, renderPage } from "./render";
+export { renderFragment, renderPage } from "./render.ts";

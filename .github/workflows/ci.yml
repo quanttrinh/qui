@@ -54,7 +54,8 @@ jobs:
               - 'packages/qui/**'
               - '*.ts'
               - 'package.json'
-              - 'bun.lock'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
               - 'scripts/**'
               - '.github/workflows/**'
               - '.github/actions/**'
@@ -68,7 +69,8 @@ jobs:
             workspace:
               - '*.ts'
               - 'package.json'
-              - 'bun.lock'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
               - 'scripts/**'
               - '.github/actions/**'
               - '.editorconfig'
@@ -78,29 +80,22 @@ jobs:
               - 'oxlint.config.ts'
               - 'renovate.json'
 
-      - name: Setup Node
+      - name: Setup aube
         if: steps.filter.outputs.code == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26.13.1
-          package-manager-cache: false
-
-      - name: Setup Bun
-        if: steps.filter.outputs.code == 'true'
-        uses: ./.github/actions/setup-bun
+        uses: ./.github/actions/setup-aube
 
       - name: Install dependencies
         if: steps.filter.outputs.code == 'true'
-        run: bun install --frozen-lockfile
+        run: aube install --frozen-lockfile
 
       - name: Build
         if: steps.filter.outputs.code == 'true'
-        run: bun run build
+        run: aube run build
 
       - name: Get Playwright version
         id: playwright-version
         if: steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true'
-        run: echo "version=$(bun x playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(aube exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
       - name: Compute Playwright apt cache key
         id: playwright-apt-key
@@ -130,7 +125,7 @@ jobs:
 
       - name: Install Playwright system dependencies
         if: steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true'
-        run: bun x playwright install-deps chromium firefox webkit
+        run: aube exec playwright install-deps chromium firefox webkit
 
       - name: Prepare Playwright apt cache
         if: (steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true') && steps.playwright-apt-cache.outputs.cache-hit != 'true'
@@ -159,17 +154,17 @@ jobs:
 
       - name: Install Playwright browsers
         if: (steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true') && steps.playwright-cache.outputs.cache-hit != 'true'
-        run: bun x playwright install chromium firefox webkit
+        run: aube exec playwright install chromium firefox webkit
 
       - name: Test qui
         if: steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true'
-        run: bun run --cwd packages/qui test
+        run: aube -F @quanttrinh/qui run test
 
 
       - name: Format check
         if: steps.filter.outputs.code == 'true'
-        run: bun run fmt:check
+        run: aube run fmt:check
 
       - name: Lint check
         if: steps.filter.outputs.code == 'true'
-        run: bun run lint
+        run: aube run lint

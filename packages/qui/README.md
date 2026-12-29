@@ -18,7 +18,7 @@ The package is published to GitHub Packages. Add an `.npmrc`:
 `GITHUB_TOKEN` needs at least `read:packages`.
 
 ```sh
-bun add @quanttrinh/qui
+aube add @quanttrinh/qui
 ```
 
 ## Quick start
@@ -165,10 +165,10 @@ clearColors();
 ## Development
 
 ```sh
-bun run dev              # Stencil dev server
-bun run build            # production build, checked by publint
-bun run test             # all test projects
-bun run test:unit        # or :integration, :browser, :smoke, :watch
+aube run dev             # Stencil dev server
+aube run build           # production build, checked by publint
+aube run test            # all test projects
+aube run test:unit       # or :integration, :browser, :smoke, :watch
 ```
 
 The styles plugin runs `panda codegen` before Stencil reads the components and writes

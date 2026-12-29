@@ -8,7 +8,7 @@ export default defineConfig({
     ".husky/",
     ".devcontainer/",
     "CHANGELOG.md",
-    "bun.lock",
+    "pnpm-lock.yaml",
   ],
   sortImports: {
     groups: [

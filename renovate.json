@@ -35,24 +35,22 @@
       "addLabels": ["update-type:pin"]
     },
     {
-      "description": "Bun tags are prefixed, which semver-coerced reports as unstable; allow stable X.Y.Z tags and skip canary builds",
-      "matchDatasources": ["github-release-attachments"],
-      "matchPackageNames": ["oven-sh/bun"],
-      "ignoreUnstable": false,
-      "allowedVersions": "/^bun-v\\d+\\.\\d+\\.\\d+$/"
+      "description": "aube is pinned in scripts/tools/aube.env and devEngines.packageManager; update both together",
+      "matchPackageNames": ["aubepkg/aube", "aube"],
+      "groupName": "aube"
     }
   ],
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Bun release tag + checksum, kept in one match so the digest is updated with the version",
-      "managerFilePatterns": ["/^scripts\\/tools\\/bun\\.env$/"],
+      "description": "aube release tag + checksum, kept in one match so the digest is updated with the version",
+      "managerFilePatterns": ["/^scripts\\/tools\\/aube\\.env$/"],
       "matchStrings": [
-        "BUN_TAG=(?<currentValue>bun-v\\d+\\.\\d+\\.\\d+)\\s+BUN_SHA256=(?<currentDigest>[0-9a-f]{64})"
+        "AUBE_TAG=(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\s+AUBE_SHA256=(?<currentDigest>[0-9a-f]{64})"
       ],
       "datasourceTemplate": "github-release-attachments",
-      "depNameTemplate": "oven-sh/bun",
-      "versioningTemplate": "semver-coerced"
+      "depNameTemplate": "aubepkg/aube",
+      "versioningTemplate": "semver"
     },
     {
       "customType": "regex",

@@ -2,24 +2,20 @@
   "name": "@quanttrinh/qui-workspace",
   "version": "0.0.0",
   "private": true,
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
   "type": "module",
   "scripts": {
-    "prepare": "bun -e \"try{require('husky')()}catch{}\"",
-    "dev": "bun run --cwd packages/qui dev",
-    "dev:control": "bun run --cwd apps/control-plane dev",
-    "dev:ui": "bun run --cwd apps/ui dev",
-    "build:ui": "bun run --cwd apps/ui build",
-    "build": "bun run --workspaces --sequential build",
-    "test": "bun run --cwd packages/qui test",
+    "prepare": "husky",
+    "dev": "aube -F @quanttrinh/qui run dev",
+    "dev:control": "aube -F @quanttrinh/qui-control-plane run dev",
+    "dev:ui": "aube -F @quanttrinh/qui-ui run dev",
+    "build:ui": "aube -F @quanttrinh/qui-ui run build",
+    "build": "aube -r run build",
+    "test": "aube -F @quanttrinh/qui run test",
     "lint": "oxlint packages/qui/src",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "version": "changeset version",
-    "release": "changeset publish"
+    "release": "aube -r publish --no-git-checks"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
@@ -33,7 +29,16 @@
     "tsdown": "^0.23.8",
     "typescript": "^6.0.3"
   },
-  "engines": {
-    "node": ">=22.12.0"
+  "devEngines": {
+    "packageManager": {
+      "name": "aube",
+      "version": "^2.14.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26.14.0",
+      "onFail": "download"
+    }
   }
 }

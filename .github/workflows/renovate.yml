@@ -6,7 +6,8 @@ on:
     paths:
       - package.json
       - packages/*/package.json
-      - bun.lock
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/**
       - scripts/tools/*.env
 
@@ -36,7 +37,8 @@ jobs:
             allowed:
               - package.json
               - packages/*/package.json
-              - bun.lock
+              - pnpm-lock.yaml
+      - pnpm-workspace.yaml
               - .github/workflows/*.yml
               - .github/workflows/*.yaml
               - .github/actions/*/action.yml
@@ -45,15 +47,16 @@ jobs:
               - '**'
               - '!package.json'
               - '!packages/*/package.json'
-              - '!bun.lock'
+              - '!pnpm-lock.yaml'
+              - '!pnpm-workspace.yaml'
               - '!.github/workflows/*.yml'
               - '!.github/workflows/*.yaml'
               - '!.github/actions/*/action.yml'
               - '!scripts/tools/*.env'
 
-      - name: Setup Bun
-        if: contains(steps.filter.outputs.allowed_files, 'bun.lock')
-        uses: ./.github/actions/setup-bun
+      - name: Setup aube
+        if: contains(steps.filter.outputs.allowed_files, 'pnpm-lock.yaml')
+        uses: ./.github/actions/setup-aube
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -100,8 +103,8 @@ jobs:
               sys.exit(1)
           PYEOF
                 ;;
-              bun.lock)
-                bun install --frozen-lockfile --lockfile-only
+              pnpm-lock.yaml | pnpm-workspace.yaml)
+                aube install --frozen-lockfile --lockfile-only
                 ;;
               .github/workflows/*.yml | .github/workflows/*.yaml \
               | .github/actions/*/action.yml)
@@ -111,8 +114,8 @@ jobs:
                 ;;
               scripts/tools/*.env)
                 case "$f" in
-                  scripts/tools/bun.env)
-                    bash scripts/install-bun.sh --help >/dev/null
+                  scripts/tools/aube.env)
+                    bash scripts/install-aube.sh --help >/dev/null
                     ;;
                   scripts/tools/opencode.env)
                     bash scripts/install-opencode.sh --help >/dev/null

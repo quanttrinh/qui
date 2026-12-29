@@ -40,25 +40,37 @@ workflow generates a Conventional Commit title.
 
 ## Development
 
-```sh
-bun install
+Install [aube](https://aube.sh/) 2.14 (`mise use -g aube`, or
+`cargo install --locked aube` on Intel Macs, which have no prebuilt release).
+aube installs the Node.js version pinned by `devEngines.runtime` in
+`package.json` (Node 26) on first use, so Node needs no separate setup. The
+lockfile is `pnpm-lock.yaml`, which aube reads and writes natively and Renovate
+can update. The devcontainer (`.devcontainer/`) installs the same pinned aube
+from `scripts/tools/aube.env`.
 
-bun run build       # build all packages
-bun run test        # run the library tests
-bun run lint
-bun run fmt:check
+```sh
+aube install
+
+aube run build      # build all packages
+aube run test       # run the library tests
+aube run lint
+aube run fmt:check
 ```
 
-`bun run lint` runs Oxlint on `packages/qui/src`. The Panda rules are loaded through
+`aubr <script>` is short for `aube run <script>` and installs missing
+dependencies first. Tooling scripts are TypeScript run directly by Node's type
+stripping (`node script.ts`), so they must use erasable syntax only.
+
+`aube run lint` runs Oxlint on `packages/qui/src`. The Panda rules are loaded through
 `packages/qui/tooling/plugins/pandacss/oxlint.mjs`, so they lint against the package's
 actual tokens and recipes.
 
 ```sh
-bun run --cwd packages/qui dev
-bun run build:ui
+aube run dev        # Stencil dev server for packages/qui
+aube run build:ui
 ```
 
-The SSR tests read the built `dist/ssr`, so run `bun run build` before `bun run test`.
+The SSR tests read the built `dist/ssr`, so run `aube run build` before `aube run test`.
 
 See [`packages/qui/README.md`](./packages/qui/README.md) for installation, server
 rendering, styling and Panda integration.

@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun scripts/sync-components.ts && astro dev",
-    "build": "bun scripts/sync-components.ts && astro build",
+    "dev": "node scripts/sync-components.ts && astro dev",
+    "build": "node scripts/sync-components.ts && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

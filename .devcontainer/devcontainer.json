@@ -12,11 +12,10 @@
   "initializeCommand": [
     ".devcontainer/initialize.sh"
   ],
-  "postStartCommand": "bun install --frozen-lockfile",
+  "postStartCommand": "aube install --frozen-lockfile",
   "customizations": {
     "vscode": {
       "extensions": [
-        "oven.bun-vscode",
         "oxc.oxc-vscode"
       ],
       "settings": {

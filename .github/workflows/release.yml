@@ -7,7 +7,8 @@ on:
       - "packages/**"
       - "tooling/**"
       - "package.json"
-      - "bun.lock"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
       - ".changeset/**"
   workflow_dispatch:
 
@@ -29,21 +30,13 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26.13.1
-          package-manager-cache: false
-
-      - name: Setup Bun
-        uses: ./.github/actions/setup-bun
+      - name: Setup aube
+        uses: ./.github/actions/setup-aube
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
-        env:
-          BUN_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: aube install --frozen-lockfile
 
       - name: Generate dependency changesets
         env:
@@ -55,17 +48,15 @@ jobs:
             echo "::notice::No version commit found; skipping dependency changesets."
             exit 0
           fi
-          bun packages/qui/tooling/scripts/generate-release-changeset.ts "$BASE" "$HEAD_SHA"
+          aube exec node packages/qui/tooling/scripts/generate-release-changeset.ts "$BASE" "$HEAD_SHA"
 
       - name: Create Release Pull Request or Publish
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          publish-script: bun run release
-          version-script: bun run version
+          publish-script: aube run release
+          version-script: aube run version
           commit-message: "chore: version packages"
           pr-title: "chore: version packages"
           create-github-releases: false
           push-git-tags: false
           github-token: ${{ secrets.GITHUB_TOKEN }}
-        env:
-          BUN_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

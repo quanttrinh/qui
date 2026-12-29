@@ -6,10 +6,10 @@ middleware, one shared stylesheet, shadow DOM preserved).
 
 ## Packages
 
-| App                  | Purpose                                                                                                                |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `apps/control-plane` | Small Bun HTTP service that owns SSR rendering, the component inventory and modulepreload derivation.                  |
-| `apps/ui`            | Astro static site that prerenders pages through the control plane and registers the qui custom elements on the client. |
+| App                  | Purpose                                                                                                                                                        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/control-plane` | Small Node HTTP service ([srvx](https://srvx.h3.dev/), run with type stripping) that owns SSR rendering, the component inventory and modulepreload derivation. |
+| `apps/ui`            | Astro static site that prerenders pages through the control plane and registers the qui custom elements on the client.                                         |
 
 ## Endpoints (`apps/control-plane`)
 
@@ -23,14 +23,14 @@ GET  /api/preloads?components=...  modulepreload tags for the listed tags
 Run:
 
 ```sh
-bun run dev:control      # control plane
-bun run dev:ui           # Astro dev site
+aube run dev:control      # control plane
+aube run dev:ui           # Astro dev site
 ```
 
 ## Build
 
 ```sh
-bun run build:ui
+aube run build:ui
 ```
 
 `apps/ui` prebuild copies the built `@quanttrinh/qui` component modules into

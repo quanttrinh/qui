@@ -1,2 +1,2 @@
-bun run fmt:check
-bun run lint
+aube run fmt:check
+aube run lint

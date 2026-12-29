@@ -241,7 +241,7 @@
   "scripts": {
     "dev": "stencil build --dev --watch --serve",
     "build": "stencil build",
-    "build:all": "bun run build && panda lib --files './**/*.{js,mjs}'",
+    "build:all": "aube run build && panda lib --files './**/*.{js,mjs}'",
     "postbuild": "publint",
     "codegen": "panda codegen",
     "test": "NODE_ENV=test stencil-test",
@@ -250,7 +250,7 @@
     "test:browser": "NODE_ENV=test STENCIL_TEST_PROJECT=browser stencil-test --project browser",
     "test:smoke": "NODE_ENV=test STENCIL_TEST_PROJECT=smoke stencil-test --project smoke",
     "test:watch": "NODE_ENV=test stencil-test --watch",
-    "prepublishOnly": "bun run build:all"
+    "prepublishOnly": "aube run build:all"
   },
   "dependencies": {
     "@lit/context": "^1.1.6",
