@@ -2,10 +2,10 @@
 name: qui
 description: Material Design 3 roles on fitted, flat panels where shape and colour show state.
 colors:
-    primary: "#2b5c3a"
+    primary: "#275c38"
     on-primary: "#ffffff"
-    primary-container: "#bddac0"
-    on-primary-container: "#1c3423"
+    primary-container: "#badbc1"
+    on-primary-container: "#1c3523"
     error: "#b02b28"
     on-error: "#ffffff"
     surface: "#e9e9e9"
@@ -15,10 +15,10 @@ colors:
     on-surface-variant: "#4e4e4e"
     outline: "#6e6e6e"
     outline-variant: "#cacaca"
-    dark-primary: "#99cda2"
-    dark-on-primary: "#122417"
-    dark-primary-container: "#364f3b"
-    dark-on-primary-container: "#d3f1d6"
+    dark-primary: "#95cea2"
+    dark-on-primary: "#112416"
+    dark-primary-container: "#33503a"
+    dark-on-primary-container: "#d2f1d8"
     dark-error: "#ed9b93"
     dark-on-error: "#2b0202"
     dark-surface: "#1e1e1e"
@@ -163,7 +163,7 @@ One muted accent on neutral surfaces. Components use MD3 role names, published a
 
 **The Untinted Rule.** Neutral surfaces, text and outlines are pure grey. Any visible tint is a defect.
 
-**The Seed Rule.** Values shown are generated from the default seed. `packages/qui/src/utilities/theme/panel-colors.ts` is their source: a seed supplies only the accent's hue, chroma is fixed, and lightness steps never change. `color.browser.test.ts` checks contrast across very different seeds; add a pair there when a component introduces one.
+**The Seed Rule.** Values shown are generated from the default seed. `packages/qui/src/utilities/theme/colors.ts` is their source: `--qui-seed` supplies only the accent's hue, chroma is capped, and lightness steps never change. `colors.browser.test.ts` checks contrast across very different seeds; add a pair there when a component introduces one.
 
 ## Typography
 

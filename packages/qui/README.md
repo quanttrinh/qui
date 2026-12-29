@@ -4,7 +4,7 @@ Material Design 3 web components built with [Stencil](https://stenciljs.com/) v5
 styled with [PandaCSS](https://panda-css.com/).
 
 The package ships standalone custom elements, an auto-loader, one shared component
-stylesheet, a theme stylesheet, and Stencil's SSR module.
+stylesheet with the theme, and Stencil's SSR module.
 
 ## Installation
 
@@ -23,17 +23,14 @@ aube add @quanttrinh/qui
 
 ## Quick start
 
-Load the theme once and mark the component stylesheet with `data-qui-styles`. Each
+Mark the stylesheet with `data-qui-styles`. It holds the theme and the component styles. Each
 component copies the marked link into its shadow root; the browser fetches it once.
 
 ```html
-<link rel="stylesheet" href="/theme.css" />
 <link rel="stylesheet" href="/styles.css" data-qui-styles />
 ```
 
-Serve `@quanttrinh/qui/theme.css` and `@quanttrinh/qui/styles.css` at those URLs.
-Never mark `theme.css`: it is document-only, and its custom properties already
-inherit into shadow roots.
+Serve `@quanttrinh/qui/styles.css` at that URL.
 
 Then either import the auto-loader, which defines components as they appear in the DOM
 and loads only the ones a page uses:
@@ -136,16 +133,23 @@ export default defineConfig({
 Mark the resulting combined stylesheet with `data-qui-styles` instead of `styles.css`.
 Keep one `@layer reset, base, tokens, recipes, utilities;` declaration in the app entry.
 
-### Runtime theme
+### Theme
 
-```ts
-import { applyTheme, clearColors } from "@quanttrinh/qui/theme";
+The theme is plain CSS. One seed color sets the accent, and the `dark` class or `color-scheme`
+sets the scheme:
 
-applyTheme({ source: "#2b4fc4", dark: true });
-clearColors();
+```css
+:root {
+    --qui-seed: #2b4fc4;
+    color-scheme: light dark; /* follow the system; the default is light */
+}
 ```
 
-`applyTheme()` writes through the CSSOM, so it works under strict `style-src` policies.
+- `class="dark"`, or `color-scheme: dark`, makes the page or any part of it dark.
+- To give part of a page its own seed, add `class="qui-theme"` to the element that sets `--qui-seed`.
+- To replace a single color, set its `--md-sys-color-*` property.
+- To change the seed from a script, call `element.style.setProperty("--qui-seed", color)`, which works
+  under strict `style-src` policies.
 
 ## Entry points
 
@@ -157,9 +161,7 @@ clearColors();
 | `@quanttrinh/qui/ssr`        | Stencil SSR module                |
 | `@quanttrinh/qui/ssr-styles` | Stylesheet links for SSR          |
 | `@quanttrinh/qui/runtime`    | `setQuiStylesHref()`              |
-| `@quanttrinh/qui/theme`      | Runtime color scheme helpers      |
-| `@quanttrinh/qui/theme.css`  | Theme custom properties           |
-| `@quanttrinh/qui/styles.css` | Component CSS                     |
+| `@quanttrinh/qui/styles.css` | Theme and component CSS           |
 | `@quanttrinh/qui/css`, …     | Generated Panda helpers and types |
 
 Stencil and Panda generate the other entries in `package.json`, and Panda apps that use
@@ -175,9 +177,8 @@ aube run test:unit       # or :integration, :browser, :smoke, :watch
 ```
 
 `tooling/panda.ts` generates `styled-system` before Stencil reads the components, and keeps its
-CSS current while the dev server runs. Restart the dev server after changing the theme source. Stencil's `global-style`
-outputs then publish them as `dist/assets/styles.css` (with Stencil's pre-hydration
-rules and each component's `globalStyle`) and `dist/assets/theme.css`.
+CSS current while the dev server runs. Stencil's `global-style` output publishes it as
+`dist/assets/styles.css`, with the pre-hydration rules and each component's `globalStyle`.
 
 Tests use `@stencil/vitest`:
 

@@ -1,9 +1,14 @@
 import { defineConfig, type Preset } from "@pandacss/dev";
 
 import { colorRoles, cssVariableNames } from "./src/utilities/theme/color-roles";
+import { themeColors } from "./src/utilities/theme/colors";
 
 const colorTokens = Object.fromEntries(
   colorRoles.map((role) => [role, { value: `var(${cssVariableNames[role]})` }]),
+);
+
+const themeVariables: Record<`--${string}`, string> = Object.fromEntries(
+  colorRoles.map((role) => [cssVariableNames[role], themeColors[role]]),
 );
 
 export const quiPreset: Preset = {
@@ -48,10 +53,15 @@ export const quiPreset: Preset = {
     },
   },
   globalCss: {
-    // Preflight resets the font on every shadow host to this variable.
     ":root": {
+      colorScheme: "light",
+      "--qui-seed": "#2e5b3b",
+      // Preflight resets the font on every shadow host to this variable.
       "--global-font-body": "'Avenir Next', Avenir, 'Segoe UI', Ubuntu, system-ui, sans-serif",
     },
+    ".dark": { colorScheme: "dark" },
+    // Never `:host`, which would hide a theme from the page. `.qui-theme` recomputes the colors for its own seed.
+    ":root, .qui-theme": themeVariables,
     body: {
       backgroundColor: "surface",
       color: "onSurface",

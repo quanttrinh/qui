@@ -18,9 +18,11 @@ Why the library is built this way, and what was tried and rejected. Component us
 ## Styles
 
 - The document's `<link data-qui-styles>` is the only stylesheet setting. Each component links the same file in its shadow root, so server-rendered pages are styled without JavaScript.
-- `styles.css` and `theme.css` are Stencil `global-style` outputs in `dist/assets`. A component that hides slotted content until it is defined declares that rule with `@Component({ globalStyle })`.
-- `styles-entry.css` and `theme-entry.css` declare each layer in its own `@layer name;` statement, because a consumer's Panda plugin replaces a combined one with its own CSS.
-- `src/utilities/theme/color-roles.ts` is a hand-written list on purpose. The published Panda preset needs it without loading Material's runtime code, and Material's `allColors` depends on the spec version. A browser test keeps it in sync.
+- `styles.css` is a Stencil `global-style` output in `dist/assets`. A component that hides slotted content until it is defined declares that rule with `@Component({ globalStyle })`.
+- `styles-entry.css` declares each layer in its own `@layer name;` statement, because a consumer's Panda plugin replaces a combined one with its own CSS.
+- The theme is CSS in the Panda preset, so `styles.css` and a consumer's own Panda build both carry it. `light-dark()` stays unresolved in the custom properties, so `color-scheme` works on any part of a page. Registering them with `@property` would break that.
+- `lch()` lightness is Material's tone, so fixed lightness keeps contrast for every seed. Hue and chroma differ slightly from Material's.
+- `src/utilities/theme/color-roles.ts` is a hand-written list on purpose. A browser test keeps it in sync with Material's library, which is only a development dependency.
 
 ## Build
 
@@ -56,6 +58,11 @@ The owner had these removed. Use the replacement:
 Sizes are gzip, measured in December 2026.
 
 - **Stencil's `inject: "client"` or `"all"`:** embeds the CSS in JavaScript. A page with one button grew from 13.6 to 27.7 kB.
+- **Stencil's `globalScript`:** it runs with the components' JavaScript, too late for server-rendered styles, and it cannot know the stylesheet's URL.
+- **Stencil's `globalStyle` option:** the older form of the `global-style` output already in use.
+- **Component `styleUrl` with Panda:** each component needs its own reset, tokens and utilities. That is 235 kB of CSS instead of 47 kB, before compression, and server rendering repeats it in every instance.
+- **`adoptedStyleSheets`:** 500 buttons took 38 to 67 ms instead of 68 to 161 ms, but server-rendered shadow roots still need the link. Recheck when a browser ships declarative shared stylesheets.
+- **Material's color library at runtime:** 20.5 kB for a theme that CSS derives from one property.
 - **Stencil signals:** they cannot find an ancestor, so context stays. `signalBacking` grew the full library from 59.4 to 62.6 kB, and the button from 13.1 to 16.8 kB.
 - **`referenceTarget`:** only Chromium supported it. ARIA element reflection works in every current browser.
 - **Stencil's automatic JSX (`jsxImportSource`):** it only removes the `h` imports, and adds 0.1 kB to a button and 0.2 kB to the full library.

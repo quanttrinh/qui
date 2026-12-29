@@ -8,7 +8,7 @@ import { join } from "node:path";
 type RolldownPlugin = NonNullable<NonNullable<Config["rolldownPlugins"]>["before"]>[number];
 
 /** Leaves an unchanged file alone, so a watch build does not start another one. */
-export function writeIfChanged(file: string, contents: string): void {
+function writeIfChanged(file: string, contents: string): void {
   if (!existsSync(file) || readFileSync(file, "utf8") !== contents) {
     writeFileSync(file, contents);
   }

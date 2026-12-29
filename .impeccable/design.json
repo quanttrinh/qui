@@ -7,16 +7,16 @@
       "primary": {
         "role": "primary",
         "displayName": "Muted Accent",
-        "canonical": "#2b5c3a",
+        "canonical": "#275c38",
         "tonalRamp": [
-          "oklch(from #2b5c3a 0.15 c h)",
-          "oklch(from #2b5c3a 0.27 c h)",
-          "oklch(from #2b5c3a 0.38 c h)",
-          "oklch(from #2b5c3a 0.5 c h)",
-          "oklch(from #2b5c3a 0.61 c h)",
-          "oklch(from #2b5c3a 0.73 c h)",
-          "oklch(from #2b5c3a 0.84 c h)",
-          "oklch(from #2b5c3a 0.95 c h)"
+          "oklch(from #275c38 0.15 c h)",
+          "oklch(from #275c38 0.27 c h)",
+          "oklch(from #275c38 0.38 c h)",
+          "oklch(from #275c38 0.5 c h)",
+          "oklch(from #275c38 0.61 c h)",
+          "oklch(from #275c38 0.73 c h)",
+          "oklch(from #275c38 0.84 c h)",
+          "oklch(from #275c38 0.95 c h)"
         ]
       },
       "on-primary": {
@@ -37,31 +37,31 @@
       "primary-container": {
         "role": "primary",
         "displayName": "Quiet Accent",
-        "canonical": "#bddac0",
+        "canonical": "#badbc1",
         "tonalRamp": [
-          "oklch(from #bddac0 0.15 c h)",
-          "oklch(from #bddac0 0.27 c h)",
-          "oklch(from #bddac0 0.38 c h)",
-          "oklch(from #bddac0 0.5 c h)",
-          "oklch(from #bddac0 0.61 c h)",
-          "oklch(from #bddac0 0.73 c h)",
-          "oklch(from #bddac0 0.84 c h)",
-          "oklch(from #bddac0 0.95 c h)"
+          "oklch(from #badbc1 0.15 c h)",
+          "oklch(from #badbc1 0.27 c h)",
+          "oklch(from #badbc1 0.38 c h)",
+          "oklch(from #badbc1 0.5 c h)",
+          "oklch(from #badbc1 0.61 c h)",
+          "oklch(from #badbc1 0.73 c h)",
+          "oklch(from #badbc1 0.84 c h)",
+          "oklch(from #badbc1 0.95 c h)"
         ]
       },
       "on-primary-container": {
         "role": "primary",
         "displayName": "On primary container",
-        "canonical": "#1c3423",
+        "canonical": "#1c3523",
         "tonalRamp": [
-          "oklch(from #1c3423 0.15 c h)",
-          "oklch(from #1c3423 0.27 c h)",
-          "oklch(from #1c3423 0.38 c h)",
-          "oklch(from #1c3423 0.5 c h)",
-          "oklch(from #1c3423 0.61 c h)",
-          "oklch(from #1c3423 0.73 c h)",
-          "oklch(from #1c3423 0.84 c h)",
-          "oklch(from #1c3423 0.95 c h)"
+          "oklch(from #1c3523 0.15 c h)",
+          "oklch(from #1c3523 0.27 c h)",
+          "oklch(from #1c3523 0.38 c h)",
+          "oklch(from #1c3523 0.5 c h)",
+          "oklch(from #1c3523 0.61 c h)",
+          "oklch(from #1c3523 0.73 c h)",
+          "oklch(from #1c3523 0.84 c h)",
+          "oklch(from #1c3523 0.95 c h)"
         ]
       },
       "error": {
@@ -202,61 +202,61 @@
       "dark-primary": {
         "role": "primary",
         "displayName": "Dark Muted Accent",
-        "canonical": "#99cda2",
+        "canonical": "#95cea2",
         "tonalRamp": [
-          "oklch(from #99cda2 0.15 c h)",
-          "oklch(from #99cda2 0.27 c h)",
-          "oklch(from #99cda2 0.38 c h)",
-          "oklch(from #99cda2 0.5 c h)",
-          "oklch(from #99cda2 0.61 c h)",
-          "oklch(from #99cda2 0.73 c h)",
-          "oklch(from #99cda2 0.84 c h)",
-          "oklch(from #99cda2 0.95 c h)"
+          "oklch(from #95cea2 0.15 c h)",
+          "oklch(from #95cea2 0.27 c h)",
+          "oklch(from #95cea2 0.38 c h)",
+          "oklch(from #95cea2 0.5 c h)",
+          "oklch(from #95cea2 0.61 c h)",
+          "oklch(from #95cea2 0.73 c h)",
+          "oklch(from #95cea2 0.84 c h)",
+          "oklch(from #95cea2 0.95 c h)"
         ]
       },
       "dark-on-primary": {
         "role": "primary",
         "displayName": "Dark On primary",
-        "canonical": "#122417",
+        "canonical": "#112416",
         "tonalRamp": [
-          "oklch(from #122417 0.15 c h)",
-          "oklch(from #122417 0.27 c h)",
-          "oklch(from #122417 0.38 c h)",
-          "oklch(from #122417 0.5 c h)",
-          "oklch(from #122417 0.61 c h)",
-          "oklch(from #122417 0.73 c h)",
-          "oklch(from #122417 0.84 c h)",
-          "oklch(from #122417 0.95 c h)"
+          "oklch(from #112416 0.15 c h)",
+          "oklch(from #112416 0.27 c h)",
+          "oklch(from #112416 0.38 c h)",
+          "oklch(from #112416 0.5 c h)",
+          "oklch(from #112416 0.61 c h)",
+          "oklch(from #112416 0.73 c h)",
+          "oklch(from #112416 0.84 c h)",
+          "oklch(from #112416 0.95 c h)"
         ]
       },
       "dark-primary-container": {
         "role": "primary",
         "displayName": "Dark Quiet Accent",
-        "canonical": "#364f3b",
+        "canonical": "#33503a",
         "tonalRamp": [
-          "oklch(from #364f3b 0.15 c h)",
-          "oklch(from #364f3b 0.27 c h)",
-          "oklch(from #364f3b 0.38 c h)",
-          "oklch(from #364f3b 0.5 c h)",
-          "oklch(from #364f3b 0.61 c h)",
-          "oklch(from #364f3b 0.73 c h)",
-          "oklch(from #364f3b 0.84 c h)",
-          "oklch(from #364f3b 0.95 c h)"
+          "oklch(from #33503a 0.15 c h)",
+          "oklch(from #33503a 0.27 c h)",
+          "oklch(from #33503a 0.38 c h)",
+          "oklch(from #33503a 0.5 c h)",
+          "oklch(from #33503a 0.61 c h)",
+          "oklch(from #33503a 0.73 c h)",
+          "oklch(from #33503a 0.84 c h)",
+          "oklch(from #33503a 0.95 c h)"
         ]
       },
       "dark-on-primary-container": {
         "role": "primary",
         "displayName": "Dark On primary container",
-        "canonical": "#d3f1d6",
+        "canonical": "#d2f1d8",
         "tonalRamp": [
-          "oklch(from #d3f1d6 0.15 c h)",
-          "oklch(from #d3f1d6 0.27 c h)",
-          "oklch(from #d3f1d6 0.38 c h)",
-          "oklch(from #d3f1d6 0.5 c h)",
-          "oklch(from #d3f1d6 0.61 c h)",
-          "oklch(from #d3f1d6 0.73 c h)",
-          "oklch(from #d3f1d6 0.84 c h)",
-          "oklch(from #d3f1d6 0.95 c h)"
+          "oklch(from #d2f1d8 0.15 c h)",
+          "oklch(from #d2f1d8 0.27 c h)",
+          "oklch(from #d2f1d8 0.38 c h)",
+          "oklch(from #d2f1d8 0.5 c h)",
+          "oklch(from #d2f1d8 0.61 c h)",
+          "oklch(from #d2f1d8 0.73 c h)",
+          "oklch(from #d2f1d8 0.84 c h)",
+          "oklch(from #d2f1d8 0.95 c h)"
         ]
       },
       "dark-error": {
@@ -461,7 +461,7 @@
       "refersTo": "button-filled",
       "description": "Filled Button at the standard size.",
       "html": "<button class=\"ds-filled\">Save scene</button>",
-      "css": ".ds-filled{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-primary, #2b5c3a);color:var(--md-sys-color-on-primary, #ffffff);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-filled:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-primary, #2b5c3a),var(--md-sys-color-on-primary, #ffffff) 8%)}.ds-filled:active{border-radius:20px;transition-duration:80ms}.ds-filled:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+      "css": ".ds-filled{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-primary, #275c38);color:var(--md-sys-color-on-primary, #ffffff);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-filled:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-primary, #275c38),var(--md-sys-color-on-primary, #ffffff) 8%)}.ds-filled:active{border-radius:20px;transition-duration:80ms}.ds-filled:focus-visible{outline:2px solid var(--md-sys-color-primary, #275c38);outline-offset:2px}"
     },
     {
       "name": "Tonal Button",
@@ -469,7 +469,7 @@
       "refersTo": "button-tonal",
       "description": "Tonal Button at the standard size.",
       "html": "<button class=\"ds-tonal\">Duplicate</button>",
-      "css": ".ds-tonal{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-primary-container, #bddac0);color:var(--md-sys-color-on-primary-container, #1c3423);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-tonal:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-primary-container, #bddac0),var(--md-sys-color-on-primary-container, #1c3423) 8%)}.ds-tonal:active{border-radius:20px;transition-duration:80ms}.ds-tonal:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+      "css": ".ds-tonal{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-primary-container, #badbc1);color:var(--md-sys-color-on-primary-container, #1c3523);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-tonal:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-primary-container, #badbc1),var(--md-sys-color-on-primary-container, #1c3523) 8%)}.ds-tonal:active{border-radius:20px;transition-duration:80ms}.ds-tonal:focus-visible{outline:2px solid var(--md-sys-color-primary, #275c38);outline-offset:2px}"
     },
     {
       "name": "Elevated Button",
@@ -477,7 +477,7 @@
       "refersTo": "button-elevated",
       "description": "Elevated Button at the standard size.",
       "html": "<button class=\"ds-elevated\">Reset</button>",
-      "css": ".ds-elevated{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-surface-container-highest, #dadada);color:var(--md-sys-color-on-surface, #1f1f1f);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-elevated:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-surface-container-highest, #dadada),var(--md-sys-color-on-surface, #1f1f1f) 8%)}.ds-elevated:active{border-radius:20px;transition-duration:80ms}.ds-elevated:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+      "css": ".ds-elevated{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-surface-container-highest, #dadada);color:var(--md-sys-color-on-surface, #1f1f1f);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-elevated:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-surface-container-highest, #dadada),var(--md-sys-color-on-surface, #1f1f1f) 8%)}.ds-elevated:active{border-radius:20px;transition-duration:80ms}.ds-elevated:focus-visible{outline:2px solid var(--md-sys-color-primary, #275c38);outline-offset:2px}"
     },
     {
       "name": "Outlined Button",
@@ -485,7 +485,7 @@
       "refersTo": "button-outlined",
       "description": "Outlined Button at the standard size.",
       "html": "<button class=\"ds-outlined\">Export</button>",
-      "css": ".ds-outlined{height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--md-sys-color-on-surface, #1f1f1f);box-shadow:inset 0 0 0 1px var(--md-sys-color-outline, #6e6e6e);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-outlined:hover{border-radius:14px;background:color-mix(in srgb,transparent,var(--md-sys-color-on-surface, #1f1f1f) 8%)}.ds-outlined:active{border-radius:20px;transition-duration:80ms}.ds-outlined:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+      "css": ".ds-outlined{height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--md-sys-color-on-surface, #1f1f1f);box-shadow:inset 0 0 0 1px var(--md-sys-color-outline, #6e6e6e);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-outlined:hover{border-radius:14px;background:color-mix(in srgb,transparent,var(--md-sys-color-on-surface, #1f1f1f) 8%)}.ds-outlined:active{border-radius:20px;transition-duration:80ms}.ds-outlined:focus-visible{outline:2px solid var(--md-sys-color-primary, #275c38);outline-offset:2px}"
     },
     {
       "name": "Text Button",
@@ -493,7 +493,7 @@
       "refersTo": "button-text",
       "description": "Text Button at the standard size.",
       "html": "<button class=\"ds-text\">Cancel</button>",
-      "css": ".ds-text{height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--md-sys-color-primary, #2b5c3a);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-text:hover{border-radius:14px;background:color-mix(in srgb,transparent,var(--md-sys-color-primary, #2b5c3a) 8%)}.ds-text:active{border-radius:20px;transition-duration:80ms}.ds-text:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+      "css": ".ds-text{height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--md-sys-color-primary, #275c38);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-text:hover{border-radius:14px;background:color-mix(in srgb,transparent,var(--md-sys-color-primary, #275c38) 8%)}.ds-text:active{border-radius:20px;transition-duration:80ms}.ds-text:focus-visible{outline:2px solid var(--md-sys-color-primary, #275c38);outline-offset:2px}"
     },
     {
       "name": "Destructive Button",
@@ -501,7 +501,7 @@
       "refersTo": "button-destructive",
       "description": "Destructive Button at the standard size.",
       "html": "<button class=\"ds-destructive\">Delete</button>",
-      "css": ".ds-destructive{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-error, #b02b28);color:var(--md-sys-color-on-error, #ffffff);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-destructive:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-error, #b02b28),var(--md-sys-color-on-error, #ffffff) 8%)}.ds-destructive:active{border-radius:20px;transition-duration:80ms}.ds-destructive:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+      "css": ".ds-destructive{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-error, #b02b28);color:var(--md-sys-color-on-error, #ffffff);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-destructive:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-error, #b02b28),var(--md-sys-color-on-error, #ffffff) 8%)}.ds-destructive:active{border-radius:20px;transition-duration:80ms}.ds-destructive:focus-visible{outline:2px solid var(--md-sys-color-primary, #275c38);outline-offset:2px}"
     },
     {
       "name": "Text Field",
@@ -509,7 +509,7 @@
       "refersTo": "field",
       "description": "Outlined field whose corners soften on focus.",
       "html": "<input class=\"ds-field\" aria-label=\"Channel name\" value=\"Lead vocal\">",
-      "css": ".ds-field{height:40px;padding:0 13px;border:0;border-radius:9px;background:var(--md-sys-color-surface-container, #fafafa);color:var(--md-sys-color-on-surface, #1f1f1f);box-shadow:inset 0 0 0 1px var(--md-sys-color-outline, #6e6e6e);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;font-weight:400;transition:border-radius 180ms cubic-bezier(0.2,0,0,1)}.ds-field:focus{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:-1px;border-radius:15px}"
+      "css": ".ds-field{height:40px;padding:0 13px;border:0;border-radius:9px;background:var(--md-sys-color-surface-container, #fafafa);color:var(--md-sys-color-on-surface, #1f1f1f);box-shadow:inset 0 0 0 1px var(--md-sys-color-outline, #6e6e6e);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;font-weight:400;transition:border-radius 180ms cubic-bezier(0.2,0,0,1)}.ds-field:focus{outline:2px solid var(--md-sys-color-primary, #275c38);outline-offset:-1px;border-radius:15px}"
     },
     {
       "name": "Gliding Tabs",
@@ -517,7 +517,7 @@
       "refersTo": "tab-plate",
       "description": "Resting state of the tab panel and plate. See reference.html for the glide.",
       "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Channel</button><button role=\"tab\" aria-selected=\"false\">Effects</button><button role=\"tab\" aria-selected=\"false\">Output</button></div>",
-      "css": ".ds-tabs{display:flex;height:42px;border-radius:12px;overflow:hidden;background:var(--md-sys-color-surface-container, #fafafa)}.ds-tabs button{flex:1;border:0;background:none;color:var(--md-sys-color-on-surface, #1f1f1f);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer}.ds-tabs [aria-selected=true]{background:var(--md-sys-color-primary, #2b5c3a);color:var(--md-sys-color-on-primary, #ffffff);border-radius:12px 20px 20px 12px}.ds-tabs button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}"
+      "css": ".ds-tabs{display:flex;height:42px;border-radius:12px;overflow:hidden;background:var(--md-sys-color-surface-container, #fafafa)}.ds-tabs button{flex:1;border:0;background:none;color:var(--md-sys-color-on-surface, #1f1f1f);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer}.ds-tabs [aria-selected=true]{background:var(--md-sys-color-primary, #275c38);color:var(--md-sys-color-on-primary, #ffffff);border-radius:12px 20px 20px 12px}.ds-tabs button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}"
     }
   ],
   "narrative": {
@@ -543,7 +543,7 @@
       },
       {
         "name": "The Seed Rule",
-        "body": "Values shown are generated from the default seed. `packages/qui/src/utilities/theme/panel-colors.ts` is their source: a seed supplies only the accent's hue, chroma is fixed, and lightness steps never change. `color.browser.test.ts` checks contrast across very different seeds; add a pair there when a component introduces one.",
+        "body": "Values shown are generated from the default seed. `packages/qui/src/utilities/theme/colors.ts` is their source: `--qui-seed` supplies only the accent's hue, chroma is capped, and lightness steps never change. `colors.browser.test.ts` checks contrast across very different seeds; add a pair there when a component introduces one.",
         "section": "colors"
       },
       {

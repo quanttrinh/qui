@@ -98,7 +98,7 @@ Because the properties inherit, a container can theme all of its buttons:
 ### Using Panda tokens
 
 In plain CSS, use the emitted CSS variables. Material theme tokens are defined by
-`theme.css` on `:root` and are the safest values for a parent stylesheet:
+`styles.css` on `:root` and are the safest values for a parent stylesheet:
 
 ```css
 .checkout {

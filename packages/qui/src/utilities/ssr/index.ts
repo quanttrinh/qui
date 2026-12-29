@@ -4,7 +4,7 @@ import { SHADOW_STYLES_HOST_SELECTOR, uniqueHrefs } from "../internal/index.js";
 import { linkShadowStylesheets, markDocumentStylesheets } from "../styles/index.js";
 
 export interface ShadowStylesheetOptions {
-  /** Component stylesheet URL for each shadow root. Never `theme.css`, which is document-only. */
+  /** Component stylesheet URL for each shadow root. */
   href: string | string[];
   /** CSP nonce for generated links. Defaults to the document's `meta[name="csp-nonce"]`. */
   nonce?: string;

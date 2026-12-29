@@ -1,6 +1,0 @@
-@layer reset;
-@layer base;
-@layer tokens;
-@layer recipes;
-@layer utilities;
-@import "../styled-system/theme.css";

@@ -43,11 +43,6 @@
       "types": "./dist/types/utilities/styles/index.d.ts",
       "default": "./dist/collection/utilities/styles/index.js"
     },
-    "./theme": {
-      "types": "./dist/types/utilities/theme/index.d.ts",
-      "default": "./dist/collection/utilities/theme/index.js"
-    },
-    "./theme.css": "./dist/assets/theme.css",
     "./styles.css": "./dist/assets/styles.css",
     "./package.json": "./package.json",
     "./css": {
@@ -254,11 +249,11 @@
     "@lit/context": "^1.1.6",
     "@maskito/core": "^5.7.0",
     "@maskito/kit": "^5.7.0",
-    "@material/material-color-utilities": "^0.4.0",
     "@stencil/core": "5.0.0-rc.27"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
+    "@material/material-color-utilities": "^0.4.0",
     "@pandacss/compiler": "2.8.0",
     "@pandacss/dev": "^2.8.0",
     "@pandacss/preset-base": "^2.8.0",

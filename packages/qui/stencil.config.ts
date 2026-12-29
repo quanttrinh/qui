@@ -1,11 +1,9 @@
 /// <reference types="node" />
 import type { Config } from "@stencil/core";
 
-import { pandacss, writeIfChanged } from "./tooling/panda";
-import { themeCss } from "./tooling/theme-css";
+import { pandacss } from "./tooling/panda";
 
 const panda = await pandacss(__dirname);
-writeIfChanged(`${__dirname}/styled-system/theme.css`, themeCss());
 
 export const config: Config = {
   namespace: "qui",
@@ -26,6 +24,5 @@ export const config: Config = {
     },
     { type: "ssr", minify: true, empty: false },
     { type: "global-style", input: "./src/styles-entry.css", fileName: "styles.css" },
-    { type: "global-style", input: "./src/theme-entry.css", fileName: "theme.css" },
   ],
 };

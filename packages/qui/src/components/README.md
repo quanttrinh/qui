@@ -35,8 +35,8 @@ Controller documentation lives in
 There are three styling layers, from broadest to narrowest:
 
 1. **Material tokens** — set `--md-sys-color-*` properties on `:root` or a
-   themed subtree (`.dark` flips the palette). They inherit into every shadow
-   root.
+   themed subtree. They inherit into every shadow root. `--qui-seed` and `.dark`
+   change all of them at once; see [Theme](../../README.md#theme).
 
     ```css
     .brand {

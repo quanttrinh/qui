@@ -1,11 +1,10 @@
 import { afterAll, beforeAll } from "vitest";
 
 import componentCss from "./dist/assets/styles.css?inline";
-import themeCss from "./dist/assets/theme.css?inline";
 import { setQuiStylesHref } from "./src/utilities/styles/index.js";
 
 const documentStyles = document.createElement("style");
-documentStyles.textContent = `${themeCss}\n${componentCss}`;
+documentStyles.textContent = componentCss;
 document.head.append(documentStyles);
 
 // Components link stylesheets by URL, so expose the injected CSS as a blob URL.

@@ -7,13 +7,7 @@ import { fileURLToPath } from "node:url";
 import { publint } from "publint";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { colorRoles, cssVariableNames } from "../src/utilities/theme/color-roles.js";
-
 const root = fileURLToPath(new URL("..", import.meta.url));
-
-function readStyles(file: string): string {
-  return readFileSync(join(root, "dist/assets", file), "utf8");
-}
 
 describe("the published package", () => {
   let directory: string;
@@ -73,26 +67,20 @@ describe("the published package", () => {
   });
 });
 
-describe("the published stylesheets", () => {
+describe("the published stylesheet", () => {
+  const css = readFileSync(join(root, "dist/assets/styles.css"), "utf8");
+
   // A consumer's Panda plugin replaces a combined `@layer` statement with its own CSS.
-  it.each(["theme.css", "styles.css"])("%s declares each layer separately, in order", (file) => {
-    const names = [...readStyles(file).matchAll(/@layer ([\w, ]+);/gu)].map(([, name]) => name);
+  it("declares each layer separately, in order", () => {
+    const names = [...css.matchAll(/@layer ([\w, ]+);/gu)].map(([, name]) => name);
 
     expect(names.slice(0, 5)).toEqual(["reset", "base", "tokens", "recipes", "utilities"]);
     expect(names).not.toContain("reset, base, tokens, recipes, utilities");
   });
 
-  it("theme.css sets every color for both schemes, on the document only", () => {
-    const css = readStyles("theme.css");
-    const [, light, dark] = /:root\{([^}]*)\}\.dark\{([^}]*)\}/u.exec(css) ?? [];
+  it("sets the theme on the document only", () => {
+    const selectors = [...css.matchAll(/([^{}]*)\{[^{}]*--md-sys-color-primary:/gu)];
 
-    expect(css).not.toContain(":host");
-    for (const role of colorRoles) {
-      const name = cssVariableNames[role];
-      expect(css).toContain(`@property ${name}{`);
-      expect(light).toContain(`${name}:#`);
-      expect(dark).toContain(`${name}:#`);
-    }
-    expect(light).not.toBe(dark);
+    expect(selectors.map(([, selector]) => selector?.trim())).toEqual([":root, .qui-theme"]);
   });
 });

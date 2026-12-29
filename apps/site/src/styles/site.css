@@ -3,7 +3,6 @@
 }
 
 :root {
-    color-scheme: light;
     --page: 1080px;
     --edge: clamp(16px, 4vw, 32px);
     background: var(--md-sys-color-surface);
@@ -16,10 +15,6 @@
         sans-serif;
     accent-color: var(--md-sys-color-primary);
     scrollbar-color: color-mix(in srgb, var(--md-sys-color-outline) 85%, transparent) transparent;
-}
-
-:root.dark {
-    color-scheme: dark;
 }
 
 *,

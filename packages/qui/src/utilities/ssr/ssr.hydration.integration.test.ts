@@ -16,7 +16,6 @@ const { join } = path;
 const repoRoot = join(import.meta.dirname, "../../..");
 const distRoot = join(repoRoot, "dist");
 const serverFiles = new Map<string, { contentType: string; file: string }>([
-  ["/theme.css", { contentType: "text/css", file: join(distRoot, "assets/theme.css") }],
   ["/styles.css", { contentType: "text/css", file: join(distRoot, "assets/styles.css") }],
 ]);
 const serverFileContents = new Map<string, Buffer>();
@@ -79,7 +78,6 @@ let diagnostics: unknown[] = [];
 
 function buildPage(hydrate: boolean, content = buttonHtml): string {
   return `<!doctype html><html><head>
-<link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/styles.css" data-qui-styles>
 </head><body>
 ${content}

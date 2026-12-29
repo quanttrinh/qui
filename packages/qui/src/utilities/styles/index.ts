@@ -70,7 +70,7 @@ export function markDocumentStylesheets(
   }
 }
 
-/** For stylesheets the page cannot mark itself, e.g. hashed URLs. Never `theme.css`, which is document-only. */
+/** For stylesheets the page cannot mark itself, e.g. hashed URLs. */
 export function setQuiStylesHref(href: string | string[]): void {
   markDocumentStylesheets(document, href);
 }

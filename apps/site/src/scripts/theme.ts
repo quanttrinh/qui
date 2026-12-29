@@ -2,16 +2,11 @@ import { ready } from "./ready";
 
 const root = document.documentElement;
 
-async function setTheme(source: string, isDark: boolean): Promise<void> {
+function setTheme(source: string, isDark: boolean): void {
   root.classList.toggle("dark", isDark);
-  if (source === "") {
-    root.style.cssText = "";
-  } else {
-    const { applyTheme } = await import("@quanttrinh/qui/theme");
-    applyTheme({ source, dark: isDark });
-  }
+  root.style.setProperty("--qui-seed", source);
   // The layout's inline script restores this before the first paint.
-  localStorage.setItem("theme", JSON.stringify({ source, dark: isDark, css: root.style.cssText }));
+  localStorage.setItem("theme", JSON.stringify({ source, dark: isDark }));
 }
 
 export async function setUpThemePanel(): Promise<void> {
@@ -30,11 +25,11 @@ export async function setUpThemePanel(): Promise<void> {
     accents.addEventListener("valuechange", (event) => {
       source = event.detail.value ?? "";
       accents.value = source;
-      void setTheme(source, root.classList.contains("dark"));
+      setTheme(source, root.classList.contains("dark"));
     });
     dark.addEventListener("checkedchange", (event) => {
       dark.checked = event.detail.checked;
-      void setTheme(source, event.detail.checked);
+      setTheme(source, event.detail.checked);
     });
     button.addEventListener("click", () => {
       popover.open = !popover.open;

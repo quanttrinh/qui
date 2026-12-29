@@ -1,5 +1,4 @@
 ---
-import "@quanttrinh/qui/theme.css";
 import "../styles/site.css";
 import { route } from "../readme";
 
@@ -43,7 +42,7 @@ const accents = [
                 const saved = JSON.parse(localStorage.getItem("theme") ?? "{}");
                 const dark = saved.dark ?? matchMedia("(prefers-color-scheme: dark)").matches;
                 document.documentElement.classList.toggle("dark", dark);
-                document.documentElement.style.cssText = saved.css ?? "";
+                document.documentElement.style.setProperty("--qui-seed", saved.source ?? "");
             }
         </script>
     </head>
