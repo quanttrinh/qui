@@ -3,7 +3,6 @@ import type { EventEmitter, VNode } from "@stencil/core";
 import { Mixin, Component, Element, Event, h, Host, Prop, Watch } from "@stencil/core";
 
 import { css } from "#styled-system/css";
-import { token } from "#styled-system/tokens";
 
 import { ContextProviderController } from "../shared/controllers";
 import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
@@ -12,14 +11,7 @@ import { AccordionController } from "./controller";
 
 const styles = {
   host: css({ display: "block" }),
-  root: css({
-    w: "full",
-    borderWidth: "1px",
-    borderColor: `var(--qui-accordion-border-color, ${token("colors.outlineVariant")})`,
-    rounded: "xl",
-    bgColor: `var(--qui-accordion-container-color, ${token("colors.surface")})`,
-    overflow: "hidden",
-  }),
+  root: css({ display: "flex", flexDir: "column", gap: "2px", w: "full" }),
 };
 
 /** Emitted whenever the expanded values change. */
@@ -28,7 +20,7 @@ export interface AccordionValueChangeDetails {
 }
 
 /**
- * MD3 accordion. Compose with `qui-accordion-item`, `qui-accordion-trigger`, and
+ * Accordion. Compose with `qui-accordion-item`, `qui-accordion-trigger`, and
  * `qui-accordion-content`.
  *
  * @slot - Accordion items.

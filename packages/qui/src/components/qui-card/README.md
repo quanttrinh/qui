@@ -1,12 +1,12 @@
 # `qui-card`
 
-MD3 card container with optional title, description, and actions slots.
+Card container with optional title, description, and actions slots.
 
 ## Tags
 
-| Tag        | Summary            |
-| ---------- | ------------------ |
-| `qui-card` | MD3 card container |
+| Tag        | Summary        |
+| ---------- | -------------- |
+| `qui-card` | Card container |
 
 ## Usage
 
@@ -57,10 +57,10 @@ None.
 
 ## CSS custom properties
 
-| Property                     | Default                          | Description          |
-| ---------------------------- | -------------------------------- | -------------------- |
-| `--qui-card-container-color` | variant-dependent                | Card surface         |
-| `--qui-card-border-color`    | `--md-sys-color-outline-variant` | Outlined card border |
+| Property                     | Default                  | Description          |
+| ---------------------------- | ------------------------ | -------------------- |
+| `--qui-card-container-color` | variant-dependent        | Card surface         |
+| `--qui-card-border-color`    | `--md-sys-color-outline` | Outlined card border |
 
 ## Behavior
 

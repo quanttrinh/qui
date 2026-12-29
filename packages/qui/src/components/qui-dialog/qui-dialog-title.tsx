@@ -12,7 +12,8 @@ import { dialogContext } from "./context";
 const styles = {
   host: css({ display: "block" }),
   title: css({
-    textStyle: "2xl",
+    fontSize: "title",
+    fontWeight: "medium",
     lineHeight: "snug",
     color: `var(--qui-dialog-title-color, ${token("colors.onSurface")})`,
   }),

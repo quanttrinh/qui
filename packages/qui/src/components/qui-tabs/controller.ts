@@ -5,14 +5,11 @@ import { ControlledControllerBase } from "../shared/controllers";
 import { KeyedHostRegistry } from "../shared/helpers/keyed-host-registry";
 import { RovingFocusRegistry } from "../shared/helpers/roving-focus";
 
-export type TabsVariant = "primary" | "secondary";
-
 /** The `qui-tabs` props the controller reads. */
 export interface TabsHost extends ReactiveControllerHost {
   readonly value?: string;
   readonly defaultValue?: string;
   readonly orientation: "horizontal" | "vertical";
-  readonly variant: TabsVariant;
   readonly activationMode: "manual" | "automatic";
   readonly loopFocus?: boolean;
   readonly deselectable: boolean;

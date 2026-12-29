@@ -17,7 +17,7 @@ export const styles = {
     borderWidth: "0",
     "&:hover": { color: "onSurface" },
     "&:focus-visible": focusRingInset,
-    "&:disabled": { opacity: 0.38, cursor: "not-allowed" },
+    "&:disabled": { opacity: 0.45, cursor: "not-allowed" },
   }),
   triggerIcon: css({ w: "5", h: "5" }),
 };

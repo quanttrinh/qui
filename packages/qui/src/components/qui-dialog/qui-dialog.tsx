@@ -55,16 +55,18 @@ const styles = {
     maxW: "xl",
     maxH: "calc(100dvh - 2rem)",
     overflowY: "auto",
-    p: "6",
-    rounded: "3xl",
-    bgColor: `var(--qui-dialog-surface-color, ${token("colors.surfaceContainerHigh")})`,
-    shadow: "xl",
+    p: "4.5",
+    borderWidth: "1px",
+    borderColor: "outlineVariant",
+    rounded: "dialog",
+    bgColor: `var(--qui-dialog-surface-color, ${token("colors.surfaceContainer")})`,
+    shadow: "dialog",
     color: `var(--qui-dialog-text-color, ${token("colors.onSurface")})`,
   }),
 };
 
 /**
- * MD3 dialog backed by the native `<dialog>` element. Compose with
+ * Dialog backed by the native `<dialog>` element. Compose with
  * `qui-dialog-trigger`, `qui-dialog-title`, `qui-dialog-description`,
  * `qui-dialog-actions`, and `qui-dialog-close`.
  *

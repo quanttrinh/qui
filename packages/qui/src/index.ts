@@ -67,7 +67,6 @@ export { QuiTabs } from "./components/qui-tabs/qui-tabs";
 export { QuiTabList } from "./components/qui-tabs/qui-tab-list";
 export { QuiTabTrigger } from "./components/qui-tabs/qui-tab-trigger";
 export { QuiTabPanel } from "./components/qui-tabs/qui-tab-panel";
-export type { TabsVariant } from "./components/qui-tabs/controller";
 export type { TabsValueChangeDetails } from "./components/qui-tabs/qui-tabs";
 
 export { QuiDialog } from "./components/qui-dialog/qui-dialog";

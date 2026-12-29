@@ -1,4 +1,5 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
+import { userEvent } from "vitest/browser";
 
 import { queryPartIn, resolveHost } from "../../../tests/test-utils/component";
 import { waitForShadowStyles } from "../../../tests/test-utils/dom-ready";
@@ -345,5 +346,61 @@ describe("qui-button theming", () => {
     root.style.setProperty("--qui-button-state-layer-color", "rgb(10, 11, 12)");
 
     expect(getComputedStyle(button, "::before").backgroundColor).toBe("rgb(10, 11, 12)");
+  });
+});
+
+describe("qui-button shape", () => {
+  it.each([
+    ["sm", 11.2, 16],
+    ["md", 14, 20],
+    ["lg", 16.8, 24],
+  ] as const)("rounds a %s button on hover and more when pressed", async (size, hover, pressed) => {
+    const { root } = await render(<qui-button size={size}>Save</qui-button>);
+    const button = queryPartIn<HTMLButtonElement>(root, "button");
+    button.style.setProperty("transition", "none", "important");
+    const radius = (): number => Number.parseFloat(getComputedStyle(button).borderTopLeftRadius);
+    await expect.poll(radius).toBe(9);
+
+    await userEvent.hover(button);
+    expect(radius()).toBeCloseTo(hover);
+
+    const radiusWhilePressed = new Promise<number>((resolve) => {
+      button.addEventListener("mousedown", () => {
+        requestAnimationFrame(() => {
+          resolve(radius());
+        });
+      });
+    });
+    await userEvent.click(button, { delay: 100 });
+    expect(await radiusWhilePressed).toBeCloseTo(pressed);
+    await userEvent.unhover(button);
+  });
+
+  it("keeps its shape and drops its color when disabled", async () => {
+    const { root } = await render(
+      <qui-button variant="destructive" disabled>
+        Delete
+      </qui-button>,
+    );
+    const button = queryPartIn<HTMLButtonElement>(root, "button");
+    const reference = document.createElement("div");
+    reference.style.backgroundColor = "var(--md-sys-color-error)";
+    root.append(reference);
+
+    await expect.poll(() => getComputedStyle(button).borderTopLeftRadius).toBe("9px");
+    expect(getComputedStyle(button).backgroundColor).not.toBe(
+      getComputedStyle(reference).backgroundColor,
+    );
+  });
+
+  it("draws a 2px focus ring", async () => {
+    const { root } = await render(<qui-button>Save</qui-button>);
+    const button = queryPartIn<HTMLButtonElement>(root, "button");
+
+    // Safari skips buttons in the tab order by default; the key press still makes focus visible.
+    await userEvent.tab();
+    button.focus();
+    expect(getComputedStyle(button).outlineWidth).toBe("2px");
+    expect(getComputedStyle(button).outlineStyle).toBe("solid");
   });
 });

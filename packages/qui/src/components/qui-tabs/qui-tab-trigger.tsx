@@ -7,104 +7,65 @@ import { token } from "#styled-system/tokens";
 
 import { ContextPartController } from "../shared/controllers";
 import { setAriaControls } from "../shared/helpers/aria/aria";
+import { dataAttr } from "../shared/helpers/aria/attr";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
 import { tabsContext } from "./context";
 
 const styles = {
-  host: css({ display: "contents" }),
+  host: css({
+    display: "flex",
+    flex: "1 1 0",
+    minW: "max-content",
+    "&[data-orientation=vertical]": { flex: "none" },
+  }),
   trigger: css({
     pos: "relative",
-    isolation: "isolate",
     display: "flex",
     flex: "1",
     alignItems: "center",
     justifyContent: "center",
+    gap: "2",
+    minH: "42px",
     px: "4",
-    color: `var(--qui-tabs-label-color, ${token("colors.onSurfaceVariant")})`,
+    color: `var(--qui-tabs-label-color, ${token("colors.onSurface")})`,
     textStyle: "sm",
     fontWeight: "medium",
     whiteSpace: "nowrap",
     cursor: "pointer",
     borderWidth: "0",
     bgColor: "transparent",
-    transition: "color 150ms",
+    rounded: "panel",
+    // The old label changes at once; the new one waits for the plate.
+    transitionProperty: "color",
+    transitionDuration: "calc({durations.state} * 0.1)",
     "&::before": {
       content: '""',
       pos: "absolute",
-      inset: "0",
+      inset: "1",
       zIndex: "-1",
+      rounded: "control",
       bgColor: "currentColor",
       opacity: 0,
       pointerEvents: "none",
-      transition: "opacity 150ms",
+      transitionProperty: "opacity",
+      transitionDuration: "state",
     },
-    "&:hover:not(:disabled)::before": { opacity: 0.08 },
-    "&:focus-visible::before": { opacity: 0.1 },
-    "&:active:not(:disabled)::before": { opacity: 0.1 },
-    "&:hover:not([aria-selected=true])": {
+    "&:hover:not(:disabled, [aria-selected=true])": {
       color: `var(--qui-tabs-label-hover-color, ${token("colors.onSurface")})`,
+      _before: { opacity: 0.08 },
     },
     "&[aria-selected=true]": {
-      color: `var(--qui-tabs-label-selected-color, ${token("colors.primary")})`,
-    },
-    "&[data-variant=secondary][aria-selected=true]": {
-      color: `var(--qui-tabs-label-selected-color, ${token("colors.onSurface")})`,
+      color: `var(--qui-tabs-label-selected-color, ${token("colors.onPrimary")})`,
+      transitionDelay: "calc({durations.state} * 0.34)",
     },
     "&:focus-visible": {
       ...focusRingInset,
-      ringColor: `var(--qui-tabs-focus-ring-color, ${token("colors.primary")})`,
+      ringColor: `var(--qui-tabs-focus-ring-color, currentColor)`,
+      ringOffset: "-4px",
     },
-    "&:disabled": { cursor: "not-allowed", opacity: 0.38 },
-    "&[data-orientation=vertical]": {
-      flex: "none",
-      justifyContent: "flex-start",
-      w: "full",
-    },
-  }),
-  tabContent: css({
-    pos: "relative",
-    display: "inline-flex",
-    flexDir: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "1",
-    minH: "12",
-    py: "2",
-    "[data-variant=secondary] > &": { flexDir: "row", gap: "2" },
-    "[data-orientation=vertical] > &": { w: "full", justifyContent: "flex-start" },
-  }),
-  indicator: css({
-    pos: "absolute",
-    bgColor: `var(--qui-tabs-indicator-color, ${token("colors.primary")})`,
-    opacity: 0,
-    transform: "scaleX(0.5)",
-    transition: "opacity 150ms, transform 200ms cubic-bezier(0.2, 0, 0, 1)",
-    "[aria-selected=true] &": { opacity: 1, transform: "scaleX(1)" },
-    insetBlockEnd: "0",
-    insetX: "0.5",
-    h: "3px",
-    roundedStartStart: "3px",
-    roundedStartEnd: "3px",
-    "[data-orientation=horizontal][data-variant=secondary] &": {
-      insetX: "0",
-      h: "0.5",
-      roundedStartStart: "0",
-      roundedStartEnd: "0",
-    },
-    "[data-orientation=vertical] &": {
-      insetY: "0.5",
-      start: "0",
-      end: "auto",
-      w: "3px",
-      h: "auto",
-      rounded: "3px 0 0 3px",
-    },
-    "[data-orientation=vertical][data-variant=secondary] &": {
-      insetY: "0",
-      w: "0.5",
-      rounded: "0",
-    },
+    "&:disabled": { cursor: "not-allowed", opacity: 0.45 },
+    "&[data-orientation=vertical]": { justifyContent: "flex-start" },
   }),
 };
 
@@ -132,7 +93,6 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
     select: (tabs) => ({
       selected: tabs?.isSelected(this.value) ?? false,
       tabStop: tabs?.triggers.tabStop(tabs.value)?.value === this.value,
-      variant: tabs?.props.variant ?? "primary",
       orientation: tabs?.props.orientation ?? "horizontal",
       panel: tabs?.panels.get(this.value),
     }),
@@ -160,11 +120,12 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
   };
 
   render(): VNode {
-    const { orientation, selected, tabStop, variant } = this.contextPart.selected;
-    const indicator = <span class={styles.indicator} part="indicator" />;
+    const { orientation, selected, tabStop } = this.contextPart.selected;
 
     return (
-      <Host class={styles.host}>
+      <Host class={styles.host} data-selected={dataAttr(selected)} data-orientation={orientation}>
+        {/* The label is slotted, which the rule cannot see. */}
+        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
         <button
           ref={(el) => {
             this.triggerEl = el;
@@ -175,17 +136,12 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
           aria-selected={selected ? "true" : "false"}
           tabIndex={tabStop ? 0 : -1}
           data-orientation={orientation}
-          data-variant={variant}
           class={styles.trigger}
           part="trigger"
           onClick={this.handleClick}
           onKeyDown={this.handleKeyDown}
         >
-          <span class={styles.tabContent}>
-            <slot />
-            {variant === "primary" ? indicator : undefined}
-          </span>
-          {variant === "secondary" ? indicator : undefined}
+          <slot />
         </button>
       </Host>
     );

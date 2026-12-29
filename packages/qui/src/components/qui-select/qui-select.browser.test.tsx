@@ -4,7 +4,7 @@ import type { OptionItem } from "../shared/helpers/option";
 
 import { queryPartIn, resolveForm, resolveHost } from "../../../tests/test-utils/component";
 import { settle } from "../../../tests/test-utils/dom-ready";
-import { expectFocusedDeep, pointerDown } from "../../../tests/test-utils/interactions";
+import { expectFocusedDeep, pointerDown, pressKey } from "../../../tests/test-utils/interactions";
 import { queryParts } from "../../../tests/test-utils/shadow";
 
 const accounts: OptionItem[] = Array.from({ length: 1000 }, (_entry, index) => ({
@@ -277,6 +277,34 @@ describe("qui-select option colors", () => {
     expect(getComputedStyle(selected).backgroundColor).toBe("rgb(10, 11, 12)");
     expect(getComputedStyle(selected).color).toBe("rgb(13, 14, 15)");
     expect(getComputedStyle(indicator).color).toBe("rgb(16, 17, 18)");
+  });
+
+  it.each([
+    [true, ["none", "solid"]],
+    [false, ["none", "none"]],
+  ])("rings the active selected option only when multiple is %s", async (multiple, outlines) => {
+    const { root, waitForChanges } = await render(
+      <qui-select
+        multiple={multiple}
+        items={accounts}
+        value={multiple ? ["account-1", "account-2"] : ["account-1"]}
+      />,
+    );
+    const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
+    const trigger = queryPartIn<HTMLButtonElement>(host, "trigger");
+    trigger.click();
+    await waitForChanges();
+    await settle(50);
+    if (multiple) {
+      pressKey(trigger, "ArrowDown");
+      await waitForChanges();
+    }
+
+    const options = queryParts<HTMLElement>(root, "option");
+    expect(options[multiple ? 1 : 0].dataset.highlighted).toBe("");
+    expect(options.slice(0, 2).map((option) => getComputedStyle(option).outlineStyle)).toEqual(
+      outlines,
+    );
   });
 
   it("applies the empty-state color", async () => {

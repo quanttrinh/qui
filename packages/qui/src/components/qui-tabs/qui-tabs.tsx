@@ -4,8 +4,6 @@ import { Mixin, Component, Element, Event, h, Host, Prop, Watch } from "@stencil
 
 import { css } from "#styled-system/css";
 
-import type { TabsVariant } from "./controller";
-
 import { ContextProviderController } from "../shared/controllers";
 import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { tabsContext } from "./context";
@@ -31,7 +29,7 @@ export interface TabsValueChangeDetails {
 }
 
 /**
- * MD3 tabs. Compose with `qui-tab-list`, `qui-tab-trigger`, and `qui-tab-panel`.
+ * Tabs. Compose with `qui-tab-list`, `qui-tab-trigger`, and `qui-tab-panel`.
  *
  * @slot - Tab list and panels.
  */
@@ -54,8 +52,6 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Prop() loopFocus?: boolean;
   /** Whether clicking the active tab clears the selection. */
   @Prop() deselectable = false;
-  /** The MD3 tab style. */
-  @Prop() variant: TabsVariant = "primary";
 
   /** Emitted whenever the selected tab changes. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<TabsValueChangeDetails>;
@@ -80,7 +76,6 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   }
 
   @Watch("value")
-  @Watch("variant")
   syncContext(): void {
     this.provider.notify();
   }

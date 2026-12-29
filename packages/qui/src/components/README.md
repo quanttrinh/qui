@@ -9,8 +9,8 @@ behavior. Composite widgets keep related tags in the same folder.
 | Folder                                             | Tags                                                                        | Summary                                          |
 | -------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
 | [`qui-accordion`](./qui-accordion/README.md)       | `qui-accordion`, `-item`, `-trigger`, `-content`                            | Expandable sections                              |
-| [`qui-button`](./qui-button/README.md)             | `qui-button`                                                                | MD3 button and anchor                            |
-| [`qui-card`](./qui-card/README.md)                 | `qui-card`                                                                  | MD3 card container                               |
+| [`qui-button`](./qui-button/README.md)             | `qui-button`                                                                | Button and anchor                                |
+| [`qui-card`](./qui-card/README.md)                 | `qui-card`                                                                  | Card container                                   |
 | [`qui-checkbox`](./qui-checkbox/README.md)         | `qui-checkbox`                                                              | Form-associated checkbox                         |
 | [`qui-combobox`](./qui-combobox/README.md)         | `qui-combobox`                                                              | Filterable, virtualized option list              |
 | [`qui-dialog`](./qui-dialog/README.md)             | `qui-dialog`, `-trigger`, `-title`, `-description`, `-actions`, `-close`    | Native dialog composition                        |

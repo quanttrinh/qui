@@ -1,7 +1,7 @@
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { fieldSurface, focusRingFlush } from "../shared/styles";
+import { fieldFocus, fieldInvalid, fieldSurface } from "../shared/styles";
 
 export const styles = {
   host: css({ display: "block" }),
@@ -11,14 +11,10 @@ export const styles = {
     display: "flex",
     flexDir: "column",
     w: "full",
-    "&:focus-within": {
-      ...focusRingFlush,
-      ringColor: `var(--qui-field-focus-ring-color, ${token("colors.primary")})`,
-      borderColor: `var(--qui-field-focus-border-color, ${token("colors.primary")})`,
-    },
-    "&[data-invalid]": { borderColor: `var(--qui-field-error-color, ${token("colors.error")})` },
+    "&:focus-within": fieldFocus,
+    "&[data-invalid]": fieldInvalid,
     "&[data-readonly]": { bgColor: "surfaceContainerLow" },
-    "&[data-disabled]": { opacity: 0.38, cursor: "not-allowed" },
+    "&[data-disabled]": { opacity: 0.45, cursor: "not-allowed" },
   }),
   textarea: css({
     display: "block",
@@ -54,7 +50,7 @@ export const styles = {
     px: "3",
     paddingBlockEnd: "2",
     textAlign: "end",
-    fontSize: "xs",
+    fontSize: "caption",
     color: "onSurfaceVariant",
   }),
 };

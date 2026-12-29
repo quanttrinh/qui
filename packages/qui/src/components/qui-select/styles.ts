@@ -1,7 +1,7 @@
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { fieldSurface, focusRingFlush } from "../shared/styles";
+import { fieldFocus, fieldInvalid, fieldSurface } from "../shared/styles";
 
 export const selectStyles = {
   host: css({ display: "block" }),
@@ -21,16 +21,12 @@ export const selectStyles = {
     color: `var(--qui-field-text-color, ${token("colors.onSurface")})`,
     cursor: "pointer",
     textAlign: "start",
-    "&:focus-visible": {
-      ...focusRingFlush,
-      ringColor: `var(--qui-field-focus-ring-color, ${token("colors.primary")})`,
-      borderColor: `var(--qui-field-focus-border-color, ${token("colors.primary")})`,
-    },
+    "&:focus-visible, &[aria-expanded=true]": fieldFocus,
     "&[data-placeholder-shown]": {
       color: `var(--qui-field-placeholder-color, ${token("colors.onSurfaceVariant")})`,
     },
-    "&[data-invalid]": { borderColor: `var(--qui-field-error-color, ${token("colors.error")})` },
-    "&:disabled": { opacity: 0.38, cursor: "not-allowed" },
+    "&[data-invalid]": fieldInvalid,
+    "&:disabled": { opacity: 0.45, cursor: "not-allowed" },
   }),
   valueText: css({
     flex: "1",
@@ -48,6 +44,5 @@ export const selectStyles = {
     h: "6",
     color: "onSurfaceVariant",
     fontSize: "md",
-    "&[data-state=open]": { transform: "rotate(180deg)" },
   }),
 };

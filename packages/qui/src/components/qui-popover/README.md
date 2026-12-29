@@ -60,10 +60,11 @@ Without `anchor`, the popover uses its previous element sibling:
 
 ## CSS custom properties
 
-| Property                      | Default                          | Description      |
-| ----------------------------- | -------------------------------- | ---------------- |
-| `--qui-popover-surface-color` | `--md-sys-color-surface`         | Panel background |
-| `--qui-popover-border-color`  | `--md-sys-color-outline-variant` | Panel border     |
+| Property                      | Default                            | Description      |
+| ----------------------------- | ---------------------------------- | ---------------- |
+| `--qui-popover-surface-color` | `--md-sys-color-surface-container` | Panel background |
+| `--qui-popover-text-color`    | `--md-sys-color-on-surface`        | Panel text       |
+| `--qui-popover-border-color`  | `--md-sys-color-outline-variant`   | Panel border     |
 
 ## Behavior
 

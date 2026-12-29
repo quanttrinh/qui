@@ -130,6 +130,27 @@ describe("qui-popover placement", () => {
 
     expect(panel.bottom).toBeLessThanOrEqual(anchor.top);
   });
+
+  it("shrinks and scrolls when neither side has room", async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ position: "fixed", top: "80px", left: "20px" }}>
+        <button type="button">Anchor</button>
+        <qui-popover open>
+          <div style={{ minHeight: "3000px" }}>Popover content</div>
+        </qui-popover>
+      </div>,
+    );
+    await waitForChanges();
+    const content = queryPartIn(resolveHost<HTMLQuiPopoverElement>(root, "qui-popover"), "content");
+
+    await expect
+      .poll(() => content.getBoundingClientRect().bottom)
+      .toBeLessThanOrEqual(window.innerHeight);
+    expect(content.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
+    // The Firefox runner forces `scrollbar-width: none`, so check the color.
+    expect(getComputedStyle(content).scrollbarColor).not.toBe("auto");
+  });
 });
 
 describe("qui-popover colors", () => {

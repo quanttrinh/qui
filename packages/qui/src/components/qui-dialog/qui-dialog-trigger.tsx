@@ -13,7 +13,7 @@ const styles = {
   host: css({ display: "inline-block" }),
   button: css({
     ...dialogButtonBase,
-    "&:disabled": { opacity: 0.38, cursor: "not-allowed" },
+    "&:disabled": { opacity: 0.45, cursor: "not-allowed" },
   }),
 };
 

@@ -1,4 +1,5 @@
 import { describe, expect, getComponentSpies, h, it, render } from "@stencil/vitest";
+import { userEvent } from "vitest/browser";
 
 import { expectLinked } from "../../../tests/test-utils/aria";
 import { queryHost, queryPartIn } from "../../../tests/test-utils/component";
@@ -341,7 +342,9 @@ describe("qui-accordion render scoping", () => {
     const contentDeltas = contentHosts.map(
       (host, index) => renderCount(host) - (baselineContents[index] ?? 0),
     );
-    expect(itemDeltas).toEqual([0, 0, 0]);
+    expect(itemDeltas[0]).toBe(0);
+    expect(itemDeltas[1]).toBeGreaterThan(0);
+    expect(itemDeltas[2]).toBe(0);
     expect(triggerDeltas[0]).toBe(0);
     expect(triggerDeltas[1]).toBeGreaterThan(0);
     expect(triggerDeltas[2]).toBe(0);
@@ -375,7 +378,6 @@ describe("qui-accordion render scoping", () => {
 
 function setAccordionColors(host: HTMLElement): void {
   host.style.setProperty("--qui-accordion-container-color", "rgb(1, 2, 3)");
-  host.style.setProperty("--qui-accordion-border-color", "rgb(4, 5, 6)");
   host.style.setProperty("--qui-accordion-trigger-color", "rgb(7, 8, 9)");
   host.style.setProperty("--qui-accordion-indicator-color", "rgb(10, 11, 12)");
   host.style.setProperty("--qui-accordion-content-text-color", "rgb(13, 14, 15)");
@@ -395,7 +397,6 @@ describe("qui-accordion colors", () => {
     const itemHost = queryHost(root, "qui-accordion-item");
     const triggerHost = queryHost(root, "qui-accordion-trigger");
     const contentHost = queryHost(root, "qui-accordion-content");
-    const container = queryPartIn(accordionHost, "root");
     const item = queryPartIn(itemHost, "item");
     const trigger = queryPartIn<HTMLButtonElement>(triggerHost, "trigger");
     const indicator = queryPartIn(triggerHost, "indicator");
@@ -404,11 +405,80 @@ describe("qui-accordion colors", () => {
 
     setAccordionColors(accordionHost);
 
-    expect(getComputedStyle(container).backgroundColor).toBe("rgb(1, 2, 3)");
-    expect(getComputedStyle(container).borderTopColor).toBe("rgb(4, 5, 6)");
-    expect(getComputedStyle(item).borderBlockEndColor).toBe("rgb(4, 5, 6)");
+    expect(getComputedStyle(item).backgroundColor).toBe("rgb(1, 2, 3)");
     expect(getComputedStyle(trigger).color).toBe("rgb(7, 8, 9)");
     expect(getComputedStyle(indicator).color).toBe("rgb(10, 11, 12)");
     expect(getComputedStyle(content).color).toBe("rgb(13, 14, 15)");
+  });
+});
+
+function hoverFill(trigger: HTMLElement): CSSStyleDeclaration {
+  return getComputedStyle(trigger, "::before");
+}
+
+describe("qui-accordion shape", () => {
+  it("rounds the open item and widens the seams around it", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-accordion>
+        <qui-accordion-item value="one">
+          <qui-accordion-trigger>One</qui-accordion-trigger>
+        </qui-accordion-item>
+        <qui-accordion-item value="two">
+          <qui-accordion-trigger>Two</qui-accordion-trigger>
+        </qui-accordion-item>
+        <qui-accordion-item value="three">
+          <qui-accordion-trigger>Three</qui-accordion-trigger>
+        </qui-accordion-item>
+      </qui-accordion>,
+    );
+    const [first, second, third] = [...root.querySelectorAll("qui-accordion-item")].map((host) => {
+      const item = queryPartIn(host, "item");
+      item.style.setProperty("transition", "none", "important");
+      return item;
+    });
+    await expect.poll(() => getComputedStyle(first).borderRadius).toBe("12px 12px 3px 3px");
+    expect(getComputedStyle(second).borderRadius).toBe("3px");
+    expect(getComputedStyle(third).borderRadius).toBe("3px 3px 12px 12px");
+
+    queryPartIn<HTMLButtonElement>(
+      queryHost(root, "qui-accordion-item:nth-child(2) qui-accordion-trigger"),
+      "trigger",
+    ).click();
+    await waitForChanges();
+
+    expect(getComputedStyle(second).borderRadius).toBe("16px");
+    const gap = second.getBoundingClientRect().top - first.getBoundingClientRect().bottom;
+    expect(gap).toBeCloseTo(5);
+  });
+
+  it("fills the whole open item on trigger hover, but not disabled items", async () => {
+    const { root } = await render(
+      <qui-accordion defaultValue={["one"]}>
+        <qui-accordion-item value="one">
+          <qui-accordion-trigger>One</qui-accordion-trigger>
+          <qui-accordion-content>Content</qui-accordion-content>
+        </qui-accordion-item>
+        <qui-accordion-item value="two" disabled>
+          <qui-accordion-trigger>Two</qui-accordion-trigger>
+        </qui-accordion-item>
+      </qui-accordion>,
+    );
+    const [enabled, disabled] = [...root.querySelectorAll("qui-accordion-trigger")].map((host) =>
+      queryPartIn(host, "trigger"),
+    );
+
+    await userEvent.hover(enabled);
+    await expect.poll(() => hoverFill(enabled).opacity).toBe("1");
+    const item = queryPartIn(queryHost(root, "qui-accordion-item"), "item");
+    expect(item.offsetHeight).toBeGreaterThan(enabled.offsetHeight);
+    expect(Number.parseFloat(hoverFill(enabled).height)).toBeCloseTo(item.offsetHeight, 0);
+
+    await userEvent.hover(queryHost(root, "qui-accordion-content"));
+    await expect.poll(() => hoverFill(enabled).opacity).toBe("0");
+
+    await userEvent.hover(disabled, { force: true });
+    await expect.poll(() => hoverFill(enabled).opacity).toBe("0");
+    expect(hoverFill(disabled).opacity).toBe("0");
+    await userEvent.unhover(disabled, { force: true });
   });
 });

@@ -282,6 +282,14 @@ describe("qui-checkbox interaction and validation", () => {
 });
 
 describe("qui-checkbox colors", () => {
+  it("shows the disabled cursor over the label", async () => {
+    const { root } = await render(<qui-checkbox disabled>Label</qui-checkbox>);
+
+    await expect
+      .poll(() => getComputedStyle(queryPartIn(root, "label")).cursor)
+      .toBe("not-allowed");
+  });
+
   it("applies checked, outline, and label color custom properties", async () => {
     const { root } = await render(<qui-checkbox checked>Accept</qui-checkbox>);
     const host = resolveHost<HTMLQuiCheckboxElement>(root, "qui-checkbox");

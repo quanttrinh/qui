@@ -56,15 +56,15 @@ export function renderNumberStepper(props: NumberStepperViewProps): VNode {
     <div part="number-triggers" class={styles.numberTriggers}>
       {renderStepperTrigger({
         ...props,
-        direction: 1,
-        label: "Increment",
-        disabled: !props.canIncrement,
-      })}
-      {renderStepperTrigger({
-        ...props,
         direction: -1,
         label: "Decrement",
         disabled: !props.canDecrement,
+      })}
+      {renderStepperTrigger({
+        ...props,
+        direction: 1,
+        label: "Increment",
+        disabled: !props.canIncrement,
       })}
     </div>
   );

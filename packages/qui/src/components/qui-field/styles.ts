@@ -10,17 +10,17 @@ export const fieldStyles = {
     "&[data-disabled]": { cursor: "not-allowed" },
   }),
   label: css({
-    textStyle: "sm",
+    fontSize: "caption",
     fontWeight: "medium",
-    color: `var(--qui-field-label-color, ${token("colors.onSurface")})`,
-    "&[data-disabled]": { opacity: 0.38 },
+    color: `var(--qui-field-label-color, ${token("colors.onSurfaceVariant")})`,
+    "&[data-disabled]": { opacity: 0.45 },
   }),
   helperText: css({
-    fontSize: "xs",
+    fontSize: "caption",
     color: `var(--qui-field-helper-color, ${token("colors.onSurfaceVariant")})`,
   }),
   errorText: css({
-    fontSize: "xs",
+    fontSize: "caption",
     color: `var(--qui-field-error-text-color, ${token("colors.error")})`,
     "&:not([data-invalid])": { display: "none" },
   }),

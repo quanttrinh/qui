@@ -14,7 +14,6 @@ function createEnvironment(values: string[], initial: Props = {}) {
   const host = Object.assign(createTestControllerHost(), {
     value: undefined,
     orientation: "horizontal" as const,
-    variant: "primary" as const,
     activationMode,
     deselectable: false,
     ...initial,

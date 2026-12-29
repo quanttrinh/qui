@@ -36,7 +36,7 @@ function labelsForValues(
 }
 
 /**
- * MD3 select. Provide options with `qui-option` children or an `items`
+ * Select. Provide options with `qui-option` children or an `items`
  * property. The list and popover are shared with `qui-combobox`.
  */
 @Component({
@@ -212,7 +212,7 @@ export class QuiSelect extends Mixin(
               <span class={styles.valueText} part="value-text">
                 {this.valueText}
               </span>
-              <span class={styles.indicator} part="indicator" data-state={open ? "open" : "closed"}>
+              <span class={styles.indicator} part="indicator">
                 <UnfoldMoreIcon />
               </span>
             </button>

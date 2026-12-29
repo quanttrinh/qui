@@ -1,13 +1,13 @@
 # `qui-button`
 
-MD3 button with filled, tonal, elevated, outlined, and text variants. Renders an
+Button with filled, tonal, elevated, outlined, text, and destructive variants. Renders an
 anchor when `href` is set; otherwise a native `<button>`.
 
 ## Tags
 
-| Tag          | Summary              |
-| ------------ | -------------------- |
-| `qui-button` | MD3 button or anchor |
+| Tag          | Summary          |
+| ------------ | ---------------- |
+| `qui-button` | Button or anchor |
 
 ## Usage
 
@@ -21,19 +21,19 @@ anchor when `href` is set; otherwise a native `<button>`.
 
 ## Properties
 
-| Tag          | Property   | Attribute   | Type                              | Default    | Description                                                     |
-| ------------ | ---------- | ----------- | --------------------------------- | ---------- | --------------------------------------------------------------- |
-| `qui-button` | `variant`  | `variant`   | `ButtonVariant`                   | `"filled"` | Visual style: `filled`, `tonal`, `elevated`, `outlined`, `text` |
-| `qui-button` | `size`     | `size`      | `ButtonSize`                      | `"md"`     | Control size: `sm`, `md`, `lg`                                  |
-| `qui-button` | `iconOnly` | `icon-only` | `boolean`                         | `false`    | Renders a square button sized for a single icon                 |
-| `qui-button` | `label`    | `label`     | `string`                          | —          | Accessible name, primarily for icon-only buttons                |
-| `qui-button` | `disabled` | `disabled`  | `boolean`                         | `false`    | Disables the control                                            |
-| `qui-button` | `href`     | `href`      | `string`                          | —          | Renders an anchor instead of a button                           |
-| `qui-button` | `target`   | `target`    | `string`                          | —          | Anchor target                                                   |
-| `qui-button` | `rel`      | `rel`       | `string`                          | —          | Anchor relationship                                             |
-| `qui-button` | `download` | `download`  | `string`                          | —          | Anchor download hint                                            |
-| `qui-button` | `type`     | `type`      | `"button" \| "submit" \| "reset"` | `"button"` | Native button type                                              |
-| `qui-button` | `form`     | `form`      | `string`                          | —          | Associates the button with a form by id, like a native button   |
+| Tag          | Property   | Attribute   | Type                              | Default    | Description                                                                    |
+| ------------ | ---------- | ----------- | --------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| `qui-button` | `variant`  | `variant`   | `ButtonVariant`                   | `"filled"` | Visual style: `filled`, `tonal`, `elevated`, `outlined`, `text`, `destructive` |
+| `qui-button` | `size`     | `size`      | `ButtonSize`                      | `"md"`     | Control size: `sm`, `md`, `lg`                                                 |
+| `qui-button` | `iconOnly` | `icon-only` | `boolean`                         | `false`    | Renders a square button sized for a single icon                                |
+| `qui-button` | `label`    | `label`     | `string`                          | —          | Accessible name, primarily for icon-only buttons                               |
+| `qui-button` | `disabled` | `disabled`  | `boolean`                         | `false`    | Disables the control                                                           |
+| `qui-button` | `href`     | `href`      | `string`                          | —          | Renders an anchor instead of a button                                          |
+| `qui-button` | `target`   | `target`    | `string`                          | —          | Anchor target                                                                  |
+| `qui-button` | `rel`      | `rel`       | `string`                          | —          | Anchor relationship                                                            |
+| `qui-button` | `download` | `download`  | `string`                          | —          | Anchor download hint                                                           |
+| `qui-button` | `type`     | `type`      | `"button" \| "submit" \| "reset"` | `"button"` | Native button type                                                             |
+| `qui-button` | `form`     | `form`      | `string`                          | —          | Associates the button with a form by id, like a native button                  |
 
 ## Events
 
@@ -67,19 +67,20 @@ None.
 
 Variant defaults:
 
-| Variant    | Container                              | Label                                   |
-| ---------- | -------------------------------------- | --------------------------------------- |
-| `filled`   | `--md-sys-color-primary`               | `--md-sys-color-on-primary`             |
-| `tonal`    | `--md-sys-color-secondary-container`   | `--md-sys-color-on-secondary-container` |
-| `elevated` | `--md-sys-color-surface-container-low` | `--md-sys-color-primary`                |
-| `outlined` | `transparent`                          | `--md-sys-color-primary`                |
-| `text`     | `transparent`                          | `--md-sys-color-primary`                |
+| Variant       | Container                                  | Label                                 |
+| ------------- | ------------------------------------------ | ------------------------------------- |
+| `filled`      | `--md-sys-color-primary`                   | `--md-sys-color-on-primary`           |
+| `tonal`       | `--md-sys-color-primary-container`         | `--md-sys-color-on-primary-container` |
+| `elevated`    | `--md-sys-color-surface-container-highest` | `--md-sys-color-on-surface`           |
+| `outlined`    | `transparent`                              | `--md-sys-color-on-surface`           |
+| `text`        | `transparent`                              | `--md-sys-color-primary`              |
+| `destructive` | `--md-sys-color-error`                     | `--md-sys-color-on-error`             |
 
 Set the properties on the host or an ancestor:
 
 ```css
-qui-button.danger {
-    --qui-button-container-color: #b3261e;
+qui-button.accent {
+    --qui-button-container-color: #006a6a;
     --qui-button-label-color: #fff;
     --qui-button-state-layer-color: #fff;
 }

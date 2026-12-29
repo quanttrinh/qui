@@ -1,15 +1,15 @@
 # `qui-tabs`
 
-MD3 tabs composed from a tabs root, tab list, tab trigger, and tab panel.
+Tabs composed from a tabs root, tab list, tab trigger, and tab panel.
 
 ## Tags
 
-| Tag               | Summary                                                |
-| ----------------- | ------------------------------------------------------ |
-| `qui-tabs`        | Root: selected value, orientation, activation, variant |
-| `qui-tab-list`    | Container for triggers                                 |
-| `qui-tab-trigger` | Button for one tab; handles arrow, Home, and End keys  |
-| `qui-tab-panel`   | Content region for one tab                             |
+| Tag               | Summary                                               |
+| ----------------- | ----------------------------------------------------- |
+| `qui-tabs`        | Root: selected value, orientation, activation         |
+| `qui-tab-list`    | Container for triggers                                |
+| `qui-tab-trigger` | Button for one tab; handles arrow, Home, and End keys |
+| `qui-tab-panel`   | Content region for one tab                            |
 
 ## Usage
 
@@ -34,7 +34,6 @@ MD3 tabs composed from a tabs root, tab list, tab trigger, and tab panel.
 | `qui-tabs`        | `activationMode` | `activation-mode` | `"manual" \| "automatic"`    | `"automatic"`  | Focus activates or requires Enter/Space    |
 | `qui-tabs`        | `loopFocus`      | `loop-focus`      | `boolean`                    | `true`         | Wrap arrow navigation                      |
 | `qui-tabs`        | `deselectable`   | `deselectable`    | `boolean`                    | `false`        | Clicking the active tab clears selection   |
-| `qui-tabs`        | `variant`        | `variant`         | `TabsVariant`                | `"primary"`    | MD3 tab style: `primary` or `secondary`    |
 | `qui-tab-trigger` | `value`          | `value`           | `string`                     | —              | Value linking trigger and panel (required) |
 | `qui-tab-trigger` | `disabled`       | `disabled`        | `boolean`                    | `false`        | Disables the tab                           |
 | `qui-tab-panel`   | `value`          | `value`           | `string`                     | —              | Value linking panel and trigger (required) |
@@ -65,23 +64,25 @@ None.
 | `qui-tabs`        | `root`      | Tabs root        |
 | `qui-tab-list`    | `list`      | Tablist element  |
 | `qui-tab-trigger` | `trigger`   | Internal button  |
-| `qui-tab-trigger` | `indicator` | Active indicator |
+| `qui-tab-list`    | `indicator` | Active indicator |
 | `qui-tab-panel`   | `panel`     | Panel element    |
 
 ## CSS custom properties
 
 | Property                          | Default                             | Description      |
 | --------------------------------- | ----------------------------------- | ---------------- |
-| `--qui-tabs-label-color`          | `--md-sys-color-on-surface-variant` | Unselected label |
+| `--qui-tabs-label-color`          | `--md-sys-color-on-surface`         | Unselected label |
 | `--qui-tabs-label-hover-color`    | `--md-sys-color-on-surface`         | Hovered label    |
-| `--qui-tabs-label-selected-color` | `--md-sys-color-primary`            | Selected label   |
+| `--qui-tabs-label-selected-color` | `--md-sys-color-on-primary`         | Selected label   |
 | `--qui-tabs-indicator-color`      | `--md-sys-color-primary`            | Active indicator |
-| `--qui-tabs-list-border-color`    | `--md-sys-color-outline-variant`    | Tab list divider |
+| `--qui-tabs-list-color`           | `--md-sys-color-surface-container`  | Tab list panel   |
 | `--qui-tabs-panel-text-color`     | `--md-sys-color-on-surface-variant` | Panel text       |
-| `--qui-tabs-focus-ring-color`     | `--md-sys-color-primary`            | Focus ring       |
+| `--qui-tabs-focus-ring-color`     | `currentColor`                      | Focus ring       |
 
 ## Behavior
 
+- One plate marks the selected tab and glides between tabs. Tabs share the width
+  equally and scroll when they do not fit.
 - `activationMode="automatic"` selects on arrow-key focus; `"manual"` requires
   Enter or Space.
 - `deselectable` clears the selection when the active trigger is clicked.

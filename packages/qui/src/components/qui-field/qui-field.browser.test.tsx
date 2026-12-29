@@ -1,4 +1,5 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
+import { userEvent } from "vitest/browser";
 
 import { expectAriaElements } from "../../../tests/test-utils/aria";
 import { queryHost, queryPartIn } from "../../../tests/test-utils/component";
@@ -351,5 +352,39 @@ describe("qui-field colors", () => {
 
     expect(getComputedStyle(control).backgroundColor).toBe("rgb(10, 11, 12)");
     expect(getComputedStyle(input).color).toBe("rgb(13, 14, 15)");
+  });
+});
+
+describe("qui-field control edges", () => {
+  it("softens and outlines the focused control", async () => {
+    const { root } = await render(<qui-input />);
+    const control = queryPartIn(root, "control");
+    control.style.setProperty("transition", "none", "important");
+    await expect.poll(() => getComputedStyle(control).borderTopLeftRadius).toBe("9px");
+
+    queryPartIn<HTMLInputElement>(root, "input").focus();
+
+    expect(getComputedStyle(control).borderTopLeftRadius).toBe("15px");
+    expect(getComputedStyle(control).outlineWidth).toBe("2px");
+  });
+
+  it("keeps the error color while hovered or focused and makes the edge thicker", async () => {
+    const { root } = await render(<qui-input invalid />);
+    const control = queryPartIn(root, "control");
+    control.style.setProperty("transition", "none", "important");
+    root.style.setProperty("--qui-field-error-color", "rgb(1, 2, 3)");
+    await expect.poll(() => getComputedStyle(control).outlineWidth).toBe("2px");
+    expect(getComputedStyle(control).outlineOffset).toBe("-1px");
+
+    await userEvent.hover(control);
+    expect(getComputedStyle(control).borderTopColor).toBe("rgb(1, 2, 3)");
+
+    queryPartIn<HTMLInputElement>(root, "input").focus();
+
+    const computed = getComputedStyle(control);
+    expect(computed.outlineColor).toBe("rgb(1, 2, 3)");
+    expect(computed.borderTopColor).toBe("rgb(1, 2, 3)");
+    expect(computed.outlineOffset).toBe("0px");
+    await userEvent.unhover(control);
   });
 });

@@ -228,3 +228,9 @@ describe("qui-combobox field colors", () => {
     expect(getComputedStyle(control).borderTopColor).toBe("rgb(13, 14, 15)");
   });
 });
+
+it("shows the disabled cursor over the combobox input", async () => {
+  const { root } = await render(<qui-combobox disabled />);
+
+  await expect.poll(() => getComputedStyle(queryPartIn(root, "input")).cursor).toBe("not-allowed");
+});

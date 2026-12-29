@@ -17,7 +17,8 @@ export interface PopoverDismissEvent {
  * and the viewport edge.
  */
 const fit = positionTry({
-  maxH: "calc(100% - var(--qui-popover-offset) - var(--qui-popover-padding))",
+  // Shorthands such as `maxH` are not expanded here.
+  maxHeight: "calc(100% - var(--qui-popover-offset) - var(--qui-popover-padding))",
 });
 
 /**
@@ -55,11 +56,13 @@ const styles = {
   surface: css({
     p: "3",
     overflowY: "auto",
-    bgColor: `var(--qui-popover-surface-color, ${token("colors.surface")})`,
+    bgColor: `var(--qui-popover-surface-color, ${token("colors.surfaceContainer")})`,
+    // The browser gives popovers its own text color, so set the theme's.
+    color: `var(--qui-popover-text-color, ${token("colors.onSurface")})`,
     borderWidth: "1px",
     borderColor: `var(--qui-popover-border-color, ${token("colors.outlineVariant")})`,
-    rounded: "xl",
-    shadow: "md",
+    rounded: "floating",
+    shadow: "floating",
   }),
   bare: css({
     overflow: "visible",

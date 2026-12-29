@@ -18,10 +18,22 @@ import { accordionContext, accordionItemContext } from "./accordion-context";
 const styles = {
   host: css({ display: "block" }),
   item: css({
-    borderBlockEndWidth: "1px",
-    borderColor: `var(--qui-accordion-border-color, ${token("colors.outlineVariant")})`,
-    "&:last-child": { borderBlockEndWidth: "0" },
-    "&[data-disabled]": { opacity: 0.38, cursor: "not-allowed" },
+    // Contains and clips the hover fill of the trigger.
+    pos: "relative",
+    isolation: "isolate",
+    overflow: "hidden",
+    rounded: "seam",
+    bgColor: `var(--qui-accordion-container-color, ${token("colors.surfaceContainer")})`,
+    transitionProperty: "border-radius, margin",
+    transitionDuration: "state",
+    transitionTimingFunction: "fitted",
+    // An open item rounds off and pushes its neighbors away.
+    "&[data-expanded]": { rounded: "itemOpen" },
+    ":host(:first-child) &": { "&:not([data-expanded])": { roundedTop: "panel" } },
+    ":host(:last-child) &": { "&:not([data-expanded])": { roundedBottom: "panel" } },
+    ":host(:not(:first-child)) &": { "&[data-expanded]": { marginBlockStart: "3px" } },
+    ":host(:not(:last-child)) &": { "&[data-expanded]": { marginBlockEnd: "3px" } },
+    "&[data-disabled]": { opacity: 0.45, cursor: "not-allowed" },
   }),
 };
 
@@ -46,7 +58,10 @@ export class QuiAccordionItem extends Mixin(ShadowStylesMixin, ControllerHostMix
 
   protected readonly contextPart = new ContextPartController(this, {
     context: accordionContext,
-    select: (accordion) => this.disabled || (accordion?.props.disabled ?? false),
+    select: (accordion) => ({
+      disabled: this.disabled || (accordion?.props.disabled ?? false),
+      expanded: accordion?.isExpanded(this.value) ?? false,
+    }),
     setup: (accordion): (() => void) => {
       this.itemProvider = provideContext(
         this.host,
@@ -75,14 +90,21 @@ export class QuiAccordionItem extends Mixin(ShadowStylesMixin, ControllerHostMix
       accordion,
       value: () => this.value,
       isExpanded: () => accordion.isExpanded(this.value),
-      isDisabled: () => this.contextPart.selected,
+      isDisabled: () => this.contextPart.selected.disabled,
     };
   }
 
   render(): VNode {
+    const { disabled, expanded } = this.contextPart.selected;
+
     return (
       <Host class={styles.host}>
-        <div data-disabled={dataAttr(this.contextPart.selected)} class={styles.item} part="item">
+        <div
+          data-disabled={dataAttr(disabled)}
+          data-expanded={dataAttr(expanded)}
+          class={styles.item}
+          part="item"
+        >
           <slot />
         </div>
       </Host>

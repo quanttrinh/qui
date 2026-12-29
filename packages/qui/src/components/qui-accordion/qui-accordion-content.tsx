@@ -17,7 +17,9 @@ const styles = {
     gridTemplateRows: "0fr",
     opacity: 0,
     color: `var(--qui-accordion-content-text-color, ${token("colors.onSurfaceVariant")})`,
-    transition: "grid-template-rows 200ms ease, opacity 200ms ease",
+    transitionProperty: "grid-template-rows, opacity",
+    transitionDuration: "state",
+    transitionTimingFunction: "fitted",
     "&:not([inert])": {
       gridTemplateRows: "1fr",
       opacity: 1,
@@ -32,8 +34,8 @@ const styles = {
     containIntrinsicSize: "auto 100px",
   }),
   padding: css({
-    px: "4",
-    py: "3",
+    px: "3.5",
+    paddingBlockEnd: "3.5",
     fontSize: "sm",
   }),
 };

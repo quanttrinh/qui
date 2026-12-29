@@ -56,7 +56,7 @@ function displayValueFor(
 }
 
 /**
- * MD3 combobox built on the native popover API. Provide options with
+ * Combobox built on the native popover API. Provide options with
  * `qui-option` children or an `items` property.
  *
  * The list renders in the top layer with `popover="manual"` and is positioned

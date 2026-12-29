@@ -1,6 +1,6 @@
 # `qui-accordion`
 
-MD3 accordion composed from an accordion root, item, trigger, and content.
+Accordion composed from an accordion root, item, trigger, and content.
 
 ## Tags
 
@@ -70,15 +70,14 @@ None.
 
 ## CSS custom properties
 
-| Property                              | Default                                 | Description              |
-| ------------------------------------- | --------------------------------------- | ------------------------ |
-| `--qui-accordion-container-color`     | `--md-sys-color-surface`                | Root background          |
-| `--qui-accordion-border-color`        | `--md-sys-color-outline-variant`        | Root and item dividers   |
-| `--qui-accordion-trigger-color`       | `--md-sys-color-on-surface`             | Trigger label            |
-| `--qui-accordion-trigger-hover-color` | `--md-sys-color-surface-container-high` | Trigger hover background |
-| `--qui-accordion-indicator-color`     | `--md-sys-color-on-surface-variant`     | Expand indicator         |
-| `--qui-accordion-content-text-color`  | `--md-sys-color-on-surface-variant`     | Content text             |
-| `--qui-accordion-focus-ring-color`    | `--md-sys-color-primary`                | Focus ring               |
+| Property                              | Default                                    | Description              |
+| ------------------------------------- | ------------------------------------------ | ------------------------ |
+| `--qui-accordion-container-color`     | `--md-sys-color-surface-container`         | Item background          |
+| `--qui-accordion-trigger-color`       | `--md-sys-color-on-surface`                | Trigger label            |
+| `--qui-accordion-trigger-hover-color` | `--md-sys-color-surface-container-highest` | Trigger hover background |
+| `--qui-accordion-indicator-color`     | `--md-sys-color-on-surface-variant`        | Expand indicator         |
+| `--qui-accordion-content-text-color`  | `--md-sys-color-on-surface-variant`        | Content text             |
+| `--qui-accordion-focus-ring-color`    | `--md-sys-color-primary`                   | Focus ring               |
 
 ## Behavior
 

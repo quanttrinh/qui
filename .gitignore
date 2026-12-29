@@ -7,7 +7,9 @@ www/
 .head/
 test-results/
 .opencode/
-.impeccable/
+.impeccable/*
+!.impeccable/design.json
+!.impeccable/reference.html
 __pycache__/
 .husky/_
 .npmrc

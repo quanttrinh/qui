@@ -69,7 +69,7 @@ None.
 
 | Property                       | Default                             | Description |
 | ------------------------------ | ----------------------------------- | ----------- |
-| `--qui-field-label-color`      | `--md-sys-color-on-surface`         | Label text  |
+| `--qui-field-label-color`      | `--md-sys-color-on-surface-variant` | Label text  |
 | `--qui-field-helper-color`     | `--md-sys-color-on-surface-variant` | Helper text |
 | `--qui-field-error-text-color` | `--md-sys-color-error`              | Error text  |
 

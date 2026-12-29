@@ -141,7 +141,7 @@ Keep one `@layer reset, base, tokens, recipes, utilities;` declaration in the ap
 ```ts
 import { applyTheme, clearColors } from "@quanttrinh/qui/theme";
 
-applyTheme({ source: "#3e802b", variant: "tonalSpot", dark: true });
+applyTheme({ source: "#2b4fc4", dark: true });
 clearColors();
 ```
 

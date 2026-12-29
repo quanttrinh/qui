@@ -16,19 +16,18 @@ const styles = {
     flexDir: "column",
     gap: "3",
     p: "4",
-    rounded: "2xl",
-    transition: "box-shadow 200ms, background-color 200ms",
+    rounded: "card",
     "&[data-variant=elevated]": {
-      bgColor: `var(--qui-card-container-color, ${token("colors.surfaceContainerLow")})`,
-      shadow: "sm",
+      bgColor: `var(--qui-card-container-color, ${token("colors.surfaceContainer")})`,
+      shadow: "raised",
     },
     "&[data-variant=filled]": {
       bgColor: `var(--qui-card-container-color, ${token("colors.surfaceContainerHighest")})`,
     },
     "&[data-variant=outlined]": {
-      bgColor: `var(--qui-card-container-color, ${token("colors.surface")})`,
+      bgColor: `var(--qui-card-container-color, transparent)`,
       borderWidth: "1px",
-      borderColor: `var(--qui-card-border-color, ${token("colors.outlineVariant")})`,
+      borderColor: `var(--qui-card-border-color, ${token("colors.outline")})`,
     },
   }),
   title: css({
@@ -56,7 +55,7 @@ const styles = {
 };
 
 /**
- * MD3 card container.
+ * Card container.
  *
  * @slot title - Optional card title.
  * @slot description - Optional supporting text.

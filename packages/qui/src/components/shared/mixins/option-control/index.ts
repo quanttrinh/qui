@@ -81,7 +81,7 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
      * Initial row height estimate in pixels. Rendered rows are measured and
      * override this value.
      */
-    @Prop() estimateSize = 40;
+    @Prop() estimateSize = 38;
 
     componentDidRender(): void {
       super.componentDidRender();

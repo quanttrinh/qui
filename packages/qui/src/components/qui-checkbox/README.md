@@ -1,6 +1,6 @@
 # `qui-checkbox`
 
-MD3 checkbox. Form-associated, supports checked, unchecked, indeterminate,
+Checkbox. Form-associated, supports checked, unchecked, indeterminate,
 disabled, read-only, required, and invalid states.
 
 ## Tags

@@ -5,28 +5,37 @@ import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
 import { css, cva } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { ShadowStylesMixin } from "../shared/mixins";
-import { focusRing } from "../shared/styles";
+import type { SystemStyleObject } from "../../../styled-system/types";
 
-export type ButtonVariant = "filled" | "tonal" | "elevated" | "outlined" | "text";
+import { ShadowStylesMixin } from "../shared/mixins";
+import { focusRing, pressable } from "../shared/styles";
+
+export type ButtonVariant = "filled" | "tonal" | "elevated" | "outlined" | "text" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
+
+/** Filled styles go neutral when disabled; outlined and text buttons only fade their label. */
+const disabledFill: SystemStyleObject = {
+  "&:disabled, &[aria-disabled=true]": {
+    bgColor: "color-mix(in srgb, {colors.onSurface} 9%, transparent)",
+  },
+};
 
 const button = cva({
   base: {
+    ...pressable,
     pos: "relative",
     isolation: "isolate",
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
-    rounded: "full",
     borderWidth: "0",
+    fontSize: "sm",
     fontWeight: "medium",
     whiteSpace: "nowrap",
     cursor: "pointer",
     userSelect: "none",
     overflow: "hidden",
-    transition: "box-shadow 200ms, background-color 200ms, color 200ms",
     "&::before": {
       content: '""',
       pos: "absolute",
@@ -35,48 +44,56 @@ const button = cva({
       bgColor: "var(--qui-button-state-layer-color, currentColor)",
       opacity: 0,
       pointerEvents: "none",
-      transition: "opacity 150ms",
+      transitionProperty: "opacity",
+      transitionDuration: "state",
     },
     "&:hover:not(:disabled):not([aria-disabled=true])::before": { opacity: 0.08 },
-    "&:active:not(:disabled):not([aria-disabled=true])::before": { opacity: 0.12 },
+    "&:active:not(:disabled):not([aria-disabled=true])::before": { opacity: 0.14 },
     _focusVisible: {
       ...focusRing,
       ringColor: `var(--qui-button-focus-ring-color, ${token("colors.primary")})`,
     },
-    "&:disabled, &[aria-disabled=true]": { opacity: 0.38, cursor: "not-allowed" },
+    "&:disabled, &[aria-disabled=true]": {
+      cursor: "not-allowed",
+      color: "color-mix(in srgb, {colors.onSurface} 45%, transparent)",
+    },
   },
   variants: {
     size: {
-      sm: { h: "8", px: "3", gap: "1.5", fontSize: "sm" },
-      md: { h: "10", px: "6", gap: "2", fontSize: "sm" },
-      lg: { h: "12", px: "8", gap: "2.5", fontSize: "md" },
+      sm: { "--pressable-height": "sizes.8", h: "8", px: "3", gap: "1.5" },
+      md: { "--pressable-height": "sizes.10", h: "10", px: "4", gap: "2" },
+      lg: { "--pressable-height": "sizes.12", h: "12", px: "5.5", gap: "2.5" },
     },
     variant: {
       filled: {
+        ...disabledFill,
         bgColor: `var(--qui-button-container-color, ${token("colors.primary")})`,
         color: `var(--qui-button-label-color, ${token("colors.onPrimary")})`,
-        shadow: "sm",
-        "&:hover:not(:disabled):not([aria-disabled=true])": { shadow: "md" },
       },
       tonal: {
-        bgColor: `var(--qui-button-container-color, ${token("colors.secondaryContainer")})`,
-        color: `var(--qui-button-label-color, ${token("colors.onSecondaryContainer")})`,
+        ...disabledFill,
+        bgColor: `var(--qui-button-container-color, ${token("colors.primaryContainer")})`,
+        color: `var(--qui-button-label-color, ${token("colors.onPrimaryContainer")})`,
       },
       elevated: {
-        bgColor: `var(--qui-button-container-color, ${token("colors.surfaceContainerLow")})`,
-        color: `var(--qui-button-label-color, ${token("colors.primary")})`,
-        shadow: "sm",
-        "&:hover:not(:disabled):not([aria-disabled=true])": { shadow: "md" },
+        ...disabledFill,
+        bgColor: `var(--qui-button-container-color, ${token("colors.surfaceContainerHighest")})`,
+        color: `var(--qui-button-label-color, ${token("colors.onSurface")})`,
       },
       outlined: {
         bgColor: "var(--qui-button-container-color, transparent)",
-        color: `var(--qui-button-label-color, ${token("colors.primary")})`,
+        color: `var(--qui-button-label-color, ${token("colors.onSurface")})`,
         borderWidth: "1px",
         borderColor: `var(--qui-button-outline-color, ${token("colors.outline")})`,
       },
       text: {
         bgColor: "var(--qui-button-container-color, transparent)",
         color: `var(--qui-button-label-color, ${token("colors.primary")})`,
+      },
+      destructive: {
+        ...disabledFill,
+        bgColor: `var(--qui-button-container-color, ${token("colors.error")})`,
+        color: `var(--qui-button-label-color, ${token("colors.onError")})`,
       },
     },
     iconOnly: { true: { px: "0" } },
@@ -97,7 +114,7 @@ const styles = {
 };
 
 /**
- * MD3 button.
+ * Button.
  *
  * @slot - Button label or icon content.
  */

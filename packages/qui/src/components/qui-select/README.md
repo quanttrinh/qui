@@ -1,6 +1,6 @@
 # `qui-select`
 
-MD3 select backed by a native popover with measured, virtualized option rows.
+Select backed by a native popover with measured, virtualized option rows.
 Options come from `qui-option` children or the `items` property.
 
 ## Tags
@@ -45,7 +45,7 @@ select.items = [
 | `qui-select` | `open`          | `open`            | `boolean`      | —                    | Controlled open state                            |
 | `qui-select` | `defaultOpen`   | `default-open`    | `boolean`      | `false`              | Initial open state                               |
 | `qui-select` | `overscan`      | `overscan`        | `number`       | `6`                  | Extra rows above/below the window                |
-| `qui-select` | `estimateSize`  | `estimate-size`   | `number`       | `40`                 | Initial row-height estimate                      |
+| `qui-select` | `estimateSize`  | `estimate-size`   | `number`       | `38`                 | Initial row-height estimate                      |
 | `qui-select` | `placeholder`   | `placeholder`     | `string`       | `"Select an option"` | Trigger text when empty                          |
 | `qui-select` | `loopFocus`     | `loop-focus`      | `boolean`      | `false`              | Wrap keyboard navigation                         |
 | `qui-select` | `deselectable`  | `deselectable`    | `boolean`      | `false`              | Selecting the current value clears it            |
@@ -91,9 +91,9 @@ select.items = [
 
 | Property                          | Default                             | Description            |
 | --------------------------------- | ----------------------------------- | ---------------------- |
-| `--qui-field-container-color`     | `--md-sys-color-surface`            | Control background     |
-| `--qui-field-outline-color`       | `--md-sys-color-outline-variant`    | Resting border         |
-| `--qui-field-outline-hover-color` | `--md-sys-color-outline`            | Hover border           |
+| `--qui-field-container-color`     | `--md-sys-color-surface-container`  | Control background     |
+| `--qui-field-outline-color`       | `--md-sys-color-outline`            | Resting border         |
+| `--qui-field-outline-hover-color` | `--md-sys-color-on-surface-variant` | Hover border           |
 | `--qui-field-text-color`          | `--md-sys-color-on-surface`         | Value and trigger text |
 | `--qui-field-placeholder-color`   | `--md-sys-color-on-surface-variant` | Placeholder text       |
 | `--qui-field-focus-ring-color`    | `--md-sys-color-primary`            | Focus ring             |
@@ -117,14 +117,14 @@ These are shared by the field-surface family (`qui-input`, `qui-textarea`,
 
 | Property                                       | Default                                    | Description                   |
 | ---------------------------------------------- | ------------------------------------------ | ----------------------------- |
-| `--qui-option-list-container-color`            | `--md-sys-color-surface`                   | Listbox background            |
+| `--qui-option-list-container-color`            | `--md-sys-color-surface-container`         | Listbox background            |
 | `--qui-option-list-border-color`               | `--md-sys-color-outline-variant`           | Listbox border                |
 | `--qui-option-list-empty-color`                | `--md-sys-color-on-surface-variant`        | Empty/loading text            |
 | `--qui-option-list-option-color`               | `--md-sys-color-on-surface`                | Option text                   |
 | `--qui-option-list-option-hover-color`         | `--md-sys-color-surface-container-highest` | Highlighted option background |
-| `--qui-option-list-option-selected-color`      | `--md-sys-color-secondary-container`       | Selected option background    |
-| `--qui-option-list-option-selected-text-color` | `--md-sys-color-on-secondary-container`    | Selected option text          |
-| `--qui-option-list-indicator-color`            | `--md-sys-color-primary`                   | Selected check indicator      |
+| `--qui-option-list-option-selected-color`      | `--md-sys-color-primary`                   | Selected option background    |
+| `--qui-option-list-option-selected-text-color` | `--md-sys-color-on-primary`                | Selected option text          |
+| `--qui-option-list-indicator-color`            | `currentColor`                             | Selected check indicator      |
 
 ## Behavior
 

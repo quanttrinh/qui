@@ -3,24 +3,26 @@ import { token } from "#styled-system/tokens";
 import type { SystemStyleObject } from "../../../../styled-system/types";
 
 import { focusRing } from "./focus-ring";
+import { pressable } from "./pressable";
 
 /** The shared button treatment for dialog trigger and close controls. */
 export const dialogButtonBase: SystemStyleObject = {
+  ...pressable,
+  "--pressable-height": "sizes.10",
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
   h: "10",
   px: "4",
   borderWidth: "0",
-  rounded: "full",
   bgColor: "transparent",
   color: `var(--qui-dialog-action-color, ${token("colors.primary")})`,
   font: "inherit",
-  textStyle: "sm",
+  fontSize: "sm",
   fontWeight: "medium",
   cursor: "pointer",
   "&:hover": {
-    bgColor: `var(--qui-dialog-action-hover-color, ${token("colors.surfaceContainerHigh")})`,
+    bgColor: `var(--qui-dialog-action-hover-color, ${token("colors.surfaceContainerHighest")})`,
   },
   "&:focus-visible": {
     ...focusRing,

@@ -1,6 +1,6 @@
 # `qui-dialog`
 
-MD3 dialog built on the native `<dialog>` element, composed with trigger,
+Dialog built on the native `<dialog>` element, composed with trigger,
 title, description, actions, and close parts.
 
 ## Tags
@@ -87,16 +87,16 @@ stays hidden until it opens. Leave the trigger out to open the dialog with
 
 ## CSS custom properties
 
-| Property                               | Default                                 | Description                    |
-| -------------------------------------- | --------------------------------------- | ------------------------------ |
-| `--qui-dialog-surface-color`           | `--md-sys-color-surface-container-high` | Dialog surface                 |
-| `--qui-dialog-text-color`              | `--md-sys-color-on-surface`             | Dialog body text               |
-| `--qui-dialog-title-color`             | `--md-sys-color-on-surface`             | Title text                     |
-| `--qui-dialog-description-color`       | `--md-sys-color-on-surface-variant`     | Description text               |
-| `--qui-dialog-backdrop-color`          | `--md-sys-color-scrim`                  | Modal backdrop                 |
-| `--qui-dialog-action-color`            | `--md-sys-color-primary`                | Trigger/close button text      |
-| `--qui-dialog-action-hover-color`      | `--md-sys-color-surface-container-high` | Trigger/close hover background |
-| `--qui-dialog-action-focus-ring-color` | `--md-sys-color-primary`                | Trigger/close focus ring       |
+| Property                               | Default                                    | Description                    |
+| -------------------------------------- | ------------------------------------------ | ------------------------------ |
+| `--qui-dialog-surface-color`           | `--md-sys-color-surface-container`         | Dialog surface                 |
+| `--qui-dialog-text-color`              | `--md-sys-color-on-surface`                | Dialog body text               |
+| `--qui-dialog-title-color`             | `--md-sys-color-on-surface`                | Title text                     |
+| `--qui-dialog-description-color`       | `--md-sys-color-on-surface-variant`        | Description text               |
+| `--qui-dialog-backdrop-color`          | `--md-sys-color-scrim`                     | Modal backdrop                 |
+| `--qui-dialog-action-color`            | `--md-sys-color-primary`                   | Trigger/close button text      |
+| `--qui-dialog-action-hover-color`      | `--md-sys-color-surface-container-highest` | Trigger/close hover background |
+| `--qui-dialog-action-focus-ring-color` | `--md-sys-color-primary`                   | Trigger/close focus ring       |
 
 ## Behavior
 

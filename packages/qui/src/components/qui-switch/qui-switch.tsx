@@ -17,7 +17,6 @@ import { token } from "#styled-system/tokens";
 
 import type { CheckedState } from "../shared/controllers";
 
-import { CheckIcon } from "../qui-icon/icons";
 import { CheckableController } from "../shared/controllers";
 import {
   CheckableControlMixin,
@@ -28,7 +27,7 @@ import {
 import { focusableInputOverlay, focusRing } from "../shared/styles";
 
 const styles = {
-  host: css({ display: "inline-flex" }),
+  host: css({ display: "inline-flex", verticalAlign: "middle" }),
   root: css({
     pos: "relative",
     display: "inline-flex",
@@ -36,20 +35,21 @@ const styles = {
     gap: "2",
     cursor: "pointer",
     userSelect: "none",
-    "&[data-disabled]": { cursor: "not-allowed", opacity: 0.38 },
+    "&[data-disabled]": { cursor: "not-allowed", opacity: 0.45 },
   }),
   control: css({
     pos: "relative",
     display: "inline-flex",
     flexShrink: 0,
-    w: "12",
-    h: "8",
+    w: "46px",
+    h: "27px",
     rounded: "full",
-    borderWidth: "0.5",
+    borderWidth: "2px",
     borderStyle: "solid",
     borderColor: `var(--qui-switch-outline-color, ${token("colors.outline")})`,
-    bgColor: `var(--qui-switch-track-color, ${token("colors.surfaceContainerHighest")})`,
-    transition: "background-color 150ms ease, border-color 150ms ease",
+    bgColor: `var(--qui-switch-track-color, transparent)`,
+    transitionProperty: "background-color, border-color",
+    transitionDuration: "state",
     "[data-state=checked] > &": {
       bgColor: `var(--qui-switch-checked-track-color, ${token("colors.primary")})`,
       borderColor: `var(--qui-switch-checked-track-color, ${token("colors.primary")})`,
@@ -64,35 +64,20 @@ const styles = {
   }),
   thumb: css({
     pos: "absolute",
-    insetBlockStart: "50%",
-    start: "1.5",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    w: "4",
-    h: "4",
+    insetBlock: "4px",
+    start: "4px",
+    aspectRatio: "square",
     rounded: "full",
-    overflow: "hidden",
-    color: `var(--qui-switch-thumb-icon-color, ${token("colors.primary")})`,
     bgColor: `var(--qui-switch-thumb-color, ${token("colors.outline")})`,
-    transform: "translateY(-50%)",
-    transition:
-      "inset-inline-start 150ms ease, width 150ms ease, height 150ms ease, background-color 150ms ease",
-    "--thumb-icon-opacity": "0",
+    transitionProperty: "inset-inline-start, background-color",
+    transitionDuration: "state",
+    transitionTimingFunction: "fitted",
     "[data-state=checked] &": {
-      start: "calc(100% - 1.65rem)",
-      w: "6",
-      h: "6",
+      start: "23px",
       bgColor: `var(--qui-switch-checked-thumb-color, ${token("colors.onPrimary")})`,
-      "--thumb-icon-opacity": "1",
     },
   }),
-  thumbIcon: css({
-    opacity: "var(--thumb-icon-opacity)",
-    transition: "opacity 150ms ease",
-  }),
   label: css({
-    cursor: "pointer",
     textStyle: "sm",
     fontWeight: "medium",
     color: `var(--qui-switch-label-color, ${token("colors.onSurface")})`,
@@ -101,7 +86,7 @@ const styles = {
 };
 
 /**
- * MD3 switch.
+ * Switch.
  *
  * @slot - Label content. Falls back to the `label` prop.
  */
@@ -163,11 +148,7 @@ export class QuiSwitch extends Mixin(
             part="input"
           />
           <span aria-hidden="true" class={styles.control} part="control">
-            <span class={styles.thumb} part="thumb">
-              <span class={styles.thumbIcon}>
-                <CheckIcon />
-              </span>
-            </span>
+            <span class={styles.thumb} part="thumb" />
           </span>
           <span
             ref={(el) => {

@@ -19,12 +19,14 @@ import {
 import type { ColorRole } from "./color-roles";
 
 import { colorRoles } from "./color-roles";
+import { panelColor, SchemeMuted } from "./panel-colors";
 import { buildRecord } from "./record";
 
 export { colorRoles, cssVariableName, cssVariableNames, type ColorRole } from "./color-roles";
 
-/** The palette style used to derive the scheme. Maps to the MD3 dynamic scheme variants. */
+/** The palette style used to derive the scheme: `muted` is the qui design, the rest are MD3 variants. */
 export type SchemeVariant =
+  | "muted"
   | "tonalSpot"
   | "vibrant"
   | "expressive"
@@ -39,6 +41,7 @@ const schemeVariants: Record<
   SchemeVariant,
   new (hct: Hct, isDark: boolean, contrastLevel: number) => DynamicScheme
 > = {
+  muted: SchemeMuted,
   tonalSpot: SchemeTonalSpot,
   vibrant: SchemeVibrant,
   expressive: SchemeExpressive,
@@ -50,8 +53,8 @@ const schemeVariants: Record<
   fruitSalad: SchemeFruitSalad,
 };
 
-export const DEFAULT_SOURCE = "#3e802b";
-export const DEFAULT_VARIANT: SchemeVariant = "tonalSpot";
+export const DEFAULT_SOURCE = "#2e5b3b";
+export const DEFAULT_VARIANT: SchemeVariant = "muted";
 export const DEFAULT_CONTRAST = 0;
 
 export interface ThemeOptions {
@@ -81,5 +84,7 @@ export function createScheme(options: ThemeOptions = {}): DynamicScheme {
 
 /** Resolve every role in a scheme to a hex color. */
 export function schemeToColors(scheme: DynamicScheme): Record<ColorRole, string> {
-  return buildRecord(colorRoles, (role) => hexFromArgb(materialColors[role]().getArgb(scheme)));
+  return buildRecord(colorRoles, (role) =>
+    hexFromArgb(panelColor(role, scheme) ?? materialColors[role]().getArgb(scheme)),
+  );
 }

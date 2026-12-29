@@ -38,7 +38,7 @@ const styles = {
 };
 
 /**
- * MD3 radio group. Compose with `qui-radio` children.
+ * Radio group. Compose with `qui-radio` children.
  *
  * @slot - `qui-radio` items.
  */

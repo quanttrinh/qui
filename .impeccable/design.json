@@ -1,0 +1,579 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T06:55:32.612Z",
+  "title": "Design System: qui",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Muted Accent",
+        "canonical": "#2b5c3a",
+        "tonalRamp": [
+          "oklch(from #2b5c3a 0.15 c h)",
+          "oklch(from #2b5c3a 0.27 c h)",
+          "oklch(from #2b5c3a 0.38 c h)",
+          "oklch(from #2b5c3a 0.5 c h)",
+          "oklch(from #2b5c3a 0.61 c h)",
+          "oklch(from #2b5c3a 0.73 c h)",
+          "oklch(from #2b5c3a 0.84 c h)",
+          "oklch(from #2b5c3a 0.95 c h)"
+        ]
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On primary",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(from #ffffff 0.15 c h)",
+          "oklch(from #ffffff 0.27 c h)",
+          "oklch(from #ffffff 0.38 c h)",
+          "oklch(from #ffffff 0.5 c h)",
+          "oklch(from #ffffff 0.61 c h)",
+          "oklch(from #ffffff 0.73 c h)",
+          "oklch(from #ffffff 0.84 c h)",
+          "oklch(from #ffffff 0.95 c h)"
+        ]
+      },
+      "primary-container": {
+        "role": "primary",
+        "displayName": "Quiet Accent",
+        "canonical": "#bddac0",
+        "tonalRamp": [
+          "oklch(from #bddac0 0.15 c h)",
+          "oklch(from #bddac0 0.27 c h)",
+          "oklch(from #bddac0 0.38 c h)",
+          "oklch(from #bddac0 0.5 c h)",
+          "oklch(from #bddac0 0.61 c h)",
+          "oklch(from #bddac0 0.73 c h)",
+          "oklch(from #bddac0 0.84 c h)",
+          "oklch(from #bddac0 0.95 c h)"
+        ]
+      },
+      "on-primary-container": {
+        "role": "primary",
+        "displayName": "On primary container",
+        "canonical": "#1c3423",
+        "tonalRamp": [
+          "oklch(from #1c3423 0.15 c h)",
+          "oklch(from #1c3423 0.27 c h)",
+          "oklch(from #1c3423 0.38 c h)",
+          "oklch(from #1c3423 0.5 c h)",
+          "oklch(from #1c3423 0.61 c h)",
+          "oklch(from #1c3423 0.73 c h)",
+          "oklch(from #1c3423 0.84 c h)",
+          "oklch(from #1c3423 0.95 c h)"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Error",
+        "canonical": "#b02b28",
+        "tonalRamp": [
+          "oklch(from #b02b28 0.15 c h)",
+          "oklch(from #b02b28 0.27 c h)",
+          "oklch(from #b02b28 0.38 c h)",
+          "oklch(from #b02b28 0.5 c h)",
+          "oklch(from #b02b28 0.61 c h)",
+          "oklch(from #b02b28 0.73 c h)",
+          "oklch(from #b02b28 0.84 c h)",
+          "oklch(from #b02b28 0.95 c h)"
+        ]
+      },
+      "on-error": {
+        "role": "error",
+        "displayName": "On error",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(from #ffffff 0.15 c h)",
+          "oklch(from #ffffff 0.27 c h)",
+          "oklch(from #ffffff 0.38 c h)",
+          "oklch(from #ffffff 0.5 c h)",
+          "oklch(from #ffffff 0.61 c h)",
+          "oklch(from #ffffff 0.73 c h)",
+          "oklch(from #ffffff 0.84 c h)",
+          "oklch(from #ffffff 0.95 c h)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Bench",
+        "canonical": "#e9e9e9",
+        "tonalRamp": [
+          "oklch(from #e9e9e9 0.15 c h)",
+          "oklch(from #e9e9e9 0.27 c h)",
+          "oklch(from #e9e9e9 0.38 c h)",
+          "oklch(from #e9e9e9 0.5 c h)",
+          "oklch(from #e9e9e9 0.61 c h)",
+          "oklch(from #e9e9e9 0.73 c h)",
+          "oklch(from #e9e9e9 0.84 c h)",
+          "oklch(from #e9e9e9 0.95 c h)"
+        ]
+      },
+      "surface-container": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "oklch(from #fafafa 0.15 c h)",
+          "oklch(from #fafafa 0.27 c h)",
+          "oklch(from #fafafa 0.38 c h)",
+          "oklch(from #fafafa 0.5 c h)",
+          "oklch(from #fafafa 0.61 c h)",
+          "oklch(from #fafafa 0.73 c h)",
+          "oklch(from #fafafa 0.84 c h)",
+          "oklch(from #fafafa 0.95 c h)"
+        ]
+      },
+      "surface-container-highest": {
+        "role": "neutral",
+        "displayName": "Raised Tone",
+        "canonical": "#dadada",
+        "tonalRamp": [
+          "oklch(from #dadada 0.15 c h)",
+          "oklch(from #dadada 0.27 c h)",
+          "oklch(from #dadada 0.38 c h)",
+          "oklch(from #dadada 0.5 c h)",
+          "oklch(from #dadada 0.61 c h)",
+          "oklch(from #dadada 0.73 c h)",
+          "oklch(from #dadada 0.84 c h)",
+          "oklch(from #dadada 0.95 c h)"
+        ]
+      },
+      "on-surface": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f1f1f",
+        "tonalRamp": [
+          "oklch(from #1f1f1f 0.15 c h)",
+          "oklch(from #1f1f1f 0.27 c h)",
+          "oklch(from #1f1f1f 0.38 c h)",
+          "oklch(from #1f1f1f 0.5 c h)",
+          "oklch(from #1f1f1f 0.61 c h)",
+          "oklch(from #1f1f1f 0.73 c h)",
+          "oklch(from #1f1f1f 0.84 c h)",
+          "oklch(from #1f1f1f 0.95 c h)"
+        ]
+      },
+      "on-surface-variant": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#4e4e4e",
+        "tonalRamp": [
+          "oklch(from #4e4e4e 0.15 c h)",
+          "oklch(from #4e4e4e 0.27 c h)",
+          "oklch(from #4e4e4e 0.38 c h)",
+          "oklch(from #4e4e4e 0.5 c h)",
+          "oklch(from #4e4e4e 0.61 c h)",
+          "oklch(from #4e4e4e 0.73 c h)",
+          "oklch(from #4e4e4e 0.84 c h)",
+          "oklch(from #4e4e4e 0.95 c h)"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#6e6e6e",
+        "tonalRamp": [
+          "oklch(from #6e6e6e 0.15 c h)",
+          "oklch(from #6e6e6e 0.27 c h)",
+          "oklch(from #6e6e6e 0.38 c h)",
+          "oklch(from #6e6e6e 0.5 c h)",
+          "oklch(from #6e6e6e 0.61 c h)",
+          "oklch(from #6e6e6e 0.73 c h)",
+          "oklch(from #6e6e6e 0.84 c h)",
+          "oklch(from #6e6e6e 0.95 c h)"
+        ]
+      },
+      "outline-variant": {
+        "role": "neutral",
+        "displayName": "Seam Line",
+        "canonical": "#cacaca",
+        "tonalRamp": [
+          "oklch(from #cacaca 0.15 c h)",
+          "oklch(from #cacaca 0.27 c h)",
+          "oklch(from #cacaca 0.38 c h)",
+          "oklch(from #cacaca 0.5 c h)",
+          "oklch(from #cacaca 0.61 c h)",
+          "oklch(from #cacaca 0.73 c h)",
+          "oklch(from #cacaca 0.84 c h)",
+          "oklch(from #cacaca 0.95 c h)"
+        ]
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "Dark Muted Accent",
+        "canonical": "#99cda2",
+        "tonalRamp": [
+          "oklch(from #99cda2 0.15 c h)",
+          "oklch(from #99cda2 0.27 c h)",
+          "oklch(from #99cda2 0.38 c h)",
+          "oklch(from #99cda2 0.5 c h)",
+          "oklch(from #99cda2 0.61 c h)",
+          "oklch(from #99cda2 0.73 c h)",
+          "oklch(from #99cda2 0.84 c h)",
+          "oklch(from #99cda2 0.95 c h)"
+        ]
+      },
+      "dark-on-primary": {
+        "role": "primary",
+        "displayName": "Dark On primary",
+        "canonical": "#122417",
+        "tonalRamp": [
+          "oklch(from #122417 0.15 c h)",
+          "oklch(from #122417 0.27 c h)",
+          "oklch(from #122417 0.38 c h)",
+          "oklch(from #122417 0.5 c h)",
+          "oklch(from #122417 0.61 c h)",
+          "oklch(from #122417 0.73 c h)",
+          "oklch(from #122417 0.84 c h)",
+          "oklch(from #122417 0.95 c h)"
+        ]
+      },
+      "dark-primary-container": {
+        "role": "primary",
+        "displayName": "Dark Quiet Accent",
+        "canonical": "#364f3b",
+        "tonalRamp": [
+          "oklch(from #364f3b 0.15 c h)",
+          "oklch(from #364f3b 0.27 c h)",
+          "oklch(from #364f3b 0.38 c h)",
+          "oklch(from #364f3b 0.5 c h)",
+          "oklch(from #364f3b 0.61 c h)",
+          "oklch(from #364f3b 0.73 c h)",
+          "oklch(from #364f3b 0.84 c h)",
+          "oklch(from #364f3b 0.95 c h)"
+        ]
+      },
+      "dark-on-primary-container": {
+        "role": "primary",
+        "displayName": "Dark On primary container",
+        "canonical": "#d3f1d6",
+        "tonalRamp": [
+          "oklch(from #d3f1d6 0.15 c h)",
+          "oklch(from #d3f1d6 0.27 c h)",
+          "oklch(from #d3f1d6 0.38 c h)",
+          "oklch(from #d3f1d6 0.5 c h)",
+          "oklch(from #d3f1d6 0.61 c h)",
+          "oklch(from #d3f1d6 0.73 c h)",
+          "oklch(from #d3f1d6 0.84 c h)",
+          "oklch(from #d3f1d6 0.95 c h)"
+        ]
+      },
+      "dark-error": {
+        "role": "error",
+        "displayName": "Dark Error",
+        "canonical": "#ed9b93",
+        "tonalRamp": [
+          "oklch(from #ed9b93 0.15 c h)",
+          "oklch(from #ed9b93 0.27 c h)",
+          "oklch(from #ed9b93 0.38 c h)",
+          "oklch(from #ed9b93 0.5 c h)",
+          "oklch(from #ed9b93 0.61 c h)",
+          "oklch(from #ed9b93 0.73 c h)",
+          "oklch(from #ed9b93 0.84 c h)",
+          "oklch(from #ed9b93 0.95 c h)"
+        ]
+      },
+      "dark-on-error": {
+        "role": "error",
+        "displayName": "Dark On error",
+        "canonical": "#2b0202",
+        "tonalRamp": [
+          "oklch(from #2b0202 0.15 c h)",
+          "oklch(from #2b0202 0.27 c h)",
+          "oklch(from #2b0202 0.38 c h)",
+          "oklch(from #2b0202 0.5 c h)",
+          "oklch(from #2b0202 0.61 c h)",
+          "oklch(from #2b0202 0.73 c h)",
+          "oklch(from #2b0202 0.84 c h)",
+          "oklch(from #2b0202 0.95 c h)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Bench",
+        "canonical": "#1e1e1e",
+        "tonalRamp": [
+          "oklch(from #1e1e1e 0.15 c h)",
+          "oklch(from #1e1e1e 0.27 c h)",
+          "oklch(from #1e1e1e 0.38 c h)",
+          "oklch(from #1e1e1e 0.5 c h)",
+          "oklch(from #1e1e1e 0.61 c h)",
+          "oklch(from #1e1e1e 0.73 c h)",
+          "oklch(from #1e1e1e 0.84 c h)",
+          "oklch(from #1e1e1e 0.95 c h)"
+        ]
+      },
+      "dark-surface-container": {
+        "role": "neutral",
+        "displayName": "Dark Panel",
+        "canonical": "#2c2c2c",
+        "tonalRamp": [
+          "oklch(from #2c2c2c 0.15 c h)",
+          "oklch(from #2c2c2c 0.27 c h)",
+          "oklch(from #2c2c2c 0.38 c h)",
+          "oklch(from #2c2c2c 0.5 c h)",
+          "oklch(from #2c2c2c 0.61 c h)",
+          "oklch(from #2c2c2c 0.73 c h)",
+          "oklch(from #2c2c2c 0.84 c h)",
+          "oklch(from #2c2c2c 0.95 c h)"
+        ]
+      },
+      "dark-surface-container-highest": {
+        "role": "neutral",
+        "displayName": "Dark Raised Tone",
+        "canonical": "#414141",
+        "tonalRamp": [
+          "oklch(from #414141 0.15 c h)",
+          "oklch(from #414141 0.27 c h)",
+          "oklch(from #414141 0.38 c h)",
+          "oklch(from #414141 0.5 c h)",
+          "oklch(from #414141 0.61 c h)",
+          "oklch(from #414141 0.73 c h)",
+          "oklch(from #414141 0.84 c h)",
+          "oklch(from #414141 0.95 c h)"
+        ]
+      },
+      "dark-on-surface": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "canonical": "#eeeeee",
+        "tonalRamp": [
+          "oklch(from #eeeeee 0.15 c h)",
+          "oklch(from #eeeeee 0.27 c h)",
+          "oklch(from #eeeeee 0.38 c h)",
+          "oklch(from #eeeeee 0.5 c h)",
+          "oklch(from #eeeeee 0.61 c h)",
+          "oklch(from #eeeeee 0.73 c h)",
+          "oklch(from #eeeeee 0.84 c h)",
+          "oklch(from #eeeeee 0.95 c h)"
+        ]
+      },
+      "dark-on-surface-variant": {
+        "role": "neutral",
+        "displayName": "Dark Soft Ink",
+        "canonical": "#bbbbbb",
+        "tonalRamp": [
+          "oklch(from #bbbbbb 0.15 c h)",
+          "oklch(from #bbbbbb 0.27 c h)",
+          "oklch(from #bbbbbb 0.38 c h)",
+          "oklch(from #bbbbbb 0.5 c h)",
+          "oklch(from #bbbbbb 0.61 c h)",
+          "oklch(from #bbbbbb 0.73 c h)",
+          "oklch(from #bbbbbb 0.84 c h)",
+          "oklch(from #bbbbbb 0.95 c h)"
+        ]
+      },
+      "dark-outline": {
+        "role": "neutral",
+        "displayName": "Dark Edge",
+        "canonical": "#8c8c8c",
+        "tonalRamp": [
+          "oklch(from #8c8c8c 0.15 c h)",
+          "oklch(from #8c8c8c 0.27 c h)",
+          "oklch(from #8c8c8c 0.38 c h)",
+          "oklch(from #8c8c8c 0.5 c h)",
+          "oklch(from #8c8c8c 0.61 c h)",
+          "oklch(from #8c8c8c 0.73 c h)",
+          "oklch(from #8c8c8c 0.84 c h)",
+          "oklch(from #8c8c8c 0.95 c h)"
+        ]
+      },
+      "dark-outline-variant": {
+        "role": "neutral",
+        "displayName": "Dark Seam Line",
+        "canonical": "#4e4e4e",
+        "tonalRamp": [
+          "oklch(from #4e4e4e 0.15 c h)",
+          "oklch(from #4e4e4e 0.27 c h)",
+          "oklch(from #4e4e4e 0.38 c h)",
+          "oklch(from #4e4e4e 0.5 c h)",
+          "oklch(from #4e4e4e 0.61 c h)",
+          "oklch(from #4e4e4e 0.73 c h)",
+          "oklch(from #4e4e4e 0.84 c h)",
+          "oklch(from #4e4e4e 0.95 c h)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Content and field values."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, tabs and accordion headers."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Helper text, errors and supporting text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "raised",
+        "value": "0 1px 2px rgb(0 0 0 / 0.12), 0 5px 12px -5px rgb(0 0 0 / 0.22)",
+        "purpose": "elevated card."
+      },
+      {
+        "name": "floating",
+        "value": "0 0 0 1px var(--md-sys-color-outline-variant), 0 8px 20px -8px rgb(0 0 0 / 0.35)",
+        "purpose": "menus, option lists, popovers."
+      },
+      {
+        "name": "dialog",
+        "value": "0 0 0 1px var(--md-sys-color-outline-variant), 0 14px 32px -14px rgb(0 0 0 / 0.45)",
+        "purpose": "dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "standard",
+        "value": "180ms cubic-bezier(0.2,0,0,1)",
+        "purpose": "State changes."
+      },
+      {
+        "name": "press",
+        "value": "80ms",
+        "purpose": "Button press."
+      },
+      {
+        "name": "glide-leading",
+        "value": "158ms cubic-bezier(0.2,0,0,1)",
+        "purpose": "Leading edge of the tab plate."
+      },
+      {
+        "name": "glide-trailing",
+        "value": "202ms cubic-bezier(0.2,0,0,1)",
+        "purpose": "Trailing edge of the tab plate."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Filled Button",
+      "kind": "button",
+      "refersTo": "button-filled",
+      "description": "Filled Button at the standard size.",
+      "html": "<button class=\"ds-filled\">Save scene</button>",
+      "css": ".ds-filled{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-primary, #2b5c3a);color:var(--md-sys-color-on-primary, #ffffff);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-filled:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-primary, #2b5c3a),var(--md-sys-color-on-primary, #ffffff) 8%)}.ds-filled:active{border-radius:20px;transition-duration:80ms}.ds-filled:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+    },
+    {
+      "name": "Tonal Button",
+      "kind": "button",
+      "refersTo": "button-tonal",
+      "description": "Tonal Button at the standard size.",
+      "html": "<button class=\"ds-tonal\">Duplicate</button>",
+      "css": ".ds-tonal{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-primary-container, #bddac0);color:var(--md-sys-color-on-primary-container, #1c3423);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-tonal:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-primary-container, #bddac0),var(--md-sys-color-on-primary-container, #1c3423) 8%)}.ds-tonal:active{border-radius:20px;transition-duration:80ms}.ds-tonal:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+    },
+    {
+      "name": "Elevated Button",
+      "kind": "button",
+      "refersTo": "button-elevated",
+      "description": "Elevated Button at the standard size.",
+      "html": "<button class=\"ds-elevated\">Reset</button>",
+      "css": ".ds-elevated{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-surface-container-highest, #dadada);color:var(--md-sys-color-on-surface, #1f1f1f);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-elevated:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-surface-container-highest, #dadada),var(--md-sys-color-on-surface, #1f1f1f) 8%)}.ds-elevated:active{border-radius:20px;transition-duration:80ms}.ds-elevated:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "button-outlined",
+      "description": "Outlined Button at the standard size.",
+      "html": "<button class=\"ds-outlined\">Export</button>",
+      "css": ".ds-outlined{height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--md-sys-color-on-surface, #1f1f1f);box-shadow:inset 0 0 0 1px var(--md-sys-color-outline, #6e6e6e);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-outlined:hover{border-radius:14px;background:color-mix(in srgb,transparent,var(--md-sys-color-on-surface, #1f1f1f) 8%)}.ds-outlined:active{border-radius:20px;transition-duration:80ms}.ds-outlined:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Text Button at the standard size.",
+      "html": "<button class=\"ds-text\">Cancel</button>",
+      "css": ".ds-text{height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--md-sys-color-primary, #2b5c3a);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-text:hover{border-radius:14px;background:color-mix(in srgb,transparent,var(--md-sys-color-primary, #2b5c3a) 8%)}.ds-text:active{border-radius:20px;transition-duration:80ms}.ds-text:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Destructive Button at the standard size.",
+      "html": "<button class=\"ds-destructive\">Delete</button>",
+      "css": ".ds-destructive{height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--md-sys-color-error, #b02b28);color:var(--md-sys-color-on-error, #ffffff);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer;transition:border-radius 180ms cubic-bezier(0.2,0,0,1),background 150ms}.ds-destructive:hover{border-radius:14px;background:color-mix(in srgb,var(--md-sys-color-error, #b02b28),var(--md-sys-color-on-error, #ffffff) 8%)}.ds-destructive:active{border-radius:20px;transition-duration:80ms}.ds-destructive:focus-visible{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Outlined field whose corners soften on focus.",
+      "html": "<input class=\"ds-field\" aria-label=\"Channel name\" value=\"Lead vocal\">",
+      "css": ".ds-field{height:40px;padding:0 13px;border:0;border-radius:9px;background:var(--md-sys-color-surface-container, #fafafa);color:var(--md-sys-color-on-surface, #1f1f1f);box-shadow:inset 0 0 0 1px var(--md-sys-color-outline, #6e6e6e);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;font-weight:400;transition:border-radius 180ms cubic-bezier(0.2,0,0,1)}.ds-field:focus{outline:2px solid var(--md-sys-color-primary, #2b5c3a);outline-offset:-1px;border-radius:15px}"
+    },
+    {
+      "name": "Gliding Tabs",
+      "kind": "nav",
+      "refersTo": "tab-plate",
+      "description": "Resting state of the tab panel and plate. See reference.html for the glide.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Channel</button><button role=\"tab\" aria-selected=\"false\">Effects</button><button role=\"tab\" aria-selected=\"false\">Output</button></div>",
+      "css": ".ds-tabs{display:flex;height:42px;border-radius:12px;overflow:hidden;background:var(--md-sys-color-surface-container, #fafafa)}.ds-tabs button{flex:1;border:0;background:none;color:var(--md-sys-color-on-surface, #1f1f1f);font:500 14px/1.35 'Avenir Next',Avenir,'Segoe UI',Ubuntu,sans-serif;cursor:pointer}.ds-tabs [aria-selected=true]{background:var(--md-sys-color-primary, #2b5c3a);color:var(--md-sys-color-on-primary, #ffffff);border-radius:12px 20px 20px 12px}.ds-tabs button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Fitted Panel",
+    "overview": "Controls are parts of one well-made faceplate: flat surfaces, precise seams, and pieces that visibly fit together. The physical quality comes from how parts meet and respond, so surfaces stay flat and clean. The look is semi-professional: calm enough for dense tools, with enough response to feel handled.\n\nThe system keeps Material Design 3 (MD3) colour roles and accessibility behaviour, and replaces MD3's tinted neutrals, uniform pills, Roboto and state-layer look.",
+    "keyCharacteristics": [
+      "Soft squares at rest; rounder when active",
+      "Groups are fitted sections separated by seams",
+      "One coloured plate glides between tabs",
+      "Untinted graphite or soft grey, with one muted accent",
+      "Shadows only on raised and floating surfaces"
+    ],
+    "rules": [
+      {
+        "name": "The Colour Means Something Rule",
+        "body": "Accent colour marks the main action or an active state. Everything else is neutral.",
+        "section": "colors"
+      },
+      {
+        "name": "The Untinted Rule",
+        "body": "Neutral surfaces, text and outlines are pure grey. Any visible tint is a defect.",
+        "section": "colors"
+      },
+      {
+        "name": "The Seed Rule",
+        "body": "Values shown are generated from the default seed. `packages/qui/src/utilities/theme/panel-colors.ts` is their source: a seed supplies only the accent's hue, chroma is fixed, and lightness steps never change. `color.browser.test.ts` checks contrast across very different seeds; add a pair there when a component introduces one.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Control Rule",
+        "body": "Buttons stay in place and flat, including the `elevated` variant, which is a neutral fill. Response comes from corner radius and tone.",
+        "section": "elevation & depth"
+      },
+      {
+        "name": "The Shape Is State Rule",
+        "body": "A control is a soft square at rest and gets rounder as it becomes active: 9px at rest, 35% of its height on hover, 50% when pressed or selected.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Fitted Group Rule",
+        "body": "A group is one panel with 12px outer corners. Pieces inside it meet at 2px seams with 3px corners.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** make parts of a group look fitted: 12px outside, 3px at the seams.",
+      "**Do** pair colour with shape, a tick or a fill, so state never relies on hue alone.",
+      "**Do** keep the accent muted and neutrals untinted when adding a seed.",
+      "**Do** check light, dark, keyboard focus, disabled, error and reduced motion for every component change."
+    ],
+    "donts": [
+      "**Don't** simulate depth with a solid bottom edge, a sinking press or inset shading.",
+      "**Don't** change the switch track from rectangular to round.",
+      "**Don't** use hand-drawn or highlighter marks; they read as too playful.",
+      "**Don't** return to near-black backgrounds, bright mint, glowing dots or a thin outline around every box; the user found that version AI-looking.",
+      "**Don't** slow or exaggerate the glide; a 360ms trailing edge felt slow and stretchy."
+    ]
+  }
+}

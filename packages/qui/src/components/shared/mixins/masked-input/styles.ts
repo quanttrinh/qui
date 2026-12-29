@@ -1,7 +1,7 @@
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { fieldSurface, focusRingFlush } from "../../styles";
+import { fieldFocus, fieldInvalid, fieldSurface } from "../../styles";
 
 export const styles = {
   host: css({ display: "block" }),
@@ -12,14 +12,10 @@ export const styles = {
     alignItems: "center",
     w: "full",
     h: "10",
-    "&:focus-within": {
-      ...focusRingFlush,
-      ringColor: `var(--qui-field-focus-ring-color, ${token("colors.primary")})`,
-      borderColor: `var(--qui-field-focus-border-color, ${token("colors.primary")})`,
-    },
-    "&[data-invalid]": { borderColor: `var(--qui-field-error-color, ${token("colors.error")})` },
+    "&:focus-within": fieldFocus,
+    "&[data-invalid]": fieldInvalid,
     "&[data-readonly]": { bgColor: "surfaceContainerLow" },
-    "&[data-disabled]": { opacity: 0.38, cursor: "not-allowed" },
+    "&[data-disabled]": { opacity: 0.45, cursor: "not-allowed" },
   }),
   input: css({
     flex: "1",

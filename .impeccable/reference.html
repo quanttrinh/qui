@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>qui design reference</title>
+        <style>
+            :root {
+                --font-sans: system-ui, sans-serif;
+                --color-text-primary: #222;
+                --color-background-primary: #fff;
+                --color-text-secondary: #555;
+                --color-border-tertiary: #bbb;
+            }
+            body {
+                max-width: 760px;
+                margin: 24px auto;
+                padding: 0 12px;
+            }
+        </style>
+    </head>
+    <body>
+        <style>
+            .bar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 16px;
+                margin-bottom: 10px;
+                font: 500 13px var(--font-sans);
+                color: var(--color-text-secondary);
+            }
+            .bar div {
+                display: flex;
+                gap: 4px;
+            }
+            .bar button {
+                font: inherit;
+                padding: 6px 11px;
+                border: 1px solid var(--color-border-tertiary);
+                border-radius: 7px;
+                background: transparent;
+                color: inherit;
+                cursor: pointer;
+            }
+            .bar button[aria-pressed="true"] {
+                background: var(--color-text-primary);
+                color: var(--color-background-primary);
+            }
+            #q {
+                --h: 40px;
+                --p: 16px;
+                --gap: 16px;
+                --s: 180ms;
+                --c: cubic-bezier(0.2, 0, 0, 1);
+                --rd: 9px;
+                --on: calc(var(--h) / 2);
+                position: relative;
+                background: var(--surface);
+                color: var(--onSurface);
+                border-radius: 14px;
+                padding: 18px;
+                font:
+                    400 14px/1.35 "Avenir Next",
+                    Avenir,
+                    "Segoe UI",
+                    Ubuntu,
+                    sans-serif;
+            }
+            #q * {
+                box-sizing: border-box;
+            }
+            #q button,
+            #q input,
+            #q textarea {
+                font: inherit;
+                color: inherit;
+            }
+            #q button {
+                cursor: pointer;
+            }
+            #q :focus-visible,
+            #q .fv {
+                outline: 2px solid var(--primary);
+                outline-offset: 2px;
+            }
+            .ic {
+                width: 18px;
+                height: 18px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                flex: none;
+            }
+            [aria-label="Scene actions"] > .ic {
+                stroke-width: 3.2;
+            }
+            .g {
+                position: relative;
+                isolation: isolate;
+                display: flex;
+                height: calc(var(--h) + 2px);
+                border-radius: 12px;
+                background: var(--surfaceContainer);
+                overflow: hidden;
+                --fill: var(--primary);
+                --ink: var(--onPrimary);
+            }
+            #q .g button {
+                flex: 1 1 0;
+                min-width: 0;
+                padding: 0 2px;
+                border: 0;
+                background: none;
+                font-weight: 500;
+                border-radius: 12px;
+                transition: color calc(var(--s) * 0.1);
+            }
+            #q .g button[aria-selected="true"] {
+                color: var(--ink);
+                transition-delay: calc(var(--s) * 0.34);
+            }
+            #q .g button:focus-visible {
+                outline-offset: -4px;
+            }
+            #q .g:not(.sec) button[aria-selected="true"]:focus-visible {
+                outline-color: var(--onPrimary);
+            }
+            .g i {
+                position: absolute;
+                z-index: -1;
+                top: 0;
+                bottom: 0;
+                left: calc(var(--i) * 100% / var(--n));
+                right: calc((var(--n) - 1 - var(--i)) * 100% / var(--n));
+                background: var(--fill);
+                border-radius: 20px;
+                transition:
+                    left calc(var(--s) * var(--a, 1)) var(--c),
+                    right calc(var(--s) * var(--z, 1)) var(--c),
+                    border-radius var(--s);
+            }
+            .g:has(button:first-of-type[aria-selected="true"]) i {
+                border-radius: 12px 20px 20px 12px;
+            }
+            .g:has(button:last-of-type[aria-selected="true"]) i {
+                border-radius: 20px 12px 12px 20px;
+            }
+            .g[data-dir="fwd"] {
+                --a: 1.12;
+                --z: 0.88;
+            }
+            .g[data-dir="back"] {
+                --a: 0.88;
+                --z: 1.12;
+            }
+            .pg {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: var(--gap) 22px;
+                margin-top: 18px;
+                align-items: start;
+            }
+            .pg[hidden] {
+                display: none;
+            }
+            .co {
+                display: grid;
+                gap: var(--gap);
+                min-width: 0;
+            }
+            .rw {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                align-items: center;
+            }
+            h4 {
+                margin: 0 0 7px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--onSurfaceVariant);
+            }
+            #q .b {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                height: var(--h);
+                padding: 0 var(--p);
+                border: 0;
+                border-radius: var(--rd);
+                background: var(--bg);
+                color: var(--fg);
+                font-weight: 500;
+                transition:
+                    border-radius var(--s) var(--c),
+                    background 0.15s;
+            }
+            #q .b:hover {
+                border-radius: calc(var(--h) * 0.35);
+                background: color-mix(in srgb, var(--bg), var(--fg) 8%);
+            }
+            #q .b:active {
+                border-radius: var(--on);
+                transition-duration: 0.08s;
+                background: color-mix(in srgb, var(--bg), var(--fg) 14%);
+            }
+            .fil {
+                --bg: var(--primary);
+                --fg: var(--onPrimary);
+            }
+            .ton {
+                --bg: var(--primaryContainer);
+                --fg: var(--onPrimaryContainer);
+            }
+            .ele {
+                --bg: var(--surfaceContainerHighest);
+                --fg: var(--onSurface);
+            }
+            .out {
+                --bg: transparent;
+                --fg: var(--onSurface);
+                box-shadow: inset 0 0 0 1px var(--outline);
+            }
+            .txt {
+                --bg: transparent;
+                --fg: var(--primary);
+            }
+            .err {
+                --bg: var(--error);
+                --fg: var(--surfaceContainerLowest);
+            }
+            #q .sm {
+                --h: 32px;
+                --p: 12px;
+            }
+            #q .lg {
+                --h: 48px;
+                --p: 22px;
+            }
+            #q .io {
+                width: var(--h);
+                padding: 0;
+            }
+            #q .b:disabled {
+                --bg: color-mix(in srgb, var(--onSurface) 9%, transparent);
+                --fg: color-mix(in srgb, var(--onSurface) 45%, transparent);
+                background: var(--bg);
+                border-radius: var(--rd);
+                box-shadow: none;
+                cursor: default;
+            }
+            .st {
+                display: grid;
+                gap: 2px;
+            }
+            .st > * {
+                background: var(--surfaceContainer);
+                border-radius: 3px;
+            }
+            .st > :first-child {
+                border-top-left-radius: 12px;
+                border-top-right-radius: 12px;
+            }
+            .st > :last-child {
+                border-bottom-left-radius: 12px;
+                border-bottom-right-radius: 12px;
+            }
+            .ln {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                min-height: calc(var(--h) + 6px);
+                padding: 0 14px;
+            }
+            #q .ch {
+                display: flex;
+                gap: 9px;
+                align-items: center;
+            }
+            #q input[type="checkbox"],
+            #q input[type="radio"] {
+                appearance: none;
+                margin: 0;
+                flex: none;
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+            }
+            .ck,
+            .rd {
+                width: 20px;
+                height: 20px;
+                box-shadow: inset 0 0 0 2px var(--outline);
+                transition:
+                    border-radius var(--s),
+                    background 0.15s;
+            }
+            .ck {
+                border-radius: 4px;
+            }
+            .rd {
+                border-radius: 50%;
+            }
+            .ck:checked,
+            .rd:checked,
+            .ck.mix {
+                background: var(--primary);
+                box-shadow: none;
+            }
+            .ck:checked,
+            .ck.mix {
+                border-radius: 7px;
+            }
+            .ck:checked::after {
+                content: "";
+                width: 5px;
+                height: 10px;
+                border: solid var(--onPrimary);
+                border-width: 0 2px 2px 0;
+                transform: translateY(-1px) rotate(45deg);
+            }
+            .ck.mix::after {
+                content: "";
+                width: 10px;
+                height: 2px;
+                border: 0;
+                background: var(--onPrimary);
+                transform: none;
+            }
+            .rd:checked::after {
+                content: "";
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: var(--onPrimary);
+            }
+            .sw {
+                position: relative;
+                width: 46px;
+                height: 27px;
+                border-radius: 14px;
+                box-shadow: inset 0 0 0 2px var(--outline);
+                transition: background 0.15s;
+            }
+            .sw::after {
+                content: "";
+                position: absolute;
+                left: 6px;
+                top: 6px;
+                width: 15px;
+                height: 15px;
+                border-radius: 50%;
+                background: var(--outline);
+                transition:
+                    left var(--s) var(--c),
+                    background 0.15s;
+            }
+            .sw:checked {
+                background: var(--primary);
+                box-shadow: none;
+            }
+            .sw:checked::after {
+                left: 25px;
+                background: var(--onPrimary);
+            }
+            input:disabled {
+                opacity: 0.45;
+            }
+            .ch:has(:disabled) {
+                color: color-mix(in srgb, var(--onSurface) 55%, transparent);
+            }
+            .fd {
+                display: grid;
+                gap: 5px;
+                position: relative;
+                min-width: 0;
+            }
+            .fd label {
+                font-weight: 500;
+                font-size: 13px;
+                color: var(--onSurfaceVariant);
+            }
+            .fd small {
+                font-size: 13px;
+                color: var(--onSurfaceVariant);
+            }
+            .fd small.bad,
+            .rq {
+                color: var(--error);
+            }
+            #q .f {
+                width: 100%;
+                min-width: 0;
+                height: var(--h);
+                border: 0;
+                border-radius: var(--rd);
+                padding: 0 13px;
+                background: var(--surfaceContainer);
+                box-shadow: inset 0 0 0 1px var(--outline);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                text-align: left;
+                transition: border-radius var(--s) var(--c);
+            }
+            #q .f:focus,
+            #q .f:focus-within,
+            #q .f[aria-expanded="true"] {
+                outline: 2px solid var(--primary);
+                outline-offset: -1px;
+                border-radius: calc(var(--h) * 0.38);
+            }
+            #q textarea.f {
+                height: 64px;
+                padding: 9px 13px;
+                resize: vertical;
+            }
+            #q .f.bad {
+                outline: 2px solid var(--error);
+                outline-offset: -1px;
+            }
+            #q .nm {
+                padding: 0;
+                overflow: hidden;
+            }
+            .nm input {
+                flex: 1;
+                min-width: 0;
+                height: 100%;
+                border: 0;
+                background: none;
+                padding: 0 13px;
+                font-variant-numeric: tabular-nums;
+            }
+            #q .nm input {
+                outline: 0;
+            }
+            #q .nm button {
+                height: 100%;
+                width: var(--h);
+                border: 0;
+                border-left: 1px solid var(--outlineVariant);
+                background: none;
+                display: grid;
+                place-items: center;
+            }
+            #q .nm button:hover {
+                background: var(--surfaceContainerHighest);
+            }
+            #q .nm button:focus-visible {
+                outline-offset: -3px;
+            }
+            .ls {
+                display: grid;
+                gap: 2px;
+                padding: 4px;
+                background: var(--surfaceContainer);
+                border-radius: 13px;
+                box-shadow:
+                    0 0 0 1px var(--outlineVariant),
+                    0 8px 20px -8px rgb(0 0 0/0.35);
+            }
+            #q .ls button {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                height: calc(var(--h) - 4px);
+                padding: 0 11px;
+                border: 0;
+                border-radius: 9px;
+                background: none;
+                text-align: left;
+            }
+            #q .ls button:hover {
+                background: var(--surfaceContainerHighest);
+            }
+            #q .ls button[aria-selected="true"] {
+                background: var(--primary);
+                color: var(--onPrimary);
+                border-radius: var(--on);
+            }
+            .tk {
+                visibility: hidden;
+            }
+            [aria-selected="true"] .tk {
+                visibility: visible;
+            }
+            .pop {
+                position: absolute;
+                z-index: 3;
+                left: 0;
+                right: 0;
+                top: calc(100% + 5px);
+            }
+            .pop[hidden] {
+                display: none;
+            }
+            .cv {
+                transition: rotate var(--s) var(--c);
+            }
+            [aria-expanded="true"] .cv,
+            [open] > summary .cv {
+                rotate: 180deg;
+            }
+            details {
+                transition:
+                    border-radius var(--s),
+                    margin var(--s);
+                interpolate-size: allow-keywords;
+            }
+            details[open] {
+                border-radius: 16px !important;
+            }
+            details[open]:not(:first-child) {
+                margin-top: 3px;
+            }
+            details[open]:not(:last-child) {
+                margin-bottom: 3px;
+            }
+            summary {
+                list-style: none;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                min-height: calc(var(--h) + 4px);
+                padding: 0 14px;
+                font-weight: 500;
+                cursor: pointer;
+                border-radius: inherit;
+            }
+            summary::-webkit-details-marker {
+                display: none;
+            }
+            details p {
+                margin: 0;
+                padding: 0 14px 13px;
+                color: var(--onSurfaceVariant);
+            }
+            details::details-content {
+                height: 0;
+                overflow: clip;
+                transition:
+                    height var(--s) var(--c),
+                    content-visibility var(--s) allow-discrete;
+            }
+            details[open]::details-content {
+                height: auto;
+            }
+            .cd {
+                border-radius: 14px;
+                padding: 12px 14px;
+                min-width: 0;
+            }
+            .cd b,
+            .dl b {
+                font-weight: 500;
+            }
+            .cd small {
+                display: block;
+                font-size: 13px;
+                color: var(--onSurfaceVariant);
+            }
+            .cds {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .c1 {
+                background: var(--surfaceContainer);
+                box-shadow:
+                    0 1px 2px rgb(0 0 0/0.12),
+                    0 5px 12px -5px rgb(0 0 0/0.22);
+            }
+            .c2 {
+                background: var(--surfaceContainerHighest);
+            }
+            .c3 {
+                box-shadow: inset 0 0 0 1px var(--outline);
+            }
+            .dl {
+                background: var(--surfaceContainer);
+                border-radius: 18px;
+                padding: 18px;
+                box-shadow:
+                    0 0 0 1px var(--outlineVariant),
+                    0 14px 32px -14px rgb(0 0 0/0.45);
+            }
+            .dl b {
+                font-size: 17px;
+            }
+            .dl p {
+                margin: 5px 0 14px;
+                color: var(--onSurfaceVariant);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #q *,
+                #q *::after,
+                #q ::details-content {
+                    transition: none !important;
+                }
+            }
+        </style>
+        <div class="bar">
+            <div data-g="c">
+                <button data-x="Green">Green</button><button data-x="Cobalt">Cobalt</button
+                ><button data-x="Rust">Rust</button>
+            </div>
+            <div data-g="m">
+                <button data-x="light">Light</button><button data-x="dark">Dark</button>
+            </div>
+        </div>
+        <div id="q">
+            <div
+                class="g main"
+                role="tablist"
+                aria-label="Component groups"
+                data-i="0"
+                style="--i: 0; --n: 3"
+            >
+                <i></i><button role="tab" aria-selected="true" tabindex="0">Controls</button
+                ><button role="tab" aria-selected="false" tabindex="-1">Forms</button
+                ><button role="tab" aria-selected="false" tabindex="-1">Layout</button>
+            </div>
+            <div class="pg">
+                <div class="co">
+                    <div>
+                        <h4>Buttons</h4>
+                        <div class="rw">
+                            <button class="b fil">Save scene</button
+                            ><button class="b ton">Duplicate</button
+                            ><button class="b ele">Reset</button
+                            ><button class="b out">Export</button
+                            ><button class="b txt">Cancel</button
+                            ><button class="b err">Delete</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4>Sizes and states</h4>
+                        <div class="rw">
+                            <button class="b fil sm">Small</button
+                            ><button class="b fil lg">Large</button
+                            ><button class="b ton io" aria-label="Add">
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14" />
+                                </svg></button
+                            ><button class="b ton fv">Focused</button
+                            ><button class="b" disabled>Disabled</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="co">
+                    <div>
+                        <h4>Switches</h4>
+                        <div class="st">
+                            <label class="ln"
+                                >Phantom power<input
+                                    class="sw"
+                                    type="checkbox"
+                                    role="switch"
+                                    checked /></label
+                            ><label class="ln"
+                                >Low cut<input class="sw" type="checkbox" role="switch"
+                            /></label>
+                        </div>
+                    </div>
+                    <div class="rw" style="gap: 40px; align-items: start">
+                        <div>
+                            <h4>Checkboxes</h4>
+                            <div class="co" style="gap: 10px">
+                                <label class="ch"
+                                    ><input class="ck mix" type="checkbox" id="mx" />All
+                                    channels</label
+                                ><label class="ch"
+                                    ><input class="ck" type="checkbox" checked />Mute</label
+                                ><label class="ch"><input class="ck" type="checkbox" />Solo</label
+                                ><label class="ch"
+                                    ><input class="ck" type="checkbox" disabled />Locked</label
+                                >
+                            </div>
+                        </div>
+                        <div>
+                            <h4>Radios</h4>
+                            <div class="co" style="gap: 10px">
+                                <label class="ch"
+                                    ><input
+                                        class="rd"
+                                        type="radio"
+                                        name="r"
+                                        checked
+                                    />Pre-fader</label
+                                ><label class="ch"
+                                    ><input class="rd" type="radio" name="r" />Post-fader</label
+                                ><label class="ch"
+                                    ><input
+                                        class="rd"
+                                        type="radio"
+                                        name="r"
+                                        disabled
+                                    />Direct</label
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pg" hidden>
+                <div class="co">
+                    <div class="fd">
+                        <label>Channel name <span class="rq">*</span></label
+                        ><input class="f" value="Lead vocal" aria-label="Channel name" /><small
+                            class=""
+                            >Shown on the mixer display</small
+                        >
+                    </div>
+                    <div class="fd">
+                        <label>Gain (dB)</label>
+                        <div class="f nm">
+                            <input value="24" inputmode="numeric" aria-label="Gain" /><button
+                                data-st="-1"
+                                aria-label="Decrease"
+                            >
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5 12h14" />
+                                </svg></button
+                            ><button data-st="1" aria-label="Increase">
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="fd">
+                        <label>Email</label
+                        ><input
+                            class="f bad"
+                            value="quan@"
+                            aria-label="Email"
+                            aria-invalid="true"
+                        /><small class="bad">Enter a complete email address</small>
+                    </div>
+                    <div class="fd">
+                        <label>Notes</label
+                        ><textarea class="f" aria-label="Notes">
+Check monitor level before the show.</textarea>
+                    </div>
+                </div>
+                <div class="co">
+                    <div class="fd">
+                        <label>Input source (select)</label
+                        ><button class="f" data-sel aria-expanded="false" aria-haspopup="listbox">
+                            <span>XLR 2</span
+                            ><svg class="ic cv" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 9l6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div class="pop" hidden>
+                            <div class="ls" role="listbox" aria-label="Input source">
+                                <button role="option" aria-selected="false">
+                                    XLR 1<svg class="ic tk" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 12.500l4.500 4.500L19 7.500" />
+                                    </svg></button
+                                ><button role="option" aria-selected="true">
+                                    XLR 2<svg class="ic tk" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 12.500l4.500 4.500L19 7.500" />
+                                    </svg></button
+                                ><button role="option" aria-selected="false">
+                                    Bluetooth<svg
+                                        class="ic tk"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M5 12.500l4.500 4.500L19 7.500" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fd">
+                        <label>Effect (combobox, type to filter)</label
+                        ><input
+                            class="f"
+                            data-cb
+                            role="combobox"
+                            aria-expanded="true"
+                            aria-label="Effect"
+                            placeholder="Find an effect"
+                        />
+                        <div class="ls" role="listbox" aria-label="Effect">
+                            <button role="option" aria-selected="false">
+                                Chorus<svg class="ic tk" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5 12.500l4.500 4.500L19 7.500" />
+                                </svg></button
+                            ><button role="option" aria-selected="false">
+                                Delay<svg class="ic tk" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5 12.500l4.500 4.500L19 7.500" />
+                                </svg></button
+                            ><button role="option" aria-selected="true">
+                                Hall reverb<svg
+                                    class="ic tk"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M5 12.500l4.500 4.500L19 7.500" />
+                                </svg></button
+                            ><button role="option" aria-selected="false">
+                                Plate reverb<svg
+                                    class="ic tk"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M5 12.500l4.500 4.500L19 7.500" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pg" hidden>
+                <div class="co">
+                    <div>
+                        <h4>Accordion</h4>
+                        <div class="st">
+                            <details name="a">
+                                <summary>
+                                    Inputs<svg class="ic cv" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M6 9l6 6 6-6" />
+                                    </svg>
+                                </summary>
+                                <p>Four XLR channels with a switchable pad.</p>
+                            </details>
+                            <details name="a" open>
+                                <summary>
+                                    Effects<svg
+                                        class="ic cv"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M6 9l6 6 6-6" />
+                                    </svg>
+                                </summary>
+                                <p>Reverb and echo are shared by every vocal channel.</p>
+                            </details>
+                            <details name="a">
+                                <summary>
+                                    Outputs<svg
+                                        class="ic cv"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M6 9l6 6 6-6" />
+                                    </svg>
+                                </summary>
+                                <p>Balanced TRS, plus RCA for recording.</p>
+                            </details>
+                        </div>
+                    </div>
+                    <div>
+                        <h4>Cards</h4>
+                        <div class="cds">
+                            <div class="cd c1"><b>Raised</b><small>Default</small></div>
+                            <div class="cd c2"><b>Filled</b><small>Grouped</small></div>
+                            <div class="cd c3"><b>Outlined</b><small>Quiet</small></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="co">
+                    <div>
+                        <h4>Dialog</h4>
+                        <div class="dl">
+                            <b>Delete this scene?</b>
+                            <p>Friday karaoke and its 8 channel settings will be removed.</p>
+                            <div class="rw" style="justify-content: flex-end">
+                                <button class="b txt">Keep scene</button
+                                ><button class="b err">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4>Popover</h4>
+                        <div class="fd" style="width: 190px">
+                            <button
+                                class="b ele io"
+                                data-sel
+                                aria-expanded="true"
+                                aria-label="Scene actions"
+                            >
+                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 5.500v.01M12 12v.01M12 18.500v.01" />
+                                </svg>
+                            </button>
+                            <div class="ls" role="menu" aria-label="Scene actions">
+                                <button role="menuitem">Rename</button
+                                ><button role="menuitem">Duplicate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script type="module">
+            const pal = {
+                Green: {
+                    light: {
+                        primary: "#2b5c3a",
+                        onPrimary: "#ffffff",
+                        primaryContainer: "#bddac0",
+                        onPrimaryContainer: "#1c3423",
+                        surface: "#e9e9e9",
+                        onSurface: "#1f1f1f",
+                        onSurfaceVariant: "#4e4e4e",
+                        outline: "#6e6e6e",
+                        outlineVariant: "#cacaca",
+                        surfaceContainerLowest: "#ffffff",
+                        surfaceContainer: "#fafafa",
+                        surfaceContainerHighest: "#dadada",
+                        error: "#b02b28",
+                    },
+                    dark: {
+                        primary: "#99cda2",
+                        onPrimary: "#122417",
+                        primaryContainer: "#364f3b",
+                        onPrimaryContainer: "#d3f1d6",
+                        surface: "#1e1e1e",
+                        onSurface: "#eeeeee",
+                        onSurfaceVariant: "#bbbbbb",
+                        outline: "#8c8c8c",
+                        outlineVariant: "#4e4e4e",
+                        surfaceContainerLowest: "#111111",
+                        surfaceContainer: "#2c2c2c",
+                        surfaceContainerHighest: "#414141",
+                        error: "#ed9b93",
+                    },
+                },
+                Cobalt: {
+                    light: {
+                        primary: "#44507e",
+                        onPrimary: "#ffffff",
+                        primaryContainer: "#ccd1f0",
+                        onPrimaryContainer: "#292e46",
+                        surface: "#e9e9e9",
+                        onSurface: "#1f1f1f",
+                        onSurfaceVariant: "#4e4e4e",
+                        outline: "#6e6e6e",
+                        outlineVariant: "#cacaca",
+                        surfaceContainerLowest: "#ffffff",
+                        surfaceContainer: "#fafafa",
+                        surfaceContainerHighest: "#dadada",
+                        error: "#b02b28",
+                    },
+                    dark: {
+                        primary: "#b3bef3",
+                        onPrimary: "#1b1f31",
+                        primaryContainer: "#434861",
+                        onPrimaryContainer: "#e5e8ff",
+                        surface: "#1e1e1e",
+                        onSurface: "#eeeeee",
+                        onSurfaceVariant: "#bbbbbb",
+                        outline: "#8c8c8c",
+                        outlineVariant: "#4e4e4e",
+                        surfaceContainerLowest: "#111111",
+                        surfaceContainer: "#2c2c2c",
+                        surfaceContainerHighest: "#414141",
+                        error: "#ed9b93",
+                    },
+                },
+                Rust: {
+                    light: {
+                        primary: "#7c422e",
+                        onPrimary: "#ffffff",
+                        primaryContainer: "#fbc7b6",
+                        onPrimaryContainer: "#47271c",
+                        surface: "#e9e9e9",
+                        onSurface: "#1f1f1f",
+                        onSurfaceVariant: "#4e4e4e",
+                        outline: "#6e6e6e",
+                        outlineVariant: "#cacaca",
+                        surfaceContainerLowest: "#ffffff",
+                        surfaceContainer: "#fafafa",
+                        surfaceContainerHighest: "#dadada",
+                        error: "#b02b28",
+                    },
+                    dark: {
+                        primary: "#fcae93",
+                        onPrimary: "#311a12",
+                        primaryContainer: "#644034",
+                        onPrimaryContainer: "#ffe3db",
+                        surface: "#1e1e1e",
+                        onSurface: "#eeeeee",
+                        onSurfaceVariant: "#bbbbbb",
+                        outline: "#8c8c8c",
+                        outlineVariant: "#4e4e4e",
+                        surfaceContainerLowest: "#111111",
+                        surfaceContainer: "#2c2c2c",
+                        surfaceContainerHighest: "#414141",
+                        error: "#ed9b93",
+                    },
+                },
+            };
+            const R = document,
+                q = R.querySelector("#q"),
+                st = { c: "Green", m: "dark" },
+                $ = (s, e = R) => [...e.querySelectorAll(s)];
+            const paint = () => {
+                for (const [k, v] of Object.entries(pal[st.c][st.m]))
+                    q.style.setProperty("--" + k, v);
+                $(".bar button").forEach((b) =>
+                    b.setAttribute("aria-pressed", st[b.parentNode.dataset.g] === b.dataset.x),
+                );
+            };
+            R.querySelector(".bar").onclick = (e) => {
+                const b = e.target.closest("button");
+                if (b) {
+                    st[b.parentNode.dataset.g] = b.dataset.x;
+                    paint();
+                }
+            };
+            $(".g").forEach((g) => {
+                const t = $("button", g);
+                let c = 0;
+                const go = (n) => {
+                    if (n === c) return;
+                    g.dataset.dir = n > c ? "fwd" : "back";
+                    c = n;
+                    g.dataset.i = n;
+                    g.style.setProperty("--i", n);
+                    t.forEach((b, i) => {
+                        b.setAttribute("aria-selected", i === n);
+                        b.tabIndex = i === n ? 0 : -1;
+                    });
+                    if (g.matches(".main")) $(".pg").forEach((p, i) => (p.hidden = i !== n));
+                };
+                t.forEach((b, i) => (b.onclick = () => go(i)));
+                g.onkeydown = (e) => {
+                    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+                    if (d) {
+                        const n = (c + d + t.length) % t.length;
+                        go(n);
+                        t[n].focus();
+                    }
+                };
+            });
+            $(".ls[role=listbox]").forEach(
+                (l) =>
+                    (l.onclick = (e) => {
+                        const b = e.target.closest("button");
+                        if (!b) return;
+                        $("button", l).forEach((x) => x.setAttribute("aria-selected", x === b));
+                        const p = l.closest(".pop");
+                        if (p) {
+                            p.hidden = true;
+                            const s = p.previousElementSibling;
+                            s.firstChild.textContent = b.textContent;
+                            s.setAttribute("aria-expanded", false);
+                            s.focus();
+                        }
+                    }),
+            );
+            $("button[data-sel]").forEach(
+                (s) =>
+                    (s.onclick = () => {
+                        const p = s.nextElementSibling;
+                        p.hidden = !p.hidden;
+                        p.style.display = p.hidden ? "none" : "";
+                        s.setAttribute("aria-expanded", !p.hidden);
+                    }),
+            );
+            R.querySelector("[data-cb]").oninput = (e) => {
+                const v = e.target.value.toLowerCase();
+                $("button", e.target.nextElementSibling).forEach(
+                    (b) =>
+                        (b.style.display = b.textContent.toLowerCase().includes(v) ? "" : "none"),
+                );
+            };
+            $("[data-st]").forEach(
+                (b) =>
+                    (b.onclick = () => {
+                        const i = b.parentNode.querySelector("input");
+                        i.value = (parseInt(i.value) || 0) + +b.dataset.st;
+                    }),
+            );
+            R.querySelector("#mx").onclick = (e) => e.target.classList.remove("mix");
+            paint();
+        </script>
+    </body>
+</html>

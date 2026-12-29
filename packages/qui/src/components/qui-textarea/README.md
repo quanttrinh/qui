@@ -76,9 +76,9 @@ None.
 
 | Property                          | Default                             | Description            |
 | --------------------------------- | ----------------------------------- | ---------------------- |
-| `--qui-field-container-color`     | `--md-sys-color-surface`            | Control background     |
-| `--qui-field-outline-color`       | `--md-sys-color-outline-variant`    | Resting border         |
-| `--qui-field-outline-hover-color` | `--md-sys-color-outline`            | Hover border           |
+| `--qui-field-container-color`     | `--md-sys-color-surface-container`  | Control background     |
+| `--qui-field-outline-color`       | `--md-sys-color-outline`            | Resting border         |
+| `--qui-field-outline-hover-color` | `--md-sys-color-on-surface-variant` | Hover border           |
 | `--qui-field-text-color`          | `--md-sys-color-on-surface`         | Value and trigger text |
 | `--qui-field-placeholder-color`   | `--md-sys-color-on-surface-variant` | Placeholder text       |
 | `--qui-field-focus-ring-color`    | `--md-sys-color-primary`            | Focus ring             |

@@ -147,6 +147,29 @@ describe("qui-switch", () => {
 });
 
 describe("qui-switch colors", () => {
+  it("shows the disabled cursor over the label", async () => {
+    const { root } = await render(<qui-switch disabled>Label</qui-switch>);
+
+    await expect
+      .poll(() => getComputedStyle(queryPartIn(root, "label")).cursor)
+      .toBe("not-allowed");
+  });
+
+  it("slides the thumb without resizing it", async () => {
+    const { root, waitForChanges } = await render(<qui-switch>Label</qui-switch>);
+    const thumb = queryPartIn(root, "thumb");
+    thumb.style.setProperty("transition", "none", "important");
+    await expect.poll(() => thumb.getBoundingClientRect().width).toBeCloseTo(15);
+    const before = thumb.getBoundingClientRect();
+
+    queryPartIn<HTMLInputElement>(root, "input").click();
+    await waitForChanges();
+
+    const after = thumb.getBoundingClientRect();
+    expect(after.width).toBeCloseTo(before.width);
+    expect(after.left - before.left).toBeCloseTo(19);
+  });
+
   it("applies track, thumb, and label color custom properties", async () => {
     const { root } = await render(<qui-switch checked>Wi-Fi</qui-switch>);
     const host = resolveHost<HTMLQuiSwitchElement>(root, "qui-switch");

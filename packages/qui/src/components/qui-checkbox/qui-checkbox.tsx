@@ -30,7 +30,7 @@ import {
 import { focusableInputOverlay, focusRing, requiredIndicatorStyle } from "../shared/styles";
 
 const styles = {
-  host: css({ display: "inline-flex" }),
+  host: css({ display: "inline-flex", verticalAlign: "middle" }),
   root: css({
     pos: "relative",
     display: "inline-flex",
@@ -39,7 +39,7 @@ const styles = {
     minH: "11",
     cursor: "pointer",
     userSelect: "none",
-    "&[data-disabled]": { cursor: "not-allowed", opacity: 0.38 },
+    "&[data-disabled]": { cursor: "not-allowed", opacity: 0.45 },
   }),
   control: css({
     display: "inline-flex",
@@ -48,22 +48,22 @@ const styles = {
     flexShrink: 0,
     w: "5",
     h: "5",
-    rounded: "sm",
-    borderWidth: "0.5",
+    rounded: "check",
+    borderWidth: "2px",
     borderStyle: "solid",
     borderColor: `var(--qui-checkbox-outline-color, ${token("colors.outline")})`,
     color: "transparent",
     bgColor: "transparent",
-    transition: "background-color 150ms, border-color 150ms, color 150ms",
-    "&:hover": {
-      borderColor: `var(--qui-checkbox-hover-outline-color, ${token("colors.onSurface")})`,
+    transitionProperty: "border-radius, background-color, border-color",
+    transitionDuration: "state",
+    transitionTimingFunction: "fitted",
+    "[data-state=unchecked]:not([data-disabled], [data-invalid]) > &": {
+      "&:hover": {
+        borderColor: `var(--qui-checkbox-hover-outline-color, ${token("colors.onSurface")})`,
+      },
     },
-    "[data-state=checked] > &": {
-      borderColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
-      bgColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
-      color: `var(--qui-checkbox-checked-text-color, ${token("colors.onPrimary")})`,
-    },
-    "[data-state=indeterminate] > &": {
+    ":is([data-state=checked], [data-state=indeterminate]) > &": {
+      rounded: "checked",
       borderColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       bgColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       color: `var(--qui-checkbox-checked-text-color, ${token("colors.onPrimary")})`,
@@ -84,7 +84,6 @@ const styles = {
     lineHeight: "none",
   }),
   label: css({
-    cursor: "pointer",
     textStyle: "sm",
     fontWeight: "medium",
     color: `var(--qui-checkbox-label-color, ${token("colors.onSurface")})`,
@@ -93,7 +92,7 @@ const styles = {
 };
 
 /**
- * MD3 checkbox.
+ * Checkbox.
  *
  * @slot - Label content. Falls back to the `label` prop.
  */
