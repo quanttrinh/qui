@@ -9,7 +9,7 @@ import { generateThemeCss } from "./theme-css";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const build = createConfig(ROOT);
 const FULL_LAYER_ORDER = /@layer\s+reset\s*,\s*base[^;]*;/u;
-const INDIVIDUAL_LAYERS = ["reset", "base", "tokens", "recipes", "utilities"] as const;
+const LAYER_ORDER = "@layer reset;@layer base;@layer tokens;@layer recipes;@layer utilities;";
 const PROPERTY_RULE = /@property/gu;
 const ROOT_BLOCK = /:root\{(?<declarations>[^}]*)\}/u;
 const DARK_BLOCK = /\.dark\{(?<declarations>[^}]*)\}/u;
@@ -20,7 +20,7 @@ const PRIMARY_VALUE = /--md-sys-color-primary:(?<value>#[0-9a-f]{6});/u;
 let themeCss: string;
 
 beforeAll(async () => {
-  themeCss = await generateThemeCss(build);
+  themeCss = await generateThemeCss(build, LAYER_ORDER);
 });
 
 describe("generateThemeCss", () => {
@@ -28,9 +28,7 @@ describe("generateThemeCss", () => {
     const css = themeCss;
 
     expect(css).not.toMatch(FULL_LAYER_ORDER);
-    for (const layer of INDIVIDUAL_LAYERS) {
-      expect(css).toContain(`@layer ${layer};`);
-    }
+    expect(css.startsWith(LAYER_ORDER)).toBe(true);
     expect(css).not.toContain(":host");
     expect(css).toContain("@layer base{");
     expect(css).toContain(":root{");

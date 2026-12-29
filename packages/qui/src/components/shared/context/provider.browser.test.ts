@@ -7,19 +7,16 @@ import type { TabsContext } from "../../qui-tabs/context";
 import type { ContextPartOptions } from "../controllers";
 import type { FieldApi } from "../helpers/field";
 
-import {
-  accordionContext,
-  accordionItemContext,
-  clearAccordion,
-  clearAccordionItem,
-  provideAccordion,
-  provideAccordionItem,
-} from "../../qui-accordion/accordion-context";
-import { clearDialog, dialogContext, provideDialog } from "../../qui-dialog/context";
-import { clearRadioGroup, radioGroupContext, provideRadioGroup } from "../../qui-radio/context";
-import { clearTabs, provideTabs, tabsContext } from "../../qui-tabs/context";
+import { createTestControllerHost } from "../../../../tests/test-utils/controller-host";
+import { accordionContext, accordionItemContext } from "../../qui-accordion/accordion-context";
+import { dialogContext } from "../../qui-dialog/context";
+import { radioGroupContext } from "../../qui-radio/context";
+import { tabsContext } from "../../qui-tabs/context";
 import { ContextPartController, FormController } from "../controllers";
-import { clearField, fieldContext, provideField } from "../helpers/field";
+import { fieldContext } from "../helpers/field";
+import { KeyedHostRegistry } from "../helpers/keyed-host-registry";
+import { RovingFocusRegistry } from "../helpers/roving-focus";
+import { clearContext, provideContext } from "./index";
 
 function createFieldApi(): FieldApi {
   return {
@@ -93,12 +90,8 @@ function createAccordionContext(): AccordionContext {
     blur: () => undefined,
     move: () => undefined,
     edge: () => undefined,
-    registerTrigger: () => () => undefined,
-    registerContent: () => () => undefined,
-    getTrigger: () => undefined,
-    getContent: () => undefined,
-    focusTrigger: () => undefined,
-    invalidateTriggers: () => undefined,
+    triggers: new RovingFocusRegistry(),
+    contents: new KeyedHostRegistry(),
     rootId: () => "accordion",
     itemId: (value) => `accordion-item-${value}`,
     triggerId: (value) => `accordion-trigger-${value}`,
@@ -150,14 +143,14 @@ describe("context provider notifications", () => {
     part.hostWillLoad();
     expect(part.context).toBeUndefined();
 
-    provideField(provider, field);
+    provideContext(provider, fieldContext, field);
     await Promise.resolve();
 
     expect(part.context).toBe(field);
     expect(update).toHaveBeenCalledOnce();
 
     part.hostDisconnected();
-    clearField(provider);
+    clearContext(provider, fieldContext);
     provider.remove();
   });
 
@@ -170,44 +163,39 @@ describe("context provider notifications", () => {
       setFormValue: vi.fn(),
       setValidity: vi.fn(),
     } as unknown as ElementInternals;
-    const controller = new FormController(
-      {
-        hostElement: consumer,
-        addController: (): void => undefined,
-        removeController: (): void => undefined,
-        requestUpdate,
-      },
-      {
-        internals: () => internals,
-        state: () => ({ name: "test", multiple: false, values: [] }),
-        disabled: () => false,
-        readOnly: () => false,
-        required: () => false,
-        invalid: () => false,
-        onReset: (): void => undefined,
-        onRestore: (): void => undefined,
-        onChange,
-      },
-    );
+    const host = Object.assign(createTestControllerHost(consumer), {
+      requestUpdate,
+      internals,
+      disabled: false,
+      readOnly: false,
+      required: false,
+      invalid: false,
+    });
+    const controller = new FormController(host, {
+      state: () => ({ values: [] }),
+      onReset: (): void => undefined,
+      onRestore: (): void => undefined,
+      onChange,
+    });
 
-    controller.hostConnected();
+    host.run("hostConnected");
     expect(controller.fieldApi).toBeUndefined();
 
-    provideField(provider, field);
+    provideContext(provider, fieldContext, field);
     await Promise.resolve();
 
     expect(controller.fieldApi).toBe(field);
     expect(onChange).toHaveBeenCalledOnce();
     expect(requestUpdate).toHaveBeenCalledOnce();
 
-    clearField(provider);
+    clearContext(provider, fieldContext);
     await Promise.resolve();
 
     expect(controller.fieldApi).toBeUndefined();
     expect(onChange).toHaveBeenCalledTimes(2);
     expect(requestUpdate).toHaveBeenCalledTimes(2);
 
-    controller.hostDisconnected();
+    host.run("hostDisconnected");
     provider.remove();
   });
 
@@ -223,11 +211,11 @@ describe("context provider notifications", () => {
     });
 
     part.hostWillLoad();
-    provideField(provider, first);
+    provideContext(provider, fieldContext, first);
     await Promise.resolve();
     expect(part.context).toBe(first);
 
-    provideField(provider, second);
+    provideContext(provider, fieldContext, second);
     await Promise.resolve();
 
     expect(part.context).toBe(second);
@@ -235,7 +223,7 @@ describe("context provider notifications", () => {
     expect(setup).toHaveBeenLastCalledWith(second);
 
     part.hostDisconnected();
-    clearField(provider);
+    clearContext(provider, fieldContext);
     provider.remove();
   });
 });
@@ -249,13 +237,13 @@ describe("late providers for other context families", () => {
     });
 
     part.hostWillLoad();
-    provideTabs(provider, tabs);
+    provideContext(provider, tabsContext, tabs);
     await Promise.resolve();
 
     expect(part.context).toBe(tabs);
 
     part.hostDisconnected();
-    clearTabs(provider);
+    clearContext(provider, tabsContext);
     provider.remove();
   });
 
@@ -267,13 +255,13 @@ describe("late providers for other context families", () => {
     });
 
     part.hostWillLoad();
-    provideRadioGroup(provider, group);
+    provideContext(provider, radioGroupContext, group);
     await Promise.resolve();
 
     expect(part.context).toBe(group);
 
     part.hostDisconnected();
-    clearRadioGroup(provider);
+    clearContext(provider, radioGroupContext);
     provider.remove();
   });
 
@@ -285,13 +273,13 @@ describe("late providers for other context families", () => {
     });
 
     part.hostWillLoad();
-    provideDialog(provider, dialog);
+    provideContext(provider, dialogContext, dialog);
     await Promise.resolve();
 
     expect(part.context).toBe(dialog);
 
     part.hostDisconnected();
-    clearDialog(provider);
+    clearContext(provider, dialogContext);
     provider.remove();
   });
 });
@@ -315,9 +303,9 @@ function createAccordionTree(values: string[]): {
     const itemPart = createPart(itemHost, {
       context: accordionContext,
       setup: (accordion: AccordionContext) => {
-        provideAccordionItem(itemHost, createItemContext(accordion, value));
+        provideContext(itemHost, accordionItemContext, createItemContext(accordion, value));
         return () => {
-          clearAccordionItem(itemHost);
+          clearContext(itemHost, accordionItemContext);
         };
       },
     });
@@ -338,7 +326,7 @@ function destroyAccordionTree(tree: ReturnType<typeof createAccordionTree>): voi
   for (const part of [...tree.itemParts, ...tree.contentParts]) {
     part.hostDisconnected();
   }
-  clearAccordion(tree.host);
+  clearContext(tree.host, accordionContext);
   tree.host.remove();
 }
 
@@ -349,7 +337,7 @@ describe("accordion cascading notifications", () => {
     expect(tree.contentParts.every((part) => part.context === undefined)).toBe(true);
 
     const accordion = createAccordionContext();
-    provideAccordion(tree.host, accordion);
+    provideContext(tree.host, accordionContext, accordion);
     await Promise.resolve();
 
     expect(tree.itemParts.every((part) => part.context === accordion)).toBe(true);

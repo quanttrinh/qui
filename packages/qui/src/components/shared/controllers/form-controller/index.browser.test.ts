@@ -8,8 +8,12 @@ import {
   createElement,
   cleanup,
 } from "../../../../../tests/test-utils/context-dom";
-import { createTestControllerHost } from "../../../../../tests/test-utils/controller-host";
-import { clearField, provideField } from "../../helpers/field/context";
+import {
+  createTestControllerHost,
+  type TestControllerHost,
+} from "../../../../../tests/test-utils/controller-host";
+import { clearContext, provideContext } from "../../context";
+import { fieldContext } from "../../helpers/field/context";
 import { FormController } from "./index";
 
 function createFieldApi(): { field: FieldApi; registerControl: ReturnType<typeof vi.fn> } {
@@ -54,21 +58,43 @@ function createFieldApi(): { field: FieldApi; registerControl: ReturnType<typeof
   return { field, registerControl };
 }
 
-function createController(host: HTMLElement): FormController {
+interface FormTestHost extends TestControllerHost {
+  internals: ElementInternals;
+  name: string;
+  disabled: boolean;
+  readOnly: boolean;
+  required: boolean;
+  invalid: boolean;
+}
+
+function createFormHost(element?: HTMLElement): FormTestHost {
   const setFormValue = vi.fn();
   const setValidity = vi.fn();
-  const internals = { setFormValue, setValidity } as unknown as ElementInternals;
-  const controller = new FormController(createTestControllerHost(host), {
-    internals: () => internals,
-    state: () => ({ name: "test", multiple: false, values: [] }),
-    disabled: () => false,
-    readOnly: () => false,
-    required: () => false,
-    invalid: () => false,
+  return Object.assign(createTestControllerHost(element), {
+    internals: { setFormValue, setValidity } as unknown as ElementInternals,
+    name: "test",
+    disabled: false,
+    readOnly: false,
+    required: false,
+    invalid: false,
+  });
+}
+
+function createController(
+  element: HTMLElement,
+  fieldControl?: FieldControlHandle,
+): {
+  controller: FormController;
+  run: FormTestHost["run"];
+} {
+  const host = createFormHost(element);
+  const controller = new FormController(host, {
+    control: fieldControl,
+    state: () => ({ values: [] }),
     onReset: (): void => undefined,
     onRestore: (): void => undefined,
   });
-  return controller;
+  return { controller, run: (hook) => host.run(hook) };
 }
 
 function appendToProvider(): { provider: HTMLElement; host: HTMLElement } {
@@ -89,66 +115,47 @@ describe("FormController field control registration", () => {
     const { field, registerControl } = createFieldApi();
     const unregister = vi.fn();
     registerControl.mockReturnValue(unregister);
-    provideField(provider, field);
-    const controller = createController(host);
+    provideContext(provider, fieldContext, field);
+    const { run } = createController(host, control);
 
-    controller.setControl(control);
-    controller.hostConnected();
+    run("hostConnected");
 
     expect(registerControl).toHaveBeenCalledWith(control);
 
-    controller.hostDisconnected();
+    run("hostDisconnected");
 
     expect(unregister).toHaveBeenCalledOnce();
-    clearField(provider);
-    cleanup(provider);
-  });
-
-  it("registers a control set after the field is already attached", () => {
-    const { provider, host } = appendToProvider();
-    const { field, registerControl } = createFieldApi();
-    provideField(provider, field);
-    const controller = createController(host);
-    controller.hostConnected();
-    expect(registerControl).not.toHaveBeenCalled();
-
-    controller.setControl(control);
-
-    expect(registerControl).toHaveBeenCalledWith(control);
-    controller.hostDisconnected();
-    clearField(provider);
+    clearContext(provider, fieldContext);
     cleanup(provider);
   });
 
   it("registers with a field that appears after connection", async () => {
     const { provider, host } = appendToProvider();
     const { field, registerControl } = createFieldApi();
-    const controller = createController(host);
-    controller.setControl(control);
-    controller.hostConnected();
+    const { run } = createController(host, control);
+    run("hostConnected");
     expect(registerControl).not.toHaveBeenCalled();
 
-    provideField(provider, field);
+    provideContext(provider, fieldContext, field);
     await Promise.resolve();
 
     expect(registerControl).toHaveBeenCalledWith(control);
 
-    controller.hostDisconnected();
-    clearField(provider);
+    run("hostDisconnected");
+    clearContext(provider, fieldContext);
     cleanup(provider);
   });
 
   it("does not register a control when the host has no field", () => {
     const host = createElement();
     const { registerControl } = createFieldApi();
-    const controller = createController(host);
+    const { run } = createController(host, control);
 
-    controller.setControl(control);
-    controller.hostConnected();
+    run("hostConnected");
 
     expect(registerControl).not.toHaveBeenCalled();
 
-    controller.hostDisconnected();
+    run("hostDisconnected");
   });
 });
 
@@ -164,22 +171,16 @@ function createSyncController(): {
   setValues: (values: string[]) => void;
   setElement: (element: HTMLElement | undefined) => void;
 } {
-  let disabled = false;
-  let required = false;
-  let invalid = false;
-  let name = "test";
   let multiple = false;
   let values: string[] = [];
   let element: HTMLElement | undefined;
-  const setFormValue = vi.fn();
-  const setValidity = vi.fn();
-  const controller = new FormController(createTestControllerHost(createElement()), {
-    internals: () => ({ setFormValue, setValidity }) as unknown as ElementInternals,
-    state: () => ({ name, multiple, values, validationElement: element }),
-    disabled: () => disabled,
-    readOnly: () => false,
-    required: () => required,
-    invalid: () => invalid,
+  const host = createFormHost(createElement());
+  const { setFormValue, setValidity } = host.internals as unknown as {
+    setFormValue: ReturnType<typeof vi.fn>;
+    setValidity: ReturnType<typeof vi.fn>;
+  };
+  const controller = new FormController(host, {
+    state: () => ({ multiple, values, validationElement: element }),
     onReset: (): void => undefined,
     onRestore: (): void => undefined,
   });
@@ -188,16 +189,16 @@ function createSyncController(): {
     setFormValue,
     setValidity,
     setDisabled: (value): void => {
-      disabled = value;
+      host.disabled = value;
     },
     setRequired: (value): void => {
-      required = value;
+      host.required = value;
     },
     setInvalid: (value): void => {
-      invalid = value;
+      host.invalid = value;
     },
     setName: (value): void => {
-      name = value;
+      host.name = value;
     },
     setMultiple: (value): void => {
       multiple = value;

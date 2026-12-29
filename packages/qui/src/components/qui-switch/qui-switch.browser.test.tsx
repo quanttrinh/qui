@@ -23,6 +23,7 @@ describe("qui-switch", () => {
     expect(spy).toHaveReceivedEventDetail({ checked: true });
     expect(queryPartIn(host, "root")).toHaveAttribute("data-state", "checked");
     expect(input.checked).toBe(true);
+    expect(input).toHaveAttribute("role", "switch");
   });
 
   it("returns the live checked state for uncontrolled edits", async () => {

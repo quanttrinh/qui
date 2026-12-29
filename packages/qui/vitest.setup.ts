@@ -1,15 +1,15 @@
 import { afterAll, beforeAll } from "vitest";
 
+import componentCss from "./.stencil-test/build/styles.css?inline";
+import themeCss from "./.stencil-test/build/theme.css?inline";
 import { setQuiStylesHref } from "./src/utilities/styles/index.js";
-import componentCss from "./styled-system/styles.css?inline";
-import themeCss from "./styled-system/theme.css?inline";
 
 const documentStyles = document.createElement("style");
 documentStyles.textContent = `${themeCss}\n${componentCss}`;
 document.head.append(documentStyles);
 
 // Shadow components link their stylesheet from the document; in tests the
-// Panda CSS is injected as a style tag, so expose the same CSS through a stable
+// built CSS is injected as a style tag, so expose the same CSS through a stable
 // blob URL instead of scraping document.styleSheets.
 const shadowStylesUrl = URL.createObjectURL(new Blob([componentCss], { type: "text/css" }));
 setQuiStylesHref(shadowStylesUrl);

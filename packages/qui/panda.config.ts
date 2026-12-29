@@ -1,7 +1,6 @@
 import { defineConfig, type Preset } from "@pandacss/dev";
 
 import { colorRoles, cssVariableNames } from "./src/utilities/theme/color-roles";
-import { undefinedContentSelector } from "./tooling/panda/undefined-content";
 
 const colorTokens = Object.fromEntries(
   colorRoles.map((role) => [role, { value: `var(${cssVariableNames[role]})` }]),
@@ -21,15 +20,6 @@ export const quiPreset: Preset = {
     },
   },
   globalCss: {
-    // Keep content that components hide until their first render from showing
-    // before the custom elements are registered. Stencil adds its own runtime
-    // CSS that keeps component tags hidden until they gain `.hydrated`; this
-    // covers the gap before that runtime boots. SSR hosts already carry
-    // `.hydrated`, so server-rendered content stays visible until the client
-    // takes over.
-    [undefinedContentSelector]: {
-      display: "none !important",
-    },
     body: {
       backgroundColor: "surface",
       color: "onSurface",

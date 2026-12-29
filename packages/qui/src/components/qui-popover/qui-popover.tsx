@@ -5,7 +5,6 @@ import { Mixin, Build, Component, Element, Event, h, Host, Prop } from "@stencil
 import { css, cx, positionTry } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { isHTMLElement } from "../shared/helpers/dom/dom";
 import { ShadowStylesMixin } from "../shared/mixins";
 
 /** Emitted when the popover asks its owner to close it. */
@@ -85,6 +84,8 @@ export type PopoverPlacement = "bottom-start" | "bottom-end" | "top-start" | "to
 @Component({
   tag: "qui-popover",
   encapsulation: { type: "shadow" },
+  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
+  globalStyle: "qui-popover:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiPopover extends Mixin(ShadowStylesMixin) {
   @Element() host!: HTMLQuiPopoverElement;
@@ -161,7 +162,7 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
       return this.anchor;
     }
     const sibling = this.host.previousElementSibling;
-    return isHTMLElement(sibling) ? sibling : undefined;
+    return sibling instanceof HTMLElement ? sibling : undefined;
   }
 
   private listen(): void {

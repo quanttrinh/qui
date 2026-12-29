@@ -1,12 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import {
-  ensureShadowStylesheet,
-  getQuiStylesHref,
-  resetQuiStylesHref,
-  setQuiStylesHref,
-  STYLESHEET_SELECTOR,
-} from "./index";
+import { ensureShadowStylesheet, setQuiStylesHref, STYLESHEET_SELECTOR } from "./index";
 
 const cleanup: Element[] = [];
 
@@ -36,8 +30,18 @@ function shadowHrefs(element: HTMLElement): (string | null)[] {
   );
 }
 
-// The browser test setup configures an href; start each case from the document.
+// The browser test setup marks its own stylesheet; set it aside per case.
+let setupLinks: Element[] = [];
+
+beforeEach(() => {
+  setupLinks = [...document.head.querySelectorAll(STYLESHEET_SELECTOR)];
+  for (const link of setupLinks) {
+    link.remove();
+  }
+});
+
 afterEach(() => {
+  document.head.append(...setupLinks);
   for (const element of cleanup.splice(0)) {
     element.remove();
   }
@@ -45,40 +49,37 @@ afterEach(() => {
 
 describe("ensureShadowStylesheet", () => {
   it("copies the document's marked links into the shadow root", () => {
-    const saved = getQuiStylesHref();
-    resetQuiStylesHref();
-    try {
-      documentLink("/a.css", "abc");
-      documentLink("/b.css");
-      const element = host();
-      ensureShadowStylesheet(element);
+    documentLink("/a.css", "abc");
+    documentLink("/b.css");
+    const element = host();
+    ensureShadowStylesheet(element);
 
-      expect(element.dataset.quiShadowStyles).toBe("");
-      expect(shadowHrefs(element)).toEqual(["/a.css", "/b.css"]);
-      expect(element.shadowRoot?.firstElementChild?.localName).toBe("link");
-      expect(element.shadowRoot?.querySelector("link")?.nonce).toBe("abc");
-    } finally {
-      if (saved !== undefined) {
-        setQuiStylesHref(saved);
-      }
-    }
+    expect(element.dataset.quiShadowStyles).toBe("");
+    expect(shadowHrefs(element)).toEqual(["/a.css", "/b.css"]);
+    expect(element.shadowRoot?.firstElementChild?.localName).toBe("link");
+    expect(element.shadowRoot?.querySelector("link")?.nonce).toBe("abc");
   });
 
-  it("prefers configured hrefs and does not add links twice", () => {
-    const saved = getQuiStylesHref();
+  it("marks configured hrefs in the document and does not add links twice", () => {
     setQuiStylesHref(["/x.css", "/x.css", ""]);
-    try {
-      const element = host();
-      ensureShadowStylesheet(element);
-      ensureShadowStylesheet(element);
-      expect(shadowHrefs(element)).toEqual(["/x.css"]);
-    } finally {
-      if (saved === undefined) {
-        resetQuiStylesHref();
-      } else {
-        setQuiStylesHref(saved);
-      }
-    }
+    cleanup.push(...document.head.querySelectorAll(STYLESHEET_SELECTOR));
+    const element = host();
+    ensureShadowStylesheet(element);
+    ensureShadowStylesheet(element);
+    expect(shadowHrefs(element)).toEqual(["/x.css"]);
+  });
+
+  it("marks an existing unmarked document link instead of adding another", () => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.setAttribute("href", "/y.css");
+    document.head.append(link);
+    cleanup.push(link);
+
+    setQuiStylesHref("/y.css");
+
+    expect(document.head.querySelectorAll('link[href="/y.css"]')).toHaveLength(1);
+    expect(link.dataset.quiStyles).toBe("");
   });
 
   it("only marks hosts without a shadow root", () => {

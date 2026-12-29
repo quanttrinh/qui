@@ -5,12 +5,13 @@ import { Mixin, Component, Element, h, Host } from "@stencil/core";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
+import type { TriggerRegistration } from "../shared/helpers/roving-focus";
 import type { AccordionItemContext } from "./accordion-context";
-import type { AccordionTriggerRegistration } from "./controller";
 
-import { ContextPartController, RegistrationReconciler } from "../shared/controllers";
+import { ContextPartController } from "../shared/controllers";
 import { setAriaControls, setAriaLabelledBy } from "../shared/helpers/aria/aria";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { RegistrationReconciler } from "../shared/helpers/registration-reconciler";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { accordionItemContext } from "./accordion-context";
 
@@ -50,13 +51,15 @@ const styles = {
 @Component({
   tag: "qui-accordion-content",
   encapsulation: { type: "shadow" },
+  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
+  globalStyle: "qui-accordion-content:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiAccordionContent extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiAccordionContentElement;
 
   private contentEl?: HTMLElement;
   private ariaContentEl?: HTMLElement;
-  private ariaTrigger?: AccordionTriggerRegistration;
+  private ariaTrigger?: TriggerRegistration;
   private readonly registration = new RegistrationReconciler();
 
   protected readonly contextPart = new ContextPartController(this, {
@@ -70,7 +73,7 @@ export class QuiAccordionContent extends Mixin(ShadowStylesMixin, ControllerHost
       item.textDirection(),
       item.contentId(item.item().value),
       item.triggerId(item.item().value),
-      item.getTrigger(item.item().value),
+      item.triggers.get(item.item().value),
     ],
   });
 
@@ -94,7 +97,7 @@ export class QuiAccordionContent extends Mixin(ShadowStylesMixin, ControllerHost
       return;
     }
     const { value } = item.item();
-    this.registration.reconcile([item, value], () => item.registerContent(value, this.host));
+    this.registration.reconcile([item, value], () => item.contents.register(value, this.host));
   }
 
   private syncAria(): void {
@@ -103,7 +106,7 @@ export class QuiAccordionContent extends Mixin(ShadowStylesMixin, ControllerHost
     if (!item || !contentEl) {
       return;
     }
-    const trigger = item.getTrigger(item.item().value);
+    const trigger = item.triggers.get(item.item().value);
     if (this.ariaContentEl === contentEl && this.ariaTrigger === trigger) {
       return;
     }

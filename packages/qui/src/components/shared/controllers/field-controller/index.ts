@@ -2,9 +2,10 @@ import type { ContextProviderHandle } from "../../context";
 import type { FieldApi, FieldIds } from "../../helpers/field/context";
 import type { ReactiveControllerHost } from "../reactive-controller";
 
+import { provideContext } from "../../context";
 import { dataAttr } from "../../helpers/aria/attr";
 import { nextId } from "../../helpers/dom/id";
-import { provideField } from "../../helpers/field/context";
+import { fieldContext } from "../../helpers/field/context";
 import { FieldPartRegistry } from "../../helpers/field/registry";
 import { ReactiveControllerBase } from "../reactive-controller";
 
@@ -50,12 +51,12 @@ export class FieldController extends ReactiveControllerBase {
     // Generated part ids then stay stable across renders.
     this.baseId = this.hostElement.id || undefined;
     this.field = this.createFieldApi();
-    this.provider = provideField(this.hostElement, this.field);
+    this.provider = provideContext(this.hostElement, fieldContext, this.field);
   }
 
   hostConnected(): void {
     if (this.field !== undefined) {
-      this.provider = provideField(this.hostElement, this.field);
+      this.provider = provideContext(this.hostElement, fieldContext, this.field);
     }
   }
 

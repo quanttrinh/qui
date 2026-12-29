@@ -15,12 +15,10 @@ import {
 
 import { css, cx } from "#styled-system/css";
 
-import type { ContextProviderHandle } from "../shared/context";
 import type { FormValidity } from "../shared/controllers";
-import type { FieldControlHandle } from "../shared/helpers/field";
 import type { RadioGroupContext, RadioItem, RadioItemState } from "./context";
 
-import { FormController } from "../shared/controllers";
+import { ContextProviderController, FormController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { nextId } from "../shared/helpers/dom/id";
 import { applyFieldAria } from "../shared/helpers/field";
@@ -30,7 +28,7 @@ import {
   FormControlMixin,
   ShadowStylesMixin,
 } from "../shared/mixins";
-import { provideRadioGroup } from "./context";
+import { radioGroupContext } from "./context";
 import { RadioGroupController } from "./controller";
 
 const styles = {
@@ -85,14 +83,13 @@ export class QuiRadioGroup extends Mixin(
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<{ value: string | undefined }>;
 
   private rootEl?: HTMLDivElement;
-  private provider?: ContextProviderHandle<RadioGroupContext>;
+  private readonly provider = new ContextProviderController(
+    this,
+    radioGroupContext,
+    () => this.context,
+  );
   private idBase = "";
   private readonly generatedId = nextId("qui-radio-group");
-  private readonly fieldControl: FieldControlHandle = {
-    focus: (options): void => {
-      this.controller.focusInput(options);
-    },
-  };
   private readonly controller = new RadioGroupController(this, {
     getValue: (): string | undefined => this.value,
     getDefaultValue: (): string | undefined => this.defaultValue,
@@ -104,21 +101,19 @@ export class QuiRadioGroup extends Mixin(
     },
   });
   protected readonly form = new FormController(this, {
-    internals: (): ElementInternals => this.internals,
+    control: {
+      focus: (options): void => {
+        this.controller.focusInput(options);
+      },
+    },
     state: () => {
       const { value } = this.controller;
       return {
-        name: this.name,
-        multiple: false,
         values: value === undefined ? [] : [value],
         validationElement: this.validationElement(),
       };
     },
     validity: ({ required, invalid }) => this.validity(required, invalid),
-    disabled: (): boolean => this.disabled,
-    readOnly: (): boolean => this.readOnly,
-    required: (): boolean => this.required,
-    invalid: (): boolean => this.invalid,
     onReset: (): void => {
       this.value = this.controller.initialValue;
       this.controller.reset();
@@ -129,7 +124,7 @@ export class QuiRadioGroup extends Mixin(
       this.controller.restore(value);
     },
     onChange: (): void => {
-      this.provider?.notify();
+      this.provider.notify();
     },
   });
   private readonly context: RadioGroupContext = {
@@ -168,13 +163,8 @@ export class QuiRadioGroup extends Mixin(
     labelId: (value: string): string => this.labelIdFor(value),
   };
 
-  constructor() {
-    super();
-    this.form.setControl(this.fieldControl);
-  }
-
   protected onRequestUpdate(): void {
-    this.provider?.notify();
+    this.provider.notify();
   }
 
   connectedCallback(): void {
@@ -182,24 +172,16 @@ export class QuiRadioGroup extends Mixin(
     if (this.idBase === "") {
       this.idBase = this.host.id || this.generatedId;
     }
-    this.provider = provideRadioGroup(this.host, this.context);
   }
 
   componentWillLoad(): void {
     super.componentWillLoad();
     this.idBase = this.host.id || this.generatedId;
-    this.provider = provideRadioGroup(this.host, this.context);
   }
 
   componentDidRender(): void {
     super.componentDidRender();
     applyFieldAria(this.rootEl, this.form.fieldApi);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.provider?.clear();
-    this.provider = undefined;
   }
 
   /** Focuses the selected radio, or the first enabled radio as a fallback. */
@@ -227,22 +209,12 @@ export class QuiRadioGroup extends Mixin(
     this.requestUpdate();
   }
 
+  // `name` reflects through `@Prop({ reflect: true })`, which v5 writes immediately.
   @Watch("value")
+  @Watch("name")
   syncContext(): void {
     this.form.sync();
-    this.provider?.notify();
-  }
-
-  @Watch("name")
-  syncName(): void {
-    // The root never renders `name`, so reflect it without scheduling a render.
-    if (this.name === undefined) {
-      this.host.removeAttribute("name");
-    } else {
-      this.host.setAttribute("name", this.name);
-    }
-    this.form.sync();
-    this.provider?.notify();
+    this.provider.notify();
   }
 
   private get rootId(): string {

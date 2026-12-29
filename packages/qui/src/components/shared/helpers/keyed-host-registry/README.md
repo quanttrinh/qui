@@ -34,4 +34,4 @@ None — registration is DOM-free and driven by the owner.
 - Controllers use the reported value to scope notifications to the affected
   parts only.
 - Extended by `RovingFocusRegistry`, which adds document ordering, an enabled
-  cache, `focusTrigger`, and `edge`.
+  cache, `add`, and `edge`.

@@ -1,18 +1,16 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { createTestControllerHost } from "../../../tests/test-utils/controller-host";
+import { fakeTrigger } from "../../../tests/test-utils/fake-trigger";
 import { TabsController } from "./controller";
 
 function createEnvironment(values: string[], activationMode: "manual" | "automatic" = "automatic") {
   const changes: (string | undefined)[] = [];
   let selected: string | undefined;
   let deselectable = false;
-  const triggers = values.map((value) => ({
-    id: `tabs:test:trigger-${value}`,
-    dataset: { value },
-    disabled: false,
-    focus: vi.fn(),
-  }));
+  const triggers = values.map((value, index) =>
+    fakeTrigger(index, { id: `tabs:test:trigger-${value}`, dataset: { value } }),
+  );
   const controller = new TabsController(createTestControllerHost(), {
     getValue: () => selected,
     getDefaultValue: () => undefined,
@@ -27,8 +25,8 @@ function createEnvironment(values: string[], activationMode: "manual" | "automat
   for (const [index, value] of values.entries()) {
     const trigger = triggers[index];
     const button = trigger as unknown as HTMLButtonElement;
-    controller.registerTrigger(value, button, button);
-    controller.registerPanel(value, button);
+    controller.triggers.add(value, button, button);
+    controller.panels.register(value, button);
   }
   return {
     controller,
@@ -114,19 +112,13 @@ describe("TabsController", () => {
     expect(disabled.focus).not.toHaveBeenCalled();
   });
 
-  it("focuses the registered internal tab button", () => {
-    const { controller, triggers } = createEnvironment(["one", "two"]);
-    controller.focusTrigger("two");
-    expect(triggers[1].focus).toHaveBeenCalledOnce();
-  });
-
   it("registers list, trigger, and panel hosts", () => {
     const { controller, triggers } = createEnvironment(["one"]);
     const list = {} as HTMLElement;
     controller.registerList(list);
-    expect(controller.getList()).toBe(list);
-    expect(controller.getTrigger("one")?.trigger).toBe(triggers[0]);
-    expect(controller.getPanel("one")).toBe(triggers[0]);
+    expect(controller.listHost).toBe(list);
+    expect(controller.triggers.get("one")?.trigger).toBe(triggers[0]);
+    expect(controller.panels.get("one")).toBe(triggers[0]);
   });
 
   it("replaces a list registration and ignores its stale teardown", () => {
@@ -138,17 +130,14 @@ describe("TabsController", () => {
 
     unregisterList();
 
-    expect(controller.getList()).toBe(replacement);
+    expect(controller.listHost).toBe(replacement);
   });
 
   it("preserves trigger registration order when an entry is replaced", () => {
     const { controller, triggers } = createEnvironment(["one", "two", "three"]);
-    const replacement = {
-      disabled: false,
-      focus: vi.fn(),
-    };
+    const replacement = fakeTrigger(0);
     const button = replacement as unknown as HTMLButtonElement;
-    controller.registerTrigger("one", button, button);
+    controller.triggers.add("one", button, button);
 
     controller.edge("first");
     expect(replacement.focus).toHaveBeenCalledOnce();
@@ -161,17 +150,14 @@ describe("TabsController", () => {
   it("ignores stale teardown after a trigger is replaced", () => {
     const { controller, triggers } = createEnvironment(["one", "two"]);
     const first = triggers[0] as unknown as HTMLButtonElement;
-    const unregisterFirst = controller.registerTrigger("one", first, first);
-    const replacement = {
-      disabled: false,
-      focus: vi.fn(),
-    };
+    const unregisterFirst = controller.triggers.add("one", first, first);
+    const replacement = fakeTrigger(0);
     const replacementButton = replacement as unknown as HTMLButtonElement;
-    controller.registerTrigger("one", replacementButton, replacementButton);
+    controller.triggers.add("one", replacementButton, replacementButton);
 
     unregisterFirst();
     unregisterFirst();
 
-    expect(controller.getTrigger("one")?.trigger).toBe(replacementButton);
+    expect(controller.triggers.get("one")?.trigger).toBe(replacementButton);
   });
 });

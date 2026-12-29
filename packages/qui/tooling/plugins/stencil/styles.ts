@@ -60,16 +60,18 @@ export function stylesPlugin({ config, driver, logger }: StylesPluginOptions) {
 
   async function generate(files: string[]): Promise<void> {
     const version = modifiedTimes(files);
-    if (version !== configVersion) {
-      if (configVersion !== undefined) {
-        logger.info("[qui] Panda config changed, regenerating styled-system");
-        codegen(config);
-        await driver.reload();
-      }
-      configVersion = version;
-      writeIfChanged(config.file.themeCss, await generateThemeCss(config));
+    const configChanged = version !== configVersion;
+    if (configChanged && configVersion !== undefined) {
+      logger.info("[qui] Panda config changed, regenerating styled-system");
+      codegen(config);
+      await driver.reload();
     }
-    writeIfChanged(config.file.sharedCss, await driver.generateStyles());
+    const styles = await driver.generateStyles();
+    writeIfChanged(config.file.sharedCss, styles.css);
+    if (configChanged) {
+      configVersion = version;
+      writeIfChanged(config.file.themeCss, await generateThemeCss(config, styles.layerOrder));
+    }
   }
 
   return {

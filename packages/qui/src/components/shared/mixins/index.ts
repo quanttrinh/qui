@@ -3,3 +3,4 @@ export { ControllerHostMixin, type ControllerHostMixinInstance } from "./control
 export { FormControlMixin, type FormControlMixinInstance } from "./form-control";
 export { OptionControlMixin, type OptionControlMixinInstance } from "./option-control";
 export { ShadowStylesMixin, type ShadowStylesMixinInstance } from "./shadow-styles";
+export { CheckableControlMixin, type CheckableControlMixinInstance } from "./checkable-control";

@@ -1,4 +1,4 @@
-import type { DynamicColor, DynamicScheme } from "@material/material-color-utilities";
+import type { DynamicScheme } from "@material/material-color-utilities";
 
 import {
   argbFromHex,
@@ -65,56 +65,9 @@ export interface ThemeOptions {
   dark?: boolean;
 }
 
-/**
- * `MaterialDynamicColors` is stateless and its `colorSpec` is fixed, but every
- * accessor (`material.primary()`, …) builds a *new* `DynamicColor`. Resolving them
- * once removes ~49 allocations per scheme change.
- */
 const materialColors = new MaterialDynamicColors();
 
-const roleDynamicColorsCache: { value?: Map<ColorRole, DynamicColor> } = {};
-
-function getRoleDynamicColors(): Map<ColorRole, DynamicColor> {
-  if (roleDynamicColorsCache.value !== undefined) {
-    return roleDynamicColorsCache.value;
-  }
-  const colors = new Map<ColorRole, DynamicColor>();
-  for (const role of colorRoles) {
-    colors.set(role, materialColors[role]());
-  }
-  roleDynamicColorsCache.value = colors;
-  return colors;
-}
-
-/**
- * Small bounded caches: `Hct.fromInt` (CAM16) is the most expensive step and only
- * depends on the seed, so it survives variant/contrast/dark changes. Schemes are
- * cached too, which makes toggling modes and revisiting values allocation-free.
- */
-const sourceHctCache = new Map<number, Hct>();
-const schemeCache = new Map<string, DynamicScheme>();
-const SOURCE_CACHE_LIMIT = 64;
-const SCHEME_CACHE_LIMIT = 64;
-
-function sourceHct(source: string): Hct {
-  const argb = argbFromHex(source);
-  const cached = sourceHctCache.get(argb);
-  if (cached) {
-    return cached;
-  }
-
-  const hct = Hct.fromInt(argb);
-  if (sourceHctCache.size >= SOURCE_CACHE_LIMIT) {
-    const oldest = sourceHctCache.keys().next().value;
-    if (oldest !== undefined) {
-      sourceHctCache.delete(oldest);
-    }
-  }
-  sourceHctCache.set(argb, hct);
-  return hct;
-}
-
-/** Build (or reuse) the MD3 dynamic scheme for the given options. */
+/** Build the MD3 dynamic scheme for the given options. */
 export function createScheme(options: ThemeOptions = {}): DynamicScheme {
   const {
     source = DEFAULT_SOURCE,
@@ -122,44 +75,11 @@ export function createScheme(options: ThemeOptions = {}): DynamicScheme {
     contrast = DEFAULT_CONTRAST,
     dark = false,
   } = options;
-
-  const key = `${source}|${variant}|${contrast}|${dark}`;
-  const cached = schemeCache.get(key);
-  if (cached) {
-    return cached;
-  }
-
   const SchemeClass = schemeVariants[variant];
-  const scheme = new SchemeClass(sourceHct(source), dark, contrast);
-
-  if (schemeCache.size >= SCHEME_CACHE_LIMIT) {
-    const oldest = schemeCache.keys().next().value;
-    if (oldest !== undefined) {
-      schemeCache.delete(oldest);
-    }
-  }
-  schemeCache.set(key, scheme);
-  return scheme;
+  return new SchemeClass(Hct.fromInt(argbFromHex(source)), dark, contrast);
 }
 
-const colorsByScheme = new WeakMap<DynamicScheme, Record<ColorRole, string>>();
-
-/** Resolve every role in a scheme to a hex color (cached per scheme). */
+/** Resolve every role in a scheme to a hex color. */
 export function schemeToColors(scheme: DynamicScheme): Record<ColorRole, string> {
-  const cached = colorsByScheme.get(scheme);
-  if (cached) {
-    return cached;
-  }
-
-  const dynamicColors = getRoleDynamicColors();
-  const colors = buildRecord(colorRoles, (role) => {
-    const dynamicColor = dynamicColors.get(role);
-    if (dynamicColor === undefined) {
-      throw new Error(`Missing dynamic color for role "${role}"`);
-    }
-    return hexFromArgb(dynamicColor.getArgb(scheme));
-  });
-
-  colorsByScheme.set(scheme, Object.freeze(colors));
-  return colors;
+  return buildRecord(colorRoles, (role) => hexFromArgb(materialColors[role]().getArgb(scheme)));
 }

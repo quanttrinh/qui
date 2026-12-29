@@ -4,7 +4,7 @@ import { createNodeDriver } from "@pandacss/compiler";
 
 import type { Config } from "../config";
 
-import { stripRootLayerOrder } from "./css";
+import { splitLayerOrder, type SplitLayerOrder } from "./css";
 
 /** Shared Panda compiler and stylesheet generation for the build and transformer. */
 export interface PandaDriver {
@@ -12,8 +12,8 @@ export interface PandaDriver {
   getCompiler: () => Compiler | undefined;
   /** Creates the main driver before the transformer runs. */
   ensureMain: () => Promise<void>;
-  /** Regenerates the main stylesheet and returns its CSS. */
-  generateStyles: () => Promise<string>;
+  /** Regenerates the main stylesheet and returns it with Panda's layer order. */
+  generateStyles: () => Promise<SplitLayerOrder>;
   /** Reloads the driver after a config change. */
   reload: () => Promise<void>;
 }
@@ -44,10 +44,12 @@ export function createPandaDriver(config: Config): PandaDriver {
     async ensureMain(): Promise<void> {
       await ensureMainDriver();
     },
-    async generateStyles(): Promise<string> {
+    async generateStyles(): Promise<SplitLayerOrder> {
       const driver = await ensureMainDriver();
       driver.parseFiles();
-      return stripRootLayerOrder(driver.cssgen({ minify: true }).css);
+      return splitLayerOrder(driver.cssgen({ minify: true }).css, (statement) =>
+        driver.compiler.hasLayerDeclaration(statement),
+      );
     },
     async reload(): Promise<void> {
       if (mainPromise !== undefined) {

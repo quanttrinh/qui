@@ -1,7 +1,6 @@
-import type { ContextProviderHandle } from "../shared/context";
 import type { DialogHostRegistration } from "./dialog-aria";
 
-import { clearContext, createContext, provideContext } from "../shared/context";
+import { createContext } from "../shared/context";
 
 export interface DialogIds {
   title: string;
@@ -14,7 +13,6 @@ export interface DialogControl {
   close: (returnValue?: string) => void;
   isOpen: () => boolean;
   setModal: (modal: boolean) => void;
-  setClosedBy: (value: "any" | "closerequest" | "none") => void;
   setRole: (role: "dialog" | "alertdialog") => void;
   setLabel: (label: string | undefined) => void;
 }
@@ -33,12 +31,3 @@ export interface DialogContext extends DialogHostRegistration {
 }
 
 export const dialogContext = createContext<DialogContext>();
-
-export const provideDialog = (
-  host: HTMLElement,
-  context: DialogContext,
-): ContextProviderHandle<DialogContext> => provideContext(host, dialogContext, context);
-
-export const clearDialog = (host: HTMLElement): void => {
-  clearContext(host, dialogContext);
-};

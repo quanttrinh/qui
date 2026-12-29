@@ -14,7 +14,7 @@ import { CheckIcon } from "../../../qui-icon/icons";
 /** Maximum height of the list panel. */
 export const PANEL_MAX_HEIGHT = 320;
 
-export const listStyles = {
+const listStyles = {
   listbox: css({
     display: "flex",
     flexDir: "column",
@@ -96,23 +96,26 @@ interface OptionListProps<TItem extends OptionItem> {
   listId: string;
   open: boolean;
   multiple: boolean;
+  /** Announced to assistive technology, and shown when the list is empty. */
   status: string;
+  loading?: boolean;
+  activeValue?: string;
+  selected: readonly string[];
+  optionRender?: OptionRender<TItem>;
   viewportRef: (element?: HTMLDivElement) => void;
   onDismiss: (event: CustomEvent<PopoverDismissEvent>) => void;
   onScroll: (event: Event) => void;
-  renderItem: (entry: ListEntry<TItem>) => VNode;
-  renderEmpty?: () => VNode;
-}
-
-interface OptionRowProps<TItem extends OptionItem> {
-  entry: ListEntry<TItem>;
-  listId: string;
-  total: number;
-  activeValue?: string;
-  selected: boolean;
-  optionRender?: OptionRender<TItem>;
   onSelect: (value: string) => void;
   onHighlight: (value: string) => void;
+}
+
+interface OptionRowProps<TItem extends OptionItem> extends Pick<
+  OptionListProps<TItem>,
+  "listId" | "activeValue" | "optionRender" | "onSelect" | "onHighlight"
+> {
+  entry: ListEntry<TItem>;
+  total: number;
+  selected: boolean;
 }
 
 /** Shared popover + listbox markup used by select and combobox. */
@@ -122,12 +125,17 @@ export function renderOptionList<TItem extends OptionItem>({
   open,
   multiple,
   status,
+  loading = false,
+  activeValue,
+  selected,
+  optionRender,
   viewportRef,
   onDismiss,
   onScroll,
-  renderItem,
-  renderEmpty,
+  onSelect,
+  onHighlight,
 }: OptionListProps<TItem>): VNode {
+  const selectedValues = new Set(selected);
   return (
     <qui-popover
       open={open}
@@ -149,10 +157,25 @@ export function renderOptionList<TItem extends OptionItem>({
           {/* Stencil applies style objects through CSSOM, which is CSP-safe. */}
           <div class={listStyles.canvas} style={{ height: `${list.totalSize}px` }}>
             <div class={listStyles.block} style={{ transform: `translateY(${list.offset}px)` }}>
-              {list.entries.map((entry) => renderItem(entry))}
+              {list.entries.map((entry) =>
+                renderOptionRow({
+                  entry,
+                  listId,
+                  total: list.total,
+                  activeValue,
+                  selected: selectedValues.has(entry.item.value),
+                  optionRender,
+                  onSelect,
+                  onHighlight,
+                }),
+              )}
             </div>
           </div>
-          {list.total === 0 ? renderEmpty?.() : undefined}
+          {list.total === 0 ? (
+            <div class={listStyles.empty} part={loading ? "loading" : "empty"}>
+              {status}
+            </div>
+          ) : undefined}
           <output class={listStyles.srOnly} aria-live="polite">
             {status}
           </output>
@@ -162,8 +185,7 @@ export function renderOptionList<TItem extends OptionItem>({
   );
 }
 
-/** Shared option row used by select and combobox. */
-export function renderOptionRow<TItem extends OptionItem>({
+function renderOptionRow<TItem extends OptionItem>({
   entry,
   listId,
   total,

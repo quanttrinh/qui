@@ -20,18 +20,16 @@ lives beside `qui-tabs`.
 
 ## API
 
-| Member                                                | Description                       |
-| ----------------------------------------------------- | --------------------------------- |
-| `focusedValue` / `hasFocus`                           | Focus bookkeeping                 |
-| `registerList(host)`                                  | Registers the tab list            |
-| `registerTrigger(value, host, trigger)`               | Registers a trigger               |
-| `registerPanel(value, host)`                          | Registers a panel                 |
-| `getList()` / `getTrigger(value)` / `getPanel(value)` | Lookups                           |
-| `focusTrigger(value)`                                 | Focuses the internal button       |
-| `invalidateTriggers()`                                | Clears the enabled-trigger cache  |
-| `select(value)`                                       | Commits the next selection        |
-| `focus(value)` / `blur()`                             | Focus transitions                 |
-| `move(delta)` / `edge(edge)`                          | Arrow-key and Home/End navigation |
+| Member                            | Description                          |
+| --------------------------------- | ------------------------------------ |
+| `focusedValue` / `hasFocus`       | Focus bookkeeping                    |
+| `registerList(host)`              | Registers the tab list               |
+| `triggers`                        | `RovingFocusRegistry` of tab buttons |
+| `panels`                          | `KeyedHostRegistry` of panel hosts   |
+| `registerList(host)` / `listHost` | The single tab list host             |
+| `select(value)`                   | Commits the next selection           |
+| `focus(value)` / `blur()`         | Focus transitions                    |
+| `move(delta)` / `edge(edge)`      | Arrow-key and Home/End navigation    |
 
 ## Lifecycle
 

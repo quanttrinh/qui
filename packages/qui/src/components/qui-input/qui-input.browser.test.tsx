@@ -316,4 +316,27 @@ describe("qui-input form integration", () => {
     expect(form.reportValidity()).toBe(false);
     expectFocusedDeep(input);
   });
+
+  it("exposes required on the native input and uses its validation message", async () => {
+    const { root, waitForChanges } = await render(<qui-input required />);
+    await waitForChanges();
+    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    expect(input.required).toBe(true);
+    expect(host.matches(":invalid")).toBe(true);
+    expect(input.validationMessage).not.toBe("");
+
+    typeInto(input, "a");
+    await waitForChanges();
+    expect(host.matches(":invalid")).toBe(false);
+  });
+
+  it("does not report a read-only required input as missing", async () => {
+    const { root, waitForChanges } = await render(<qui-input required readOnly />);
+    await waitForChanges();
+    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
+
+    expect(host.matches(":invalid")).toBe(false);
+  });
 });

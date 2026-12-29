@@ -9,8 +9,6 @@ import type {
 } from "../../src/utilities/theme";
 import type { Config } from "../config";
 
-import { layerOrderDeclarations } from "./layer-order";
-
 interface ThemeModule {
   colorRoles: typeof colorRoles;
   createScheme: typeof createScheme;
@@ -61,13 +59,14 @@ function registrations(
  * Both Panda and the runtime consume these tokens, but the theme itself is just
  * custom properties and `@property` registrations. Generating it directly keeps
  * the `:host` fallback out of the file. Individual declarations preserve layer
- * order without triggering Panda's full-order expansion, and values stay in the
+ * order (`layerOrder`, taken from Panda's stylesheet) without triggering Panda's
+ * full-order expansion, and values stay in the
  * base layer so app token layers override them.
  */
-export async function generateThemeCss(config: Config): Promise<string> {
+export async function generateThemeCss(config: Config, layerOrder: string): Promise<string> {
   const theme = await loadThemeModule(config);
   const light = theme.schemeToColors(theme.createScheme({ dark: false }));
   const dark = theme.schemeToColors(theme.createScheme({ dark: true }));
 
-  return `${layerOrderDeclarations()}${registrations(light, theme)}@layer base{:root{${declarations(light, theme)}}.dark{${declarations(dark, theme)}}}`;
+  return `${layerOrder}${registrations(light, theme)}@layer base{:root{${declarations(light, theme)}}.dark{${declarations(dark, theme)}}}`;
 }

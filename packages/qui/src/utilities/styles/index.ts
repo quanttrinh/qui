@@ -2,9 +2,10 @@
  * Links qui's stylesheet into component shadow roots.
  *
  * Shadow roots do not inherit document styles, so every styled component gets
- * `<link data-qui-styles>` copies of the document's marked stylesheet links, or
- * of the hrefs passed to `setQuiStylesHref()`. Browsers fetch and parse each
- * URL once. Server-rendered roots already contain the links and are left alone.
+ * copies of the document's `<link data-qui-styles>` stylesheet links.
+ * `setQuiStylesHref()` only adds or marks such a link. Browsers fetch and parse
+ * each URL once. Server-rendered roots already contain the links and are left
+ * alone.
  */
 import {
   SHADOW_STYLES_MARKER,
@@ -19,18 +20,6 @@ export {
   STYLESHEET_ATTRIBUTE,
   STYLESHEET_SELECTOR,
 } from "../internal";
-
-// A global key, so separately bundled copies of this module share one value.
-function hrefKey(): symbol {
-  return Symbol.for("@quanttrinh/qui/styles-href");
-}
-
-function configuredHrefs(): string[] | undefined {
-  const value: unknown = Reflect.get(globalThis, hrefKey());
-  return Array.isArray(value) && value.every((href): href is string => typeof href === "string")
-    ? value
-    : undefined;
-}
 
 function documentHrefs(document: Document): string[] {
   return uniqueHrefs(
@@ -77,29 +66,40 @@ export function ensureShadowStylesheet(host: HTMLElement): void {
     return;
   }
   const document = host.ownerDocument;
-  // Browsers hide the nonce attribute after load; the property keeps it.
   const marked = document.querySelector<HTMLLinkElement>(STYLESHEET_SELECTOR);
-  const nonce = [marked?.nonce, marked?.getAttribute("nonce")].find(
-    (value): value is string => typeof value === "string" && value.length > 0,
-  );
-  linkShadowStylesheets(root, configuredHrefs() ?? documentHrefs(document), nonce);
+  // Browsers hide the nonce attribute after load and keep it on the property;
+  // Stencil's server DOM only has the attribute.
+  const nonce = marked?.nonce || marked?.getAttribute("nonce") || undefined;
+  linkShadowStylesheets(root, documentHrefs(document), nonce);
 }
 
 /**
- * Sets the stylesheet URLs for components that render after this call,
- * instead of reading them from the document's marked links. Never pass
+ * Marks the document's stylesheet links for `hrefs`, adding any that are
+ * missing to `<head>`. Components copy every marked link into their shadow
+ * roots, so this is the only stylesheet configuration.
+ */
+export function markDocumentStylesheets(
+  document: Document,
+  href: string | string[],
+  nonce?: string,
+): void {
+  for (const value of uniqueHrefs(href)) {
+    const existing = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].find(
+      (link) => link.getAttribute("href") === value,
+    );
+    if (existing === undefined) {
+      document.head.append(createStylesheetLink(document, value, nonce));
+    } else {
+      existing.setAttribute(STYLESHEET_ATTRIBUTE, "");
+    }
+  }
+}
+
+/**
+ * Uses `href` for components that render after this call, for stylesheets the
+ * page cannot mark itself, such as a hashed bundler URL. Never pass
  * `theme.css`, which is document-only.
  */
 export function setQuiStylesHref(href: string | string[]): void {
-  Reflect.set(globalThis, hrefKey(), uniqueHrefs(href));
-}
-
-/** Returns the URLs set with `setQuiStylesHref()`. */
-export function getQuiStylesHref(): string[] | undefined {
-  return configuredHrefs();
-}
-
-/** Goes back to reading the document's marked links. */
-export function resetQuiStylesHref(): void {
-  Reflect.deleteProperty(globalThis, hrefKey());
+  markDocumentStylesheets(document, href);
 }

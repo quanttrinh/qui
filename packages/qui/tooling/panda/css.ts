@@ -1,42 +1,48 @@
 /// <reference types="node" />
-import type { AtRule } from "postcss";
-
 import { parse } from "postcss";
 
-import { CANONICAL_LAYER_ORDER, layerOrderDeclarations } from "./layer-order";
-
-function isCanonicalLayerOrder(node: AtRule): boolean {
-  if (node.name !== "layer" || node.nodes !== undefined) {
-    return false;
-  }
-  const names = node.params.split(",").map((name) => name.trim());
-  return names.join(", ") === CANONICAL_LAYER_ORDER;
+/** Panda's stylesheet with its root layer order split into individual statements. */
+export interface SplitLayerOrder {
+  css: string;
+  /** Individual `@layer name;` statements, in Panda's order. */
+  layerOrder: string;
 }
 
 /**
- * Replaces the root layer order declaration that triggers Panda's PostCSS
- * integration with individual declarations.
+ * Splits Panda's root layer order statement into individual declarations.
  *
- * Individual `@layer reset;` statements establish the same order without
- * matching Panda's full-set trigger. Nested recipe declarations are left intact
- * so their sublayer precedence is preserved.
+ * A consumer's Panda PostCSS plugin replaces any statement it recognises as
+ * its own (`isPandaLayerStatement`, backed by Panda's compiler) with that
+ * consumer's stylesheet. Individual `@layer reset;` statements establish the
+ * same order without matching. Nested recipe declarations are left intact so
+ * their sublayer precedence is preserved.
  */
-export function stripRootLayerOrder(css: string): string {
+export function splitLayerOrder(
+  css: string,
+  isPandaLayerStatement: (statement: string) => boolean,
+): SplitLayerOrder {
   const root = parse(css);
-  let removed = false;
+  let layerOrder = "";
 
   // `each` tolerates removing the current node.
   root.each((node) => {
-    if (node.type === "atrule" && isCanonicalLayerOrder(node)) {
+    if (
+      node.type === "atrule" &&
+      node.name === "layer" &&
+      node.nodes === undefined &&
+      isPandaLayerStatement(`@layer ${node.params};`)
+    ) {
+      layerOrder = node.params
+        .split(",")
+        .map((name) => `@layer ${name.trim()};`)
+        .join("");
       node.remove();
-      removed = true;
     }
   });
 
-  if (!removed) {
-    return css;
+  if (layerOrder === "") {
+    return { css, layerOrder };
   }
-
-  root.prepend(layerOrderDeclarations());
-  return root.toString();
+  root.prepend(layerOrder);
+  return { css: root.toString(), layerOrder };
 }

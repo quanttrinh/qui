@@ -1,4 +1,5 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
+import { userEvent } from "vitest/browser";
 
 import { expectAriaElements } from "../../../tests/test-utils/aria";
 import { queryHost, queryPartIn } from "../../../tests/test-utils/component";
@@ -310,29 +311,54 @@ describe("qui-dialog scroll behavior", () => {
     expectAriaElements(dialog, { ariaLabelledByElements: [titleHost] });
   });
 
-  it("closes on an outside pointer press and stays open for inside presses", async () => {
+  it("closes on an outside click and stays open for inside clicks", async () => {
+    const { root, waitForChanges } = await render(
+      <div>
+        <button id="outside" type="button">
+          Outside
+        </button>
+        <qui-dialog modal={false}>
+          <qui-dialog-content>
+            <qui-dialog-title>Title</qui-dialog-title>
+          </qui-dialog-content>
+        </qui-dialog>
+      </div>,
+    );
+    await waitForChanges();
+
+    const dialog = queryDialog(root);
+    queryHost<HTMLQuiDialogElement>(root, "qui-dialog").open = true;
+    await waitForChanges();
+    expect(dialog.open).toBe(true);
+
+    // Native light dismiss (`closedby`) only reacts to trusted input.
+    await userEvent.click(dialog);
+    expect(dialog.open).toBe(true);
+
+    await userEvent.click(root.querySelector("#outside") as HTMLButtonElement);
+    await waitForChanges();
+    expect(dialog.open).toBe(false);
+  });
+
+  it("closes a non-modal dialog on Escape unless closeOnEscape is false", async () => {
     const { root, setProps, waitForChanges } = await render(
-      <qui-dialog modal={false}>
-        <qui-dialog-trigger>Open</qui-dialog-trigger>
+      <qui-dialog modal={false} closeOnInteractOutside={false}>
         <qui-dialog-content>
           <qui-dialog-title>Title</qui-dialog-title>
         </qui-dialog-content>
       </qui-dialog>,
     );
-
     await waitForChanges();
-
     const dialog = queryDialog(root);
 
-    await setProps({ open: true });
+    await setProps({ open: true, closeOnEscape: false });
     await waitForChanges();
+    await userEvent.keyboard("{Escape}");
     expect(dialog.open).toBe(true);
 
-    dialog.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+    await setProps({ closeOnEscape: true });
     await waitForChanges();
-    expect(dialog.open).toBe(true);
-
-    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+    await userEvent.keyboard("{Escape}");
     await waitForChanges();
     expect(dialog.open).toBe(false);
   });

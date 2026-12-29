@@ -10,22 +10,30 @@ import { chromium, firefox, webkit } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { loadHydrate } from "../../../tests/test-utils/hydrate";
-import { UNDEFINED_CONTENT_TAGS } from "../../../tooling/panda/undefined-content";
 import { withShadowStylesheet } from "./index";
 
 const { join } = path;
 const repoRoot = join(import.meta.dirname, "../../..");
-const styledSystemRoot = join(repoRoot, "styled-system");
 const testBuildRoot = join(repoRoot, ".stencil-test");
 const serverFiles = new Map<string, { contentType: string; file: string }>([
-  ["/theme.css", { contentType: "text/css", file: join(styledSystemRoot, "theme.css") }],
-  ["/styles.css", { contentType: "text/css", file: join(styledSystemRoot, "styles.css") }],
+  ["/theme.css", { contentType: "text/css", file: join(testBuildRoot, "build/theme.css") }],
+  ["/styles.css", { contentType: "text/css", file: join(testBuildRoot, "build/styles.css") }],
   [
     "/build/qui.esm.js",
     { contentType: "text/javascript", file: join(testBuildRoot, "build/qui.esm.js") },
   ],
 ]);
 const serverFileContents = new Map<string, Buffer>();
+
+/** Components whose `globalStyle` hides slotted content before definition. */
+const UNDEFINED_CONTENT_TAGS = [
+  "qui-accordion-content",
+  "qui-combobox",
+  "qui-dialog-content",
+  "qui-popover",
+  "qui-select",
+  "qui-tab-panel",
+];
 
 const engines: { name: string; type: BrowserType }[] = [
   { name: "chromium", type: chromium },
@@ -302,9 +310,6 @@ beforeAll(async () => {
 
 it("renders the fixtures without diagnostics", () => {
   expect(diagnostics).toEqual([]);
-  // SSR emits the IDREF fallback; cross-root reflection is wired on hydration.
-  expect(fieldHtml).toContain('aria-labelledby="email::label"');
-  expect(fieldHtml).toContain('aria-describedby="email::helper-text"');
 });
 
 afterAll(async () => {

@@ -1,6 +1,6 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, Build, Component, Element, h, Host, State } from "@stencil/core";
+import { Mixin, Component, Element, h, Host, State } from "@stencil/core";
 
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
@@ -58,6 +58,8 @@ const styles = {
 @Component({
   tag: "qui-dialog-content",
   encapsulation: { type: "shadow" },
+  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
+  globalStyle: "qui-dialog-content:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiDialogContentElement;
@@ -73,7 +75,6 @@ export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMix
     setup: () => {
       this.registerControl();
       return () => {
-        this.detachDocumentListeners();
         this.unregister?.();
         this.unregister = undefined;
       };
@@ -84,11 +85,8 @@ export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMix
   private dialogEl?: HTMLDialogElement;
   private modalState?: boolean;
   private appliedDialog?: HTMLDialogElement;
-  private appliedClosedBy?: string;
   private appliedTitle?: HTMLElement;
   private appliedDescription?: HTMLElement;
-  private pointerHandler?: (event: PointerEvent) => void;
-  private keyHandler?: (event: KeyboardEvent) => void;
 
   private get dialogContext(): DialogContext | undefined {
     return this.contextPart.context;
@@ -112,7 +110,6 @@ export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMix
       return;
     }
     this.unregister = context.register(this.control());
-    this.attachDocumentListeners();
   }
 
   private control(): DialogControl {
@@ -126,12 +123,6 @@ export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMix
       isOpen: () => this.dialogEl?.open ?? false,
       setModal: (modal) => {
         this.setModal(modal);
-      },
-      setClosedBy: (value) => {
-        if (this.dialogEl !== undefined && "closedBy" in this.dialogEl) {
-          Object.assign(this.dialogEl, { closedBy: value });
-          this.appliedClosedBy = value;
-        }
       },
       setRole: (role) => {
         this.dialogRole = role;
@@ -170,12 +161,6 @@ export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMix
     } else {
       dialog.show();
     }
-    this.detachDocumentListeners();
-    this.attachDocumentListeners();
-  }
-
-  private closeDialog(returnValue = ""): void {
-    this.dialogEl?.close(returnValue);
   }
 
   private applyDialogAttributes(): void {
@@ -185,14 +170,13 @@ export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMix
       return;
     }
 
-    const closedBy: string = context.closeOnInteractOutside() ? "any" : "closerequest";
-    if (
-      "closedBy" in dialog &&
-      (dialog !== this.appliedDialog || closedBy !== this.appliedClosedBy)
-    ) {
-      Object.assign(dialog, { closedBy });
-      this.appliedClosedBy = closedBy;
-    }
+    // Native light dismiss and Escape handling, for modal and non-modal dialogs.
+    // `onCancel` still blocks Escape when only outside clicks may close.
+    dialog.closedBy = context.closeOnInteractOutside()
+      ? "any"
+      : context.closeOnEscape()
+        ? "closerequest"
+        : "none";
 
     const title = context.titleHost();
     const description = context.descriptionHost();
@@ -205,53 +189,6 @@ export class QuiDialogContent extends Mixin(ShadowStylesMixin, ControllerHostMix
       this.appliedTitle = title;
       this.appliedDescription = description;
       applyDialogAria(dialog, context);
-    }
-  }
-
-  private attachDocumentListeners(): void {
-    if (Build.isServer) {
-      return;
-    }
-    const context = this.dialogContext;
-    if (context === undefined) {
-      return;
-    }
-
-    const nativeModalDismiss =
-      context.modal() && this.dialogEl !== undefined && "closedBy" in this.dialogEl;
-    if (!nativeModalDismiss) {
-      this.pointerHandler = (event: PointerEvent) => {
-        const dialog = this.dialogEl;
-        if (!dialog || !dialog.open || !context.closeOnInteractOutside()) {
-          return;
-        }
-        if (!event.composedPath().includes(dialog)) {
-          this.closeDialog("");
-        }
-      };
-      document.addEventListener("pointerdown", this.pointerHandler, true);
-    }
-
-    if (context.modal()) {
-      // Modal dialogs handle Escape natively via the cancel event.
-    } else {
-      this.keyHandler = (event: KeyboardEvent) => {
-        if (this.dialogEl?.open && event.key === "Escape" && context.closeOnEscape()) {
-          this.closeDialog("");
-        }
-      };
-      document.addEventListener("keydown", this.keyHandler, true);
-    }
-  }
-
-  private detachDocumentListeners(): void {
-    if (this.pointerHandler !== undefined) {
-      document.removeEventListener("pointerdown", this.pointerHandler, true);
-      this.pointerHandler = undefined;
-    }
-    if (this.keyHandler !== undefined) {
-      document.removeEventListener("keydown", this.keyHandler, true);
-      this.keyHandler = undefined;
     }
   }
 

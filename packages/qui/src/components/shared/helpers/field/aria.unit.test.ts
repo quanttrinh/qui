@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { FieldApi } from "./context";
 
@@ -42,19 +42,6 @@ describe("applyFieldAria", () => {
     expect(control.ariaErrorMessageElements).toEqual([error]);
   });
 
-  it("falls back to host ids when reflection is unavailable", () => {
-    const control = createControl(false);
-    const label = fakeTarget("label");
-    const helper = fakeTarget("helper");
-    const error = fakeTarget("error");
-
-    applyFieldAria(control, createField(label, [helper], [error]));
-
-    expect(control.getAttribute("aria-labelledby")).toBe("label");
-    expect(control.getAttribute("aria-describedby")).toBe("helper");
-    expect(control.getAttribute("aria-errormessage")).toBe("error");
-  });
-
   it("keeps internal elements when the control has no field", () => {
     const control = createControl(true);
     const internalLabel = fakeTarget("internal-label");
@@ -67,23 +54,18 @@ describe("applyFieldAria", () => {
 
     expect(control.ariaLabelledByElements).toEqual([internalLabel]);
     expect(control.ariaDescribedByElements).toEqual([counter]);
-    expect(control.ariaErrorMessageElements).toEqual([]);
+    // An empty relationship that was never set is left alone.
+    expect(control.ariaErrorMessageElements).toBeUndefined();
   });
 
-  it("clears relationships when the field has no registered parts", () => {
+  it("clears relationships when the field loses its parts", () => {
     const control = createControl(true);
-    control.setAttribute("aria-labelledby", "stale");
-    control.setAttribute("aria-describedby", "stale");
-    control.setAttribute("aria-errormessage", "stale");
+    applyFieldAria(control, createField(fakeTarget("label"), [fakeTarget("helper")]));
 
     applyFieldAria(control, createField());
 
     expect(control.ariaLabelledByElements).toEqual([]);
     expect(control.ariaDescribedByElements).toEqual([]);
-    expect(control.ariaErrorMessageElements).toEqual([]);
-    expect(control.hasAttribute("aria-labelledby")).toBe(false);
-    expect(control.hasAttribute("aria-describedby")).toBe(false);
-    expect(control.hasAttribute("aria-errormessage")).toBe(false);
   });
 
   it("ignores a missing control", () => {
@@ -93,46 +75,30 @@ describe("applyFieldAria", () => {
   });
 
   it("skips redundant relationship writes", () => {
-    const control = createControl(false);
+    const control = createControl(true);
     const field = createField(fakeTarget("label"), [fakeTarget("helper")]);
-    const setAttribute = vi.spyOn(control, "setAttribute");
 
     applyFieldAria(control, field);
-    expect(control.getAttribute("aria-labelledby")).toBe("label");
-    expect(control.getAttribute("aria-describedby")).toBe("helper");
-
-    setAttribute.mockClear();
-    applyFieldAria(control, field);
-    expect(setAttribute).not.toHaveBeenCalled();
-  });
-
-  it("updates relationships when a target id changes", () => {
-    const control = createControl(false);
-    const label = fakeTarget("label");
-    const field = createField(label);
-
-    applyFieldAria(control, field);
-    label.id = "renamed";
+    const labelledBy = control.ariaLabelledByElements;
     applyFieldAria(control, field);
 
-    expect(control.getAttribute("aria-labelledby")).toBe("renamed");
+    expect(control.ariaLabelledByElements).toBe(labelledBy);
   });
 
   it("updates relationships when helper or error hosts register", () => {
-    const control = createControl(false);
+    const control = createControl(true);
     const helpers: HTMLElement[] = [];
     const errors: HTMLElement[] = [];
     const field = createField(undefined, helpers, errors);
-
-    applyFieldAria(control, field);
-    expect(control.hasAttribute("aria-describedby")).toBe(false);
-    expect(control.hasAttribute("aria-errormessage")).toBe(false);
-
-    helpers.push(fakeTarget("helper"));
-    errors.push(fakeTarget("error"));
     applyFieldAria(control, field);
 
-    expect(control.getAttribute("aria-describedby")).toBe("helper");
-    expect(control.getAttribute("aria-errormessage")).toBe("error");
+    const helper = fakeTarget("helper");
+    const error = fakeTarget("error");
+    helpers.push(helper);
+    errors.push(error);
+    applyFieldAria(control, field);
+
+    expect(control.ariaDescribedByElements).toEqual([helper]);
+    expect(control.ariaErrorMessageElements).toEqual([error]);
   });
 });

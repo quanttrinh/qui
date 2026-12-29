@@ -32,7 +32,8 @@ Internal exports (used by controllers and family modules): `requestContext`,
 `notifyContext`, and `clearContext`.
 
 Each family defines a key and thin wrappers in its own `context.ts`, e.g.
-`fieldContext` with `provideField(host, field)` / `clearField(host)`.
+`fieldContext` with `provideContext(host, fieldContext, field)` /
+`clearContext(host, fieldContext)`.
 
 ## Protocol
 
@@ -110,7 +111,7 @@ render(): VNode {
 - The event constructor is resolved from the host's document, so the same code
   works in browsers and in Stencil's hydrate DOM (mock-doc).
 - Stencil coalesces renders, so provider notifications do not need a custom
-  microtask batch. Parts can further filter updates with `select` / `equals`.
+  microtask batch. Parts can further filter updates with `select`, compared with `shallowEqual`.
 - `ContextPartController.onNotify` forwards every notification, including ones
   filtered by `select`, so nested providers (e.g. accordion items) can wake
   their own subscribers.

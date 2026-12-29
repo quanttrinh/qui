@@ -1,7 +1,7 @@
 import type { SerializeDocumentOptions } from "@stencil/core/compiler";
 
-import { SHADOW_STYLES_HOST_SELECTOR, STYLESHEET_ATTRIBUTE, uniqueHrefs } from "../internal";
-import { createStylesheetLink, linkShadowStylesheets } from "../styles";
+import { SHADOW_STYLES_HOST_SELECTOR, uniqueHrefs } from "../internal";
+import { linkShadowStylesheets, markDocumentStylesheets } from "../styles";
 
 export interface ShadowStylesheetOptions {
   /**
@@ -46,17 +46,7 @@ export function injectDocumentStylesheet(
   document: Document,
   options: ShadowStylesheetOptions,
 ): void {
-  const nonce = resolveNonce(document, options.nonce);
-  for (const href of uniqueHrefs(options.href)) {
-    const existing = [...document.querySelectorAll("link")].find(
-      (link) => link.getAttribute("href") === href && link.getAttribute("rel") === "stylesheet",
-    );
-    if (existing === undefined) {
-      document.head.append(createStylesheetLink(document, href, nonce));
-    } else {
-      existing.setAttribute(STYLESHEET_ATTRIBUTE, "");
-    }
-  }
+  markDocumentStylesheets(document, options.href, resolveNonce(document, options.nonce));
 }
 
 /**

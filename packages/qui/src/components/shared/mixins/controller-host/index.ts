@@ -1,15 +1,11 @@
 import type { MixedInCtor } from "@stencil/core";
 
-import { forceUpdate } from "@stencil/core";
+import { forceUpdate, getElement } from "@stencil/core";
 
 import type {
   ReactiveController,
   ReactiveControllerHost,
 } from "../../controllers/reactive-controller";
-
-interface ControllerHostElement {
-  host: HTMLElement;
-}
 
 export interface ControllerHostMixinInstance extends ReactiveControllerHost {
   connectedCallback(): void;
@@ -37,8 +33,7 @@ const ControllerHostMixin = (Base: MixedInCtor): MixedInCtor<ControllerHostMixin
     private connected = false;
 
     get hostElement(): HTMLElement {
-      // Stencil assigns the decorated `host` property on the component instance.
-      return (this as unknown as ControllerHostElement).host;
+      return getElement(this);
     }
 
     addController(controller: ReactiveController): void {

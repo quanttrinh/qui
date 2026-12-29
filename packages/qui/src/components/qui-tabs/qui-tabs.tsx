@@ -4,13 +4,13 @@ import { Mixin, Component, Element, Event, h, Host, Prop, Watch } from "@stencil
 
 import { css } from "#styled-system/css";
 
-import type { ContextProviderHandle } from "../shared/context";
 import type { TabsContext, TabsVariant } from "./context";
 
+import { ContextProviderController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { nextId } from "../shared/helpers/dom/id";
 import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
-import { provideTabs } from "./context";
+import { tabsContext } from "./context";
 import { TabsController } from "./controller";
 
 const styles = {
@@ -65,7 +65,7 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<TabsValueChangeDetails>;
 
   private readonly generatedId = nextId("qui-tabs");
-  private provider?: ContextProviderHandle<TabsContext>;
+  private readonly provider = new ContextProviderController(this, tabsContext, () => this.context);
   private idBase = "";
   private readonly controller = new TabsController(this, {
     getValue: (): string | undefined => this.value,
@@ -99,19 +99,9 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
       this.controller.edge(edge);
     },
     registerList: (host: HTMLElement) => this.controller.registerList(host),
-    registerTrigger: (value: string, triggerHost: HTMLElement, trigger: HTMLButtonElement) =>
-      this.controller.registerTrigger(value, triggerHost, trigger),
-    registerPanel: (value: string, panelHost: HTMLElement) =>
-      this.controller.registerPanel(value, panelHost),
-    getList: (): HTMLElement | undefined => this.controller.getList(),
-    getTrigger: (value: string) => this.controller.getTrigger(value),
-    getPanel: (value: string): HTMLElement | undefined => this.controller.getPanel(value),
-    focusTrigger: (value: string): void => {
-      this.controller.focusTrigger(value);
-    },
-    invalidateTriggers: (): void => {
-      this.controller.invalidateTriggers();
-    },
+    getList: (): HTMLElement | undefined => this.controller.listHost,
+    triggers: this.controller.triggers,
+    panels: this.controller.panels,
     variant: (): TabsVariant => this.variant,
     orientation: (): "horizontal" | "vertical" => this.orientation,
     textDirection: (): "ltr" | "rtl" => this.textDirection ?? "ltr",
@@ -122,7 +112,7 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   };
 
   protected onRequestUpdate(): void {
-    this.provider?.notify();
+    this.provider.notify();
   }
 
   connectedCallback(): void {
@@ -130,19 +120,11 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
     if (this.idBase === "") {
       this.idBase = this.host.id || this.generatedId;
     }
-    this.provider = provideTabs(this.host, this.context);
   }
 
   componentWillLoad(): void {
     super.componentWillLoad();
     this.idBase = this.host.id || this.generatedId;
-    this.provider = provideTabs(this.host, this.context);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.provider?.clear();
-    this.provider = undefined;
   }
 
   // Every prop read by the root template must be listed here.
@@ -158,7 +140,7 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Watch("loopFocus")
   @Watch("deselectable")
   syncContext(): void {
-    this.provider?.notify();
+    this.provider.notify();
   }
 
   private get rootId(): string {

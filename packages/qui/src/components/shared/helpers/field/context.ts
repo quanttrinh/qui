@@ -1,7 +1,6 @@
-import type { ContextProviderHandle } from "../../context";
 import type { FieldControlHandle } from "./registry";
 
-import { clearContext, createContext, provideContext } from "../../context";
+import { createContext } from "../../context";
 
 /** Resolved ids for the parts of a field. */
 export interface FieldIds {
@@ -80,10 +79,3 @@ export interface FieldApi {
 }
 
 export const fieldContext = createContext<FieldApi>();
-
-export const provideField = (host: HTMLElement, field: FieldApi): ContextProviderHandle<FieldApi> =>
-  provideContext(host, fieldContext, field);
-
-export const clearField = (host: HTMLElement): void => {
-  clearContext(host, fieldContext);
-};

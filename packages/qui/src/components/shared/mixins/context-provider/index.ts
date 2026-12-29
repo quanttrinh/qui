@@ -15,8 +15,8 @@ export interface ContextProviderMixinInstance {
  * - Context-only watchers notify the listener store directly.
  *
  * Every prop read by `render()` must be listed in a template-prop watcher.
- * Reflected props also depend on the render pass, so a root that skips renders
- * must reflect those attributes manually (see `qui-radio-group`'s `name`).
+ * Stencil v5 reflects `reflect: true` props immediately, so skipped renders do
+ * not leave reflected attributes stale.
  *
  * Detached hosts use Stencil's normal update path so a template prop changed
  * while disconnected still renders when the host is updated again.

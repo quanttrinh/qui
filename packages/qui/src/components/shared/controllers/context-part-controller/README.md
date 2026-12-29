@@ -10,15 +10,14 @@ Reactive controller. Extends `ReactiveControllerBase`. Extended by
 
 ## Options
 
-| Option      | Type                                                | Description                                     |
-| ----------- | --------------------------------------------------- | ----------------------------------------------- |
-| `context`   | `Context<unknown, TContext>`                        | Context key to request                          |
-| `setup`     | `(context) => (() => void) \| undefined` (optional) | Side effect after attach; returns teardown      |
-| `update`    | `(context) => void` (optional)                      | Custom notification handler; default renders    |
-| `subscribe` | `boolean` (optional)                                | Set `false` for a one-shot request              |
-| `select`    | `(context) => unknown` (optional)                   | Snapshot of context values the part renders     |
-| `equals`    | `(previous, next) => boolean` (optional)            | Snapshot comparison; defaults to `shallowEqual` |
-| `onNotify`  | `(context) => void` (optional)                      | Runs on every provider notification             |
+| Option      | Type                                                | Description                                  |
+| ----------- | --------------------------------------------------- | -------------------------------------------- |
+| `context`   | `Context<unknown, TContext>`                        | Context key to request                       |
+| `setup`     | `(context) => (() => void) \| undefined` (optional) | Side effect after attach; returns teardown   |
+| `update`    | `(context) => void` (optional)                      | Custom notification handler; default renders |
+| `subscribe` | `boolean` (optional)                                | Set `false` for a one-shot request           |
+| `select`    | `(context) => unknown` (optional)                   | Snapshot of context values the part renders  |
+| `onNotify`  | `(context) => void` (optional)                      | Runs on every provider notification          |
 
 ## API
 

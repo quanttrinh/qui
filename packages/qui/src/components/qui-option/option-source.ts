@@ -15,8 +15,7 @@ function optionLabel(option: OptionElement): string {
   if (label !== "") {
     return label;
   }
-  const textContent: unknown = Reflect.get(option, "textContent");
-  const text = typeof textContent === "string" ? textContent.trim() : "";
+  const text = option.textContent?.trim() ?? "";
   if (text !== "") {
     return text;
   }

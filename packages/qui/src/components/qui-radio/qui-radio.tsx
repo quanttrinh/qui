@@ -9,7 +9,6 @@ import type { RadioGroupContext, RadioItem, RadioItemState } from "./context";
 
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
-import { isHTMLInputElement } from "../shared/helpers/dom/dom";
 import { focusElement } from "../shared/helpers/dom/focus";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusableInputOverlay, focusRing } from "../shared/styles";
@@ -175,7 +174,7 @@ export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
 
   private readonly handleFocus = (event: FocusEvent): void => {
     const target = event.currentTarget;
-    const focusVisible = isHTMLInputElement(target) && target.matches(":focus-visible");
+    const focusVisible = target instanceof HTMLInputElement && target.matches(":focus-visible");
     this.group?.focus(this.value, focusVisible);
   };
 

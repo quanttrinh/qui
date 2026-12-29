@@ -26,15 +26,14 @@ import type { InputMaskConfig } from "./mask-config";
 import type { NumberConstraints } from "./number-stepper";
 
 import { FormController } from "../shared/controllers";
-import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
-import { isHTMLInputElement, isHTMLSlotElement } from "../shared/helpers/dom/dom";
+import { dataAttr } from "../shared/helpers/aria/attr";
 import { focusElement } from "../shared/helpers/dom/focus";
 import { nextId } from "../shared/helpers/dom/id";
 import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { renderNumberStepper, renderPasswordToggle } from "./input-controls";
 import { filterNumericOrDecimalInput } from "./input-filter";
-import { resolveInputValidity, resolveInputValidityKey } from "./input-validity";
+import { resolveInputValidity } from "./input-validity";
 import { hasConfiguredMask, resolveInputMaskConfig } from "./mask-config";
 import { formatNumber, numberParams, plainNumber } from "./number-mask";
 import { NumberStepper } from "./number-stepper";
@@ -168,8 +167,6 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
   private maskitoElement?: HTMLInputElement;
   private maskitoOptions?: MaskitoOptions;
   private maskConfig?: InputMaskConfig;
-  private validityKey = "";
-  private validityResult?: FormValidity;
   private initialValue = "";
   private canonicalValue = "";
   private inputFocused = false;
@@ -177,14 +174,11 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
   private numberParamsKey = "";
   private cachedNumberParams: MaskitoNumberParams = {};
   private readonly generatedId = nextId("qui-input");
-  private readonly fieldControl = createFieldControl(() => this.inputEl);
   protected readonly form = new FormController(this, {
-    internals: (): ElementInternals => this.internals,
+    control: createFieldControl(() => this.inputEl),
     state: () => {
       const value = this.inputEl?.value;
       return {
-        name: this.name,
-        multiple: false,
         // Number inputs submit the plain number, not the grouped display value.
         values:
           value === undefined
@@ -193,11 +187,7 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
         validationElement: this.inputEl,
       };
     },
-    validity: ({ required, invalid }) => this.inputValidity(required, invalid),
-    disabled: (): boolean => this.disabled,
-    readOnly: (): boolean => this.readOnly,
-    required: (): boolean => this.required,
-    invalid: (): boolean => this.invalid,
+    validity: ({ invalid }) => this.inputValidity(invalid),
     onReset: (): void => {
       this.value = this.initialValue;
       this.applyValue(this.initialValue);
@@ -216,11 +206,6 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
     getReadOnly: () => this.form.isReadOnly,
   });
 
-  constructor() {
-    super();
-    this.form.setControl(this.fieldControl);
-  }
-
   connectedCallback(): void {
     super.connectedCallback();
     this.syncMaskito();
@@ -228,7 +213,6 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
 
   componentWillLoad(): void {
     super.componentWillLoad();
-    this.normalizeStep();
     this.initialValue = String(this.defaultValue ?? this.value ?? "");
     this.applyInitialValue();
   }
@@ -276,8 +260,8 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
     this.applyValue(String(this.value));
   }
 
-  @Watch("step")
-  private normalizeStep(): void {
+  @Watch("step", { immediate: true })
+  normalizeStep(): void {
     const step: unknown = this.step;
     if (typeof step !== "string" || step === "any") {
       return;
@@ -420,25 +404,6 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
     return undefined;
   }
 
-  private get inputProps(): Record<string, string | number | boolean | undefined> {
-    const props: Record<string, string | number | boolean | undefined> =
-      this.form.fieldApi === undefined
-        ? {
-            id: this.inputId ?? (this.host.id || this.generatedId),
-            disabled: this.form.isDisabled,
-            readOnly: this.form.isReadOnly || undefined,
-            "aria-invalid": ariaAttr(this.form.isInvalid),
-            "data-scope": "input",
-            "data-part": "input",
-            "data-invalid": dataAttr(this.form.isInvalid),
-            "data-required": dataAttr(this.form.isRequired),
-            "data-readonly": dataAttr(this.form.isReadOnly),
-          }
-        : { ...this.form.fieldApi.getInputProps() };
-    delete props.required;
-    return props;
-  }
-
   private applyInitialValue(): void {
     if (this.value !== undefined) {
       this.applyValue(String(this.value));
@@ -519,39 +484,19 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
     this.form.sync();
   }
 
-  private inputValidity(required: boolean, invalid: boolean): FormValidity {
-    const key = resolveInputValidityKey({
-      element: this.inputEl,
-      inputType: this.inputType,
-      inputPattern: this.inputPattern,
-      minLength: this.minLength,
-      maxLength: this.maxLength,
-      invalid,
-      required,
-      numberConstraints: this.isNumber ? this.numberConstraints : undefined,
-      focused: this.inputFocused,
-    });
-
-    if (this.validityResult !== undefined && this.validityKey === key) {
-      return this.validityResult;
-    }
-
-    const validity = resolveInputValidity({
+  private inputValidity(invalid: boolean): FormValidity {
+    return resolveInputValidity({
       element: this.inputEl,
       invalid,
-      required,
       numberConstraints: this.isNumber ? this.numberConstraints : undefined,
       numberParams: this.numberParams,
       allowPartialNumber: this.isNumber && this.inputFocused,
     });
-    this.validityKey = key;
-    this.validityResult = validity;
-    return validity;
   }
 
   private readonly handleInput = (event: Event): void => {
     const element = event.target;
-    if (!isHTMLInputElement(element)) {
+    if (!(element instanceof HTMLInputElement)) {
       return;
     }
 
@@ -632,7 +577,7 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
   /** Slot contents are invisible to `:empty`, so track them for affix padding. */
   private readonly handleSlotChange = (event: Event): void => {
     const slot = event.target;
-    if (!isHTMLSlotElement(slot)) {
+    if (!(slot instanceof HTMLSlotElement)) {
       return;
     }
     const filled = slot
@@ -664,7 +609,11 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
             </span>
 
             <input
-              {...this.inputProps}
+              {...this.form.controlProps(
+                "input",
+                this.inputId ?? (this.host.id || this.generatedId),
+              )}
+              readOnly={this.form.isReadOnly}
               ref={this.setInputElement}
               type={this.resolvedType}
               placeholder={this.placeholder}

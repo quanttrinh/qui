@@ -4,18 +4,18 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>qui web components</title>
-        <link rel="stylesheet" href="theme.css" />
-        <link rel="stylesheet" href="styles.css" data-qui-styles />
+        <link rel="stylesheet" href="build/theme.css" />
+        <link rel="stylesheet" href="build/styles.css" data-qui-styles />
         <script>
             // The Stencil `www` target rewrites <link rel="stylesheet"> tags out
-            // of the built index. Re-add the generated Panda sheets so the demo
+            // of the built index. Re-add the global stylesheets so the demo
             // works in both dev and production builds.
-            for (const href of ["theme.css", "styles.css"]) {
+            for (const href of ["build/theme.css", "build/styles.css"]) {
                 if (!document.querySelector(`link[href="${href}"]`)) {
                     const link = document.createElement("link");
                     link.rel = "stylesheet";
                     link.href = href;
-                    if (href === "styles.css") {
+                    if (href === "build/styles.css") {
                         link.setAttribute("data-qui-styles", "");
                     }
                     document.head.append(link);

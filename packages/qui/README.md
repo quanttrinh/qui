@@ -50,8 +50,8 @@ import { defineCustomElement as defineButton } from "@quanttrinh/qui/qui-button"
 defineButton();
 ```
 
-If the stylesheet cannot be a marked `<link>` (for example a hashed URL injected by a
-bundler), set the URL before the components render:
+If the page cannot mark the stylesheet `<link>` itself (for example a hashed URL injected
+by a bundler), mark or add it before the components render:
 
 ```ts
 import { setQuiStylesHref } from "@quanttrinh/qui/runtime";
@@ -172,7 +172,9 @@ aube run test:unit       # or :integration, :browser, :smoke, :watch
 ```
 
 The styles plugin runs `panda codegen` before Stencil reads the components and writes
-`styled-system/styles.css` and `theme.css` on every build.
+`styled-system/styles.css` and `theme.css` on every build. Stencil's `global-style`
+outputs then publish them as `dist/assets/styles.css` (with Stencil's pre-hydration
+rules and each component's `globalStyle`) and `dist/assets/theme.css`.
 
 Tests use `@stencil/vitest`:
 

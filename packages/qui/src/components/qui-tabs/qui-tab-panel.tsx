@@ -5,12 +5,13 @@ import { Mixin, Component, Element, h, Host, Prop, State } from "@stencil/core";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
+import type { TriggerRegistration } from "../shared/helpers/roving-focus";
 import type { TabsContext } from "./context";
-import type { TabsTriggerRegistration } from "./controller";
 
-import { ContextPartController, RegistrationReconciler } from "../shared/controllers";
+import { ContextPartController } from "../shared/controllers";
 import { setAriaControls, setAriaLabelledBy } from "../shared/helpers/aria/aria";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { RegistrationReconciler } from "../shared/helpers/registration-reconciler";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRing } from "../shared/styles";
 import { tabsContext } from "./context";
@@ -41,6 +42,8 @@ const styles = {
 @Component({
   tag: "qui-tab-panel",
   encapsulation: { type: "shadow" },
+  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
+  globalStyle: "qui-tab-panel:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiTabPanelElement;
@@ -54,7 +57,7 @@ export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   private tabIndexQueued = false;
   private lastSelected?: boolean;
   private ariaPanelEl?: HTMLDivElement;
-  private ariaTrigger?: TabsTriggerRegistration;
+  private ariaTrigger?: TriggerRegistration;
   private contentObserver?: MutationObserver;
   private readonly registration = new RegistrationReconciler();
 
@@ -68,7 +71,7 @@ export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
       tabs.panelId(this.value),
       tabs.triggerId(this.value),
       tabs.listId(),
-      tabs.getTrigger(this.value),
+      tabs.triggers.get(this.value),
     ],
   });
 
@@ -82,12 +85,9 @@ export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
       this.contentObserver = new MutationObserver(() => {
         this.scheduleTabIndex();
       });
-      this.contentObserver.observe(this.host, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ["disabled", "hidden", "inert", "tabindex"],
-      });
+      // Any attribute can change focusability (`href`, `contenteditable`, ...);
+      // checks are coalesced per microtask, so there is no filter to maintain.
+      this.contentObserver.observe(this.host, { subtree: true, childList: true, attributes: true });
     }
   }
 
@@ -116,7 +116,7 @@ export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
       return;
     }
     this.registration.reconcile([tabs, this.value], () =>
-      tabs.registerPanel(this.value, this.host),
+      tabs.panels.register(this.value, this.host),
     );
   }
 
@@ -125,7 +125,7 @@ export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     if (!tabs || !panelEl) {
       return;
     }
-    const trigger = tabs.getTrigger(this.value);
+    const trigger = tabs.triggers.get(this.value);
     if (this.ariaPanelEl === panelEl && this.ariaTrigger === trigger) {
       return;
     }

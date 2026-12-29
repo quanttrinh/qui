@@ -1,3 +1,4 @@
 @import "stencil-hydrate";
 @import "stencil-css-components";
+@import "stencil-component-globals";
 @import "../styled-system/styles.css";

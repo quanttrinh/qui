@@ -16,8 +16,6 @@ export interface ContextPartOptions<TContext, TSelection = unknown> {
   subscribe?: boolean;
   /** Rendered-value snapshot; updates only when it changes. */
   select?: (context: TContext) => TSelection;
-  /** Compare snapshots. Defaults to `shallowEqual`. */
-  equals?: (previous: TSelection, next: TSelection) => boolean;
   /** Runs on every provider notification, even if the selector filtered a render. */
   onNotify?: (context: TContext) => void;
 }
@@ -106,9 +104,8 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
     context: TContext,
     select: (context: TContext) => TSelection,
   ): void => {
-    const { equals = shallowEqual } = this.options;
     const next = select(context);
-    if (this.selection !== undefined && equals(this.selection.value, next)) {
+    if (this.selection !== undefined && shallowEqual(this.selection.value, next)) {
       return;
     }
     this.selection = { value: next };

@@ -7,9 +7,10 @@ import { css } from "#styled-system/css";
 import type { ContextProviderHandle } from "../shared/context";
 import type { DialogContext, DialogControl, DialogIds } from "./context";
 
+import { provideContext } from "../shared/context";
 import { nextId } from "../shared/helpers/dom/id";
 import { lockDocumentScroll } from "../shared/helpers/dom/scroll-lock";
-import { provideDialog } from "./context";
+import { dialogContext } from "./context";
 import { createDialogHostRegistry } from "./dialog-aria";
 
 const styles = {
@@ -81,11 +82,11 @@ export class QuiDialog {
   }
 
   componentWillLoad(): void {
-    this.provider = provideDialog(this.host, this.context);
+    this.provider = provideContext(this.host, dialogContext, this.context);
   }
 
   connectedCallback(): void {
-    this.provider = provideDialog(this.host, this.context);
+    this.provider = provideContext(this.host, dialogContext, this.context);
     this.syncScrollLock();
   }
 
@@ -114,7 +115,12 @@ export class QuiDialog {
     this.syncScrollLock();
   }
 
+  @Watch("closeOnEscape")
   @Watch("closeOnInteractOutside")
+  syncDismissSettings(): void {
+    this.provider?.notify();
+  }
+
   @Watch("dialogRole")
   @Watch("dialogLabel")
   syncControl(): void {
@@ -235,7 +241,6 @@ export class QuiDialog {
     }
     this.control.setRole(this.dialogRole);
     this.control.setLabel(this.dialogLabel);
-    this.control.setClosedBy(this.allowsInteractOutside() ? "any" : "closerequest");
   }
 
   private syncScrollLock(): void {

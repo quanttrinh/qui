@@ -1,5 +1,7 @@
 import type { MixedInCtor } from "@stencil/core";
 
+import { getElement } from "@stencil/core";
+
 import { ensureShadowStylesheet } from "../../../../utilities/styles";
 
 export interface ShadowStylesMixinInstance {
@@ -9,8 +11,6 @@ export interface ShadowStylesMixinInstance {
 /** Members the mixin reads from whatever class it is composed with. */
 interface ShadowStylesBase {
   connectedCallback?(): void;
-  host?: HTMLElement;
-  hostElement?: HTMLElement;
 }
 
 /**
@@ -33,10 +33,7 @@ const ShadowStylesMixin = (
   class extends Base {
     connectedCallback(): void {
       super.connectedCallback?.();
-      const element = this.host ?? this.hostElement;
-      if (element !== undefined) {
-        ensureShadowStylesheet(element);
-      }
+      ensureShadowStylesheet(getElement(this));
     }
   };
 

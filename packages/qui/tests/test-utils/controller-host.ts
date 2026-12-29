@@ -8,6 +8,8 @@ export interface TestControllerHost extends ReactiveControllerHost {
   readonly controllers: Set<ReactiveController>;
   /** Number of `requestUpdate()` calls. */
   readonly updateCount: number;
+  /** Runs a lifecycle hook on every registered controller, like a real host. */
+  run: (hook: keyof ReactiveController) => void;
 }
 
 /**
@@ -32,6 +34,11 @@ export function createTestControllerHost(hostElement?: HTMLElement): TestControl
     },
     requestUpdate(): void {
       updateCount += 1;
+    },
+    run(hook): void {
+      for (const controller of controllers) {
+        controller[hook]?.();
+      }
     },
   };
 }

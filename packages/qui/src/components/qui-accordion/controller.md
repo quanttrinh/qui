@@ -20,18 +20,15 @@ Component controller. Extends `ControlledControllerBase<string[]>`; lives beside
 
 ## API
 
-| Member                                    | Description                             |
-| ----------------------------------------- | --------------------------------------- |
-| `focusedValue`                            | Focused item value                      |
-| `registerTrigger(value, host, trigger)`   | Registers a trigger; returns unregister |
-| `registerContent(value, host)`            | Registers content; returns unregister   |
-| `getTrigger(value)` / `getContent(value)` | Counterpart lookups                     |
-| `focusTrigger(value)`                     | Focuses the internal trigger button     |
-| `invalidateTriggers()`                    | Clears the enabled-trigger cache        |
-| `toggle(value)`                           | Expands or collapses an item            |
-| `focus(value)` / `blur()`                 | Focus transitions                       |
-| `move(fromValue, delta)`                  | Arrow-key movement                      |
-| `edge("first" \| "last")`                 | Home/End movement                       |
+| Member                    | Description                              |
+| ------------------------- | ---------------------------------------- |
+| `focusedValue`            | Focused item value                       |
+| `triggers`                | `RovingFocusRegistry` of trigger buttons |
+| `contents`                | `KeyedHostRegistry` of content hosts     |
+| `toggle(value)`           | Expands or collapses an item             |
+| `focus(value)` / `blur()` | Focus transitions                        |
+| `move(fromValue, delta)`  | Arrow-key movement                       |
+| `edge("first" \| "last")` | Home/End movement                        |
 
 ## Lifecycle
 

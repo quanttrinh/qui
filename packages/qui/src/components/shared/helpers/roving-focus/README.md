@@ -18,7 +18,7 @@ None.
 | `moveIndex(entries, currentIndex, options)` | Computes the next index                           |
 | `sameTriggerRegistration`                   | Equality for trigger re-registration              |
 | `RovingFocusRegistry.enabled()`             | Enabled entries sorted by document order (cached) |
-| `RovingFocusRegistry.focusTrigger(value)`   | Focuses the registered button                     |
+| `RovingFocusRegistry.add(value, host, btn)` | Registers a trigger; ignores identical re-adds    |
 | `RovingFocusRegistry.edge(edge)`            | First/last enabled trigger                        |
 | `RovingFocusRegistry.invalidate()`          | Clears the enabled cache                          |
 

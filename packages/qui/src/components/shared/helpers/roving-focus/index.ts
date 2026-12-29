@@ -45,34 +45,15 @@ export function moveIndex(
   return next;
 }
 
-const DOCUMENT_POSITION_PRECEDING = 2;
+/** `Node.DOCUMENT_POSITION_FOLLOWING`, inlined so SSR and unit tests need no DOM globals. */
 const DOCUMENT_POSITION_FOLLOWING = 4;
-
-/** Whether a `compareDocumentPosition` bitmask contains `bit`. */
-function hasPositionBit(position: number, bit: number): boolean {
-  return Math.trunc(position / bit) % 2 === 1;
-}
 
 /** Orders registrations by their host's position in the document. */
 function compareHostOrder(left: TriggerRegistration, right: TriggerRegistration): number {
   if (left.host === right.host) {
     return 0;
   }
-  const compare = Reflect.get(left.host, "compareDocumentPosition");
-  if (typeof compare !== "function") {
-    return 0;
-  }
-  const position: unknown = Reflect.apply(compare, left.host, [right.host]);
-  if (typeof position !== "number") {
-    return 0;
-  }
-  if (hasPositionBit(position, DOCUMENT_POSITION_FOLLOWING)) {
-    return -1;
-  }
-  if (hasPositionBit(position, DOCUMENT_POSITION_PRECEDING)) {
-    return 1;
-  }
-  return 0;
+  return left.host.compareDocumentPosition(right.host) & DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
 /** Whether two registrations point at the same host and internal button. */
@@ -118,9 +99,9 @@ export class RovingFocusRegistry<
     return this.enabledCache;
   }
 
-  /** Moves DOM focus to the registered button for `value`. */
-  focusTrigger(value: string): void {
-    this.get(value)?.trigger.focus();
+  /** Registers a trigger host and its internal button. Returns an unregister function. */
+  add(value: string, host: HTMLElement, trigger: HTMLButtonElement): () => void {
+    return this.register(value, { value, host, trigger } as TEntry, sameTriggerRegistration);
   }
 
   /** The enabled entry at an edge of the registration order. */

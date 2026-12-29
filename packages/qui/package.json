@@ -42,8 +42,8 @@
       "types": "./dist/utilities/theme/index.d.ts",
       "default": "./dist/utilities/theme/index.js"
     },
-    "./theme.css": "./styled-system/theme.css",
-    "./styles.css": "./styled-system/styles.css",
+    "./theme.css": "./dist/assets/theme.css",
+    "./styles.css": "./dist/assets/styles.css",
     "./package.json": "./package.json",
     "./css": {
       "types": "./styled-system/css/index.d.ts",

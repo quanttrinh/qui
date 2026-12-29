@@ -38,6 +38,17 @@ export const styles = {
     },
     "&:disabled": { cursor: "not-allowed" },
     "&[data-resize=auto], &[data-resize=none]": { resize: "none" },
+    // `field-sizing: content` ignores the `rows` attribute, so the limits are
+    // rows plus this element's block padding. Without `maxRows` the maximum is
+    // invalid and falls back to `none`; a smaller maximum loses to the minimum.
+    "&[data-resize=auto]": {
+      fieldSizing: "content",
+      boxSizing: "border-box",
+      // Overrides the inline height left by dragging the native resize handle.
+      h: "auto!",
+      minH: "calc(var(--textarea-rows) * 1lh + {spacing.6})",
+      maxH: "calc(var(--textarea-max-rows) * 1lh + {spacing.6})",
+    },
   }),
   counter: css({
     px: "3",

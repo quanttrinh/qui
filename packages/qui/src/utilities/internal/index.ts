@@ -13,14 +13,5 @@ export const SHADOW_STYLES_HOST_SELECTOR = `[${SHADOW_STYLES_MARKER}]`;
 
 /** Removes empty and duplicate stylesheet hrefs while preserving order. */
 export function uniqueHrefs(href: string | string[]): string[] {
-  const values = Array.isArray(href) ? href : [href];
-  const hrefs: string[] = [];
-
-  for (const value of values) {
-    if (value.length > 0 && !hrefs.includes(value)) {
-      hrefs.push(value);
-    }
-  }
-
-  return hrefs;
+  return [...new Set([href].flat())].filter((value) => value.length > 0);
 }

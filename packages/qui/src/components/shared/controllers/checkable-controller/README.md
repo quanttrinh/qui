@@ -22,25 +22,25 @@ Reactive controller. Extends `ControlledControllerBase<CheckedState>`, where
 
 ## API
 
-| Member                          | Description                                           |
-| ------------------------------- | ----------------------------------------------------- |
-| `checked`                       | Effective state, honoring the indeterminate override  |
-| `state`                         | `"checked"`, `"unchecked"`, or `"indeterminate"`      |
-| `isChecked` / `isIndeterminate` | Boolean views of `checked`                            |
-| `hasFocus` / `hasFocusVisible`  | Focus state for `data-focus` styles                   |
-| `initialChecked`                | Initial state used by form reset                      |
-| `normalize(value)`              | Applies the attribute/form normalization rules        |
-| `setInput(input)`               | Attaches listeners and syncs the native input         |
-| `toggle()`                      | Flips state; indeterminate becomes checked            |
-| `setChecked(value)`             | Commits unless disabled/read-only; otherwise re-syncs |
-| `syncInput()`                   | Pushes state into the native input                    |
+| Member                                        | Description                                           |
+| --------------------------------------------- | ----------------------------------------------------- |
+| `checked`                                     | Effective state, honoring the indeterminate override  |
+| `state`                                       | `"checked"`, `"unchecked"`, or `"indeterminate"`      |
+| `isChecked` / `isIndeterminate`               | Boolean views of `checked`                            |
+| `hasFocus` / `hasFocusVisible`                | Focus state for `data-focus` styles                   |
+| `initialChecked`                              | Initial state used by form reset                      |
+| `normalize(value)`                            | Applies the attribute/form normalization rules        |
+| `setInput(input)`                             | Tracks the native input and syncs its state           |
+| `toggle()`                                    | Flips state; indeterminate becomes checked            |
+| `setChecked(value)`                           | Commits unless disabled/read-only; otherwise re-syncs |
+| `syncInput()`                                 | Pushes state into the native input                    |
+| `handleChange` / `handleFocus` / `handleBlur` | JSX handlers for the native input                     |
 
 ## Lifecycle
 
 - `hostConnected` — re-requests a render if focus was left behind on disconnect.
 - `hostDidRender` — syncs `input.checked` and `input.indeterminate`.
-- `hostDisconnected` — removes input listeners and remembers pending focus
-  cleanup.
+- `hostDisconnected` — remembers pending focus cleanup.
 
 ## Notes
 

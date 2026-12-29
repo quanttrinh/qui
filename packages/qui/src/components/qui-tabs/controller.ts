@@ -1,13 +1,10 @@
-import type { ReactiveControllerHost, TriggerRegistration } from "../shared/controllers";
+import type { ReactiveControllerHost } from "../shared/controllers";
+import type { TriggerRegistration } from "../shared/helpers/roving-focus";
 
-import {
-  ControlledControllerBase,
-  FocusState,
-  KeyedHostRegistry,
-  moveIndex,
-  RovingFocusRegistry,
-  sameTriggerRegistration,
-} from "../shared/controllers";
+import { ControlledControllerBase } from "../shared/controllers";
+import { FocusState } from "../shared/helpers/focus-state";
+import { KeyedHostRegistry } from "../shared/helpers/keyed-host-registry";
+import { moveIndex, RovingFocusRegistry } from "../shared/helpers/roving-focus";
 
 interface TabsControllerOptions {
   getValue: () => string | undefined;
@@ -18,17 +15,14 @@ interface TabsControllerOptions {
   onChange: (value: string | undefined) => void;
 }
 
-/** A trigger button registered with the tabs root. */
-export type TabsTriggerRegistration = TriggerRegistration;
-
-const LIST_KEY = "list";
-
 /** Selection and keyboard navigation for `qui-tabs`. */
 export class TabsController extends ControlledControllerBase<string | undefined> {
   private readonly options: TabsControllerOptions;
-  private readonly panels: KeyedHostRegistry<HTMLElement>;
-  private readonly triggers: RovingFocusRegistry<TabsTriggerRegistration>;
-  private readonly lists: KeyedHostRegistry<HTMLElement>;
+  /** Panel hosts by tab value. */
+  readonly panels: KeyedHostRegistry<HTMLElement>;
+  /** Trigger buttons by tab value, in document order. */
+  readonly triggers: RovingFocusRegistry<TriggerRegistration>;
+  private list?: HTMLElement;
   private readonly focusState = new FocusState();
 
   constructor(host: ReactiveControllerHost, options: TabsControllerOptions) {
@@ -44,7 +38,6 @@ export class TabsController extends ControlledControllerBase<string | undefined>
     };
     this.panels = new KeyedHostRegistry({ onChange });
     this.triggers = new RovingFocusRegistry({ onChange });
-    this.lists = new KeyedHostRegistry({ onChange });
   }
 
   get focusedValue(): string | undefined {
@@ -60,44 +53,21 @@ export class TabsController extends ControlledControllerBase<string | undefined>
     this.focusState.reset(this.initialValue);
   }
 
-  /** Registers a tab list host. Returns an unregister function. */
-  registerList(host: HTMLElement): () => void {
-    return this.lists.register(LIST_KEY, host);
-  }
-
-  /** Registers a trigger host and its internal button. Returns an unregister function. */
-  registerTrigger(value: string, host: HTMLElement, trigger: HTMLButtonElement): () => void {
-    return this.triggers.register(value, { value, host, trigger }, sameTriggerRegistration);
-  }
-
-  /** Registers a tab panel host. Returns an unregister function. */
-  registerPanel(value: string, host: HTMLElement): () => void {
-    return this.panels.register(value, host);
-  }
-
   /** The registered list host. */
-  getList(): HTMLElement | undefined {
-    return this.lists.get(LIST_KEY);
+  get listHost(): HTMLElement | undefined {
+    return this.list;
   }
 
-  /** The registered trigger for `value`. */
-  getTrigger(value: string): TabsTriggerRegistration | undefined {
-    return this.triggers.get(value);
-  }
-
-  /** The registered panel host for `value`. */
-  getPanel(value: string): HTMLElement | undefined {
-    return this.panels.get(value);
-  }
-
-  /** Moves DOM focus to the internal tab button for `value`. */
-  focusTrigger(value: string): void {
-    this.triggers.focusTrigger(value);
-  }
-
-  /** Clears cached trigger state after a trigger's disabled state changes. */
-  invalidateTriggers(): void {
-    this.triggers.invalidate();
+  /** Registers the tab list host. Returns an unregister function. */
+  registerList(host: HTMLElement): () => void {
+    this.list = host;
+    this.requestNotify();
+    return () => {
+      if (this.list === host) {
+        this.list = undefined;
+        this.requestNotify();
+      }
+    };
   }
 
   select(value: string): void {

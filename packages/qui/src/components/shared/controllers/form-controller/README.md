@@ -11,12 +11,15 @@ Reactive controller. Extends `ReactiveControllerBase`.
 
 ```ts
 interface FormState {
-    name: string | undefined;
-    multiple: boolean;
+    multiple?: boolean;
     values: readonly string[];
     validationElement?: HTMLElement;
 }
 ```
+
+The host is the component instance, typed as `FormControlHost`. The controller
+reads `internals`, `name`, `disabled`, `readOnly`, `required`, and `invalid`
+from it directly, so components do not forward those props.
 
 `state()` is the single source of truth for the submitted value and validation
 anchor. An empty values array submits nothing; otherwise a single-value control
@@ -25,32 +28,29 @@ string value still submits an empty entry.
 
 ## Options
 
-| Option                                           | Type                                       | Description                                     |
-| ------------------------------------------------ | ------------------------------------------ | ----------------------------------------------- |
-| `internals`                                      | `() => ElementInternals`                   | Host internals                                  |
-| `state`                                          | `() => FormState`                          | Current value and validation anchor             |
-| `validity`                                       | `(state, form) => FormValidity` (optional) | Custom validity; defaults to required/invalid   |
-| `disabled` / `readOnly` / `required` / `invalid` | `() => boolean`                            | Host-level state used when no field is attached |
-| `onReset` / `onRestore`                          | callbacks                                  | Component-owned state updates                   |
-| `onChange`                                       | `() => void` (optional)                    | Field state changed                             |
+| Option                  | Type                                       | Description                                   |
+| ----------------------- | ------------------------------------------ | --------------------------------------------- |
+| `control`               | `FieldControlHandle` (optional)            | Focus/click handle that field labels target   |
+| `state`                 | `() => FormState`                          | Current value and validation anchor           |
+| `validity`              | `(state, form) => FormValidity` (optional) | Custom validity; defaults to required/invalid |
+| `onReset` / `onRestore` | callbacks                                  | Component-owned state updates                 |
+| `onChange`              | `() => void` (optional)                    | Field or form-disabled state changed          |
 
 ## API
 
-| Member                                                   | Description                                               |
-| -------------------------------------------------------- | --------------------------------------------------------- |
-| `fieldApi`                                               | Nearest `FieldApi`, or `undefined`                        |
-| `isDisabled` / `isReadOnly` / `isRequired` / `isInvalid` | Field value when present, otherwise host prop             |
-| `setControl(handle)`                                     | Registers the control's focus/click handle with the field |
-| `setDisabled(disabled)`                                  | Form-disabled path: notify, request render, sync          |
-| `reset()`                                                | Runs `onReset`, then syncs                                |
-| `restore(state)`                                         | Restores the submitted value, runs `onRestore`, syncs     |
-| `sync()`                                                 | Writes form value when raw inputs change, plus validity   |
+| Member                                                   | Description                                             |
+| -------------------------------------------------------- | ------------------------------------------------------- |
+| `fieldApi`                                               | Nearest `FieldApi`, or `undefined`                      |
+| `isDisabled` / `isReadOnly` / `isRequired` / `isInvalid` | Field value when present, otherwise host prop           |
+| `setDisabled(disabled)`                                  | Form-disabled path: notify, request render, sync        |
+| `reset()`                                                | Runs `onReset`, then syncs                              |
+| `restore(state)`                                         | Restores the submitted value, runs `onRestore`, syncs   |
+| `sync()`                                                 | Writes form value when raw inputs change, plus validity |
 
 ## Lifecycle
 
-- `hostWillLoad` — discovers a field and registers the control.
-- `hostConnected` — re-discovers/re-registers; renders when a field attaches
-  after load.
+- Field discovery, late providers, and teardown come from an internal
+  `ContextPartController` for `fieldContext`; attaching registers the control.
 - `hostDidLoad` — performs the first sync.
 - `hostDidRender` — re-syncs the current form value and validity.
 - `hostDisconnected` — unsubscribes and unregisters the control.

@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { createTestControllerHost } from "../../../tests/test-utils/controller-host";
+import { fakeTrigger } from "../../../tests/test-utils/fake-trigger";
 import { AccordionController } from "./controller";
 
 function createEnvironment(options?: {
@@ -9,11 +10,9 @@ function createEnvironment(options?: {
   defaultValue?: string[];
 }) {
   const changes: string[][] = [];
-  const triggers = ["one", "two", "three"].map((value) => ({
-    id: `accordion:test:trigger-${value}`,
-    disabled: false,
-    focus: vi.fn(),
-  }));
+  const triggers = ["one", "two", "three"].map((value, index) =>
+    fakeTrigger(index, { id: `accordion:test:trigger-${value}` }),
+  );
   const controller = new AccordionController(createTestControllerHost(), {
     getValue: () => undefined,
     getDefaultValue: () => options?.defaultValue,
@@ -27,7 +26,7 @@ function createEnvironment(options?: {
   for (const [index, value] of ["one", "two", "three"].entries()) {
     const trigger = triggers[index];
     const button = trigger as unknown as HTMLButtonElement;
-    controller.registerTrigger(value, button, button);
+    controller.triggers.add(value, button, button);
   }
   return {
     controller,
@@ -91,20 +90,11 @@ describe("AccordionController", () => {
     expect(disabled.focus).not.toHaveBeenCalled();
   });
 
-  it("focuses the registered internal trigger button", () => {
-    const { controller, triggers } = createEnvironment();
-    controller.focusTrigger("two");
-    expect(triggers[1].focus).toHaveBeenCalledOnce();
-  });
-
   it("preserves registration order when a trigger is replaced", () => {
     const { controller, triggers } = createEnvironment();
-    const replacement = {
-      disabled: false,
-      focus: vi.fn(),
-    };
+    const replacement = fakeTrigger(0);
     const button = replacement as unknown as HTMLButtonElement;
-    controller.registerTrigger("one", button, button);
+    controller.triggers.add("one", button, button);
 
     controller.edge("first");
     expect(replacement.focus).toHaveBeenCalledOnce();
@@ -117,29 +107,26 @@ describe("AccordionController", () => {
   it("ignores stale teardown after a trigger is replaced", () => {
     const { controller, triggers } = createEnvironment();
     const first = triggers[0] as unknown as HTMLButtonElement;
-    const unregisterFirst = controller.registerTrigger("one", first, first);
-    const replacement = {
-      disabled: false,
-      focus: vi.fn(),
-    };
+    const unregisterFirst = controller.triggers.add("one", first, first);
+    const replacement = fakeTrigger(0);
     const replacementButton = replacement as unknown as HTMLButtonElement;
-    controller.registerTrigger("one", replacementButton, replacementButton);
+    controller.triggers.add("one", replacementButton, replacementButton);
 
     unregisterFirst();
     unregisterFirst();
 
-    expect(controller.getTrigger("one")?.trigger).toBe(replacementButton);
+    expect(controller.triggers.get("one")?.trigger).toBe(replacementButton);
   });
 
   it("tracks content hosts by value", () => {
     const { controller } = createEnvironment();
     const first = { id: "first" } as HTMLElement;
     const second = { id: "second" } as HTMLElement;
-    const unregisterFirst = controller.registerContent("one", first);
-    controller.registerContent("two", second);
+    const unregisterFirst = controller.contents.register("one", first);
+    controller.contents.register("two", second);
 
     unregisterFirst();
-    expect(controller.getContent("one")).toBeUndefined();
-    expect(controller.getContent("two")).toBe(second);
+    expect(controller.contents.get("one")).toBeUndefined();
+    expect(controller.contents.get("two")).toBe(second);
   });
 });

@@ -43,6 +43,26 @@ describe("qui-select", () => {
     await expect(host.getValue()).resolves.toEqual(["account-2"]);
   });
 
+  it("resets the scroll position when the trigger closes the list", async () => {
+    const { root, waitForChanges } = await render(<qui-select items={accounts} />);
+    const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
+    const trigger = queryPartIn<HTMLButtonElement>(host, "trigger");
+    trigger.click();
+    await waitForChanges();
+    await settle(50);
+
+    const viewport = queryPartIn(host, "viewport");
+    viewport.scrollTop = 4000;
+    await settle(50);
+    expect(queryParts<HTMLElement>(root, "option")[0].dataset.index).not.toBe("0");
+
+    trigger.click();
+    await waitForChanges();
+    await settle(50);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(queryParts<HTMLElement>(root, "option")[0].dataset.index).toBe("0");
+  });
+
   it("restores form state and clears an empty selection", async () => {
     const { root, waitForChanges } = await render(
       <form>

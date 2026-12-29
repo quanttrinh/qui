@@ -76,15 +76,16 @@ describe("RovingFocusRegistry", () => {
     expect(registry.enabled()).toEqual([first, second, third]);
   });
 
-  it("focuses the internal trigger button", () => {
-    const registry = new RovingFocusRegistry<TriggerRegistration>();
-    const target = registration("one");
-    registry.register("one", target, sameTriggerRegistration);
+  it("adds a trigger and ignores an identical re-registration", () => {
+    const onChange = vi.fn();
+    const registry = new RovingFocusRegistry<TriggerRegistration>({ onChange });
+    const { host, trigger } = registration("one");
 
-    registry.focusTrigger("one");
-    registry.focusTrigger("missing");
+    registry.add("one", host, trigger);
+    registry.add("one", host, trigger);
 
-    expect(Reflect.get(target.trigger, "focus")).toHaveBeenCalledOnce();
+    expect(registry.get("one")).toEqual({ value: "one", host, trigger });
+    expect(onChange).toHaveBeenCalledOnce();
   });
 
   it("returns undefined at an edge when every trigger is disabled", () => {

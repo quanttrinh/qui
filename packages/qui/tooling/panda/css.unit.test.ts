@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { stripRootLayerOrder } from "./css";
+import { splitLayerOrder } from "./css";
 
 const SHARED_CSS = [
   "@layer reset, base, tokens, recipes, utilities;",
@@ -20,9 +20,18 @@ const ORDER_DECLARATIONS = [
   "@layer utilities;",
 ].join("");
 
-describe("stripRootLayerOrder", () => {
+const PANDA_STATEMENT = "@layer reset, base, tokens, recipes, utilities;";
+
+/** Stands in for Panda's `compiler.hasLayerDeclaration`. */
+function isPandaLayerStatement(statement: string): boolean {
+  return statement === PANDA_STATEMENT;
+}
+
+describe("splitLayerOrder", () => {
   it("replaces the root order declaration with individual declarations", () => {
-    const css = stripRootLayerOrder(SHARED_CSS);
+    const { css, layerOrder } = splitLayerOrder(SHARED_CSS, isPandaLayerStatement);
+
+    expect(layerOrder).toBe(ORDER_DECLARATIONS);
 
     expect(css).not.toContain("@layer reset, base, tokens, recipes, utilities;");
     expect(css.startsWith(ORDER_DECLARATIONS)).toBe(true);
@@ -31,27 +40,34 @@ describe("stripRootLayerOrder", () => {
   });
 
   it("establishes order even when a layer has no block", () => {
-    const css = stripRootLayerOrder(
+    const { css } = splitLayerOrder(
       "@layer reset, base, tokens, recipes, utilities;@layer reset{a{color:red}}@layer utilities{.p_1{padding:1px}}",
+      isPandaLayerStatement,
     );
 
     expect(css.startsWith(ORDER_DECLARATIONS)).toBe(true);
     expect(css).not.toContain("@layer recipes{");
   });
 
-  it("leaves non-canonical order declarations untouched", () => {
+  it("leaves layer statements Panda does not recognise untouched", () => {
     const reordered =
       "@layer utilities, recipes, tokens, base, reset;@layer utilities{.u{color:red}}";
     const extended =
       "@layer reset, base, tokens, recipes, utilities, custom;@layer utilities{.u{color:red}}";
 
-    expect(stripRootLayerOrder(reordered)).toBe(reordered);
-    expect(stripRootLayerOrder(extended)).toBe(extended);
+    expect(splitLayerOrder(reordered, isPandaLayerStatement)).toEqual({
+      css: reordered,
+      layerOrder: "",
+    });
+    expect(splitLayerOrder(extended, isPandaLayerStatement)).toEqual({
+      css: extended,
+      layerOrder: "",
+    });
   });
 
-  it("leaves CSS without the canonical declaration untouched", () => {
+  it("leaves CSS without a Panda layer statement untouched", () => {
     const css = "@layer utilities{.u{}}@layer reset{.r{}}";
 
-    expect(stripRootLayerOrder(css)).toBe(css);
+    expect(splitLayerOrder(css, isPandaLayerStatement)).toEqual({ css, layerOrder: "" });
   });
 });

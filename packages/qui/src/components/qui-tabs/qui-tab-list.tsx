@@ -7,9 +7,10 @@ import { token } from "#styled-system/tokens";
 
 import type { TabsContext } from "./context";
 
-import { ContextPartController, RegistrationReconciler } from "../shared/controllers";
+import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { arrowDelta, edgeKey } from "../shared/helpers/dom/keyboard";
+import { RegistrationReconciler } from "../shared/helpers/registration-reconciler";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { tabsContext } from "./context";
 

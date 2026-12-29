@@ -88,14 +88,14 @@ describe("dialog ARIA wiring", () => {
 
     expect(dialog.ariaLabelledByElements).toEqual([title]);
     expect(dialog.ariaDescribedByElements).toEqual([description]);
-    expect(dialog.hasAttribute("aria-labelledby")).toBe(false);
-    expect(dialog.hasAttribute("aria-describedby")).toBe(false);
   });
 
-  it("clears relationships when the title and description are absent", () => {
+  it("clears relationships when the title and description go away", () => {
     const dialog = createDialog(true);
-    dialog.setAttribute("aria-labelledby", "stale");
-    dialog.setAttribute("aria-describedby", "stale");
+    applyDialogAria(dialog, {
+      titleHost: () => fakeTarget("title"),
+      descriptionHost: () => fakeTarget("description"),
+    });
 
     applyDialogAria(dialog, {
       titleHost: () => undefined,
@@ -104,33 +104,5 @@ describe("dialog ARIA wiring", () => {
 
     expect(dialog.ariaLabelledByElements).toEqual([]);
     expect(dialog.ariaDescribedByElements).toEqual([]);
-    expect(dialog.hasAttribute("aria-labelledby")).toBe(false);
-    expect(dialog.hasAttribute("aria-describedby")).toBe(false);
-  });
-
-  it("falls back to host IDREFs when reflection is unsupported", () => {
-    const dialog = createDialog(false);
-
-    applyDialogAria(dialog, {
-      titleHost: () => fakeTarget("dialog-title"),
-      descriptionHost: () => fakeTarget("dialog-description"),
-    });
-
-    expect(dialog.getAttribute("aria-labelledby")).toBe("dialog-title");
-    expect(dialog.getAttribute("aria-describedby")).toBe("dialog-description");
-  });
-
-  it("removes IDREFs for missing hosts in the fallback path", () => {
-    const dialog = createDialog(false);
-    dialog.setAttribute("aria-labelledby", "stale");
-    dialog.setAttribute("aria-describedby", "stale");
-
-    applyDialogAria(dialog, {
-      titleHost: () => undefined,
-      descriptionHost: () => undefined,
-    });
-
-    expect(dialog.hasAttribute("aria-labelledby")).toBe(false);
-    expect(dialog.hasAttribute("aria-describedby")).toBe(false);
   });
 });

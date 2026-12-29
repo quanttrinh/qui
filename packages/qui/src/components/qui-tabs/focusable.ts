@@ -1,5 +1,3 @@
-import { isHTMLElement } from "../shared/helpers/dom/dom";
-
 /**
  * Exceptions that report a non-negative `tabIndex` but cannot receive focus:
  * disabled controls, and links that have neither an `href` nor an explicit
@@ -23,7 +21,7 @@ export function hasFocusableDescendant(root: ParentNode): boolean {
       const isTabPanel = element.getAttribute("part") === "panel";
       if (
         !isTabPanel &&
-        isHTMLElement(element) &&
+        element instanceof HTMLElement &&
         element.tabIndex >= 0 &&
         !element.matches(NOT_TABBABLE_SELECTOR)
       ) {

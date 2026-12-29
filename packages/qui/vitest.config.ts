@@ -1,5 +1,6 @@
 import { defineVitestConfig } from "@stencil/vitest/config";
 import { playwright } from "@vitest/browser-playwright";
+import { fileURLToPath } from "node:url";
 
 const testDefaults = {
   testTimeout: 15_000,
@@ -7,7 +8,8 @@ const testDefaults = {
 };
 
 export default defineVitestConfig({
-  stencilConfig: "./stencil.config.ts",
+  // Absolute, so tools that load this config from the repo root find it too.
+  stencilConfig: fileURLToPath(new URL("stencil.config.ts", import.meta.url)),
   optimizeDeps: {
     include: ["@stencil/vitest"],
   },

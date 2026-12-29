@@ -14,8 +14,9 @@ Every controller is constructed with its host component and registers itself:
 export class QuiExample extends Mixin(ControllerHostMixin) {
     @Element() host!: HTMLQuiExampleElement;
 
+    // The controller reads `internals`, `disabled`, etc. from the host.
     private readonly form = new FormController(this, {
-        getInternals: () => this.internals,
+        state: () => ({ values: [this.value] }),
         // ...
     });
 }
@@ -57,15 +58,15 @@ Controllers can request work in two ways:
 
 ## Support utilities
 
-These live here because the controllers depend on them, but they are not
-reactive controllers themselves:
+These live in [`../helpers`](../helpers) because they are plain classes and
+functions, not reactive controllers:
 
-| Folder                                                           | Responsibility                                                 |
-| ---------------------------------------------------------------- | -------------------------------------------------------------- |
-| [`focus-state`](./focus-state/README.md)                         | Focused value, focus-within, focus-visible bookkeeping         |
-| [`keyed-host-registry`](./keyed-host-registry/README.md)         | Value-keyed registration registry with scoped change callbacks |
-| [`registration-reconciler`](./registration-reconciler/README.md) | Re-run a registration only when its signature changes          |
-| [`roving-focus`](./roving-focus/README.md)                       | Roving-focus registries, index movement, and edge handling     |
+| Folder                                                                    | Responsibility                                                 |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| [`focus-state`](../helpers/focus-state/README.md)                         | Focused value, focus-within, focus-visible bookkeeping         |
+| [`keyed-host-registry`](../helpers/keyed-host-registry/README.md)         | Value-keyed registration registry with scoped change callbacks |
+| [`registration-reconciler`](../helpers/registration-reconciler/README.md) | Re-run a registration only when its signature changes          |
+| [`roving-focus`](../helpers/roving-focus/README.md)                       | Roving-focus registries, index movement, and edge handling     |
 
 ## Related
 

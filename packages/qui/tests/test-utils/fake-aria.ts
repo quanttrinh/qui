@@ -5,15 +5,7 @@
  * stay safe to import from Node-based unit tests without touching a document.
  */
 
-/** ARIA element reflection properties emulated by {@link createReflectionElement}. */
-export type AriaReflectionProperty =
-  | "ariaActiveDescendantElement"
-  | "ariaControlsElements"
-  | "ariaDescribedByElements"
-  | "ariaErrorMessageElements"
-  | "ariaLabelledByElements";
-
-/** The DOM property types backing each ARIA reflection property. */
+/** The DOM property types backing each emulated ARIA reflection property. */
 interface AriaReflectionProperties {
   ariaActiveDescendantElement: Element | null;
   ariaControlsElements: readonly Element[] | null;
@@ -22,44 +14,24 @@ interface AriaReflectionProperties {
   ariaLabelledByElements: readonly Element[] | null;
 }
 
+/** ARIA element reflection properties emulated by {@link createReflectionElement}. */
+export type AriaReflectionProperty = keyof AriaReflectionProperties;
+
 /** A minimal `HTMLElement` fake whose reflection properties may be absent. */
 export type FakeReflectionElement = HTMLElement & Partial<AriaReflectionProperties>;
 
-const ALL_ARIA_REFLECTION_PROPERTIES: readonly AriaReflectionProperty[] = [
-  "ariaActiveDescendantElement",
-  "ariaControlsElements",
-  "ariaDescribedByElements",
-  "ariaErrorMessageElements",
-  "ariaLabelledByElements",
-];
-
 /**
- * Creates a minimal element fake with the attribute methods the ARIA helpers
- * use. When `supported` is true, `properties` (all reflection properties by
- * default) are defined so `property in element` reflection checks succeed.
+ * Creates a minimal element fake. When `supported` is true, `properties` are
+ * defined (as `undefined`) so `property in element` reflection checks succeed;
+ * otherwise the fake behaves like an environment without ARIA reflection.
  */
 export function createReflectionElement(
   supported: boolean,
-  properties: readonly AriaReflectionProperty[] = ALL_ARIA_REFLECTION_PROPERTIES,
+  properties: readonly AriaReflectionProperty[],
 ): FakeReflectionElement {
-  const attributes = new Map<string, string>();
-  const element = {
-    getAttribute: (name: string): string | null => attributes.get(name) ?? null,
-    hasAttribute: (name: string): boolean => attributes.has(name),
-    removeAttribute: (name: string): void => {
-      attributes.delete(name);
-    },
-    setAttribute: (name: string, value: string): void => {
-      attributes.set(name, value);
-    },
-  };
-
-  if (supported) {
-    for (const property of properties) {
-      Reflect.set(element, property, undefined);
-    }
-  }
-
+  const element = supported
+    ? Object.fromEntries(properties.map((property) => [property, undefined]))
+    : {};
   return element as unknown as FakeReflectionElement;
 }
 

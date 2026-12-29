@@ -9,11 +9,8 @@ import {
 import { nextFrame, waitForShadowStyles } from "../../../tests/test-utils/dom-ready";
 import { expectFocusedDeep, typeInto } from "../../../tests/test-utils/interactions";
 import { deepQuery, queryInside } from "../../../tests/test-utils/shadow";
-import { isHTMLFormElement } from "../shared/helpers/dom/dom";
 
 const pixels = (value: string): number => Number(value.replace(/px$/u, ""));
-
-const PIXELS = /px$/u;
 
 function queryCounter(root: HTMLElement): HTMLElement | null {
   return queryInside<HTMLElement>(
@@ -188,7 +185,7 @@ describe("qui-textarea", () => {
     expect(textarea.id).toBe("bio::control");
     expect(label.htmlFor).toBe("bio::control");
     expect(textarea.getAttribute("aria-invalid")).toBe("true");
-    expect(textarea.getAttribute("aria-required")).toBe("true");
+    expect(textarea.required).toBe(true);
     expect(textarea).toHaveAttribute("data-required");
   });
 
@@ -272,7 +269,6 @@ describe("qui-textarea forms and sizing", () => {
     await nextFrame();
     await waitForChanges();
 
-    expect(textarea.style.height).toMatch(PIXELS);
     expect(textarea.getBoundingClientRect().height).toBeGreaterThan(initialHeight);
     expect(textarea.scrollHeight).toBeLessThanOrEqual(textarea.clientHeight);
   });
@@ -293,7 +289,6 @@ describe("qui-textarea forms and sizing", () => {
     await nextFrame();
     await waitForChanges();
 
-    expect(textarea.style.overflowY).toBe("auto");
     const computed = getComputedStyle(textarea);
     const chrome =
       pixels(computed.paddingTop) +
@@ -301,7 +296,8 @@ describe("qui-textarea forms and sizing", () => {
       pixels(computed.borderTopWidth) +
       pixels(computed.borderBottomWidth);
     const maxHeight = pixels(computed.lineHeight) * 3 + chrome;
-    expect(pixels(textarea.style.height)).toBeLessThanOrEqual(maxHeight);
+    expect(textarea.getBoundingClientRect().height).toBeCloseTo(maxHeight, 0);
+    expect(textarea.scrollHeight).toBeGreaterThan(textarea.clientHeight);
   });
 });
 
@@ -313,8 +309,8 @@ describe("qui-textarea form state", () => {
       </form>,
     );
     await waitForChanges();
-    const form = isHTMLFormElement(root) ? root : root.querySelector("form");
-    if (!isHTMLFormElement(form)) {
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
       throw new TypeError("Expected a form");
     }
     expect(new FormData(form).get("bio")).toBe("initial");
@@ -336,8 +332,8 @@ describe("qui-textarea form state", () => {
       </form>,
     );
     await waitForChanges();
-    const form = isHTMLFormElement(root) ? root : root.querySelector("form");
-    if (!isHTMLFormElement(form)) {
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
       throw new TypeError("Expected a form");
     }
     const textarea = queryControl<HTMLTextAreaElement>(
@@ -375,8 +371,8 @@ describe("qui-textarea form state", () => {
       </form>,
     );
     await waitForChanges();
-    const form = isHTMLFormElement(root) ? root : root.querySelector("form");
-    if (!isHTMLFormElement(form)) {
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
       throw new TypeError("Expected a form");
     }
     expect(form.checkValidity()).toBe(false);
@@ -408,40 +404,45 @@ describe("qui-textarea form state", () => {
       pixels(computed.borderTopWidth) +
       pixels(computed.borderBottomWidth);
 
-    expect(pixels(textarea.style.height)).toBeGreaterThanOrEqual(lineHeight * 4 + chrome - 1);
+    expect(textarea.getBoundingClientRect().height).toBeCloseTo(lineHeight * 4 + chrome, 0);
   });
 
-  it("clears inline growth styles when leaving auto mode", async () => {
+  it("ignores a dragged height in auto mode and stops growing when leaving it", async () => {
+    const value = Array.from({ length: 8 }, (_value, position) => `line ${position}`).join("\n");
     const { root, setProps, waitForChanges } = await render(
-      <qui-textarea resize="auto" rows={2} />,
+      <qui-textarea resize="vertical" rows={2} value={value} />,
     );
     const host = resolveHost<HTMLQuiTextareaElement>(root, "qui-textarea");
     await waitForShadowStyles(host);
     const textarea = queryControl<HTMLTextAreaElement>(host, "textarea");
+    const fixedHeight = textarea.getBoundingClientRect().height;
 
-    await nextFrame();
+    // Browsers write the dragged size as an inline height.
+    textarea.style.height = "40px";
+    await setProps({ resize: "auto" });
     await waitForChanges();
-    expect(textarea.style.height).toMatch(PIXELS);
+    expect(textarea.getBoundingClientRect().height).toBeGreaterThan(fixedHeight);
+    expect(textarea.scrollHeight).toBeLessThanOrEqual(textarea.clientHeight);
 
+    textarea.style.height = "";
     await setProps({ resize: "vertical" });
     await waitForChanges();
-    expect(textarea.style.height).toBe("");
-    expect(textarea.style.overflowY).toBe("");
+    expect(textarea.getBoundingClientRect().height).toBeCloseTo(fixedHeight, 0);
   });
 
-  it("re-establishes auto-growth after re-attachment", async () => {
-    const { root, waitForChanges } = await render(<qui-textarea resize="auto" rows={2} />);
+  it("removes the growth limit when maxRows is cleared", async () => {
+    const value = Array.from({ length: 8 }, (_value, position) => `line ${position}`).join("\n");
+    const { root, setProps, waitForChanges } = await render(
+      <qui-textarea resize="auto" rows={2} maxRows={3} value={value} />,
+    );
     const host = resolveHost<HTMLQuiTextareaElement>(root, "qui-textarea");
     await waitForShadowStyles(host);
     const textarea = queryControl<HTMLTextAreaElement>(host, "textarea");
+    expect(textarea.scrollHeight).toBeGreaterThan(textarea.clientHeight);
 
-    root.remove();
-    document.body.append(root);
-    await nextFrame();
+    await setProps({ maxRows: undefined });
     await waitForChanges();
-
-    expect(textarea.style.height).toMatch(PIXELS);
-    root.remove();
+    expect(textarea.scrollHeight).toBeLessThanOrEqual(textarea.clientHeight);
   });
 
   it("focuses the internal native textarea", async () => {

@@ -1,12 +1,13 @@
 import type { OptionItem } from "../../../helpers/option/option";
 import type { ReactiveControllerHost } from "../../reactive-controller";
 
+import { moveIndex } from "../../../helpers/roving-focus";
 import { ReactiveControllerBase } from "../../reactive-controller";
-import { moveIndex } from "../../roving-focus";
 
 interface OptionListNavigationControllerOptions<TItem extends OptionItem> {
   getItems: () => readonly TItem[];
-  getInitialActive: () => string | undefined;
+  /** Selected values; the first enabled one is active when the list opens. */
+  getSelected: () => readonly string[];
   /** The controlled open state. */
   getOpen?: () => boolean | undefined;
   /** The initial open state for an uncontrolled list. */
@@ -45,15 +46,19 @@ export class OptionListNavigationController<
     return this.active;
   }
 
+  /** Index of the active item in `getItems()`, or `-1` when closed or unset. */
+  get activeIndex(): number {
+    return this.openState && this.active !== undefined
+      ? this.options.getItems().findIndex((item) => item.value === this.active)
+      : -1;
+  }
+
   hostWillLoad(): void {
     const open = this.options.getOpen?.() ?? this.options.getDefaultOpen?.() ?? false;
     if (!open || this.options.isDisabled() || this.options.isReadOnly()) {
       return;
     }
-    this.openState = true;
-    this.options.onOpenChange?.(true, "initial");
-    this.active = this.options.getInitialActive();
-    this.requestUpdate();
+    this.show("initial");
   }
 
   setActive(value: string | undefined): void {
@@ -68,9 +73,15 @@ export class OptionListNavigationController<
     if (this.openState || this.options.isDisabled() || this.options.isReadOnly()) {
       return;
     }
+    this.show(reason);
+  }
+
+  private show(reason: string): void {
     this.openState = true;
     this.options.onOpenChange?.(true, reason);
-    this.active = this.options.getInitialActive();
+    const enabled = this.options.getItems().filter((item) => !item.disabled);
+    const selected = new Set(this.options.getSelected());
+    this.active = (enabled.find((item) => selected.has(item.value)) ?? enabled[0])?.value;
     this.requestUpdate();
   }
 
@@ -180,7 +191,6 @@ export class OptionListNavigationController<
     if (this.active === undefined) {
       return;
     }
-    const index = this.options.getItems().findIndex((item) => item.value === this.active);
-    this.options.onReveal(index);
+    this.options.onReveal(this.activeIndex);
   }
 }

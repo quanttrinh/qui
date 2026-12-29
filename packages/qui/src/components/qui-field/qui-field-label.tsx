@@ -7,7 +7,6 @@ import { css } from "#styled-system/css";
 import type { FieldApi } from "../shared/helpers/field";
 
 import { FieldPartController } from "../shared/controllers";
-import { isElement } from "../shared/helpers/dom/dom";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { fieldStyles } from "./styles";
 
@@ -46,7 +45,11 @@ export class QuiFieldLabel extends Mixin(ShadowStylesMixin, ControllerHostMixin)
     const path = event.composedPath();
     const labelIndex = currentTarget === null ? -1 : path.indexOf(currentTarget);
     const labelContent = labelIndex === -1 ? path : path.slice(0, labelIndex);
-    if (labelContent.some((node) => isElement(node) && node.matches(INTERACTIVE_DESCENDANT))) {
+    if (
+      labelContent.some(
+        (node) => node instanceof HTMLElement && node.matches(INTERACTIVE_DESCENDANT),
+      )
+    ) {
       return;
     }
 

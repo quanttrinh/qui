@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { loadHydrate } from "../../../tests/test-utils/hydrate";
-import { UNDEFINED_CONTENT_TAGS } from "../../../tooling/panda/undefined-content";
-import { resetQuiStylesHref, setQuiStylesHref } from "../styles";
 import { withShadowStylesheet } from "./index";
 
 const SHADOW_LINK = /<link[^>]*data-qui-styles[^>]*>/gu;
 const INLINE_STYLE = /<style[^>]*>[^<]*\.d_inline-block/u;
+const HOST_OPEN_TAG = /<qui-[a-z-]+(?=[\s>])[^>]*>/gu;
+const HYDRATED_CLASS = /\bclass="(?:[^"]*\s)?hydrated(?:\s[^"]*)?"/u;
 const HEAD_STYLESHEET = /<head[\s\S]*?<link[^>]*data-qui-styles[^>]*>/u;
 
 const ALL_COMPONENTS = `
@@ -150,22 +150,6 @@ describe("shadow DOM SSR", () => {
     expect([...html.matchAll(/nonce="test-nonce"/gu)].length).toBeGreaterThanOrEqual(2);
   });
 
-  it("does not read the browser runtime href during SSR", async () => {
-    const { renderToString } = await loadHydrate();
-    setQuiStylesHref("/runtime.css");
-    try {
-      const { html } = await renderToString(
-        '<qui-button variant="filled">Save</qui-button>',
-        withShadowStylesheet({ href: "/ssr.css" }, { fullDocument: false }),
-      );
-
-      expect(html).toContain('href="/ssr.css"');
-      expect(html).not.toContain('href="/runtime.css"');
-    } finally {
-      resetQuiStylesHref();
-    }
-  });
-
   it("supports ssrDocument with the same style options", async () => {
     const { createWindowFromHtml, ssrDocument } = await loadHydrate();
     const window = createWindowFromHtml(
@@ -266,10 +250,10 @@ describe("shadow DOM SSR", () => {
     );
 
     expect(diagnostics).toEqual([]);
-    for (const tag of UNDEFINED_CONTENT_TAGS) {
-      expect(html).toMatch(
-        new RegExp(`<${tag}(?=[\\s>])[^>]*\\bclass="(?:[^"]*\\s)?hydrated(?:\\s[^"]*)?"`, "u"),
-      );
+    const hosts = html.match(HOST_OPEN_TAG) ?? [];
+    expect(hosts.length).toBeGreaterThan(0);
+    for (const host of hosts) {
+      expect(host).toMatch(HYDRATED_CLASS);
     }
   });
 });

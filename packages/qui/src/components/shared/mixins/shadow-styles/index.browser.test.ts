@@ -2,32 +2,28 @@ import { describe, expect, it } from "vitest";
 
 import { ShadowStylesMixin } from "./index";
 
-interface MixedInstance {
-  host: HTMLElement;
-  connectedCallback: () => void;
-}
-
 describe("ShadowStylesMixin", () => {
   it("links the shared stylesheet and forwards the previous lifecycle", () => {
     const calls: string[] = [];
-    class Base {
-      host = document.createElement("div");
-
+    class Base extends HTMLElement {
       constructor() {
-        this.host.attachShadow({ mode: "open" });
+        super();
+        this.attachShadow({ mode: "open" });
       }
 
       connectedCallback(): void {
         calls.push("base");
       }
     }
-    const Mixed = ShadowStylesMixin(Base) as unknown as new () => MixedInstance;
-    const instance = new Mixed();
+    const Mixed = ShadowStylesMixin(Base) as unknown as typeof Base;
+    customElements.define("qui-shadow-styles-test", Mixed);
+    const element = new Mixed();
 
-    instance.connectedCallback();
+    document.body.append(element);
 
     expect(calls).toEqual(["base"]);
-    expect(instance.host.dataset.quiShadowStyles).toBe("");
-    expect(instance.host.shadowRoot?.querySelector("link[data-qui-styles]")).not.toBeNull();
+    expect(element.dataset.quiShadowStyles).toBe("");
+    expect(element.shadowRoot?.querySelector("link[data-qui-styles]")).not.toBeNull();
+    element.remove();
   });
 });

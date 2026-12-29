@@ -51,8 +51,8 @@ describe("ListMetrics", () => {
 
   it("updates the estimate and rebuilds offsets", () => {
     const metrics = new ListMetrics({ estimate: 10 });
-    expect(metrics.setEstimate(10)).toBe(false);
-    expect(metrics.setEstimate(20)).toBe(true);
+    metrics.window({ items, viewportSize: 40 });
+    metrics.setEstimate(20);
     const window = metrics.window({
       items,
       viewportSize: 40,
@@ -70,6 +70,22 @@ describe("ListMetrics", () => {
     expect(metrics.reveal({ index: 0, scrollOffset: 50, viewportSize: 20 })).toBe(0);
     expect(metrics.reveal({ index: 20, scrollOffset: 0, viewportSize: 50 })).toBe(160);
     expect(metrics.reveal({ index: 2, scrollOffset: 0, viewportSize: 50 })).toBeUndefined();
+  });
+
+  it("drops measurements of removed rows", () => {
+    const metrics = new ListMetrics({ estimate: 10 });
+    metrics.window({ items, viewportSize: 10 });
+    metrics.setSize(1, 30);
+    metrics.setSize(99, 50);
+    expect(metrics.window({ items: items.slice(0, 50), viewportSize: 10 }).totalSize).toBe(520);
+    expect(metrics.window({ items, viewportSize: 10 }).totalSize).toBe(1020);
+  });
+
+  it("renders the last row when scrolled past the end", () => {
+    const metrics = new ListMetrics({ estimate: 10 });
+    const window = metrics.window({ items, viewportSize: 50, scrollOffset: 5000 });
+    expect(window.entries.map((entry) => entry.index)).toEqual([99]);
+    expect(window.offset).toBe(990);
   });
 
   it("returns an empty window for no items", () => {

@@ -8,11 +8,11 @@ import { token } from "#styled-system/tokens";
 import type { AccordionItemContext } from "./accordion-context";
 
 import { ExpandMoreIcon } from "../qui-icon/icons";
-import { ContextPartController, RegistrationReconciler } from "../shared/controllers";
+import { ContextPartController } from "../shared/controllers";
 import { setAriaControls } from "../shared/helpers/aria/aria";
 import { dataAttr } from "../shared/helpers/aria/attr";
-import { isHTMLElement } from "../shared/helpers/dom/dom";
 import { arrowDelta, edgeKey } from "../shared/helpers/dom/keyboard";
+import { RegistrationReconciler } from "../shared/helpers/registration-reconciler";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
 import { accordionItemContext } from "./accordion-context";
@@ -87,7 +87,7 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
       item.triggerId(item.item().value),
       item.contentId(item.item().value),
       item.rootId(),
-      item.getContent(item.item().value),
+      item.contents.get(item.item().value),
     ],
   });
 
@@ -102,7 +102,7 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
     const disabled = this.disabled();
     if (disabled !== this.lastDisabled) {
       this.lastDisabled = disabled;
-      this.item?.invalidateTriggers();
+      this.item?.triggers.invalidate();
     }
   }
 
@@ -118,7 +118,7 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
     }
     const { value } = item.item();
     this.registration.reconcile([item, value, triggerEl], () =>
-      item.registerTrigger(value, this.host, triggerEl),
+      item.triggers.add(value, this.host, triggerEl),
     );
   }
 
@@ -127,7 +127,7 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
     if (!item || !triggerEl) {
       return;
     }
-    const content = item.getContent(item.item().value);
+    const content = item.contents.get(item.item().value);
     if (this.ariaTriggerEl === triggerEl && this.ariaContent === content) {
       return;
     }
@@ -154,7 +154,8 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
 
   private readonly handleBlur = (event: FocusEvent): void => {
     const next = event.relatedTarget;
-    if (isHTMLElement(next) && next.tagName === "QUI-ACCORDION-TRIGGER") {
+    // Moving between sibling triggers keeps the accordion focused.
+    if (next instanceof HTMLElement && next.localName === this.host.localName) {
       return;
     }
     if (!this.disabled()) {

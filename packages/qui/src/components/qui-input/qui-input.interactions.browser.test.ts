@@ -3,7 +3,6 @@ import { userEvent } from "vitest/browser";
 
 import { queryControl, resolveHost } from "../../../tests/test-utils/component";
 import { typeInto } from "../../../tests/test-utils/interactions";
-import { isHTMLFormElement } from "../shared/helpers/dom/dom";
 
 describe("qui-input with Playwright", () => {
   it("types through a compact mask and emits the unmasked value", async () => {
@@ -174,8 +173,8 @@ describe("qui-input with Playwright", () => {
     const { root, waitForChanges } = await render(
       h("form", null, h("qui-input", { inputType: "number", name: "qty" })),
     );
-    const form = isHTMLFormElement(root) ? root : root.querySelector("form");
-    if (!isHTMLFormElement(form)) {
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
       throw new TypeError("Expected a form");
     }
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");

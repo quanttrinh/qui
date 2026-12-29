@@ -38,10 +38,6 @@ const outputTargets: NonNullable<Config["outputTargets"]> = [
     : {
         type: "www" as const,
         serviceWorker: null,
-        copy: [
-          { src: build.file.sharedCss, dest: "styles.css" },
-          { src: build.file.themeCss, dest: "theme.css" },
-        ],
       },
 ];
 
@@ -57,7 +53,7 @@ outputTargets.push(
   {
     type: "global-style",
     input: "./src/styles-entry.css",
-    fileName: "qui.css",
+    fileName: "styles.css",
     inject: "none",
   },
   {

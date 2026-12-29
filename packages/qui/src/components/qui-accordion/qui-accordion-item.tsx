@@ -8,10 +8,11 @@ import { token } from "#styled-system/tokens";
 import type { ContextProviderHandle } from "../shared/context";
 import type { AccordionContext, AccordionItem, AccordionItemContext } from "./accordion-context";
 
+import { provideContext } from "../shared/context";
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
-import { accordionContext, provideAccordionItem } from "./accordion-context";
+import { accordionContext, accordionItemContext } from "./accordion-context";
 
 const styles = {
   host: css({ display: "block" }),
@@ -54,7 +55,7 @@ export class QuiAccordionItem extends Mixin(ShadowStylesMixin, ControllerHostMix
       accordion.itemId(this.value),
     ],
     setup: (accordion): (() => void) => {
-      this.itemProvider = provideAccordionItem(this.host, this.context(accordion));
+      this.itemProvider = provideContext(this.host, accordionItemContext, this.context(accordion));
       return () => {
         this.itemProvider?.clear();
         this.itemProvider = undefined;

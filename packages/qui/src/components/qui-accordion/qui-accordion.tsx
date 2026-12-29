@@ -5,12 +5,12 @@ import { Mixin, Component, Element, Event, h, Host, Prop, Watch } from "@stencil
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { ContextProviderHandle } from "../shared/context";
 import type { AccordionContext } from "./accordion-context";
 
+import { ContextProviderController } from "../shared/controllers";
 import { nextId } from "../shared/helpers/dom/id";
 import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
-import { provideAccordion } from "./accordion-context";
+import { accordionContext } from "./accordion-context";
 import { AccordionController } from "./controller";
 
 const styles = {
@@ -67,7 +67,11 @@ export class QuiAccordion extends Mixin(
 
   private idBase = "";
   private readonly generatedId = nextId("qui-accordion");
-  private provider?: ContextProviderHandle<AccordionContext>;
+  private readonly provider = new ContextProviderController(
+    this,
+    accordionContext,
+    () => this.context,
+  );
   private readonly controller = new AccordionController(this, {
     getValue: (): string[] | undefined => this.value,
     getDefaultValue: (): string[] | undefined => this.defaultValue,
@@ -98,18 +102,8 @@ export class QuiAccordion extends Mixin(
     edge: (edge: "first" | "last"): void => {
       this.controller.edge(edge);
     },
-    registerTrigger: (value: string, triggerHost: HTMLElement, trigger: HTMLButtonElement) =>
-      this.controller.registerTrigger(value, triggerHost, trigger),
-    registerContent: (value: string, contentHost: HTMLElement) =>
-      this.controller.registerContent(value, contentHost),
-    getTrigger: (value: string) => this.controller.getTrigger(value),
-    getContent: (value: string): HTMLElement | undefined => this.controller.getContent(value),
-    focusTrigger: (value: string): void => {
-      this.controller.focusTrigger(value);
-    },
-    invalidateTriggers: (): void => {
-      this.controller.invalidateTriggers();
-    },
+    triggers: this.controller.triggers,
+    contents: this.controller.contents,
     rootId: (): string => this.rootId,
     itemId: (value: string): string => this.itemId(value),
     triggerId: (value: string): string => this.triggerId(value),
@@ -117,7 +111,7 @@ export class QuiAccordion extends Mixin(
   };
 
   protected onRequestUpdate(): void {
-    this.provider?.notify();
+    this.provider.notify();
   }
 
   connectedCallback(): void {
@@ -125,19 +119,11 @@ export class QuiAccordion extends Mixin(
     if (this.idBase === "") {
       this.idBase = this.host.id || this.generatedId;
     }
-    this.provider = provideAccordion(this.host, this.context);
   }
 
   componentWillLoad(): void {
     super.componentWillLoad();
     this.idBase = this.host.id || this.generatedId;
-    this.provider = provideAccordion(this.host, this.context);
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.provider?.clear();
-    this.provider = undefined;
   }
 
   // Every prop read by the root template must be listed here.
@@ -152,7 +138,7 @@ export class QuiAccordion extends Mixin(
   @Watch("value")
   @Watch("disabled")
   syncContext(): void {
-    this.provider?.notify();
+    this.provider.notify();
   }
 
   private get rootId(): string {

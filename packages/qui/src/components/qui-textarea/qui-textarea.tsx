@@ -3,7 +3,6 @@ import type { EventEmitter, VNode } from "@stencil/core";
 import {
   Mixin,
   AttachInternals,
-  Build,
   Component,
   Element,
   Event as StencilEvent,
@@ -15,21 +14,13 @@ import {
   Watch,
 } from "@stencil/core";
 
-import type { FormValidity } from "../shared/controllers";
-
-import { FormController } from "../shared/controllers";
-import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
-import { isHTMLTextAreaElement } from "../shared/helpers/dom/dom";
+import { FormController, nativeControlValidity } from "../shared/controllers";
+import { dataAttr } from "../shared/helpers/aria/attr";
 import { focusElement } from "../shared/helpers/dom/focus";
 import { nextId } from "../shared/helpers/dom/id";
 import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { styles } from "./styles";
-
-function pixels(value: string): number {
-  const parsed = Number(value.replace(/px$/u, ""));
-  return Number.isFinite(parsed) ? parsed : 0;
-}
 
 /** How the native textarea can be resized. */
 export type TextareaResize = "none" | "vertical" | "auto";
@@ -99,29 +90,18 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   private textareaEl?: HTMLTextAreaElement;
   private counterEl?: HTMLElement;
   private initialValue = "";
-  private autoResizeFrame?: number;
-  private resizeObserver?: ResizeObserver;
-  private lastWidth = 0;
-  private wasAutoResize = false;
   private readonly generatedId = nextId("qui-textarea");
   private readonly counterId = nextId("qui-textarea-counter");
-  private readonly fieldControl = createFieldControl(() => this.textareaEl);
   protected readonly form = new FormController(this, {
-    internals: (): ElementInternals => this.internals,
+    control: createFieldControl(() => this.textareaEl),
     state: () => {
       const value = this.textareaEl?.value;
       return {
-        name: this.name,
-        multiple: false,
         values: value === undefined ? [] : [value],
         validationElement: this.textareaEl,
       };
     },
-    validity: ({ required, invalid }) => this.validity(required, invalid),
-    disabled: (): boolean => this.disabled,
-    readOnly: (): boolean => this.readOnly,
-    required: (): boolean => this.required,
-    invalid: (): boolean => this.invalid,
+    validity: ({ invalid }) => nativeControlValidity(this.textareaEl, invalid),
     onReset: (): void => {
       this.value = this.initialValue;
       this.applyValue(this.initialValue);
@@ -133,11 +113,6 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
     },
   });
 
-  constructor() {
-    super();
-    this.form.setControl(this.fieldControl);
-  }
-
   componentWillLoad(): void {
     super.componentWillLoad();
     this.initialValue = this.defaultValue ?? this.value ?? "";
@@ -148,13 +123,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   componentDidLoad(): void {
     super.componentDidLoad();
     this.syncInitialValue();
-    this.syncAutoResize();
     this.form.sync();
-  }
-
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.syncAutoResize();
   }
 
   componentDidRender(): void {
@@ -167,11 +136,6 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   componentShouldUpdate(changes: Record<string, { newVal: unknown; oldVal: unknown }>): boolean {
     const propNames = Object.keys(changes ?? {});
     return propNames.some((propName) => !IMPERATIVE_PROPS.has(propName));
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.stopAutoResize();
   }
 
   /** Moves focus to the internal native textarea. */
@@ -194,13 +158,6 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
     this.applyValue(this.value);
   }
 
-  @Watch("rows")
-  @Watch("resize")
-  @Watch("maxRows")
-  syncResizeMode(): void {
-    this.syncAutoResize();
-  }
-
   @Watch("required")
   @Watch("invalid")
   @Watch("maxLength")
@@ -213,28 +170,6 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
     if (this.showCount && this.textareaEl !== undefined) {
       this.counterValue = this.textareaEl.value;
     }
-  }
-
-  private get controlProps(): Record<string, string | number | boolean | undefined> {
-    const props: Record<string, string | number | boolean | undefined> =
-      this.form.fieldApi === undefined
-        ? {
-            id: this.inputId ?? (this.host.id || this.generatedId),
-            disabled: this.form.isDisabled,
-            readOnly: this.form.isReadOnly || undefined,
-            "aria-invalid": ariaAttr(this.form.isInvalid),
-            "data-scope": "textarea",
-            "data-part": "input",
-            "data-invalid": dataAttr(this.form.isInvalid),
-            "data-required": dataAttr(this.form.isRequired),
-            "data-readonly": dataAttr(this.form.isReadOnly),
-          }
-        : { ...this.form.fieldApi.getInputProps() };
-    delete props.required;
-    if (this.form.isRequired) {
-      props["aria-required"] = "true";
-    }
-    return props;
   }
 
   private get counterText(): string {
@@ -260,49 +195,11 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
       this.counterValue = value;
     }
     this.form.sync();
-    this.scheduleAutoResize();
-  }
-
-  private validity(required: boolean, invalid: boolean): FormValidity {
-    const element = this.textareaEl;
-    if (element === undefined) {
-      return { flags: {} };
-    }
-    if (invalid) {
-      return { flags: { customError: true }, message: "Invalid value", element };
-    }
-    if (required && element.value === "") {
-      return {
-        flags: { valueMissing: true },
-        message: "Please fill out this field.",
-        element,
-      };
-    }
-    const { validity } = element;
-    if (validity.valid) {
-      return { flags: {} };
-    }
-    return {
-      flags: {
-        badInput: validity.badInput,
-        customError: validity.customError,
-        patternMismatch: validity.patternMismatch,
-        rangeOverflow: validity.rangeOverflow,
-        rangeUnderflow: validity.rangeUnderflow,
-        stepMismatch: validity.stepMismatch,
-        tooLong: validity.tooLong,
-        tooShort: validity.tooShort,
-        typeMismatch: validity.typeMismatch,
-        valueMissing: validity.valueMissing,
-      },
-      message: element.validationMessage,
-      element,
-    };
   }
 
   private readonly handleInput = (event: Event): void => {
     const el = event.target;
-    if (!isHTMLTextAreaElement(el)) {
+    if (!(el instanceof HTMLTextAreaElement)) {
       return;
     }
     if (this.showCount) {
@@ -310,94 +207,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
     }
     this.valueChange.emit({ value: el.value });
     this.form.sync();
-    this.scheduleAutoResize();
   };
-
-  private get autoResize(): boolean {
-    return this.resize === "auto";
-  }
-
-  private syncAutoResize(): void {
-    if (!Build.isBrowser) {
-      return;
-    }
-    if (!this.autoResize) {
-      this.stopAutoResize();
-      if (this.wasAutoResize) {
-        this.clearAutoHeight();
-        this.wasAutoResize = false;
-      }
-      return;
-    }
-    this.wasAutoResize = true;
-    this.observeWidth();
-    this.scheduleAutoResize();
-  }
-
-  private observeWidth(): void {
-    if (this.resizeObserver !== undefined || typeof ResizeObserver === "undefined") {
-      return;
-    }
-    this.resizeObserver = new ResizeObserver((entries) => {
-      const [entry] = entries;
-      const { width } = entry.contentRect;
-      if (width === this.lastWidth) {
-        return;
-      }
-      this.lastWidth = width;
-      this.scheduleAutoResize();
-    });
-    this.resizeObserver.observe(this.host);
-  }
-
-  private stopAutoResize(): void {
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = undefined;
-    this.lastWidth = 0;
-    if (this.autoResizeFrame !== undefined) {
-      cancelAnimationFrame(this.autoResizeFrame);
-      this.autoResizeFrame = undefined;
-    }
-  }
-
-  private clearAutoHeight(): void {
-    if (this.textareaEl === undefined) {
-      return;
-    }
-    this.textareaEl.style.height = "";
-    this.textareaEl.style.overflowY = "";
-  }
-
-  private scheduleAutoResize(): void {
-    if (!Build.isBrowser || !this.autoResize || this.autoResizeFrame !== undefined) {
-      return;
-    }
-    this.autoResizeFrame = requestAnimationFrame(() => {
-      this.autoResizeFrame = undefined;
-      this.autoResizeNow();
-    });
-  }
-
-  private autoResizeNow(): void {
-    const el = this.textareaEl;
-    if (!el || !this.autoResize) {
-      return;
-    }
-    el.style.height = "auto";
-    const computed = getComputedStyle(el);
-    const lineHeight = pixels(computed.lineHeight) || 20;
-    const padding = pixels(computed.paddingTop) + pixels(computed.paddingBottom);
-    const border = pixels(computed.borderTopWidth) + pixels(computed.borderBottomWidth);
-    const minHeight = this.rows * lineHeight + padding + border;
-    const maxRows = this.maxRows === undefined ? undefined : Math.max(this.rows, this.maxRows);
-    const maxHeight = maxRows === undefined ? Infinity : maxRows * lineHeight + padding + border;
-    const contentHeight = el.scrollHeight;
-    const requiredHeight = contentHeight + border;
-    const nextHeight = Math.min(Math.max(requiredHeight, minHeight), maxHeight);
-
-    el.style.height = `${nextHeight}px`;
-    el.style.overflowY = requiredHeight > maxHeight ? "auto" : "hidden";
-  }
 
   render(): VNode {
     return (
@@ -413,7 +223,11 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
             part="control"
           >
             <textarea
-              {...this.controlProps}
+              {...this.form.controlProps(
+                "textarea",
+                this.inputId ?? (this.host.id || this.generatedId),
+              )}
+              readOnly={this.form.isReadOnly}
               ref={(el) => {
                 this.textareaEl = el;
               }}
@@ -424,6 +238,10 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
               maxLength={this.maxLength}
               minLength={this.minLength}
               data-resize={this.resize}
+              style={{
+                "--textarea-rows": String(this.rows),
+                "--textarea-max-rows": this.maxRows?.toString() ?? "",
+              }}
               class={styles.textarea}
               part="textarea"
               onInput={this.handleInput}

@@ -179,38 +179,7 @@ describe("ContextPartController selector subscriptions", () => {
     source.cleanup();
   });
 
-  it("uses a custom equality for selected snapshots", () => {
-    const value = createContextValue("original");
-    const source = createSource(value);
-    const update = vi.fn((): void => undefined);
-    const equals = vi.fn(
-      (previous: readonly [string, number], next: readonly [string, number]): boolean =>
-        previous[0] === next[0],
-    );
-    let revision = 1;
-    const part = createPart(
-      {
-        context: source.key,
-        select: (): readonly [string, number] => [value.name, revision],
-        equals,
-        update,
-      },
-      source.host,
-    );
-
-    part.hostWillLoad();
-    revision = 2;
-    source.notify();
-    expect(update).not.toHaveBeenCalled();
-
-    value.name = "changed";
-    source.notify();
-    expect(update).toHaveBeenCalledOnce();
-    part.hostDisconnected();
-    source.cleanup();
-  });
-
-  it("uses shallowEqual by default for flat array snapshots", () => {
+  it("compares flat array snapshots with shallowEqual", () => {
     const value = createContextValue("original");
     const source = createSource(value);
     const update = vi.fn((): void => undefined);

@@ -22,19 +22,13 @@ import {
   OptionListNavigationController,
   ListWindowController,
   OptionSourceController,
-  SelectionController,
+  OptionSelectionController,
 } from "../shared/controllers";
 import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
 import { focusElement } from "../shared/helpers/dom/focus";
 import { nextId } from "../shared/helpers/dom/id";
 import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
-import {
-  PANEL_MAX_HEIGHT,
-  labelForValue,
-  listStyles,
-  renderOptionList,
-  renderOptionRow,
-} from "../shared/helpers/option";
+import { PANEL_MAX_HEIGHT, labelForValue, renderOptionList } from "../shared/helpers/option";
 import {
   ControllerHostMixin,
   FormControlMixin,
@@ -73,6 +67,8 @@ function labelsForValues(
 @Component({
   tag: "qui-select",
   encapsulation: { type: "shadow" },
+  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
+  globalStyle: "qui-select:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiSelect extends Mixin(
   ShadowStylesMixin,
@@ -104,23 +100,16 @@ export class QuiSelect extends Mixin(
   private typeaheadTimer?: ReturnType<typeof setTimeout>;
   private readonly generatedId = nextId("qui-select");
   private readonly listId = `${this.generatedId}-listbox`;
-  private readonly fieldControl = createFieldControl(() => this.triggerEl);
   protected readonly form = new FormController(this, {
-    internals: (): ElementInternals => this.internals,
+    control: createFieldControl(() => this.triggerEl),
     state: () => ({
-      name: this.name,
       multiple: this.multiple,
       values: this.selection.selected,
       validationElement: this.triggerEl,
     }),
-    disabled: (): boolean => this.disabled,
-    readOnly: (): boolean => this.readOnly,
-    required: (): boolean => this.required,
-    invalid: (): boolean => this.invalid,
     onReset: (): void => {
       this.selection.reset();
       this.navigation.closeMenu("reset");
-      this.window.scrollToStart();
     },
     onRestore: (values): void => {
       // Selection state owns a mutable array.
@@ -133,7 +122,7 @@ export class QuiSelect extends Mixin(
     getItems: (): readonly SelectOption[] | undefined => this.items,
     getRenderedRoot: (): HTMLElement | undefined => this.rootEl,
   });
-  private readonly selection = new SelectionController(this, {
+  private readonly selection = new OptionSelectionController(this, {
     getValue: (): string[] | undefined => this.value,
     getDefaultValue: (): string[] | undefined => this.defaultValue,
     getItems: (): readonly SelectOption[] => this.source.items,
@@ -152,14 +141,7 @@ export class QuiSelect extends Mixin(
   });
   private readonly navigation = new OptionListNavigationController<SelectOption>(this, {
     getItems: (): readonly SelectOption[] => this.source.items,
-    getInitialActive: (): string | undefined => {
-      const { items } = this.source;
-      const selected = new Set(this.selection.selected);
-      return (
-        items.find((item) => selected.has(item.value) && !item.disabled)?.value ??
-        items.find((item) => !item.disabled)?.value
-      );
-    },
+    getSelected: (): readonly string[] => this.selection.selected,
     getOpen: (): boolean | undefined => this.open,
     getDefaultOpen: (): boolean => this.defaultOpen,
     isDisabled: (): boolean => this.form.isDisabled,
@@ -167,16 +149,14 @@ export class QuiSelect extends Mixin(
     isLooping: (): boolean => this.loopFocus,
     onOpenChange: (open: boolean, reason: string): void => {
       this.openChange.emit({ open, reason });
+      if (!open) {
+        this.window.scrollToStart();
+      }
     },
     onReveal: (index: number): void => {
       this.window.revealIndex(index);
     },
   });
-
-  constructor() {
-    super();
-    this.form.setControl(this.fieldControl);
-  }
 
   componentDidRender(): void {
     super.componentDidRender();
@@ -218,17 +198,12 @@ export class QuiSelect extends Mixin(
       this.navigation.openMenu("prop");
       return;
     }
-    this.closeMenu("prop");
+    this.navigation.closeMenu("prop");
   }
 
   private get valueText(): string {
     const values = this.selection.selected;
     return values.length === 0 ? this.placeholder : labelsForValues(this.source.items, values);
-  }
-
-  private closeMenu(reason: string): void {
-    this.navigation.closeMenu(reason);
-    this.window.scrollToStart();
   }
 
   private readonly handleTriggerClick = (): void => {
@@ -239,7 +214,7 @@ export class QuiSelect extends Mixin(
   };
 
   private readonly handleDismiss = (): void => {
-    this.closeMenu("outside");
+    this.navigation.closeMenu("outside");
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
@@ -258,12 +233,12 @@ export class QuiSelect extends Mixin(
       case "Escape": {
         if (this.navigation.open) {
           event.preventDefault();
-          this.closeMenu("escape");
+          this.navigation.closeMenu("escape");
         }
         break;
       }
       case "Tab": {
-        this.closeMenu("tab");
+        this.navigation.closeMenu("tab");
         break;
       }
       default: {
@@ -311,22 +286,14 @@ export class QuiSelect extends Mixin(
       return;
     }
     if (!this.multiple && this.closeOnSelect !== false) {
-      this.closeMenu("select");
+      this.navigation.closeMenu("select");
     }
-  }
-
-  private activeDescendant(): string | undefined {
-    if (!this.navigation.open || this.navigation.activeValue === undefined) {
-      return undefined;
-    }
-    const index = this.source.items.findIndex((item) => item.value === this.navigation.activeValue);
-    return index === -1 ? undefined : `${this.listId}-${index}`;
   }
 
   render(): VNode {
     const list = this.window.getList(this.source.items);
     const { selected } = this.selection;
-    const selectedValues = new Set(selected);
+    const { activeIndex, activeValue, open } = this.navigation;
     const status =
       list.total === 0
         ? this.emptyText
@@ -355,8 +322,10 @@ export class QuiSelect extends Mixin(
               role="combobox"
               aria-haspopup="listbox"
               aria-controls={this.listId}
-              aria-expanded={this.navigation.open ? "true" : "false"}
-              aria-activedescendant={this.activeDescendant()}
+              aria-expanded={open ? "true" : "false"}
+              aria-activedescendant={
+                activeIndex === -1 ? undefined : `${this.listId}-${activeIndex}`
+              }
               aria-invalid={ariaAttr(this.form.isInvalid)}
               aria-required={ariaAttr(this.form.isRequired)}
               data-placeholder-shown={dataAttr(placeholderShown)}
@@ -369,11 +338,7 @@ export class QuiSelect extends Mixin(
               <span class={styles.valueText} part="value-text">
                 {this.valueText}
               </span>
-              <span
-                class={styles.indicator}
-                part="indicator"
-                data-state={this.navigation.open ? "open" : "closed"}
-              >
+              <span class={styles.indicator} part="indicator" data-state={open ? "open" : "closed"}>
                 <UnfoldMoreIcon />
               </span>
             </button>
@@ -382,9 +347,12 @@ export class QuiSelect extends Mixin(
           {renderOptionList({
             list,
             listId: this.listId,
-            open: this.navigation.open,
+            open,
             multiple: this.multiple,
             status,
+            activeValue,
+            selected,
+            optionRender: this.optionRender,
             viewportRef: (el) => {
               this.window.setViewport(el);
             },
@@ -392,26 +360,12 @@ export class QuiSelect extends Mixin(
             onScroll: () => {
               this.window.handleScroll();
             },
-            renderItem: (entry) =>
-              renderOptionRow({
-                entry,
-                listId: this.listId,
-                total: list.total,
-                activeValue: this.navigation.activeValue,
-                selected: selectedValues.has(entry.item.value),
-                optionRender: this.optionRender,
-                onSelect: (value) => {
-                  this.select(value);
-                },
-                onHighlight: (value) => {
-                  this.navigation.setActive(value);
-                },
-              }),
-            renderEmpty: () => (
-              <div class={listStyles.empty} part="empty">
-                {this.emptyText}
-              </div>
-            ),
+            onSelect: (value) => {
+              this.select(value);
+            },
+            onHighlight: (value) => {
+              this.navigation.setActive(value);
+            },
           })}
         </div>
       </Host>

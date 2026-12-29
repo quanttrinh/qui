@@ -106,8 +106,8 @@ These are shared by the field-surface family (`qui-input`, `qui-textarea`,
   `max-rows`; if `max-rows` is smaller than `rows`, `rows` stays the minimum.
 - `show-count` renders a character counter; with `max-length` it shows
   `current/max`.
-- Auto-resize is driven by value changes, input events, resize props, and host
-  width changes; renders alone do not trigger measurement.
+- Auto-growth is native CSS `field-sizing: content`; no script measures the
+  control. The row limits assume the default block padding.
 - Works with `qui-field`; field state overrides local disabled/invalid/required.
 
 ## Related

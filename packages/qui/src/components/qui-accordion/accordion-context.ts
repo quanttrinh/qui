@@ -1,7 +1,7 @@
-import type { ContextProviderHandle } from "../shared/context";
-import type { AccordionTriggerRegistration } from "./controller";
+import type { KeyedHostRegistry } from "../shared/helpers/keyed-host-registry";
+import type { RovingFocusRegistry, TriggerRegistration } from "../shared/helpers/roving-focus";
 
-import { clearContext, createContext, provideContext } from "../shared/context";
+import { createContext } from "../shared/context";
 
 export interface AccordionItem {
   value: string;
@@ -20,18 +20,10 @@ export interface AccordionContext {
   blur: () => void;
   move: (fromValue: string, delta: 1 | -1) => void;
   edge: (edge: "first" | "last") => void;
-  /** Registers a trigger host and its internal button. Returns an unregister function. */
-  registerTrigger: (value: string, host: HTMLElement, trigger: HTMLButtonElement) => () => void;
-  /** Registers a content host. Returns an unregister function. */
-  registerContent: (value: string, host: HTMLElement) => () => void;
-  /** The registered trigger for a value. */
-  getTrigger: (value: string) => AccordionTriggerRegistration | undefined;
-  /** The registered content host for a value. */
-  getContent: (value: string) => HTMLElement | undefined;
-  /** Moves DOM focus to the internal trigger button for a value. */
-  focusTrigger: (value: string) => void;
-  /** Clears cached trigger state after a trigger's disabled state changes. */
-  invalidateTriggers: () => void;
+  /** Trigger buttons by item value, in document order. */
+  triggers: RovingFocusRegistry<TriggerRegistration>;
+  /** Content hosts by item value. */
+  contents: KeyedHostRegistry<HTMLElement>;
   rootId: () => string;
   itemId: (value: string) => string;
   triggerId: (value: string) => string;
@@ -46,20 +38,3 @@ export interface AccordionItemContext extends AccordionContext {
 
 export const accordionContext = createContext<AccordionContext>();
 export const accordionItemContext = createContext<AccordionItemContext>();
-
-export const provideAccordion = (
-  host: HTMLElement,
-  context: AccordionContext,
-): ContextProviderHandle<AccordionContext> => provideContext(host, accordionContext, context);
-export const clearAccordion = (host: HTMLElement): void => {
-  clearContext(host, accordionContext);
-};
-
-export const provideAccordionItem = (
-  host: HTMLElement,
-  context: AccordionItemContext,
-): ContextProviderHandle<AccordionItemContext> =>
-  provideContext(host, accordionItemContext, context);
-export const clearAccordionItem = (host: HTMLElement): void => {
-  clearContext(host, accordionItemContext);
-};

@@ -24,20 +24,13 @@ import {
   OptionListNavigationController,
   ListWindowController,
   OptionSourceController,
-  SelectionController,
+  OptionSelectionController,
 } from "../shared/controllers";
 import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
-import { isHTMLInputElement } from "../shared/helpers/dom/dom";
 import { focusElement } from "../shared/helpers/dom/focus";
 import { nextId } from "../shared/helpers/dom/id";
 import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
-import {
-  PANEL_MAX_HEIGHT,
-  labelForValue,
-  listStyles,
-  renderOptionList,
-  renderOptionRow,
-} from "../shared/helpers/option";
+import { PANEL_MAX_HEIGHT, labelForValue, renderOptionList } from "../shared/helpers/option";
 import {
   ControllerHostMixin,
   FormControlMixin,
@@ -87,6 +80,8 @@ function displayValueFor(
 @Component({
   tag: "qui-combobox",
   encapsulation: { type: "shadow" },
+  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
+  globalStyle: "qui-combobox:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiCombobox extends Mixin(
   ShadowStylesMixin,
@@ -142,23 +137,16 @@ export class QuiCombobox extends Mixin(
   private inputEl?: HTMLInputElement;
   private readonly generatedId = nextId("qui-combobox");
   private readonly listId = `${this.generatedId}-listbox`;
-  private readonly fieldControl = createFieldControl(() => this.inputEl);
   protected readonly form = new FormController(this, {
-    internals: (): ElementInternals => this.internals,
+    control: createFieldControl(() => this.inputEl),
     state: () => ({
-      name: this.name,
       multiple: this.multiple,
       values: this.selection.selected,
       validationElement: this.inputEl,
     }),
-    disabled: (): boolean => this.disabled,
-    readOnly: (): boolean => this.readOnly,
-    required: (): boolean => this.required,
-    invalid: (): boolean => this.invalid,
     onReset: (): void => {
       this.selection.reset();
       this.navigation.closeMenu("reset");
-      this.window.scrollToStart();
       this.input.setTextSilently(
         displayValueFor(this.source.items, this.selection.selected, this.multiple),
       );
@@ -180,7 +168,7 @@ export class QuiCombobox extends Mixin(
       this.invalidateFilter();
     },
   });
-  private readonly selection = new SelectionController(this, {
+  private readonly selection = new OptionSelectionController(this, {
     getValue: (): string[] | undefined => this.value,
     getDefaultValue: (): string[] | undefined => this.defaultValue,
     getItems: (): readonly ComboboxOption[] => this.source.items,
@@ -199,14 +187,7 @@ export class QuiCombobox extends Mixin(
   });
   private readonly navigation = new OptionListNavigationController<ComboboxOption>(this, {
     getItems: (): readonly ComboboxOption[] => this.visibleItems(this.source.items),
-    getInitialActive: (): string | undefined => {
-      const items = this.visibleItems(this.source.items);
-      const selected = new Set(this.selection.selected);
-      return (
-        items.find((item) => selected.has(item.value) && !item.disabled)?.value ??
-        items.find((item) => !item.disabled)?.value
-      );
-    },
+    getSelected: (): readonly string[] => this.selection.selected,
     getOpen: (): boolean | undefined => this.open,
     getDefaultOpen: (): boolean => this.defaultOpen,
     isDisabled: (): boolean => this.form.isDisabled,
@@ -214,6 +195,9 @@ export class QuiCombobox extends Mixin(
     isLooping: (): boolean => this.loopFocus !== false,
     onOpenChange: (open: boolean, reason: string): void => {
       this.openChange.emit({ open, reason });
+      if (!open) {
+        this.window.scrollToStart();
+      }
     },
     onReveal: (index: number): void => {
       this.window.revealIndex(index);
@@ -235,11 +219,6 @@ export class QuiCombobox extends Mixin(
       }
     },
   });
-
-  constructor() {
-    super();
-    this.form.setControl(this.fieldControl);
-  }
 
   componentWillLoad(): void {
     // Seed the query before controllers initialize.
@@ -338,7 +317,7 @@ export class QuiCombobox extends Mixin(
 
   private readonly handleInput = (event: Event): void => {
     const input = event.target;
-    if (!isHTMLInputElement(input)) {
+    if (!(input instanceof HTMLInputElement)) {
       return;
     }
     this.input.handleInput(input.value);
@@ -435,7 +414,6 @@ export class QuiCombobox extends Mixin(
       return;
     }
     this.navigation.closeMenu(reason);
-    this.window.scrollToStart();
     const display = displayValueFor(this.source.items, this.selection.selected, this.multiple);
     if (restoreInput || (!this.allowCustomValue && this.inputText !== display)) {
       this.setInput(display, reason);
@@ -497,16 +475,9 @@ export class QuiCombobox extends Mixin(
   }
 
   render(): VNode {
-    const items = this.visibleItems(this.source.items);
-    const list = this.window.getList(items);
-    const { total } = list;
-    const { selected } = this.selection;
-    const selectedValues = new Set(selected);
-    const { activeValue } = this.navigation;
-    const { open: isOpen } = this.navigation;
+    const list = this.window.getList(this.visibleItems(this.source.items));
+    const { activeIndex, activeValue, open: isOpen } = this.navigation;
     const { isDisabled, isReadOnly, isInvalid, isRequired } = this.form;
-    const activeIndex = isOpen ? items.findIndex((item) => item.value === activeValue) : -1;
-    const activeDescendant = activeIndex === -1 ? undefined : `${this.listId}-${activeIndex}`;
     const { fieldApi: field } = this.form;
 
     return (
@@ -545,7 +516,9 @@ export class QuiCombobox extends Mixin(
               aria-haspopup="listbox"
               aria-controls={this.listId}
               aria-expanded={isOpen ? "true" : "false"}
-              aria-activedescendant={isOpen ? activeDescendant : undefined}
+              aria-activedescendant={
+                activeIndex === -1 ? undefined : `${this.listId}-${activeIndex}`
+              }
               aria-invalid={ariaAttr(isInvalid)}
               aria-required={ariaAttr(isRequired)}
               onInput={this.handleInput}
@@ -573,7 +546,11 @@ export class QuiCombobox extends Mixin(
             listId: this.listId,
             open: isOpen,
             multiple: this.multiple,
-            status: this.statusText(total),
+            status: this.statusText(list.total),
+            loading: this.loading,
+            activeValue,
+            selected: this.selection.selected,
+            optionRender: this.optionRender,
             viewportRef: (el) => {
               this.window.setViewport(el);
             },
@@ -581,31 +558,12 @@ export class QuiCombobox extends Mixin(
             onScroll: () => {
               this.window.handleScroll();
             },
-            renderItem: (entry) =>
-              renderOptionRow({
-                entry,
-                listId: this.listId,
-                total,
-                activeValue,
-                selected: selectedValues.has(entry.item.value),
-                optionRender: this.optionRender,
-                onSelect: (value) => {
-                  this.select(value);
-                },
-                onHighlight: (value) => {
-                  this.navigation.setActive(value);
-                },
-              }),
-            renderEmpty: () =>
-              this.loading ? (
-                <div class={listStyles.empty} part="loading">
-                  {this.loadingText}
-                </div>
-              ) : (
-                <div class={listStyles.empty} part="empty">
-                  {this.emptyText}
-                </div>
-              ),
+            onSelect: (value) => {
+              this.select(value);
+            },
+            onHighlight: (value) => {
+              this.navigation.setActive(value);
+            },
           })}
         </div>
       </Host>

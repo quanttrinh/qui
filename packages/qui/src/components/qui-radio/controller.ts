@@ -1,6 +1,8 @@
 import type { ReactiveControllerHost } from "../shared/controllers";
 
-import { ControlledControllerBase, FocusState, KeyedHostRegistry } from "../shared/controllers";
+import { ControlledControllerBase } from "../shared/controllers";
+import { FocusState } from "../shared/helpers/focus-state";
+import { KeyedHostRegistry } from "../shared/helpers/keyed-host-registry";
 
 interface RadioGroupControllerOptions {
   getValue: () => string | undefined;

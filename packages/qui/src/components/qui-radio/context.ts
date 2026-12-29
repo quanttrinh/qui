@@ -1,6 +1,4 @@
-import type { ContextProviderHandle } from "../shared/context";
-
-import { clearContext, createContext, provideContext } from "../shared/context";
+import { createContext } from "../shared/context";
 
 /** A radio item's component-owned props. */
 export interface RadioItem {
@@ -42,12 +40,3 @@ export interface RadioGroupContext {
 }
 
 export const radioGroupContext = createContext<RadioGroupContext>();
-
-export const provideRadioGroup = (
-  host: HTMLElement,
-  context: RadioGroupContext,
-): ContextProviderHandle<RadioGroupContext> => provideContext(host, radioGroupContext, context);
-
-export const clearRadioGroup = (host: HTMLElement): void => {
-  clearContext(host, radioGroupContext);
-};

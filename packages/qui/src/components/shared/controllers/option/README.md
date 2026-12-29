@@ -34,7 +34,7 @@ private readonly selection = new OptionSelectionController(this, {
 
 private readonly navigation = new OptionListNavigationController(this, {
   getItems: () => this.source.items,
-  getInitialActive: () => this.selection.selected.at(0) ?? this.source.items.at(0)?.value,
+  getSelected: () => this.selection.selected,
   getOpen: () => this.open,
   getDefaultOpen: () => this.defaultOpen,
   isDisabled: () => this.form.isDisabled,

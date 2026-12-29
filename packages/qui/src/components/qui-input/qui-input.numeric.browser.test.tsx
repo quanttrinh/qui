@@ -2,7 +2,6 @@ import { describe, expect, h, it, render } from "@stencil/vitest";
 
 import { queryControl, resolveHost } from "../../../tests/test-utils/component";
 import { typeInto } from "../../../tests/test-utils/interactions";
-import { isHTMLFormElement } from "../shared/helpers/dom/dom";
 
 describe("qui-input numeric", () => {
   it("strips non-numeric characters when input mode is numeric", async () => {
@@ -274,8 +273,8 @@ describe("qui-input number constraints", () => {
         <qui-input inputType="number" name="qty" value={5} min={1} max={3} step={1} />
       </form>,
     );
-    const form = isHTMLFormElement(root) ? root : root.querySelector("form");
-    if (!isHTMLFormElement(form)) {
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
       throw new TypeError("Expected a form");
     }
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
@@ -299,8 +298,8 @@ describe("qui-input number constraints", () => {
         <qui-input inputType="number" name="qty" value={0.5} min={1} max={3} step={1} />
       </form>,
     );
-    const form = isHTMLFormElement(root) ? root : root.querySelector("form");
-    if (!isHTMLFormElement(form)) {
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
       throw new TypeError("Expected a form");
     }
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");

@@ -3,24 +3,21 @@ export { CheckableController, type CheckedState } from "./checkable-controller";
 export { ControlledControllerBase } from "./controlled-controller";
 export { FieldController } from "./field-controller";
 export { FieldPartController } from "./field-part-controller";
-export { FocusState } from "./focus-state";
-export { KeyedHostRegistry } from "./keyed-host-registry";
 export {
   ReactiveControllerBase,
   type ReactiveController,
   type ReactiveControllerHost,
 } from "./reactive-controller";
-export { RegistrationReconciler } from "./registration-reconciler";
 export {
-  moveIndex,
-  RovingFocusRegistry,
-  sameTriggerRegistration,
-  type TriggerRegistration,
-} from "./roving-focus";
-export { FormController, type FormValidity } from "./form-controller";
+  FormController,
+  nativeControlValidity,
+  type FormValidity,
+  type NativeControlProps,
+} from "./form-controller";
 export { ListWindowController } from "./list-window-controller";
 export {
   OptionListNavigationController,
-  OptionSelectionController as SelectionController,
+  OptionSelectionController,
   OptionSourceController,
 } from "./option";
+export { ContextProviderController } from "./context-provider-controller";

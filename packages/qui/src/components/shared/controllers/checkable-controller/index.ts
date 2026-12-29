@@ -44,7 +44,6 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
   private readonly options: CheckableControllerOptions;
   private readonly supportsIndeterminate: boolean;
   private input?: HTMLInputElement;
-  private listening = false;
   private focused = false;
   private focusVisible = false;
   private focusRenderPending = false;
@@ -115,7 +114,6 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
   }
 
   hostDisconnected(): void {
-    this.removeInputListeners();
     if (this.focused || this.focusVisible) {
       this.focusRenderPending = true;
     }
@@ -123,20 +121,9 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     this.focusVisible = false;
   }
 
-  /** Attach the native input and observe its focus and change events. */
+  /** Track the native input so the effective state can be pushed into it. */
   setInput(input: HTMLInputElement | undefined): void {
-    if (this.input !== input) {
-      this.removeInputListeners();
-      this.input = input;
-    }
-    if (!input || this.listening) {
-      this.syncInput();
-      return;
-    }
-    input.addEventListener("change", this.handleChange);
-    input.addEventListener("focus", this.handleFocus);
-    input.addEventListener("blur", this.handleBlur);
-    this.listening = true;
+    this.input = input;
     this.syncInput();
   }
 
@@ -164,7 +151,8 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     input.indeterminate = checked === "indeterminate";
   }
 
-  private readonly handleChange = (): void => {
+  /** Native `change` handler for the input. */
+  readonly handleChange = (): void => {
     if (this.options.isDisabled() || this.options.isReadOnly()) {
       this.syncInput();
       return;
@@ -172,7 +160,8 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     this.toggle();
   };
 
-  private readonly handleFocus = (): void => {
+  /** Native `focus` handler for the input. */
+  readonly handleFocus = (): void => {
     const focusVisible = this.input?.matches(":focus-visible") ?? false;
     if (this.focused && this.focusVisible === focusVisible) {
       return;
@@ -182,7 +171,8 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     this.requestUpdate();
   };
 
-  private readonly handleBlur = (): void => {
+  /** Native `blur` handler for the input. */
+  readonly handleBlur = (): void => {
     if (!this.focused && !this.focusVisible) {
       return;
     }
@@ -190,15 +180,4 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     this.focusVisible = false;
     this.requestUpdate();
   };
-
-  private removeInputListeners(): void {
-    const { input } = this;
-    if (!input || !this.listening) {
-      return;
-    }
-    input.removeEventListener("change", this.handleChange);
-    input.removeEventListener("focus", this.handleFocus);
-    input.removeEventListener("blur", this.handleBlur);
-    this.listening = false;
-  }
 }

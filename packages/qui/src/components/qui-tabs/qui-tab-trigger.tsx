@@ -7,10 +7,10 @@ import { token } from "#styled-system/tokens";
 
 import type { TabsContext, TabsVariant } from "./context";
 
-import { ContextPartController, RegistrationReconciler } from "../shared/controllers";
+import { ContextPartController } from "../shared/controllers";
 import { setAriaControls } from "../shared/helpers/aria/aria";
 import { dataAttr } from "../shared/helpers/aria/attr";
-import { isHTMLElement } from "../shared/helpers/dom/dom";
+import { RegistrationReconciler } from "../shared/helpers/registration-reconciler";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
 import { tabsContext } from "./context";
@@ -162,7 +162,7 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
       tabs.triggerId(this.value),
       tabs.listId(),
       tabs.panelId(this.value),
-      tabs.getPanel(this.value),
+      tabs.panels.get(this.value),
     ],
   });
 
@@ -178,7 +178,7 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
   @Watch("disabled")
   invalidateTriggers(): void {
     // The enabled-trigger cache only depends on this trigger's disabled state.
-    this.tabs?.invalidateTriggers();
+    this.tabs?.triggers.invalidate();
   }
 
   disconnectedCallback(): void {
@@ -192,7 +192,7 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
       return;
     }
     this.registration.reconcile([tabs, this.value, triggerEl], () =>
-      tabs.registerTrigger(this.value, this.host, triggerEl),
+      tabs.triggers.add(this.value, this.host, triggerEl),
     );
   }
 
@@ -201,7 +201,7 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
     if (!tabs || !triggerEl) {
       return;
     }
-    const panel = tabs.getPanel(this.value);
+    const panel = tabs.panels.get(this.value);
     if (this.ariaTriggerEl === triggerEl && this.ariaPanel === panel) {
       return;
     }
@@ -223,7 +223,8 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
 
   private readonly handleBlur = (event: FocusEvent): void => {
     const next = event.relatedTarget;
-    if (isHTMLElement(next) && next.tagName === "QUI-TAB-TRIGGER") {
+    // Moving between sibling triggers keeps the tab list focused.
+    if (next instanceof HTMLElement && next.localName === this.host.localName) {
       return;
     }
     this.tabs?.blur();
