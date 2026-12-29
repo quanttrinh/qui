@@ -57,7 +57,7 @@ export interface MaskedInputMixinInstance {
   /** Applies a changed mask to the current value. */
   reformat(): void;
   /** Renders the `prefix` and `suffix` slots around the native input, then `trailing`. */
-  renderField(inputProps: Record<string, unknown>, trailing?: VNode): VNode;
+  renderField(inputProps: Record<string, unknown>, trailing?: VNode | VNode[]): VNode;
   connectedCallback(): void;
   disconnectedCallback(): void;
   focusControl(options?: FocusOptions): Promise<void>;
@@ -79,8 +79,8 @@ interface MaskedInputBase extends ControllerHostMixinInstance {
 const IMPERATIVE_PROPS = new Set(["value"]);
 
 /**
- * Text state, masking, form integration, and field markup shared by `qui-input`
- * and `qui-number-input`. The component supplies the mask and its own controls.
+ * Text state, masking, form integration, and field markup shared by `qui-input`,
+ * `qui-number-input` and `qui-date-picker`. The component supplies the mask and its own controls.
  *
  * The native input owns the text: `value` replaces it when set, and typing only
  * emits. List it before `ControllerHostMixin`, like `CheckableControlMixin`.
@@ -328,7 +328,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
       }
     };
 
-    renderField(inputProps: Record<string, unknown>, trailing?: VNode): VNode {
+    renderField(inputProps: Record<string, unknown>, trailing?: VNode | VNode[]): VNode {
       const { form } = this;
       return (
         <Host class={styles.host}>
@@ -346,10 +346,10 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
 
               <input
                 {...form.controlProps}
-                {...inputProps}
                 readOnly={form.isReadOnly}
                 ref={this.setInputElement}
                 placeholder={this.placeholder}
+                {...inputProps}
                 autocomplete={this.autocomplete}
                 enterKeyHint={this.keyboardHint === "" ? undefined : this.keyboardHint}
                 class={styles.input}

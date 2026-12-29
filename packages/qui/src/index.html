@@ -245,6 +245,12 @@
                         ></qui-number-input>
                     </qui-field>
 
+                    <qui-field id="field-date">
+                        <qui-field-label>Start date</qui-field-label>
+                        <qui-date-picker min="2026-01-01" max="2027-12-31"></qui-date-picker>
+                        <qui-field-helper-text>Any day in 2026 or 2027.</qui-field-helper-text>
+                    </qui-field>
+
                     <qui-field id="field-password">
                         <qui-field-label>Password</qui-field-label>
                         <qui-input input-type="password" value="secret"></qui-input>
@@ -336,6 +342,19 @@
                             <qui-option value="dragonfruit" disabled>Dragon fruit</qui-option>
                         </qui-select>
                         <qui-field-helper-text>Select one option.</qui-field-helper-text>
+                    </qui-field>
+
+                    <qui-field id="field-select-multiple">
+                        <qui-field-label>Fruits</qui-field-label>
+                        <qui-select id="multiple-select" placeholder="Pick a few" multiple>
+                            <qui-option value="apple">Apple</qui-option>
+                            <qui-option value="banana">Banana</qui-option>
+                            <qui-option value="cherry">Cherry</qui-option>
+                            <qui-option value="dragonfruit">Dragon fruit</qui-option>
+                        </qui-select>
+                        <qui-field-helper-text>
+                            Multiple choice. A ring marks the active selected option.
+                        </qui-field-helper-text>
                     </qui-field>
 
                     <qui-field id="field-combobox">
@@ -446,6 +465,14 @@
                 if (select) {
                     select.items = virtualItems;
                 }
+            });
+
+            customElements.whenDefined("qui-select").then(() => {
+                const select = document.getElementById("multiple-select");
+                select.value = ["apple", "banana"];
+                select.addEventListener("valuechange", (event) => {
+                    select.value = event.detail.value;
+                });
             });
 
             customElements.whenDefined("qui-input").then(() => {

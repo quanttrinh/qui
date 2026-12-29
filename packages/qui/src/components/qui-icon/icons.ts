@@ -72,3 +72,27 @@ export function UnfoldMoreIcon(props: IconProps = {}): VNode {
     props.class,
   );
 }
+
+/** Material Symbols Rounded `calendar_today`, weight 400, fill 0. */
+export function CalendarIcon(props: IconProps = {}): VNode {
+  return icon(
+    "M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880q17 0 28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880q17 0 28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z",
+    props.class,
+  );
+}
+
+/** Material Symbols Rounded `chevron_left`, weight 400, fill 0. */
+export function ChevronLeftIcon(props: IconProps = {}): VNode {
+  return icon(
+    "m432-480 156 156q11 11 11 28t-11 28q-11 11-28 11t-28-11L348-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l184-184q11-11 28-11t28 11q11 11 11 28t-11 28L432-480Z",
+    props.class,
+  );
+}
+
+/** Material Symbols Rounded `chevron_right`, weight 400, fill 0. */
+export function ChevronRightIcon(props: IconProps = {}): VNode {
+  return icon(
+    "M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z",
+    props.class,
+  );
+}

@@ -131,6 +131,47 @@ describe("qui-popover placement", () => {
     expect(panel.bottom).toBeLessThanOrEqual(anchor.top);
   });
 
+  it("flips and slides into view when it is too wide for either edge", async () => {
+    const width = window.innerWidth - 60;
+    const { root, waitForChanges } = await render(
+      <div style={{ position: "fixed", bottom: "20px", left: "100px" }}>
+        <button type="button">Anchor</button>
+        <qui-popover placement="bottom-end" open>
+          <div style={{ height: "120px", width: `${width}px` }}>Popover content</div>
+        </qui-popover>
+      </div>,
+    );
+    await waitForChanges();
+    await settle(30);
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    const panel = queryPartIn(popover, "content").getBoundingClientRect();
+
+    expect(panel.bottom).toBeLessThanOrEqual(anchorIn(root).getBoundingClientRect().top);
+    expect(panel.left).toBeGreaterThanOrEqual(0);
+    expect(panel.right).toBeLessThanOrEqual(window.innerWidth);
+  });
+
+  // Firefox 162 mirrors the alignment when the section and page directions differ.
+  it.skipIf(navigator.userAgent.includes("Firefox"))(
+    "follows the direction of its section, not the page",
+    async () => {
+      const { root, waitForChanges } = await render(
+        <div dir="rtl" style={{ position: "fixed", top: "20px", left: "40px" }}>
+          <button type="button">Anchor</button>
+          <qui-popover placement="bottom-end" open>
+            <div style={{ width: "200px" }}>Popover content</div>
+          </qui-popover>
+        </div>,
+      );
+      await waitForChanges();
+      await settle(30);
+      const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+      const panel = queryPartIn(popover, "content").getBoundingClientRect();
+
+      expect(Math.round(panel.left)).toBe(Math.round(anchorIn(root).getBoundingClientRect().left));
+    },
+  );
+
   it("shrinks and scrolls when neither side has room", async () => {
     const { root, waitForChanges } = await render(
       <div style={{ position: "fixed", top: "80px", left: "20px" }}>
@@ -150,6 +191,27 @@ describe("qui-popover placement", () => {
     expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
     // The Firefox runner forces `scrollbar-width: none`, so check the color.
     expect(getComputedStyle(content).scrollbarColor).not.toBe("auto");
+  });
+});
+
+describe("qui-popover focus", () => {
+  it("focuses autofocus content when it opens", async () => {
+    const { root, waitForChanges } = await render(
+      <div>
+        <button type="button">Anchor</button>
+        <qui-popover>
+          <button type="button">First</button>
+          <button type="button" autofocus>
+            Second
+          </button>
+        </qui-popover>
+      </div>,
+    );
+
+    resolveHost<HTMLQuiPopoverElement>(root, "qui-popover").open = true;
+    await waitForChanges();
+
+    expect(document.activeElement).toBe(root.querySelector("[autofocus]"));
   });
 });
 

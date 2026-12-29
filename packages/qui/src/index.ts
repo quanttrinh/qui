@@ -52,6 +52,8 @@ export type {
 } from "./components/qui-input/qui-input";
 export type { InputEnterKeyHint, InputValueDetails } from "./components/shared/mixins/masked-input";
 
+export { QuiDatePicker } from "./components/qui-date-picker/qui-date-picker";
+
 export { QuiNumberInput } from "./components/qui-number-input/qui-number-input";
 
 export { QuiTextarea } from "./components/qui-textarea/qui-textarea";

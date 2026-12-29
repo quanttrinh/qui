@@ -112,6 +112,10 @@
       "types": "./dist/standalone/qui-combobox.d.ts",
       "import": "./dist/standalone/qui-combobox.js"
     },
+    "./qui-date-picker": {
+      "types": "./dist/standalone/qui-date-picker.d.ts",
+      "import": "./dist/standalone/qui-date-picker.js"
+    },
     "./qui-dialog": {
       "types": "./dist/standalone/qui-dialog.d.ts",
       "import": "./dist/standalone/qui-dialog.js"

@@ -248,6 +248,7 @@ A panel with one coloured plate in `primary` behind the selected label. There is
 - **Focus:** 2px `primary` edge; corners grow to 38% of a standard field's height (15px).
 - **Error:** 2px `error` edge plus a message below. While focused, the edge stays in `error` and grows to 3px so focus remains visible.
 - **Number:** decrease and increase sit inside the right edge, divided by 1px `outline-variant`.
+- **Date picker:** a text field with a calendar button at its end. The calendar is a floating panel of 36px cells (40px on touch) with control corners. The selected day fills with primary and becomes fully round, like a selected option; today has a 1px outline. Every month shows six rows, filled up with disabled days of the neighboring months, so the panel keeps its size between months.
 - **Open select:** uses the focus treatment. Its two-way arrow stays still.
 - **Multiple choice:** the active option gets a 2px inset `on-primary` ring when it is already selected. Single-choice lists have no ring.
 

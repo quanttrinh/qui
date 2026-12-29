@@ -7,6 +7,7 @@ import type { FormValidity } from "../shared/controllers";
 import type { InputMask } from "../shared/mixins/masked-input";
 import type { NumberConstraints } from "./number-mask";
 
+import { hostLocale } from "../shared/helpers/locale";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { createNumberMask, numberParams } from "./number-mask";
@@ -84,12 +85,7 @@ export class QuiNumberInput extends Mixin(
   }
 
   protected getInputMask(): NumberMask {
-    // Empty `lang` attributes fall through to the next candidate.
-    const locale = [
-      this.numberLocale,
-      this.host.ownerDocument.documentElement.lang,
-      typeof navigator === "undefined" ? undefined : navigator.language,
-    ].find(Boolean);
+    const locale = hostLocale(this.host, this.numberLocale);
     const allowNegative = this.min == null || this.min < 0;
     const decimal = this.inputModeHint !== "numeric";
     const key = JSON.stringify([locale, allowNegative, decimal]);

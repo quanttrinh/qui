@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   AddIcon,
+  CalendarIcon,
   CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   ExpandMoreIcon,
   RemoveIcon,
   UnfoldMoreIcon,
@@ -14,7 +17,10 @@ const NON_WHITESPACE = /\S/u;
 
 const icons = {
   AddIcon,
+  CalendarIcon,
   CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   ExpandMoreIcon,
   RemoveIcon,
   UnfoldMoreIcon,

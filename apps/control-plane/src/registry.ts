@@ -12,6 +12,7 @@ const entries: [tag: string, category: ComponentRecord["category"]][] = [
   ["qui-switch", "form"],
   ["qui-input", "form"],
   ["qui-number-input", "form"],
+  ["qui-date-picker", "form"],
   ["qui-textarea", "form"],
   ["qui-select", "form"],
   ["qui-combobox", "form"],

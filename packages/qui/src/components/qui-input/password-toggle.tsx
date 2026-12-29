@@ -3,7 +3,7 @@ import type { VNode } from "@stencil/core";
 import { h } from "@stencil/core";
 
 import { VisibilityIcon, VisibilityOffIcon } from "../qui-icon/icons";
-import { styles } from "./styles";
+import { styles } from "../shared/mixins/masked-input/styles";
 
 interface PasswordToggleProps {
   readonly visible: boolean;

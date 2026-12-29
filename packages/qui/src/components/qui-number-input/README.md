@@ -87,8 +87,8 @@ field's state and label.
 | `--qui-field-focus-border-color`  | `--md-sys-color-primary`            | Border while focused   |
 | `--qui-field-error-color`         | `--md-sys-color-error`              | Invalid border         |
 
-These are shared by the field-surface family (`qui-input`, `qui-number-input`, `qui-textarea`,
-`qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
+These are shared by the field-surface family (`qui-input`, `qui-number-input`, `qui-date-picker`,
+`qui-textarea`, `qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
 `qui-field` or a form section can theme all of its controls:
 
 ```css

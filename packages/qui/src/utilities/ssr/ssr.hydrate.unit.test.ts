@@ -36,6 +36,7 @@ const ALL_COMPONENTS = `
     <qui-field-required-indicator>*</qui-field-required-indicator>
     <qui-input></qui-input>
     <qui-number-input></qui-number-input>
+    <qui-date-picker></qui-date-picker>
     <qui-field-helper-text>Help</qui-field-helper-text>
     <qui-field-error-text>Error</qui-field-error-text>
   </qui-field>
@@ -66,6 +67,7 @@ const ALL_COMPONENT_TAGS = [
   "qui-card",
   "qui-checkbox",
   "qui-combobox",
+  "qui-date-picker",
   "qui-dialog",
   "qui-dialog-actions",
   "qui-dialog-close",

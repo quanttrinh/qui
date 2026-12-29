@@ -12,13 +12,19 @@ export interface PopoverDismissEvent {
   reason: "outside" | "escape";
 }
 
-/**
- * Last-resort fallback: shrink the panel to the space left between its anchor
- * and the viewport edge.
- */
-const fit = positionTry({
+/** Shrinks the panel to the space left between its anchor and the viewport edge. */
+const shrink = {
   // Shorthands such as `maxH` are not expanded here.
   maxHeight: "calc(100% - var(--qui-popover-offset) - var(--qui-popover-padding))",
+};
+const fit = positionTry(shrink);
+
+/** Also centers the panel and slides it into view, for panels too wide for either edge. */
+const slide = positionTry({
+  ...shrink,
+  positionArea: "self-block-end span-all",
+  insetBlockStart: "var(--qui-popover-offset)",
+  insetBlockEnd: "auto",
 });
 
 /**
@@ -33,19 +39,21 @@ const anchored = css({
   inset: "auto",
   m: "0",
   p: "0",
-  positionArea: "block-end span-inline-end",
+  // `self` follows the direction of the panel, not the page.
+  positionArea: "self-block-end span-self-inline-end",
   // Insets shrink the anchor area, so the gap flips with the panel.
   insetBlockStart: "var(--qui-popover-offset)",
   maxW: "calc(100vw - 2 * var(--qui-popover-padding))",
   maxH: "var(--qui-popover-max-height, none)",
-  positionTryFallbacks: `flip-block, flip-inline, flip-block flip-inline, ${fit}, ${fit} flip-block`,
-  "&[data-placement=bottom-end]": { positionArea: "block-end span-inline-start" },
+  // Chromium ignores fallbacks after the fifth.
+  positionTryFallbacks: `flip-block, flip-inline, flip-block flip-inline, ${slide}, ${slide} flip-block`,
+  "&[data-placement=bottom-end]": { positionArea: "self-block-end span-self-inline-start" },
   "&[data-placement^=top]": {
     insetBlockStart: "auto",
     insetBlockEnd: "var(--qui-popover-offset)",
   },
-  "&[data-placement=top-start]": { positionArea: "block-start span-inline-end" },
-  "&[data-placement=top-end]": { positionArea: "block-start span-inline-start" },
+  "&[data-placement=top-start]": { positionArea: "self-block-start span-self-inline-end" },
+  "&[data-placement=top-end]": { positionArea: "self-block-start span-self-inline-start" },
   "&[data-flip=false]": { positionTryFallbacks: `flip-inline, ${fit}` },
   "&[data-same-width]": { w: "anchor" },
   "&[hidden]": { display: "none" },
@@ -156,6 +164,8 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
     this.shownAnchor = anchor;
     if (anchor !== undefined) {
       panel.showPopover(anchor === null ? undefined : { source: anchor });
+      // Browsers focus `autofocus` content when a popover opens, but miss slotted content.
+      this.host.querySelector<HTMLElement>("[autofocus]")?.focus();
       this.listen();
     }
   }
@@ -195,6 +205,8 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
     if (this.closeOnEscape === false || event.key !== "Escape") {
       return;
     }
+    // One Escape closes one layer, so a dialog around the popover stays open.
+    event.preventDefault();
     this.dismiss.emit({ reason: "escape" });
   };
 

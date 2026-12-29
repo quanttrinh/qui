@@ -5,6 +5,8 @@ import { maskitoNumber, maskitoParseNumber, maskitoStringifyNumber } from "@mask
 
 import type { InputMask } from "../shared/mixins/masked-input";
 
+import { validLocale } from "../shared/helpers/locale";
+
 export interface NumberMaskOptions {
   readonly allowNegative: boolean;
   readonly decimal: boolean;
@@ -26,18 +28,6 @@ export interface NumberValidation {
 export interface NumberValidationOptions {
   /** Treat incomplete values such as "-" as valid while editing. */
   readonly allowPartial?: boolean;
-}
-
-/** A valid BCP 47 tag, or `undefined` so Intl falls back to the default locale. */
-function validLocale(locale: string | undefined): string | undefined {
-  if (locale === undefined || locale.trim() === "") {
-    return undefined;
-  }
-  try {
-    return Intl.getCanonicalLocales(locale)[0];
-  } catch {
-    return undefined;
-  }
 }
 
 /**

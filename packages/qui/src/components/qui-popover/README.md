@@ -73,8 +73,13 @@ Without `anchor`, the popover uses its previous element sibling:
 - Positioning is native CSS anchor positioning (Baseline since December 2026):
   the anchor is passed to `showPopover({ source })`, so it works across shadow
   roots, and the browser keeps the panel attached on scroll and resize. The
-  panel opens on the `placement` side, flips when it does not fit, and shrinks
-  to the remaining space only when neither side fits.
+  panel opens on the `placement` side, flips when it does not fit, slides into
+  view when it is too wide for either edge, and shrinks to the remaining space
+  only when neither side fits.
+- Start and end follow the panel's own direction. Firefox 162 misplaces the
+  panel when a section's `dir` differs from the page's.
+- Focus stays where it was, unless the content has an element with `autofocus`.
+- Escape closes only the popover, not a dialog around it.
 - `anchor` is property-only and normally unnecessary because the previous
   sibling is used.
 

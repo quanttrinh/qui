@@ -2,6 +2,7 @@ import type { MaskitoNumberParams } from "@maskito/kit";
 
 import type { NumberConstraints, StepAvailability } from "./number-mask";
 
+import { editText } from "../shared/helpers/dom/edit";
 import { formatNumber, parseNumber, stepAvailability, stepNumber } from "./number-mask";
 
 const HOLD_DELAY_MS = 400;
@@ -47,11 +48,7 @@ export class NumberStepper {
       stepNumber(current, direction, this.options.getConstraints()),
       params,
     );
-    if (value !== input.value) {
-      input.value = value;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    editText(input, value);
     return true;
   }
 
