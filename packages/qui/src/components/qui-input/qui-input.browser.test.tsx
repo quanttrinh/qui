@@ -10,7 +10,7 @@ import { nextFrame, waitForShadowStyles } from "../../../tests/test-utils/dom-re
 import { expectFocusedDeep, typeInto } from "../../../tests/test-utils/interactions";
 
 function queryVisibilityTrigger(host: Element): HTMLButtonElement {
-  return queryControl<HTMLButtonElement>(host, "[data-part=visibility-trigger]");
+  return queryControl<HTMLButtonElement>(host, "[part=visibility-trigger]");
 }
 
 describe("qui-input", () => {
@@ -84,25 +84,6 @@ describe("qui-input", () => {
     expect(form.checkValidity()).toBe(true);
   });
 
-  it("steps number inputs and respects min/max", async () => {
-    const { root, waitForChanges } = await render(
-      <qui-input inputType="number" value={2} min={1} max={3} step={1} />,
-    );
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-    const increment = queryControl<HTMLButtonElement>(host, "[data-part=increment-trigger]");
-    const decrement = queryControl<HTMLButtonElement>(host, "[data-part=decrement-trigger]");
-
-    increment.click();
-    await waitForChanges();
-    expect(input.value).toBe("3");
-    expect(increment.disabled).toBe(true);
-
-    decrement.click();
-    await waitForChanges();
-    expect(input.value).toBe("2");
-  });
-
   it("renders url inputs with keyboard hints", async () => {
     const { root } = await render(<qui-input inputType="url" keyboardHint="go" />);
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
@@ -173,8 +154,8 @@ describe("qui-input", () => {
     await waitForChanges();
     await nextFrame();
 
-    const prefix = queryControl<HTMLSpanElement>(host, "[data-part=prefix]");
-    const suffix = queryControl<HTMLSpanElement>(host, "[data-part=suffix]");
+    const prefix = queryControl<HTMLSpanElement>(host, "[part=prefix]");
+    const suffix = queryControl<HTMLSpanElement>(host, "[part=suffix]");
     expect(getComputedStyle(prefix).paddingInlineStart).toBe("0px");
     expect(getComputedStyle(suffix).paddingInlineEnd).toBe("0px");
   });
@@ -191,8 +172,8 @@ describe("qui-input", () => {
     await waitForChanges();
     await nextFrame();
 
-    const prefix = queryControl<HTMLSpanElement>(host, "[data-part=prefix]");
-    const suffix = queryControl<HTMLSpanElement>(host, "[data-part=suffix]");
+    const prefix = queryControl<HTMLSpanElement>(host, "[part=prefix]");
+    const suffix = queryControl<HTMLSpanElement>(host, "[part=suffix]");
     expect(getComputedStyle(prefix).paddingInlineStart).toBe("12px");
     expect(getComputedStyle(suffix).paddingInlineEnd).toBe("12px");
   });

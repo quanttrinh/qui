@@ -36,7 +36,7 @@ export class QuiDialogClose extends Mixin(ShadowStylesMixin) {
           part="close"
           type="button"
           onClick={() => {
-            consumeOnce(this.host, dialogContext)?.requestClose();
+            consumeOnce(this.host, dialogContext)?.request(false);
           }}
         >
           <slot />

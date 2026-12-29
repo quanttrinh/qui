@@ -119,7 +119,7 @@
                 <h2>Checkbox</h2>
                 <div class="row">
                     <qui-checkbox>Unchecked</qui-checkbox>
-                    <qui-checkbox checked>Checked</qui-checkbox>
+                    <qui-checkbox default-checked>Checked</qui-checkbox>
                     <qui-checkbox indeterminate>Indeterminate</qui-checkbox>
                     <qui-checkbox disabled>Disabled</qui-checkbox>
                     <qui-checkbox checked disabled>Disabled checked</qui-checkbox>
@@ -134,7 +134,7 @@
                 <h2>Switch</h2>
                 <div class="row">
                     <qui-switch>Off</qui-switch>
-                    <qui-switch checked>On</qui-switch>
+                    <qui-switch default-checked>On</qui-switch>
                     <qui-switch disabled>Disabled</qui-switch>
                     <qui-switch checked disabled>Disabled on</qui-switch>
                 </div>
@@ -237,14 +237,13 @@
 
                     <qui-field id="field-number">
                         <qui-field-label>Quantity</qui-field-label>
-                        <qui-input
-                            input-type="number"
+                        <qui-number-input
                             input-mode-hint="numeric"
                             value="3"
                             min="0"
                             max="10"
                             step="1"
-                        ></qui-input>
+                        ></qui-number-input>
                     </qui-field>
 
                     <qui-field id="field-password">
@@ -397,16 +396,12 @@
             <section>
                 <h2>Dialog</h2>
                 <qui-dialog>
-                    <qui-dialog-trigger>Open dialog</qui-dialog-trigger>
-                    <qui-dialog-content>
-                        <qui-dialog-title>Delete item?</qui-dialog-title>
-                        <qui-dialog-description>
-                            This action cannot be undone.
-                        </qui-dialog-description>
-                        <qui-dialog-actions>
-                            <qui-dialog-close>Cancel</qui-dialog-close>
-                        </qui-dialog-actions>
-                    </qui-dialog-content>
+                    <qui-dialog-trigger slot="trigger">Open dialog</qui-dialog-trigger>
+                    <qui-dialog-title>Delete item?</qui-dialog-title>
+                    <qui-dialog-description> This action cannot be undone. </qui-dialog-description>
+                    <qui-dialog-actions>
+                        <qui-dialog-close>Cancel</qui-dialog-close>
+                    </qui-dialog-actions>
                 </qui-dialog>
             </section>
 

@@ -1,89 +1,63 @@
 import type { ReactiveControllerHost } from "../shared/controllers";
-import type { TriggerRegistration } from "../shared/helpers/roving-focus";
 
 import { ControlledControllerBase } from "../shared/controllers";
-import { FocusState } from "../shared/helpers/focus-state";
 import { KeyedHostRegistry } from "../shared/helpers/keyed-host-registry";
-import { moveIndex, RovingFocusRegistry } from "../shared/helpers/roving-focus";
+import { RovingFocusRegistry } from "../shared/helpers/roving-focus";
 
-interface AccordionControllerOptions {
-  getValue: () => string[] | undefined;
-  getDefaultValue: () => string[] | undefined;
-  getMultiple: () => boolean;
-  getCollapsible: () => boolean;
-  onChange: (value: string[]) => void;
+/** The `qui-accordion` props the controller reads. */
+export interface AccordionHost extends ReactiveControllerHost {
+  readonly value?: string[];
+  readonly defaultValue?: string[];
+  readonly multiple: boolean;
+  readonly collapsible: boolean;
+  readonly disabled: boolean;
+  readonly orientation: "horizontal" | "vertical";
 }
 
-/** Expanded and focused state for `qui-accordion`. */
+/** Expanded state and keyboard navigation for `qui-accordion`; doubles as its context. */
 export class AccordionController extends ControlledControllerBase<string[]> {
-  private readonly options: AccordionControllerOptions;
+  readonly props: AccordionHost;
   /** Content hosts by item value. */
-  readonly contents: KeyedHostRegistry<HTMLElement>;
-  /** Trigger buttons by item value, in document order. */
-  readonly triggers: RovingFocusRegistry<TriggerRegistration>;
-  private readonly focusState = new FocusState();
+  readonly contents = new KeyedHostRegistry<HTMLElement>(() => {
+    this.requestNotify();
+  });
+  /** Triggers by item value. */
+  readonly triggers = new RovingFocusRegistry(() => {
+    this.requestNotify();
+  });
 
-  constructor(host: ReactiveControllerHost, options: AccordionControllerOptions) {
+  constructor(host: AccordionHost, onChange: (value: string[]) => void) {
     super(host, {
-      getValue: options.getValue,
-      getDefaultValue: options.getDefaultValue,
+      getValue: () => host.value,
+      getDefaultValue: () => host.defaultValue,
       getFallback: () => [],
-      onChange: options.onChange,
-      copy: (value: string[]) => [...value],
+      onChange,
+      copy: (value) => [...value],
     });
-    this.options = options;
-    const onChange = (): void => {
-      this.requestNotify();
-    };
-    this.contents = new KeyedHostRegistry({ onChange });
-    this.triggers = new RovingFocusRegistry({ onChange });
+    this.props = host;
   }
 
-  get focusedValue(): string | undefined {
-    return this.focusState.focusedValue;
+  isExpanded(value: string): boolean {
+    return this.value.includes(value);
   }
 
   toggle(value: string): void {
-    const expanded = this.value.includes(value);
-    if (expanded && !this.options.getMultiple() && !this.options.getCollapsible()) {
+    const { collapsible, multiple } = this.props;
+    const expanded = this.isExpanded(value);
+    if (expanded && !multiple && !collapsible) {
       return;
     }
-    if (expanded) {
-      this.commit(this.options.getMultiple() ? this.value.filter((entry) => entry !== value) : []);
-      return;
-    }
-    this.commit(this.options.getMultiple() ? [...this.value, value] : [value]);
+    const others = multiple ? this.value.filter((entry) => entry !== value) : [];
+    this.commit(expanded ? others : [...others, value]);
   }
 
-  focus(value: string): void {
-    if (this.focusState.focus(value)) {
-      this.requestNotify();
-    }
-  }
-
-  blur(): void {
-    if (this.focusState.blur()) {
-      this.requestNotify();
-    }
+  /** Moves focus from the trigger for `value`. */
+  handleKeyDown(event: KeyboardEvent, value: string): void {
+    const { orientation } = this.props;
+    this.triggers.fromKey(event, value, { orientation })?.control.focus();
   }
 
   protected override onValueChanged(): void {
     this.requestNotify();
-  }
-
-  move(fromValue: string, delta: 1 | -1): void {
-    const triggers = this.triggers.enabled();
-    const index = triggers.findIndex((trigger) => trigger.value === fromValue);
-    if (index === -1) {
-      return;
-    }
-    const next = moveIndex(triggers, index, { delta });
-    if (next !== undefined) {
-      triggers[next]?.trigger.focus();
-    }
-  }
-
-  edge(edge: "first" | "last"): void {
-    this.triggers.edge(edge)?.trigger.focus();
   }
 }

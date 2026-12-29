@@ -75,7 +75,6 @@ describe("qui-tabs", () => {
     expect(parts[1].trigger).toHaveAttribute("aria-selected", "true");
     expect(parts[0].panel.hidden).toBe(true);
     expect(parts[1].panel.hidden).toBe(false);
-    expect(parts[1].panel).toHaveAttribute("data-selected");
   });
 
   it("does not add a panel tab stop when a nested control is focusable", async () => {
@@ -180,6 +179,25 @@ describe("qui-tabs controlled behavior", () => {
     expect(parts[1].panel.hidden).toBe(false);
   });
 
+  it("keeps one tab stop when nothing is selected", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-tabs>
+        <qui-tab-list>
+          <qui-tab-trigger value="one" disabled>
+            One
+          </qui-tab-trigger>
+          <qui-tab-trigger value="two">Two</qui-tab-trigger>
+          <qui-tab-trigger value="three">Three</qui-tab-trigger>
+        </qui-tab-list>
+        <qui-tab-panel value="one">One panel</qui-tab-panel>
+        <qui-tab-panel value="two">Two panel</qui-tab-panel>
+        <qui-tab-panel value="three">Three panel</qui-tab-panel>
+      </qui-tabs>,
+    );
+    await waitForChanges();
+    expect(tabs(root).map(({ trigger }) => trigger.tabIndex)).toEqual([-1, 0, -1]);
+  });
+
   it("does not select or focus a disabled tab", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <qui-tabs defaultValue="one">
@@ -199,7 +217,6 @@ describe("qui-tabs controlled behavior", () => {
     const parts = tabs(root);
 
     expect(parts[1].trigger.disabled).toBe(true);
-    expect(parts[1].trigger).toHaveAttribute("aria-disabled", "true");
 
     parts[1].trigger.click();
     await waitForChanges();
@@ -249,11 +266,35 @@ describe("qui-tabs controlled behavior", () => {
     );
     const part = queryPartIn(root, "root");
 
-    expect(part.dataset.variant).toBe("primary");
+    expect(part.dataset.orientation).toBe("horizontal");
 
-    await setProps({ variant: "secondary" });
+    await setProps({ orientation: "vertical" });
 
-    expect(part.dataset.variant).toBe("secondary");
+    expect(part.dataset.orientation).toBe("vertical");
+  });
+
+  it("mirrors horizontal arrows under an inherited dir=rtl", async () => {
+    const { root, waitForChanges } = await render(
+      <div dir="rtl">
+        <qui-tabs defaultValue="one">
+          <qui-tab-list>
+            <qui-tab-trigger value="one">One</qui-tab-trigger>
+            <qui-tab-trigger value="two">Two</qui-tab-trigger>
+          </qui-tab-list>
+          <qui-tab-panel value="one">One panel</qui-tab-panel>
+          <qui-tab-panel value="two">Two panel</qui-tab-panel>
+        </qui-tabs>
+      </div>,
+    );
+    await waitForChanges();
+    const parts = tabs(root);
+
+    parts[0].trigger.focus();
+    pressKey(parts[0].trigger, "ArrowLeft");
+    await waitForChanges();
+
+    expectFocusedDeep(parts[1].trigger);
+    expect(parts[1].trigger).toHaveAttribute("aria-selected", "true");
   });
 
   it("navigates with arrow, Home, and End keys", async () => {

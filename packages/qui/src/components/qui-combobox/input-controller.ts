@@ -65,9 +65,10 @@ export class ComboboxInputController extends ReactiveControllerBase {
     this.requestUpdate();
   }
 
-  setTextSilently(value: string): void {
-    this.text = value;
-    this.updateQuery(value);
+  /** Shows the selection's label. It is not a query, so every option stays listed. */
+  showSelection(label: string): void {
+    this.text = label;
+    this.resetQuery();
     this.requestUpdate();
   }
 

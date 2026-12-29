@@ -75,7 +75,7 @@ describe("qui-checkbox", () => {
     expect(new FormData(form).get("agreement")).toBe("yes");
   });
 
-  it("renders a required indicator and exposes aria-required", async () => {
+  it("renders a required indicator and requires the input", async () => {
     const { root, waitForChanges } = await render(<qui-checkbox required>Check me</qui-checkbox>);
 
     await waitForChanges();
@@ -89,7 +89,7 @@ describe("qui-checkbox", () => {
     expect(indicator).toHaveAttribute("data-required");
     expect(indicator).toHaveTextContent("*");
     expect(indicator).toHaveAttribute("aria-hidden", "true");
-    expect(input).toHaveAttribute("aria-required", "true");
+    expect(input.required).toBe(true);
   });
 
   it("inherits required state from a wrapping qui-field", async () => {
@@ -108,8 +108,8 @@ describe("qui-checkbox", () => {
       queryControl<HTMLInputElement>(
         resolveHost<HTMLQuiCheckboxElement>(root, "qui-checkbox"),
         "input",
-      ),
-    ).toHaveAttribute("aria-required", "true");
+      ).required,
+    ).toBe(true);
   });
 
   it("updates the indicator when required changes", async () => {
@@ -125,8 +125,8 @@ describe("qui-checkbox", () => {
       queryControl<HTMLInputElement>(
         resolveHost<HTMLQuiCheckboxElement>(root, "qui-checkbox"),
         "input",
-      ),
-    ).not.toHaveAttribute("aria-required");
+      ).required,
+    ).toBe(false);
   });
 
   it("hides the indicator for optional checkboxes", async () => {
@@ -215,7 +215,7 @@ describe("qui-checkbox interaction and validation", () => {
     const host = resolveHost<HTMLQuiCheckboxElement>(root, "qui-checkbox");
     const input = queryControl<HTMLInputElement>(host, "input");
 
-    expect(input).toHaveAttribute("aria-required", "true");
+    expect(input.required).toBe(true);
     expect(host.matches(":invalid")).toBe(true);
     expect(form.reportValidity()).toBe(false);
     expectFocusedDeep(input);

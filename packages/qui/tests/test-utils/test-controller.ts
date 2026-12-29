@@ -19,4 +19,8 @@ export class TestController extends ReactiveControllerBase {
   public hostWillLoad(): void {
     this.events.push("willLoad");
   }
+
+  public hostDidRender(): void {
+    this.events.push("didRender");
+  }
 }

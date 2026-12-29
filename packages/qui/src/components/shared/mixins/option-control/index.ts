@@ -1,8 +1,13 @@
 import type { MixedInCtor } from "@stencil/core";
 
-import { Prop } from "@stencil/core";
+import { Method, Prop, Watch } from "@stencil/core";
 
+import type { OptionListController } from "../../controllers/option";
 import type { OptionItem, OptionRender } from "../../helpers/option/option";
+import type { ControllerHostMixinInstance } from "../controller-host";
+
+import { focusElement } from "../../helpers/dom/focus";
+import { applyFieldAria } from "../../helpers/field";
 
 export interface OptionControlMixinInstance {
   items?: OptionItem[];
@@ -18,20 +23,28 @@ export interface OptionControlMixinInstance {
   closeOnSelect?: boolean;
   open?: boolean;
   defaultOpen: boolean;
-  textDirection?: "ltr" | "rtl";
   overscan: number;
   estimateSize: number;
+  focusControl(options?: FocusOptions): Promise<void>;
+  getValue(): Promise<string[]>;
 }
 
 /**
- * Props shared by form-associated option controls (`qui-select` and
- * `qui-combobox`).
+ * Props, methods, and field ARIA shared by `qui-select` and `qui-combobox`. The
+ * component creates the `OptionListController` and owns its trigger markup.
+ *
+ * List it before `ControllerHostMixin` so its `componentDidRender` runs after
+ * the controllers.
  *
  * The decorated class is declared with a name because TypeScript does not
  * allow decorators on members of an anonymous class expression.
  */
 const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinInstance> => {
-  class WithOptionProps extends Base {
+  // The component supplies the host members; `Mixin()` only passes a plain base.
+  const ComponentBase = Base as MixedInCtor<ControllerHostMixinInstance>;
+  class WithOptionProps extends ComponentBase {
+    declare protected readonly list: OptionListController;
+
     /** Options supplied as data. Property-only; overrides `qui-option` children. */
     @Prop({ attribute: null }) items?: OptionItem[];
     /**
@@ -62,8 +75,6 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
     @Prop() open?: boolean;
     /** The initial open state. */
     @Prop() defaultOpen = false;
-    /** Text direction. */
-    @Prop() textDirection?: "ltr" | "rtl";
     /** Extra rows rendered above and below the visible window. */
     @Prop() overscan = 6;
     /**
@@ -71,6 +82,29 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
      * override this value.
      */
     @Prop() estimateSize = 40;
+
+    componentDidRender(): void {
+      super.componentDidRender();
+      applyFieldAria(this.list.control, this.list.form.fieldApi);
+    }
+
+    @Watch("value")
+    @Watch("name")
+    syncForm(): void {
+      this.list.form.sync();
+    }
+
+    /** Moves focus to the internal control. */
+    @Method()
+    async focusControl(options?: FocusOptions): Promise<void> {
+      await focusElement(this.list.control, options);
+    }
+
+    /** Returns the current selection, including uncontrolled changes. */
+    @Method()
+    async getValue(): Promise<string[]> {
+      return [...this.list.selection.selected];
+    }
   }
   return WithOptionProps;
 };

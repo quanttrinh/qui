@@ -11,6 +11,14 @@ import type { OptionItem, OptionRender, OptionRenderState } from "./option";
 
 import { CheckIcon } from "../../../qui-icon/icons";
 
+/** Listbox id. It is unique enough: ids are scoped to each shadow root. */
+export const LIST_ID = "listbox";
+
+/** The id of the row at `index`, for `aria-activedescendant`. */
+export function optionId(index: number): string | undefined {
+  return index === -1 ? undefined : `${LIST_ID}-${index}`;
+}
+
 /** Maximum height of the list panel. */
 export const PANEL_MAX_HEIGHT = 320;
 
@@ -93,7 +101,6 @@ const listStyles = {
 
 interface OptionListProps<TItem extends OptionItem> {
   list: ListWindow<TItem>;
-  listId: string;
   open: boolean;
   multiple: boolean;
   /** Announced to assistive technology, and shown when the list is empty. */
@@ -111,7 +118,7 @@ interface OptionListProps<TItem extends OptionItem> {
 
 interface OptionRowProps<TItem extends OptionItem> extends Pick<
   OptionListProps<TItem>,
-  "listId" | "activeValue" | "optionRender" | "onSelect" | "onHighlight"
+  "activeValue" | "optionRender" | "onSelect" | "onHighlight"
 > {
   entry: ListEntry<TItem>;
   total: number;
@@ -121,7 +128,6 @@ interface OptionRowProps<TItem extends OptionItem> extends Pick<
 /** Shared popover + listbox markup used by select and combobox. */
 export function renderOptionList<TItem extends OptionItem>({
   list,
-  listId,
   open,
   multiple,
   status,
@@ -147,7 +153,7 @@ export function renderOptionList<TItem extends OptionItem>({
       onDismiss={onDismiss}
     >
       <div
-        id={listId}
+        id={LIST_ID}
         role="listbox"
         class={listStyles.listbox}
         part="listbox"
@@ -160,7 +166,6 @@ export function renderOptionList<TItem extends OptionItem>({
               {list.entries.map((entry) =>
                 renderOptionRow({
                   entry,
-                  listId,
                   total: list.total,
                   activeValue,
                   selected: selectedValues.has(entry.item.value),
@@ -187,7 +192,6 @@ export function renderOptionList<TItem extends OptionItem>({
 
 function renderOptionRow<TItem extends OptionItem>({
   entry,
-  listId,
   total,
   activeValue,
   selected,
@@ -208,7 +212,7 @@ function renderOptionRow<TItem extends OptionItem>({
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
     <div
       key={entry.index}
-      id={`${listId}-${entry.index}`}
+      id={optionId(entry.index)}
       role="option"
       class={listStyles.item}
       part="option"

@@ -15,7 +15,10 @@ interface OptionListNavigationControllerOptions<TItem extends OptionItem> {
   isDisabled: () => boolean;
   isReadOnly: () => boolean;
   isLooping: () => boolean;
+  /** Reports a user's request to open or close, or a change of the open prop. */
   onOpenChange?: (open: boolean, reason: string) => void;
+  /** Called once the list is no longer open. */
+  onHide?: () => void;
   /** Called when the active item changes, with its index in `getItems()`. */
   onReveal: (index: number) => void;
 }
@@ -29,7 +32,12 @@ export class OptionListNavigationController<
   TItem extends OptionItem,
 > extends ReactiveControllerBase {
   private readonly options: OptionListNavigationControllerOptions<TItem>;
+  /** What the user last asked for; ignored while the open prop is set. */
   private openState = false;
+  /** The open state the active item was last resolved for. */
+  private shown = false;
+  /** The open state last passed to `onOpenChange`. */
+  private announced = false;
   private active?: string;
   private revealed?: string;
 
@@ -38,8 +46,10 @@ export class OptionListNavigationController<
     this.options = options;
   }
 
+  /** The open prop when set, otherwise the internal state. */
   get open(): boolean {
-    return this.openState;
+    const controlled = this.options.getOpen?.();
+    return controlled == null ? this.openState : controlled && this.isEnabled;
   }
 
   get activeValue(): string | undefined {
@@ -48,17 +58,18 @@ export class OptionListNavigationController<
 
   /** Index of the active item in `getItems()`, or `-1` when closed or unset. */
   get activeIndex(): number {
-    return this.openState && this.active !== undefined
+    return this.open && this.active !== undefined
       ? this.options.getItems().findIndex((item) => item.value === this.active)
       : -1;
   }
 
   hostWillLoad(): void {
-    const open = this.options.getOpen?.() ?? this.options.getDefaultOpen?.() ?? false;
-    if (!open || this.options.isDisabled() || this.options.isReadOnly()) {
-      return;
-    }
-    this.show("initial");
+    this.openState = this.isEnabled && (this.options.getDefaultOpen?.() ?? false);
+    this.sync("initial");
+  }
+
+  hostWillRender(): void {
+    this.sync("prop");
   }
 
   setActive(value: string | undefined): void {
@@ -70,34 +81,19 @@ export class OptionListNavigationController<
   }
 
   openMenu(reason: string): void {
-    if (this.openState || this.options.isDisabled() || this.options.isReadOnly()) {
-      return;
+    if (!this.open && this.isEnabled) {
+      this.request(true, reason);
     }
-    this.show(reason);
-  }
-
-  private show(reason: string): void {
-    this.openState = true;
-    this.options.onOpenChange?.(true, reason);
-    const enabled = this.options.getItems().filter((item) => !item.disabled);
-    const selected = new Set(this.options.getSelected());
-    this.active = (enabled.find((item) => selected.has(item.value)) ?? enabled[0])?.value;
-    this.requestUpdate();
   }
 
   closeMenu(reason: string): void {
-    if (!this.openState) {
-      return;
+    if (this.open) {
+      this.request(false, reason);
     }
-    this.openState = false;
-    this.active = undefined;
-    this.revealed = undefined;
-    this.options.onOpenChange?.(false, reason);
-    this.requestUpdate();
   }
 
   toggleMenu(reason: string): void {
-    if (this.openState) {
+    if (this.open) {
       this.closeMenu(reason);
       return;
     }
@@ -111,7 +107,7 @@ export class OptionListNavigationController<
       return;
     }
     const current = enabled.findIndex((item) => item.value === this.active);
-    const index = moveIndex(enabled, current, {
+    const index = moveIndex(enabled.length, current, {
       delta,
       loop: this.options.isLooping(),
     });
@@ -138,7 +134,7 @@ export class OptionListNavigationController<
     switch (event.key) {
       case "ArrowDown": {
         event.preventDefault();
-        if (this.openState) {
+        if (this.open) {
           this.move(1);
         } else {
           this.openMenu("keyboard");
@@ -147,7 +143,7 @@ export class OptionListNavigationController<
       }
       case "ArrowUp": {
         event.preventDefault();
-        if (this.openState) {
+        if (this.open) {
           this.move(-1);
         } else {
           this.openMenu("keyboard");
@@ -155,14 +151,14 @@ export class OptionListNavigationController<
         return true;
       }
       case "Home": {
-        if (this.openState) {
+        if (this.open) {
           event.preventDefault();
           this.edge("first");
         }
         return true;
       }
       case "End": {
-        if (this.openState) {
+        if (this.open) {
           event.preventDefault();
           this.edge("last");
         }
@@ -172,6 +168,47 @@ export class OptionListNavigationController<
         return false;
       }
     }
+  }
+
+  private get isEnabled(): boolean {
+    return !this.options.isDisabled() && !this.options.isReadOnly();
+  }
+
+  /** Announces a user action. It only takes effect while the open prop is unset. */
+  private request(open: boolean, reason: string): void {
+    this.openState = open;
+    this.announce(open, reason);
+    this.sync(reason);
+    this.requestUpdate();
+  }
+
+  private announce(open: boolean, reason: string): void {
+    this.announced = open;
+    this.options.onOpenChange?.(open, reason);
+  }
+
+  /** Follows the effective open state, whether a user or the owner changed it. */
+  private sync(reason: string): void {
+    const { open } = this;
+    this.openState = open;
+    if (this.shown === open) {
+      return;
+    }
+    this.shown = open;
+    if (this.announced !== open) {
+      this.announce(open, reason);
+    }
+    this.revealed = undefined;
+    this.active = open ? this.initialActive() : undefined;
+    if (!open) {
+      this.options.onHide?.();
+    }
+  }
+
+  private initialActive(): string | undefined {
+    const enabled = this.options.getItems().filter((item) => !item.disabled);
+    const selected = new Set(this.options.getSelected());
+    return (enabled.find((item) => selected.has(item.value)) ?? enabled[0])?.value;
   }
 
   hostDidRender(): void {
@@ -184,7 +221,7 @@ export class OptionListNavigationController<
       this.requestUpdate();
       return;
     }
-    if (!this.openState || this.active === this.revealed) {
+    if (!this.open || this.active === this.revealed) {
       return;
     }
     this.revealed = this.active;

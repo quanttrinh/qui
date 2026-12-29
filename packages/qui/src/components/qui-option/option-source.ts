@@ -1,4 +1,4 @@
-import type { OptionSourceAdapter } from "../shared/controllers/option";
+import type { OptionSourceAdapter } from "../shared/controllers/option/option-source-controller";
 import type { OptionItem } from "../shared/helpers/option";
 
 /** A `qui-option` element as read by Select and Combobox. */

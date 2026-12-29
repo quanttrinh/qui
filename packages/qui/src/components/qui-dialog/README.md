@@ -1,35 +1,36 @@
 # `qui-dialog`
 
-MD3 dialog built on the native `<dialog>` element, composed from a provider root
-and trigger, content, title, description, actions, and close parts.
+MD3 dialog built on the native `<dialog>` element, composed with trigger,
+title, description, actions, and close parts.
 
 ## Tags
 
-| Tag                      | Summary                                             |
-| ------------------------ | --------------------------------------------------- |
-| `qui-dialog`             | Root: open state, modality, scroll lock, role/label |
-| `qui-dialog-trigger`     | Opens the dialog                                    |
-| `qui-dialog-content`     | Native dialog surface                               |
-| `qui-dialog-title`       | Title; becomes the accessible name                  |
-| `qui-dialog-description` | Description                                         |
-| `qui-dialog-actions`     | Right-aligned action row                            |
-| `qui-dialog-close`       | Button that closes the dialog                       |
+| Tag                      | Summary                                                   |
+| ------------------------ | --------------------------------------------------------- |
+| `qui-dialog`             | Native dialog: open state, modality, scroll lock, surface |
+| `qui-dialog-trigger`     | Opens the dialog                                          |
+| `qui-dialog-title`       | Title; becomes the accessible name                        |
+| `qui-dialog-description` | Description                                               |
+| `qui-dialog-actions`     | Right-aligned action row                                  |
+| `qui-dialog-close`       | Button that closes the dialog                             |
 
 ## Usage
 
 ```html
 <qui-dialog>
-    <qui-dialog-trigger>Open</qui-dialog-trigger>
-    <qui-dialog-content>
-        <qui-dialog-title>Delete project?</qui-dialog-title>
-        <qui-dialog-description>This cannot be undone.</qui-dialog-description>
-        <qui-dialog-actions>
-            <qui-dialog-close>Cancel</qui-dialog-close>
-            <qui-button>Delete</qui-button>
-        </qui-dialog-actions>
-    </qui-dialog-content>
+    <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+    <qui-dialog-title>Delete project?</qui-dialog-title>
+    <qui-dialog-description>This cannot be undone.</qui-dialog-description>
+    <qui-dialog-actions>
+        <qui-dialog-close>Cancel</qui-dialog-close>
+        <qui-button>Delete</qui-button>
+    </qui-dialog-actions>
 </qui-dialog>
 ```
+
+The trigger needs `slot="trigger"`; everything else goes inside the dialog and
+stays hidden until it opens. Leave the trigger out to open the dialog with
+`show()` or `open`.
 
 ## Properties
 
@@ -62,22 +63,22 @@ and trigger, content, title, description, actions, and close parts.
 
 ## Slots
 
-| Tag                      | Slot        | Description                           |
-| ------------------------ | ----------- | ------------------------------------- |
-| `qui-dialog`             | _(default)_ | Trigger and content                   |
-| `qui-dialog-trigger`     | _(default)_ | Trigger label                         |
-| `qui-dialog-content`     | _(default)_ | Title, description, body, and actions |
-| `qui-dialog-title`       | _(default)_ | Title text                            |
-| `qui-dialog-description` | _(default)_ | Description text                      |
-| `qui-dialog-actions`     | _(default)_ | Action buttons                        |
-| `qui-dialog-close`       | _(default)_ | Close button label                    |
+| Tag                      | Slot        | Description                                         |
+| ------------------------ | ----------- | --------------------------------------------------- |
+| `qui-dialog`             | `trigger`   | Content that stays on the page, such as the trigger |
+| `qui-dialog`             | _(default)_ | Title, description, body, and actions               |
+| `qui-dialog-trigger`     | _(default)_ | Trigger label                                       |
+| `qui-dialog-title`       | _(default)_ | Title text                                          |
+| `qui-dialog-description` | _(default)_ | Description text                                    |
+| `qui-dialog-actions`     | _(default)_ | Action buttons                                      |
+| `qui-dialog-close`       | _(default)_ | Close button label                                  |
 
 ## CSS parts
 
 | Tag                      | Part          | Description           |
 | ------------------------ | ------------- | --------------------- |
-| `qui-dialog-content`     | `dialog`      | Native dialog element |
-| `qui-dialog-content`     | `content`     | Surface wrapper       |
+| `qui-dialog`             | `dialog`      | Native dialog element |
+| `qui-dialog`             | `content`     | Surface wrapper       |
 | `qui-dialog-title`       | `title`       | Title element         |
 | `qui-dialog-description` | `description` | Description element   |
 | `qui-dialog-actions`     | `actions`     | Action row            |
@@ -99,6 +100,10 @@ and trigger, content, title, description, actions, and close parts.
 
 ## Behavior
 
+- While `open` is set, the trigger, close button, Escape, `show()` and `close()`
+  only emit `openchange`; update `open` in response. Use `default-open` for a
+  dialog that starts open and manages itself. Browsers do not let a page cancel
+  Escape twice in a row, so a dialog kept open may close and reopen at once.
 - Changing `modal` while open reopens the dialog because the native API requires
   it.
 - `preventScroll` participates in a shared scroll lock; the page stays locked
@@ -107,8 +112,8 @@ and trigger, content, title, description, actions, and close parts.
   when the corresponding `closeOn*` option allows it.
 - Title and description are wired to the native dialog's accessible name and
   description across shadow roots.
-- The root template renders only a slot, so prop changes do not re-render it;
-  content parts update through context.
+- With `close-on-escape="false"`, outside clicks still close the dialog unless
+  `close-on-interact-outside="false"` is also set.
 
 ## Related
 

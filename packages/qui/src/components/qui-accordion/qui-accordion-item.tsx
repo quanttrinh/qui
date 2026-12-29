@@ -6,7 +6,8 @@ import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
 import type { ContextProviderHandle } from "../shared/context";
-import type { AccordionContext, AccordionItem, AccordionItemContext } from "./accordion-context";
+import type { AccordionItemContext } from "./accordion-context";
+import type { AccordionController } from "./controller";
 
 import { provideContext } from "../shared/context";
 import { ContextPartController } from "../shared/controllers";
@@ -45,23 +46,19 @@ export class QuiAccordionItem extends Mixin(ShadowStylesMixin, ControllerHostMix
 
   protected readonly contextPart = new ContextPartController(this, {
     context: accordionContext,
-    // Keep in sync with render() and the post-render sync.
-    select: (accordion) => [
-      accordion.isExpanded(this.value),
-      accordion.isFocused(this.value),
-      this.isDisabled(accordion),
-      accordion.orientation(),
-      accordion.textDirection(),
-      accordion.itemId(this.value),
-    ],
+    select: (accordion) => this.disabled || (accordion?.props.disabled ?? false),
     setup: (accordion): (() => void) => {
-      this.itemProvider = provideContext(this.host, accordionItemContext, this.context(accordion));
+      this.itemProvider = provideContext(
+        this.host,
+        accordionItemContext,
+        this.itemContext(accordion),
+      );
       return () => {
         this.itemProvider?.clear();
         this.itemProvider = undefined;
       };
     },
-    // Item context spreads the root, so forward root changes to item subscribers.
+    // Item state derives from the root, so forward root changes to item subscribers.
     onNotify: (): void => {
       this.itemProvider?.notify();
     },
@@ -73,45 +70,19 @@ export class QuiAccordionItem extends Mixin(ShadowStylesMixin, ControllerHostMix
     this.itemProvider?.notify();
   }
 
-  private isDisabled(accordion: AccordionContext): boolean {
-    return this.disabled || accordion.isDisabled();
-  }
-
-  private item(): AccordionItem {
+  private itemContext(accordion: AccordionController): AccordionItemContext {
     return {
-      value: this.value,
-      disabled: this.disabled ? true : undefined,
-    };
-  }
-
-  private context(accordion: AccordionContext): AccordionItemContext {
-    return {
-      ...accordion,
-      item: () => this.item(),
-      isItemDisabled: () => this.isDisabled(accordion),
+      accordion,
+      value: () => this.value,
+      isExpanded: () => accordion.isExpanded(this.value),
+      isDisabled: () => this.contextPart.selected,
     };
   }
 
   render(): VNode {
-    const accordion = this.contextPart.context;
-    const expanded = accordion?.isExpanded(this.value) ?? false;
-    const focused = accordion?.isFocused(this.value) ?? false;
-    const disabled = accordion === undefined ? this.disabled : this.isDisabled(accordion);
-
     return (
       <Host class={styles.host}>
-        <div
-          id={accordion?.itemId(this.value)}
-          data-scope="accordion"
-          data-part="item"
-          data-state={expanded ? "open" : "closed"}
-          data-focus={dataAttr(focused)}
-          data-disabled={dataAttr(disabled)}
-          data-orientation={accordion?.orientation() ?? "vertical"}
-          dir={accordion?.textDirection()}
-          class={styles.item}
-          part="item"
-        >
+        <div data-disabled={dataAttr(this.contextPart.selected)} class={styles.item} part="item">
           <slot />
         </div>
       </Host>

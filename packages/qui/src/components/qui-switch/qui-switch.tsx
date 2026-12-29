@@ -50,14 +50,14 @@ const styles = {
     borderColor: `var(--qui-switch-outline-color, ${token("colors.outline")})`,
     bgColor: `var(--qui-switch-track-color, ${token("colors.surfaceContainerHighest")})`,
     transition: "background-color 150ms ease, border-color 150ms ease",
-    _checked: {
+    "[data-state=checked] > &": {
       bgColor: `var(--qui-switch-checked-track-color, ${token("colors.primary")})`,
       borderColor: `var(--qui-switch-checked-track-color, ${token("colors.primary")})`,
     },
-    _invalid: {
+    "[data-state][data-invalid] > &": {
       borderColor: `var(--qui-switch-error-color, ${token("colors.error")})`,
     },
-    _focusVisible: {
+    "label:has(:focus-visible) > &": {
       ...focusRing,
       ringColor: `var(--qui-switch-focus-ring-color, ${token("colors.primary")})`,
     },
@@ -79,7 +79,7 @@ const styles = {
     transition:
       "inset-inline-start 150ms ease, width 150ms ease, height 150ms ease, background-color 150ms ease",
     "--thumb-icon-opacity": "0",
-    "&[data-state=checked]": {
+    "[data-state=checked] &": {
       start: "calc(100% - 1.65rem)",
       w: "6",
       h: "6",
@@ -119,14 +119,13 @@ export class QuiSwitch extends Mixin(
   @AttachInternals() internals!: ElementInternals;
 
   /** The controlled checked state. Leave unset for an uncontrolled switch. */
-  @Prop({ mutable: true }) checked?: boolean;
+  @Prop() checked?: boolean;
   /** The initial checked state for an uncontrolled switch. */
   @Prop() defaultChecked?: boolean;
 
   /** Emitted whenever the checked state changes. */
   @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: boolean }>;
 
-  protected readonly scope = "switch";
   protected readonly checkable = new CheckableController(this, {
     getChecked: (): boolean | undefined => this.checked,
     getDefaultChecked: (): boolean | undefined => this.defaultChecked,
@@ -139,10 +138,6 @@ export class QuiSwitch extends Mixin(
     },
   });
 
-  protected applyChecked(checked: CheckedState): void {
-    this.checked = checked === true;
-  }
-
   /** Returns the current checked state, including uncontrolled changes. */
   @Method()
   async getChecked(): Promise<boolean> {
@@ -150,51 +145,25 @@ export class QuiSwitch extends Mixin(
   }
 
   render(): VNode {
-    const { stateAttrs } = this;
-
     return (
       <Host class={styles.host}>
-        <label
-          data-scope={this.scope}
-          data-part="root"
-          {...stateAttrs}
-          htmlFor={this.inputId}
-          class={styles.root}
-          part="root"
-        >
+        <label {...this.stateAttrs} class={styles.root} part="root">
           <input
-            {...this.inputProps}
+            {...this.form.controlProps}
             ref={(el) => {
               this.inputEl = el;
               this.checkable.setInput(el);
             }}
             onChange={this.checkable.handleChange}
-            onFocus={this.checkable.handleFocus}
-            onBlur={this.checkable.handleBlur}
             type="checkbox"
             // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- a checkbox input exposes its own checked state; ARIA in HTML forbids aria-checked here, and upstream jsx-a11y exempts this pattern.
             role="switch"
             value={this.submitValue}
-            aria-labelledby={this.labelId}
             class={styles.input}
             part="input"
           />
-          <span
-            data-scope={this.scope}
-            data-part="control"
-            {...stateAttrs}
-            aria-hidden="true"
-            class={styles.control}
-            part="control"
-          >
-            <span
-              data-scope={this.scope}
-              data-part="thumb"
-              {...stateAttrs}
-              aria-hidden="true"
-              class={styles.thumb}
-              part="thumb"
-            >
+          <span aria-hidden="true" class={styles.control} part="control">
+            <span class={styles.thumb} part="thumb">
               <span class={styles.thumbIcon}>
                 <CheckIcon />
               </span>
@@ -204,10 +173,6 @@ export class QuiSwitch extends Mixin(
             ref={(el) => {
               this.labelEl = el;
             }}
-            data-scope={this.scope}
-            data-part="label"
-            {...stateAttrs}
-            id={this.labelId}
             class={styles.label}
             part="label"
           >

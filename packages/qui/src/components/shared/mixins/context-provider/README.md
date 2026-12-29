@@ -40,8 +40,9 @@ When adding a prop to a provider:
 
 1. If `render()` reads it, add it to a `renderRoot` watcher.
 2. Otherwise, add it to a context watcher and call `provider.notify()`.
-3. If it uses `reflect: true` and is context-only, reflect the attribute
-   manually. Stencil reflects during the render pass, which these roots skip.
+
+Stencil v5 reflects `reflect: true` props immediately, so skipped renders do not
+leave attributes stale.
 
 ## Notes
 

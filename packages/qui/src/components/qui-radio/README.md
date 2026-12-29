@@ -21,21 +21,20 @@ MD3 radio group composed from a group root and `qui-radio` items.
 
 ## Properties
 
-| Tag               | Property        | Attribute         | Type                         | Default      | Description                          |
-| ----------------- | --------------- | ----------------- | ---------------------------- | ------------ | ------------------------------------ |
-| `qui-radio-group` | `value`         | `value` (mutable) | `string`                     | —            | Controlled selected value            |
-| `qui-radio-group` | `defaultValue`  | `default-value`   | `string`                     | —            | Initial value for uncontrolled use   |
-| `qui-radio-group` | `name`          | `name`            | `string`                     | —            | Form field name shared by the radios |
-| `qui-radio-group` | `disabled`      | `disabled`        | `boolean`                    | `false`      | Disables the whole group             |
-| `qui-radio-group` | `invalid`       | `invalid`         | `boolean`                    | `false`      | Marks the group invalid              |
-| `qui-radio-group` | `required`      | `required`        | `boolean`                    | `false`      | Marks the group required             |
-| `qui-radio-group` | `readOnly`      | `read-only`       | `boolean`                    | `false`      | Makes the group read-only            |
-| `qui-radio-group` | `orientation`   | `orientation`     | `"horizontal" \| "vertical"` | `"vertical"` | Layout orientation                   |
-| `qui-radio-group` | `textDirection` | `text-direction`  | `"ltr" \| "rtl"`             | —            | Text direction                       |
-| `qui-radio`       | `value`         | `value`           | `string`                     | —            | Submitted value (required)           |
-| `qui-radio`       | `disabled`      | `disabled`        | `boolean`                    | `false`      | Disables this option                 |
-| `qui-radio`       | `invalid`       | `invalid`         | `boolean`                    | `false`      | Marks this option invalid            |
-| `qui-radio`       | `label`         | `label`           | `string`                     | —            | Plain-text label fallback            |
+| Tag               | Property       | Attribute       | Type                         | Default      | Description                          |
+| ----------------- | -------------- | --------------- | ---------------------------- | ------------ | ------------------------------------ |
+| `qui-radio-group` | `value`        | `value`         | `string`                     | —            | Controlled selected value            |
+| `qui-radio-group` | `defaultValue` | `default-value` | `string`                     | —            | Initial value for uncontrolled use   |
+| `qui-radio-group` | `name`         | `name`          | `string`                     | —            | Form field name shared by the radios |
+| `qui-radio-group` | `disabled`     | `disabled`      | `boolean`                    | `false`      | Disables the whole group             |
+| `qui-radio-group` | `invalid`      | `invalid`       | `boolean`                    | `false`      | Marks the group invalid              |
+| `qui-radio-group` | `required`     | `required`      | `boolean`                    | `false`      | Marks the group required             |
+| `qui-radio-group` | `readOnly`     | `read-only`     | `boolean`                    | `false`      | Makes the group read-only            |
+| `qui-radio-group` | `orientation`  | `orientation`   | `"horizontal" \| "vertical"` | `"vertical"` | Layout orientation                   |
+| `qui-radio`       | `value`        | `value`         | `string`                     | —            | Submitted value (required)           |
+| `qui-radio`       | `disabled`     | `disabled`      | `boolean`                    | `false`      | Disables this option                 |
+| `qui-radio`       | `invalid`      | `invalid`       | `boolean`                    | `false`      | Marks this option invalid            |
+| `qui-radio`       | `label`        | `label`         | `string`                     | —            | Plain-text label fallback            |
 
 ## Events
 

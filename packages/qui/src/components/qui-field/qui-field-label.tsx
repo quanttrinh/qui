@@ -4,9 +4,9 @@ import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
 import { css } from "#styled-system/css";
 
-import type { FieldApi } from "../shared/helpers/field";
-
-import { FieldPartController } from "../shared/controllers";
+import { ContextPartController } from "../shared/controllers";
+import { dataAttr } from "../shared/helpers/aria/attr";
+import { fieldContext } from "../shared/helpers/field";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { fieldStyles } from "./styles";
 
@@ -29,15 +29,15 @@ const INTERACTIVE_DESCENDANT =
 export class QuiFieldLabel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldLabelElement;
 
-  protected readonly fieldPart = new FieldPartController(this, { part: "label" });
-
-  private get field(): FieldApi | undefined {
-    return this.fieldPart.field;
-  }
+  protected readonly contextPart = new ContextPartController(this, {
+    context: fieldContext,
+    setup: (field) => field.registerPart("label", this.host),
+    select: (field) => field?.state.disabled ?? false,
+  });
 
   private readonly handleClick = (event: MouseEvent): void => {
-    const { field } = this;
-    if (!field || field.disabled()) {
+    const field = this.contextPart.context;
+    if (!field || field.state.disabled) {
       return;
     }
 
@@ -53,25 +53,16 @@ export class QuiFieldLabel extends Mixin(ShadowStylesMixin, ControllerHostMixin)
       return;
     }
 
-    field.focusControl();
-    field.clickControl();
+    field.activateControl();
   };
 
   render(): VNode {
-    const props = this.field?.getLabelProps();
-
     return (
-      <Host id={props?.id} class={styles.host}>
+      <Host class={styles.host}>
         {/* A label is interactive even though it has no widget role. Slot text is resolved at runtime. */}
         {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/label-has-associated-control */}
         <label
-          htmlFor={props?.htmlFor}
-          data-scope="field"
-          data-part="label"
-          data-disabled={props?.["data-disabled"]}
-          data-invalid={props?.["data-invalid"]}
-          data-readonly={props?.["data-readonly"]}
-          data-required={props?.["data-required"]}
+          data-disabled={dataAttr(this.contextPart.selected)}
           class={fieldStyles.label}
           part="label"
           onClick={this.handleClick}

@@ -37,16 +37,13 @@ function normalizeChecked(value: unknown, supportsIndeterminate = true): Checked
 export type CheckableState = "checked" | "unchecked" | "indeterminate";
 
 /**
- * Checked state, input synchronization, and focus-visible tracking shared by
- * checkbox and switch. The host owns the form and field integration.
+ * Checked state and native input synchronization shared by checkbox and
+ * switch. The host owns the form and field integration.
  */
 export class CheckableController extends ControlledControllerBase<CheckedState> {
   private readonly options: CheckableControllerOptions;
   private readonly supportsIndeterminate: boolean;
   private input?: HTMLInputElement;
-  private focused = false;
-  private focusVisible = false;
-  private focusRenderPending = false;
 
   constructor(host: ReactiveControllerHost, options: CheckableControllerOptions) {
     const supportsIndeterminate = options.supportsIndeterminate !== false;
@@ -90,35 +87,8 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     return this.checked === "indeterminate";
   }
 
-  get hasFocus(): boolean {
-    return this.focused;
-  }
-
-  get hasFocusVisible(): boolean {
-    return this.focusVisible;
-  }
-
-  get initialChecked(): CheckedState {
-    return this.initialValue;
-  }
-
-  hostConnected(): void {
-    if (this.focusRenderPending) {
-      this.focusRenderPending = false;
-      this.requestUpdate();
-    }
-  }
-
   hostDidRender(): void {
     this.syncInput();
-  }
-
-  hostDisconnected(): void {
-    if (this.focused || this.focusVisible) {
-      this.focusRenderPending = true;
-    }
-    this.focused = false;
-    this.focusVisible = false;
   }
 
   /** Track the native input so the effective state can be pushed into it. */
@@ -158,26 +128,5 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
       return;
     }
     this.toggle();
-  };
-
-  /** Native `focus` handler for the input. */
-  readonly handleFocus = (): void => {
-    const focusVisible = this.input?.matches(":focus-visible") ?? false;
-    if (this.focused && this.focusVisible === focusVisible) {
-      return;
-    }
-    this.focused = true;
-    this.focusVisible = focusVisible;
-    this.requestUpdate();
-  };
-
-  /** Native `blur` handler for the input. */
-  readonly handleBlur = (): void => {
-    if (!this.focused && !this.focusVisible) {
-      return;
-    }
-    this.focused = false;
-    this.focusVisible = false;
-    this.requestUpdate();
   };
 }

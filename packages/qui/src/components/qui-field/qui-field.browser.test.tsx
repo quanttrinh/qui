@@ -24,7 +24,7 @@ function queryParts(root: HTMLElement): {
 }
 
 describe("qui-field", () => {
-  it("wires ids and ARIA across label, helper text, and error text", async () => {
+  it("wires ARIA across label, helper text, and error text", async () => {
     const { root, waitForChanges } = await render(
       <qui-field id="email" required invalid>
         <qui-field-label>Email</qui-field-label>
@@ -36,53 +36,33 @@ describe("qui-field", () => {
 
     await waitForChanges();
 
-    const { labelHost, helperHost, errorHost, label, input } = queryParts(root);
+    const { labelHost, helperHost, errorHost, input } = queryParts(root);
 
     expect(shadowOf(labelHost)).toBeInstanceOf(ShadowRoot);
     expect(shadowOf(helperHost)).toBeInstanceOf(ShadowRoot);
     expect(shadowOf(errorHost)).toBeInstanceOf(ShadowRoot);
 
-    expect(label).toHaveAttribute("data-required");
-    expect(root).toHaveAttribute("data-invalid");
-    expect(labelHost.id).toBe("email::label");
-    expect(label.hasAttribute("id")).toBe(false);
-    expect(label.htmlFor).toBe("email::control");
-    expect(input.id).toBe("email::control");
+    expect(input.required).toBe(true);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
     expectAriaElements(input, {
       ariaLabelledByElements: [labelHost],
       ariaDescribedByElements: [helperHost],
       ariaErrorMessageElements: [errorHost],
     });
-    expect(helperHost.id).toBe("email::helper-text");
-    expect(errorHost.id).toBe("email::error-text");
   });
 
-  it("accepts individual id overrides", async () => {
+  it("leaves author ids alone", async () => {
     const { root, waitForChanges } = await render(
-      <qui-field
-        fieldId="account"
-        rootId="account-root"
-        controlId="account-control"
-        labelId="account-label"
-        errorTextId="account-error"
-        helperTextId="account-helper"
-      >
-        <qui-field-label>Account</qui-field-label>
-        <qui-input />
-        <qui-field-helper-text>Helper</qui-field-helper-text>
-        <qui-field-error-text>Error</qui-field-error-text>
+      <qui-field id="account">
+        <qui-field-label id="account-label">Account</qui-field-label>
+        <qui-input id="account-input" />
       </qui-field>,
     );
-
     await waitForChanges();
 
-    const { labelHost, helperHost, errorHost, input } = queryParts(root);
-
-    expect(root.id).toBe("account-root");
-    expect(input.id).toBe("account-control");
-    expect(labelHost.id).toBe("account-label");
-    expect(helperHost.id).toBe("account-helper");
-    expect(errorHost.id).toBe("account-error");
+    expect(root.id).toBe("account");
+    expect(queryHost(root, "qui-field-label").id).toBe("account-label");
+    expect(queryHost(root, "qui-input").id).toBe("account-input");
   });
 
   it("keeps host layout minimal and styles the inner root", async () => {
@@ -267,8 +247,8 @@ describe("qui-field label behavior", () => {
     const errorHost = queryHost(root, "qui-field-error-text");
     const indicatorHost = queryHost(root, "qui-field-required-indicator");
 
-    expect(helperHost.id).toBe("field::helper-text");
-    expect(errorHost.id).toBe("field::error-text");
+    expect(helperHost).toHaveAttribute("part", "helper-text");
+    expect(errorHost).toHaveAttribute("part", "error-text");
     expect(indicatorHost).toHaveAttribute("data-required");
     expect(indicatorHost).toHaveAttribute("part", "required-indicator");
     expect(shadowOf(indicatorHost)).toBeInstanceOf(ShadowRoot);
@@ -304,8 +284,6 @@ describe("qui-field label behavior", () => {
 
     const input = queryPartIn<HTMLInputElement>(queryHost(root, "qui-input"), "input");
 
-    expect(root).toHaveAttribute("data-disabled");
-    expect(root).toHaveAttribute("data-readonly");
     expect(input.disabled).toBe(true);
     expect(input.readOnly).toBe(true);
   });

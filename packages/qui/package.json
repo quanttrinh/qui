@@ -124,10 +124,6 @@
       "types": "./dist/standalone/qui-dialog-close.d.ts",
       "import": "./dist/standalone/qui-dialog-close.js"
     },
-    "./qui-dialog-content": {
-      "types": "./dist/standalone/qui-dialog-content.d.ts",
-      "import": "./dist/standalone/qui-dialog-content.js"
-    },
     "./qui-dialog-description": {
       "types": "./dist/standalone/qui-dialog-description.d.ts",
       "import": "./dist/standalone/qui-dialog-description.js"
@@ -167,6 +163,10 @@
     "./qui-input": {
       "types": "./dist/standalone/qui-input.d.ts",
       "import": "./dist/standalone/qui-input.js"
+    },
+    "./qui-number-input": {
+      "types": "./dist/standalone/qui-number-input.d.ts",
+      "import": "./dist/standalone/qui-number-input.js"
     },
     "./qui-option": {
       "types": "./dist/standalone/qui-option.d.ts",

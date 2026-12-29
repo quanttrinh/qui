@@ -1,84 +1,8 @@
 import { css } from "#styled-system/css";
-import { token } from "#styled-system/tokens";
 
-import { fieldSurface, focusRingFlush, focusRingInset } from "../shared/styles";
+import { focusRingInset } from "../shared/styles";
 
 export const styles = {
-  host: css({ display: "block" }),
-  root: css({ w: "full" }),
-  control: css({
-    ...fieldSurface,
-    display: "flex",
-    alignItems: "center",
-    w: "full",
-    h: "10",
-    "&:focus-within": {
-      ...focusRingFlush,
-      ringColor: `var(--qui-field-focus-ring-color, ${token("colors.primary")})`,
-      borderColor: `var(--qui-field-focus-border-color, ${token("colors.primary")})`,
-    },
-    "&[data-invalid]": { borderColor: `var(--qui-field-error-color, ${token("colors.error")})` },
-    "&[data-readonly]": { bgColor: "surfaceContainerLow" },
-    "&[data-disabled]": { opacity: 0.38, cursor: "not-allowed" },
-    "&[data-number]": { pe: "2" },
-  }),
-  input: css({
-    flex: "1",
-    minW: "0",
-    h: "full",
-    px: "3",
-    fontSize: "sm",
-    color: `var(--qui-field-text-color, ${token("colors.onSurface")})`,
-    bgColor: "transparent",
-    outlineStyle: "none",
-    ringWidth: "0",
-    borderWidth: "0",
-    "&::placeholder": {
-      color: `var(--qui-field-placeholder-color, ${token("colors.onSurfaceVariant")})`,
-    },
-    "&:disabled": { cursor: "not-allowed" },
-    "&[type=number]": { appearance: "textfield" },
-    "&[type=number]::-webkit-outer-spin-button, &[type=number]::-webkit-inner-spin-button": {
-      appearance: "none",
-    },
-  }),
-  affix: css({
-    display: "flex",
-    alignItems: "center",
-    flexShrink: 0,
-    fontSize: "sm",
-    color: "onSurfaceVariant",
-  }),
-  affixStart: css({ ps: "3" }),
-  affixEnd: css({ pe: "3" }),
-  numberTriggers: css({
-    display: "flex",
-    flexDir: "column",
-    flexShrink: 0,
-    alignSelf: "center",
-    h: "7",
-    rounded: "sm",
-    overflow: "hidden",
-    bgColor: "surfaceContainerHighest",
-    shadow: "sm",
-  }),
-  stepper: css({
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    flex: "1",
-    minH: "0",
-    px: "1",
-    color: "onSurfaceVariant",
-    cursor: "pointer",
-    fontSize: "sm",
-    bgColor: "transparent",
-    borderWidth: "0",
-    "&:hover": { color: "onSurface", bgColor: "surfaceContainerHighest" },
-    "&:focus-visible": focusRingInset,
-    "&:disabled": { opacity: 0.38, cursor: "not-allowed" },
-  }),
-  stepperIcon: css({ w: "2.5", h: "2.5" }),
   trigger: css({
     display: "flex",
     alignItems: "center",

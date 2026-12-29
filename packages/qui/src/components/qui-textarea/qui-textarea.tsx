@@ -17,7 +17,6 @@ import {
 import { FormController, nativeControlValidity } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { focusElement } from "../shared/helpers/dom/focus";
-import { nextId } from "../shared/helpers/dom/id";
 import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { styles } from "./styles";
@@ -36,7 +35,7 @@ const IMPERATIVE_PROPS = new Set(["value"]);
 
 /**
  * A multi-line text input with optional auto-growth and a character counter.
- * When nested in `qui-field`, it inherits the field ids and state.
+ * When nested in `qui-field`, it inherits the field's state and label.
  */
 @Component({
   tag: "qui-textarea",
@@ -46,14 +45,12 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   @Element() host!: HTMLQuiTextareaElement;
   @AttachInternals() internals!: ElementInternals;
 
-  /** The controlled value. */
-  @Prop({ mutable: true }) value?: string;
+  /** The value. Setting it replaces the text; typing never writes back to it. */
+  @Prop() value?: string;
   /** The initial value for an uncontrolled textarea. */
   @Prop() defaultValue?: string;
   /** The form field name. */
   @Prop({ reflect: true }) name?: string;
-  /** Overrides the generated textarea id. */
-  @Prop() inputId?: string;
   /** Placeholder text. */
   @Prop() placeholder?: string;
   /** Initial number of visible rows; the minimum when `resize` is `"auto"`. */
@@ -90,8 +87,6 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   private textareaEl?: HTMLTextAreaElement;
   private counterEl?: HTMLElement;
   private initialValue = "";
-  private readonly generatedId = nextId("qui-textarea");
-  private readonly counterId = nextId("qui-textarea-counter");
   protected readonly form = new FormController(this, {
     control: createFieldControl(() => this.textareaEl),
     state: () => {
@@ -103,13 +98,10 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
     },
     validity: ({ invalid }) => nativeControlValidity(this.textareaEl, invalid),
     onReset: (): void => {
-      this.value = this.initialValue;
-      this.applyValue(this.initialValue);
+      this.applyValue(this.value ?? this.initialValue);
     },
     onRestore: (values): void => {
-      const value = values.at(0) ?? "";
-      this.value = value;
-      this.applyValue(value);
+      this.applyValue(values.at(0) ?? "");
     },
   });
 
@@ -212,10 +204,8 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   render(): VNode {
     return (
       <Host class={styles.host}>
-        <div data-scope="textarea" data-part="root" part="root" class={styles.root}>
+        <div part="root" class={styles.root}>
           <div
-            data-scope="textarea"
-            data-part="control"
             data-invalid={dataAttr(this.form.isInvalid)}
             data-disabled={dataAttr(this.form.isDisabled)}
             data-readonly={dataAttr(this.form.isReadOnly)}
@@ -223,10 +213,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
             part="control"
           >
             <textarea
-              {...this.form.controlProps(
-                "textarea",
-                this.inputId ?? (this.host.id || this.generatedId),
-              )}
+              {...this.form.controlProps}
               readOnly={this.form.isReadOnly}
               ref={(el) => {
                 this.textareaEl = el;
@@ -249,10 +236,8 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
             {this.showCount ? (
               <span
                 ref={(el) => {
-                  this.counterEl = el ?? undefined;
+                  this.counterEl = el;
                 }}
-                id={this.counterId}
-                data-part="counter"
                 part="counter"
                 class={styles.counter}
               >

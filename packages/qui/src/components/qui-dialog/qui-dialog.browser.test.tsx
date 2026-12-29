@@ -2,11 +2,14 @@ import { describe, expect, h, it, render } from "@stencil/vitest";
 import { userEvent } from "vitest/browser";
 
 import { expectAriaElements } from "../../../tests/test-utils/aria";
-import { queryHost, queryPartIn } from "../../../tests/test-utils/component";
-import { shadowOf } from "../../../tests/test-utils/shadow";
+import { queryHost, queryPartIn, resolveHost } from "../../../tests/test-utils/component";
+
+function dialogHost(root: HTMLElement): HTMLQuiDialogElement {
+  return resolveHost<HTMLQuiDialogElement>(root, "qui-dialog");
+}
 
 function queryDialog(root: HTMLElement): HTMLDialogElement {
-  return queryPartIn<HTMLDialogElement>(queryHost(root, "qui-dialog-content"), "dialog");
+  return queryPartIn<HTMLDialogElement>(dialogHost(root), "dialog");
 }
 
 function queryControls(root: HTMLElement): {
@@ -20,7 +23,6 @@ function queryControls(root: HTMLElement): {
 
 interface DialogParts {
   dialog: HTMLDialogElement;
-  contentHost: HTMLElement;
   titleHost: HTMLElement;
   descriptionHost: HTMLElement;
   trigger: HTMLButtonElement;
@@ -30,7 +32,6 @@ interface DialogParts {
 function queryParts(root: HTMLElement): DialogParts {
   return {
     dialog: queryDialog(root),
-    contentHost: queryHost(root, "qui-dialog-content"),
     titleHost: queryHost(root, "qui-dialog-title"),
     descriptionHost: queryHost(root, "qui-dialog-description"),
     ...queryControls(root),
@@ -42,16 +43,11 @@ function expectScrollLocked(locked: boolean): void {
 }
 
 function expectContentWiring({
-  contentHost,
-  dialog,
   titleHost,
   descriptionHost,
-}: Pick<DialogParts, "contentHost" | "dialog" | "titleHost" | "descriptionHost">): void {
-  expect(shadowOf(contentHost).contains(dialog)).toBe(true);
+}: Pick<DialogParts, "titleHost" | "descriptionHost">): void {
   expect(titleHost).toHaveTextContent("Title");
   expect(descriptionHost).toHaveTextContent("Description");
-  expect(titleHost.id).not.toBe("");
-  expect(descriptionHost.id).not.toBe("");
   expect(queryPartIn(titleHost, "title")).toHaveAttribute("part", "title");
   expect(queryPartIn(descriptionHost, "description")).toHaveAttribute("part", "description");
 }
@@ -71,23 +67,21 @@ describe("qui-dialog", () => {
   it("opens modally from its trigger and closes from its close button", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <qui-dialog>
-        <qui-dialog-trigger>Open</qui-dialog-trigger>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-          <qui-dialog-description>Description</qui-dialog-description>
-          <qui-dialog-actions>
-            <qui-dialog-close>Close</qui-dialog-close>
-          </qui-dialog-actions>
-        </qui-dialog-content>
+        <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+        <qui-dialog-title>Title</qui-dialog-title>
+        <qui-dialog-description>Description</qui-dialog-description>
+        <qui-dialog-actions>
+          <qui-dialog-close>Close</qui-dialog-close>
+        </qui-dialog-actions>
       </qui-dialog>,
     );
 
     await waitForChanges();
 
     const spy = spyOnEvent("openchange");
-    const { dialog, contentHost, titleHost, descriptionHost, trigger, close } = queryParts(root);
+    const { dialog, titleHost, descriptionHost, trigger, close } = queryParts(root);
 
-    expectContentWiring({ contentHost, dialog, titleHost, descriptionHost });
+    expectContentWiring({ titleHost, descriptionHost });
 
     trigger.click();
     await waitForChanges();
@@ -109,9 +103,7 @@ describe("qui-dialog", () => {
   it("opens and closes from the open prop", async () => {
     const { root, setProps, waitForChanges } = await render(
       <qui-dialog>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
 
@@ -133,9 +125,7 @@ describe("qui-dialog", () => {
   it("reopens when modality changes while open", async () => {
     const { root, setProps, waitForChanges } = await render(
       <qui-dialog open>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
 
@@ -156,27 +146,25 @@ describe("qui-dialog", () => {
   it("switches from non-modal to modal without closing", async () => {
     const { root, setProps, spyOnEvent, waitForChanges } = await render(
       <qui-dialog open modal={false}>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
 
     await waitForChanges();
     const spy = spyOnEvent("openchange");
     const dialog = queryDialog(root);
-    const dialogHost = root as unknown as { isDialogOpen: () => Promise<boolean> };
+    const host = root as unknown as { isDialogOpen: () => Promise<boolean> };
 
     expect(dialog.matches(":modal")).toBe(false);
     expectScrollLocked(false);
-    expect(await dialogHost.isDialogOpen()).toBe(true);
+    expect(await host.isDialogOpen()).toBe(true);
 
     await setProps({ modal: true });
     await waitForChanges();
 
     expect(dialog.open).toBe(true);
     expect(dialog.matches(":modal")).toBe(true);
-    expect(await dialogHost.isDialogOpen()).toBe(true);
+    expect(await host.isDialogOpen()).toBe(true);
     expectScrollLocked(true);
     expect(spy).toHaveReceivedEventTimes(0);
   });
@@ -184,11 +172,9 @@ describe("qui-dialog", () => {
   it("clears and restores description ARIA when the description changes", async () => {
     const { root, waitForChanges } = await render(
       <qui-dialog open>
-        <qui-dialog-trigger>Open</qui-dialog-trigger>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-          <qui-dialog-description>Description</qui-dialog-description>
-        </qui-dialog-content>
+        <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+        <qui-dialog-title>Title</qui-dialog-title>
+        <qui-dialog-description>Description</qui-dialog-description>
       </qui-dialog>,
     );
 
@@ -211,9 +197,7 @@ describe("qui-dialog scroll behavior", () => {
   it("updates the scroll lock when preventScroll changes while open", async () => {
     const { root, setProps, waitForChanges } = await render(
       <qui-dialog open preventScroll={false}>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
 
@@ -234,15 +218,11 @@ describe("qui-dialog scroll behavior", () => {
   it("keeps the scroll lock until every open modal dialog closes", async () => {
     const { root, waitForChanges } = await render(
       <div>
-        <qui-dialog open>
-          <qui-dialog-content>
-            <qui-dialog-title>First</qui-dialog-title>
-          </qui-dialog-content>
+        <qui-dialog defaultOpen>
+          <qui-dialog-title>First</qui-dialog-title>
         </qui-dialog>
-        <qui-dialog open>
-          <qui-dialog-content>
-            <qui-dialog-title>Second</qui-dialog-title>
-          </qui-dialog-content>
+        <qui-dialog defaultOpen>
+          <qui-dialog-title>Second</qui-dialog-title>
         </qui-dialog>
       </div>,
     );
@@ -265,9 +245,7 @@ describe("qui-dialog scroll behavior", () => {
   it("restores the scroll lock when an open modal dialog reconnects", async () => {
     const { root, waitForChanges } = await render(
       <qui-dialog open>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
 
@@ -291,9 +269,7 @@ describe("qui-dialog scroll behavior", () => {
   it("clears title ARIA when the title is removed", async () => {
     const { root, waitForChanges } = await render(
       <qui-dialog open>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
 
@@ -318,16 +294,14 @@ describe("qui-dialog scroll behavior", () => {
           Outside
         </button>
         <qui-dialog modal={false}>
-          <qui-dialog-content>
-            <qui-dialog-title>Title</qui-dialog-title>
-          </qui-dialog-content>
+          <qui-dialog-title>Title</qui-dialog-title>
         </qui-dialog>
       </div>,
     );
     await waitForChanges();
 
     const dialog = queryDialog(root);
-    queryHost<HTMLQuiDialogElement>(root, "qui-dialog").open = true;
+    await queryHost<HTMLQuiDialogElement>(root, "qui-dialog").show();
     await waitForChanges();
     expect(dialog.open).toBe(true);
 
@@ -343,15 +317,14 @@ describe("qui-dialog scroll behavior", () => {
   it("closes a non-modal dialog on Escape unless closeOnEscape is false", async () => {
     const { root, setProps, waitForChanges } = await render(
       <qui-dialog modal={false} closeOnInteractOutside={false}>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
     await waitForChanges();
     const dialog = queryDialog(root);
 
-    await setProps({ open: true, closeOnEscape: false });
+    await (root as HTMLQuiDialogElement).show();
+    await setProps({ closeOnEscape: false });
     await waitForChanges();
     await userEvent.keyboard("{Escape}");
     expect(dialog.open).toBe(true);
@@ -366,9 +339,7 @@ describe("qui-dialog scroll behavior", () => {
   it("emits dialogcancel when the native dialog is cancelled", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <qui-dialog modal={false} open>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
 
@@ -384,31 +355,93 @@ describe("qui-dialog scroll behavior", () => {
   });
 });
 
-describe("qui-dialog render scoping", () => {
-  it("skips the root when a context prop changes", async () => {
+describe("qui-dialog native element", () => {
+  it("follows the role and label props without re-rendering the trigger", async () => {
     const { root, spies, setProps } = await render(
       <qui-dialog>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-        </qui-dialog-content>
+        <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+        Body
       </qui-dialog>,
-      {
-        spyOn: {
-          components: {
-            "qui-dialog": { lifecycle: ["render"] },
-          },
-        },
-      },
+      { spyOn: { components: { "qui-dialog-trigger": { lifecycle: ["render"] } } } },
     );
-    const rootRenders = (): number => spies?.lifecycle.render?.mock.calls.length ?? 0;
-    const baseline = rootRenders();
+    const triggerRenders = (): number => spies?.lifecycle.render?.mock.calls.length ?? 0;
+    const baseline = triggerRenders();
 
-    await setProps({ dialogRole: "alertdialog" });
-    await setProps({ modal: true });
-    await setProps({ preventScroll: true });
+    await setProps({ dialogRole: "alertdialog", dialogLabel: "Confirm" });
 
-    expect(rootRenders()).toBe(baseline);
     expect(queryDialog(root)).toHaveAttribute("role", "alertdialog");
+    expect(queryDialog(root)).toHaveAttribute("aria-label", "Confirm");
+    expect(triggerRenders()).toBe(baseline);
+  });
+
+  it("keeps the trigger on the page and the body in the closed dialog", async () => {
+    const { root } = await render(
+      <qui-dialog>
+        <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+        <p>Body</p>
+      </qui-dialog>,
+    );
+
+    expect(queryHost(root, "qui-dialog-trigger").checkVisibility()).toBe(true);
+    expect(queryHost(root, "p").checkVisibility()).toBe(false);
+  });
+
+  it("is modal again after it reconnects", async () => {
+    const { root, spyOnEvent, waitForChanges } = await render(<qui-dialog open>Body</qui-dialog>);
+    const spy = spyOnEvent("openchange");
+    const parent = root.parentElement;
+
+    root.remove();
+    parent?.append(root);
+    await waitForChanges();
+
+    expect(queryDialog(root).matches(":modal")).toBe(true);
+    expect(spy).toHaveReceivedEventTimes(0);
+  });
+
+  it("ignores the cancel event of a slotted file input", async () => {
+    const { root, spyOnEvent } = await render(
+      <qui-dialog defaultOpen>
+        <input type="file" />
+      </qui-dialog>,
+    );
+    const spy = spyOnEvent("dialogcancel");
+
+    queryHost(root, "input").dispatchEvent(new Event("cancel", { bubbles: true }));
+
+    expect(spy).toHaveReceivedEventTimes(0);
+    expect(queryDialog(root).open).toBe(true);
+  });
+
+  it("lets Escape close a dialog above one that ignores it", async () => {
+    const { root } = await render(
+      <qui-dialog defaultOpen closeOnEscape={false}>
+        <qui-dialog class="inner">
+          <button>Inner</button>
+        </qui-dialog>
+      </qui-dialog>,
+    );
+    const inner = queryHost<HTMLQuiDialogElement>(root, ".inner");
+    await inner.show();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => inner.isDialogOpen()).toBe(false);
+    expect(queryDialog(root).open).toBe(true);
+  });
+
+  it("closes on an outside click when only Escape is disabled", async () => {
+    const { root } = await render(
+      <qui-dialog defaultOpen closeOnEscape={false}>
+        Body
+      </qui-dialog>,
+    );
+
+    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{Escape}");
+    expect(queryDialog(root).open).toBe(true);
+
+    await userEvent.click(document.documentElement, { position: { x: 2, y: 2 } });
+    await expect.poll(() => queryDialog(root).open).toBe(false);
   });
 });
 
@@ -425,20 +458,17 @@ describe("qui-dialog colors", () => {
   it("applies surface, title, and description color custom properties", async () => {
     const { root } = await render(
       <qui-dialog open>
-        <qui-dialog-trigger>Open</qui-dialog-trigger>
-        <qui-dialog-content>
-          <qui-dialog-title>Title</qui-dialog-title>
-          <qui-dialog-description>Description</qui-dialog-description>
-        </qui-dialog-content>
+        <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+        <qui-dialog-title>Title</qui-dialog-title>
+        <qui-dialog-description>Description</qui-dialog-description>
       </qui-dialog>,
     );
-    const contentHost = queryHost(root, "qui-dialog-content");
     const triggerHost = queryHost(root, "qui-dialog-trigger");
     const titleHost = queryHost(root, "qui-dialog-title");
     const descriptionHost = queryHost(root, "qui-dialog-description");
     const dialog = queryDialog(root);
     const trigger = queryPartIn(triggerHost, "trigger");
-    const surface = queryPartIn(contentHost, "content");
+    const surface = queryPartIn(root, "content");
     const title = queryPartIn(titleHost, "title");
     const description = queryPartIn(descriptionHost, "description");
 

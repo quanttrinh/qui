@@ -29,7 +29,7 @@ const serverFileContents = new Map<string, Buffer>();
 const UNDEFINED_CONTENT_TAGS = [
   "qui-accordion-content",
   "qui-combobox",
-  "qui-dialog-content",
+  "qui-dialog",
   "qui-popover",
   "qui-select",
   "qui-tab-panel",
@@ -52,8 +52,8 @@ const compositeMarkup = `
   <qui-select><qui-option value="a">Apple</qui-option></qui-select>
   <qui-combobox></qui-combobox>
   <qui-dialog>
-    <qui-dialog-trigger>Open</qui-dialog-trigger>
-    <qui-dialog-content>Body</qui-dialog-content>
+    <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+    Body
   </qui-dialog>
   <qui-tabs>
     <qui-tab-list><qui-tab-trigger value="a">A</qui-tab-trigger></qui-tab-list>

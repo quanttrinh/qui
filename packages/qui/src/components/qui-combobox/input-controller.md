@@ -28,7 +28,7 @@ Component controller. Extends `ReactiveControllerBase`; lives beside
 | `filter(items)`           | Applies the current query/mode/filter                 |
 | `handleInput(value)`      | Updates text/query and emits input change             |
 | `setText(value, reason?)` | Programmatic update with optional event               |
-| `setTextSilently(value)`  | Updates text/query without emitting                   |
+| `showSelection(label)`    | Shows the selected label and clears the query         |
 | `syncControlled(value)`   | Updates the query for a controlled value              |
 | `resetQuery()`            | Clears the timer and applies an empty query           |
 | `invalidate()`            | Bumps the revision and clears the filter cache        |

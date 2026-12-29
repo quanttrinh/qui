@@ -16,8 +16,6 @@ const EXACT_QUANTIFIER = /^(?<count>\d+)$/u;
 const RANGE_QUANTIFIER = /^(?<min>\d+),(?<max>\d*)$/u;
 
 const MAX_REPETITION = 1000;
-const MASK_CACHE_LIMIT = 100;
-const cache = new Map<string, CompiledMask>();
 
 const VARIABLE_QUANTIFIER =
   'Variable-width masks ("*", "+", "{n,}", and "{n,m}") require a dynamic Maskito mask and are not supported yet.';
@@ -87,33 +85,27 @@ function quantifier(mask: string, start: number): { count: number; next: number 
   return { count, next: end + 1 };
 }
 
-function pushRepeated(parts: (string | RegExp)[], atom: string | RegExp, count: number): void {
-  for (let repetition = 0; repetition < count; repetition += 1) {
-    parts.push(atom);
-  }
-}
-
 function appendEscape(parts: (string | RegExp)[], mask: string, index: number): number {
   const literal = mask.charAt(index + 1);
   if (literal === "") {
     throw new Error("Mask pattern cannot end with an unescaped backslash.");
   }
   const { count, next } = quantifier(mask, index + 2);
-  pushRepeated(parts, literal, count);
+  parts.push(...Array<string>(count).fill(literal));
   return next;
 }
 
 function appendClass(parts: (string | RegExp)[], mask: string, index: number): number {
   const { regex, next } = characterClass(mask, index);
   const { count, next: afterQuantifier } = quantifier(mask, next);
-  pushRepeated(parts, regex, count);
+  parts.push(...Array<RegExp>(count).fill(regex));
   return afterQuantifier;
 }
 
 function appendToken(parts: (string | RegExp)[], mask: string, index: number): number {
   const atom = TOKEN_ATOMS[mask[index]];
   const { count, next } = quantifier(mask, index + 1);
-  pushRepeated(parts, atom, count);
+  parts.push(...Array<RegExp>(count).fill(atom));
   return next;
 }
 
@@ -178,27 +170,9 @@ export function extractRawFromMasked(value: string, mask: MaskitoOptions["mask"]
  * rejected until dynamic masks are implemented.
  */
 export function compileMask(mask: string): CompiledMask {
-  const cached = cache.get(mask);
-  if (cached !== undefined) {
-    return cached;
-  }
-
   const expression = parse(mask);
-  const compiled: CompiledMask = {
+  return {
     options: { mask: expression },
     rawFromMasked: (value: string): string => rawFromMasked(value, expression),
   };
-  cache.set(mask, compiled);
-  if (cache.size > MASK_CACHE_LIMIT) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) {
-      cache.delete(oldest);
-    }
-  }
-  return compiled;
-}
-
-/** Clears cached compiled masks. Useful for tests and hot reload. */
-export function clearMaskCache(): void {
-  cache.clear();
 }

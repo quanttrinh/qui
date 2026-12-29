@@ -1,20 +1,32 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
 
 import { queryPartIn, resolveHost } from "../../../tests/test-utils/component";
+import { waitForShadowStyles } from "../../../tests/test-utils/dom-ready";
+
+const measure = async (
+  host: HTMLElement,
+): Promise<{ height: number; width: number; color: string }> => {
+  await waitForShadowStyles(host);
+  const button = queryPartIn<HTMLButtonElement>(host, "button");
+  const { height, width } = button.getBoundingClientRect();
+  return { height, width, color: getComputedStyle(button).backgroundColor };
+};
 
 describe("qui-button", () => {
-  it("renders variant, size, and icon-only state", async () => {
+  it("applies variant, size, and icon-only styles", async () => {
+    const { root: plainHost } = await render(<qui-button>Save</qui-button>);
+    const plain = await measure(plainHost);
     const { root } = await render(
       <qui-button variant="tonal" size="sm" iconOnly>
         +
       </qui-button>,
     );
-    const button = queryPartIn<HTMLButtonElement>(root, "button");
+    const small = await measure(root);
 
-    expect(button.type).toBe("button");
-    expect(button).toHaveAttribute("data-variant", "tonal");
-    expect(button).toHaveAttribute("data-size", "sm");
-    expect(button).toHaveAttribute("data-icon-only");
+    expect(queryPartIn<HTMLButtonElement>(root, "button").type).toBe("button");
+    expect(small.color).not.toBe(plain.color);
+    expect(small.height).toBeLessThan(plain.height);
+    expect(small.width).toBe(small.height);
   });
 
   it("renders an anchor when href is provided and removes it when disabled", async () => {

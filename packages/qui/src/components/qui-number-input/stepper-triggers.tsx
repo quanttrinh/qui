@@ -2,10 +2,10 @@ import type { VNode } from "@stencil/core";
 
 import { h } from "@stencil/core";
 
-import { AddIcon, RemoveIcon, VisibilityIcon, VisibilityOffIcon } from "../qui-icon/icons";
+import { AddIcon, RemoveIcon } from "../qui-icon/icons";
 import { styles } from "./styles";
 
-export interface NumberStepperViewProps {
+interface NumberStepperViewProps {
   readonly canIncrement: boolean;
   readonly canDecrement: boolean;
   readonly onStartHold: (direction: 1 | -1) => void;
@@ -26,7 +26,7 @@ function renderStepperTrigger(props: StepperTriggerProps): VNode {
   return (
     <button
       type="button"
-      data-part={direction > 0 ? "increment-trigger" : "decrement-trigger"}
+      part={direction > 0 ? "increment-trigger" : "decrement-trigger"}
       aria-label={label}
       class={styles.stepper}
       disabled={disabled}
@@ -53,7 +53,7 @@ function renderStepperTrigger(props: StepperTriggerProps): VNode {
 /** Renders the increment/decrement buttons for number inputs. */
 export function renderNumberStepper(props: NumberStepperViewProps): VNode {
   return (
-    <div data-part="number-triggers" class={styles.numberTriggers}>
+    <div part="number-triggers" class={styles.numberTriggers}>
       {renderStepperTrigger({
         ...props,
         direction: 1,
@@ -67,35 +67,5 @@ export function renderNumberStepper(props: NumberStepperViewProps): VNode {
         disabled: !props.canDecrement,
       })}
     </div>
-  );
-}
-
-export interface PasswordToggleProps {
-  readonly visible: boolean;
-  readonly disabled: boolean;
-  readonly onToggle: () => void;
-}
-
-/** Renders the show/hide password button. */
-export function renderPasswordToggle({ visible, disabled, onToggle }: PasswordToggleProps): VNode {
-  return (
-    <button
-      type="button"
-      data-part="visibility-trigger"
-      aria-label={visible ? "Hide password" : "Show password"}
-      aria-pressed={visible ? "true" : "false"}
-      class={styles.trigger}
-      disabled={disabled}
-      onMouseDown={(event) => {
-        event.preventDefault();
-      }}
-      onClick={onToggle}
-    >
-      {visible ? (
-        <VisibilityIcon class={styles.triggerIcon} />
-      ) : (
-        <VisibilityOffIcon class={styles.triggerIcon} />
-      )}
-    </button>
   );
 }

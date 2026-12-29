@@ -26,3 +26,17 @@ export function fakeTrigger(order: number, extra: Record<string, unknown> = {}) 
     ...extra,
   };
 }
+
+/** A minimal `keydown` event for controllers under test without a DOM. */
+export function keyEvent(key: string, init: Partial<KeyboardEvent> = {}): KeyboardEvent {
+  const event = {
+    key,
+    currentTarget: null,
+    defaultPrevented: false,
+    preventDefault: (): void => {
+      event.defaultPrevented = true;
+    },
+    ...init,
+  };
+  return event as unknown as KeyboardEvent;
+}

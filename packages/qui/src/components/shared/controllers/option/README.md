@@ -1,7 +1,8 @@
 # Option controllers
 
-Shared behavior for `qui-select` and `qui-combobox`. All three controllers work
-with `OptionItem` (`value`, `label`, `disabled`, optional `keywords`).
+`OptionListController` is the one controller `qui-select` and `qui-combobox`
+create. It reads the component's props directly and connects the controllers
+below, form state, and [`ListWindowController`](../list-window-controller/README.md).
 
 | Controller                                                                        | Responsibility                                                  |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -9,44 +10,31 @@ with `OptionItem` (`value`, `label`, `disabled`, optional `keywords`).
 | [`OptionSelectionController`](./option-selection-controller/README.md)            | Controlled/uncontrolled selection, single/multiple/deselectable |
 | [`OptionListNavigationController`](./option-list-navigation-controller/README.md) | Open state, active item, keyboard navigation, reveal            |
 
-Typical wiring:
+Components use the parts through the controller (`list.navigation`,
+`list.selection`, `list.source`), so it has no forwarding methods:
 
 ```ts
-private readonly source = new OptionSourceController(this, {
-  getItems: () => this.items,
-  getRenderedRoot: () => this.rootEl,
-  adapter: quiOptionSource,
-  // Optional: combobox uses this to invalidate its filter.
-  onInvalidate: () => {
-    this.invalidateFilter();
-  },
+protected readonly list = new OptionListController(this, {
+  getRoot: () => this.rootEl,
+  getControl: () => this.inputEl,
+  // Combobox only: narrow the options, and keep the text in step.
+  filter: (items) => this.input.filter(items),
+  onSelectionReplaced: () => this.showSelection(),
 });
+protected readonly form = this.list.form;
 
-private readonly selection = new OptionSelectionController(this, {
-  getValue: () => this.value,
-  getDefaultValue: () => this.defaultValue,
-  getItems: () => this.source.items,
-  getMultiple: () => this.multiple,
-  getDeselectable: () => this.deselectable,
-  isReadOnly: () => this.form.isReadOnly,
-  onChange: ({ value }) => this.valueChange.emit({ value }),
-});
-
-private readonly navigation = new OptionListNavigationController(this, {
-  getItems: () => this.source.items,
-  getSelected: () => this.selection.selected,
-  getOpen: () => this.open,
-  getDefaultOpen: () => this.defaultOpen,
-  isDisabled: () => this.form.isDisabled,
-  isReadOnly: () => this.form.isReadOnly,
-  isLooping: () => this.loopFocus,
-  onOpenChange: (open, reason) => this.openChange.emit({ open, reason }),
-  onReveal: (index) => this.window.revealIndex(index),
-});
+render() {
+  return this.list.render({ status, onDismiss, onSelect });
+}
 ```
+
+`OptionControlMixin` declares the shared props and methods and expects the
+controller in `list`.
 
 ## Interaction notes
 
+- While the `open` prop is set the list follows it. Navigation compares the
+  effective state before each render, so prop changes need no watcher.
 - Selection and navigation both call `requestUpdate()` because the option list
   template reads open/active/selected state.
 - When `items` is a property, the source returns it directly. With DOM children

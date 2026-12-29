@@ -1,0 +1,382 @@
+import { describe, expect, h, it, render } from "@stencil/vitest";
+import { userEvent } from "vitest/browser";
+
+import { queryControl, resolveHost } from "../../../tests/test-utils/component";
+import { typeInto } from "../../../tests/test-utils/interactions";
+
+describe("qui-number-input values", () => {
+  it("resets to its default and submits a plain number", async () => {
+    const { root } = await render(
+      <form>
+        <qui-number-input name="amount" numberLocale="en-US" defaultValue={1234.5} />
+      </form>,
+    );
+    const form = resolveHost<HTMLFormElement>(root, "form");
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    typeInto(input, "7");
+    expect(new FormData(form).get("amount")).toBe("7");
+
+    form.reset();
+    expect(input.value).toBe("1,234.5");
+    expect(new FormData(form).get("amount")).toBe("1234.5");
+    expect(host.value).toBeUndefined();
+  });
+
+  it("displays locale number values and exposes a plain decimal", async () => {
+    const { root } = await render(
+      <form>
+        <qui-number-input name="amount" numberLocale="de-DE" value="1234,5" />
+      </form>,
+    );
+    const form = resolveHost<HTMLFormElement>(root, "form");
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    expect(input.value).toBe("1.234,5");
+    expect(new FormData(form).get("amount")).toBe("1234.5");
+  });
+
+  it("accepts negative decimals in number inputs", async () => {
+    const { root } = await render(<qui-number-input step="any" value={-1.5} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    expect(input.type).toBe("text");
+    expect(input.value).toBe("-1.5");
+  });
+
+  it("filters invalid text from number inputs", async () => {
+    const { root, setProps, waitForChanges } = await render(<qui-number-input value={3} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    await setProps({ value: "3ssss" });
+    await waitForChanges();
+
+    expect(input.value).toBe("3");
+    expect(await host.getValue()).toBe("3");
+  });
+
+  it("filters disallowed characters from number inputs", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    typeInto(input, "1s2.34");
+    await waitForChanges();
+
+    expect(input.value).toBe("12.34");
+
+    typeInto(input, "-5");
+    await waitForChanges();
+
+    expect(input.value).toBe("-5");
+  });
+});
+
+describe("qui-number-input constraints", () => {
+  it("defaults number inputs to numeric input mode", async () => {
+    const { root } = await render(<qui-number-input />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    expect(input.inputMode).toBe("numeric");
+  });
+
+  it("keeps an explicit input mode on number inputs", async () => {
+    const { root } = await render(<qui-number-input inputModeHint="decimal" />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    expect(input.inputMode).toBe("decimal");
+  });
+
+  it("validates number constraints through the form", async () => {
+    const { root, waitForChanges } = await render(
+      <form>
+        <qui-number-input name="qty" value={5} min={1} max={3} step={1} />
+      </form>,
+    );
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
+      throw new TypeError("Expected a form");
+    }
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    expect(input.type).toBe("text");
+    expect(input.hasAttribute("min")).toBe(false);
+    expect(input.hasAttribute("max")).toBe(false);
+    expect(input.hasAttribute("step")).toBe(false);
+    expect(form.checkValidity()).toBe(false);
+
+    host.value = 2;
+    await waitForChanges();
+
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it("reports range underflow and step mismatch", async () => {
+    const { root, waitForChanges } = await render(
+      <form>
+        <qui-number-input name="qty" value={0.5} min={1} max={3} step={1} />
+      </form>,
+    );
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
+      throw new TypeError("Expected a form");
+    }
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+
+    expect(form.checkValidity()).toBe(false);
+
+    host.value = 1.5;
+    await waitForChanges();
+    expect(form.checkValidity()).toBe(false);
+
+    host.value = 2;
+    await waitForChanges();
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it("updates stepper availability while typing", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input value={1} min={1} max={3} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+    const decrement = queryControl<HTMLButtonElement>(host, "[part=decrement-trigger]");
+
+    typeInto(input, "3");
+    await waitForChanges();
+    expect(increment.disabled).toBe(true);
+    expect(decrement.disabled).toBe(false);
+
+    typeInto(input, "1");
+    await waitForChanges();
+    expect(increment.disabled).toBe(false);
+    expect(decrement.disabled).toBe(true);
+  });
+
+  it("disables the stepper when the input is disabled", async () => {
+    const { root } = await render(<qui-number-input value={1} disabled />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+    const decrement = queryControl<HTMLButtonElement>(host, "[part=decrement-trigger]");
+
+    expect(increment.disabled).toBe(true);
+    expect(decrement.disabled).toBe(true);
+  });
+});
+
+describe("qui-number-input stepping", () => {
+  it("steps number inputs and respects min/max", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-number-input value={2} min={1} max={3} step={1} />,
+    );
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+    const decrement = queryControl<HTMLButtonElement>(host, "[part=decrement-trigger]");
+
+    increment.click();
+    await waitForChanges();
+    expect(input.value).toBe("3");
+    expect(increment.disabled).toBe(true);
+
+    decrement.click();
+    await waitForChanges();
+    expect(input.value).toBe("2");
+  });
+
+  it("supports step any for number inputs", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input step="any" value={1.5} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+    const decrement = queryControl<HTMLButtonElement>(host, "[part=decrement-trigger]");
+
+    expect(input.type).toBe("text");
+
+    increment.click();
+    await waitForChanges();
+    expect(input.value).toBe("2.5");
+
+    decrement.click();
+    await waitForChanges();
+    expect(input.value).toBe("1.5");
+  });
+
+  it("snaps stepper values to the step grid", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input value={1.5} step={1} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+    const decrement = queryControl<HTMLButtonElement>(host, "[part=decrement-trigger]");
+
+    increment.click();
+    await waitForChanges();
+    expect(input.value).toBe("2");
+
+    decrement.click();
+    await waitForChanges();
+    expect(input.value).toBe("1");
+  });
+
+  it("reads a numeric step from an attribute", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input value={0} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+
+    host.setAttribute("step", "2");
+    await waitForChanges();
+
+    increment.click();
+    await waitForChanges();
+    expect(input.value).toBe("2");
+  });
+
+  it("falls back to one for a zero step", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input value={0} step={0} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+
+    increment.click();
+    await waitForChanges();
+    expect(input.value).toBe("1");
+  });
+
+  it("falls back to one for a negative step", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input value={0} step={-1} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+
+    increment.click();
+    await waitForChanges();
+    expect(input.value).toBe("1");
+  });
+
+  it("falls back to one for an empty step attribute", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input value={0} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+
+    host.setAttribute("step", "");
+    await waitForChanges();
+
+    increment.click();
+    await waitForChanges();
+    expect(input.value).toBe("1");
+  });
+
+  it("falls back to one for an invalid step attribute", async () => {
+    const { root, waitForChanges } = await render(<qui-number-input value={0} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+
+    host.setAttribute("step", "invalid");
+    await waitForChanges();
+
+    increment.click();
+    await waitForChanges();
+    expect(input.value).toBe("1");
+  });
+
+  it("steps a number input with a real click", async () => {
+    const { root, waitForChanges } = await render(
+      h("qui-number-input", { value: 2, min: 1, max: 3 }),
+    );
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    const increment = queryControl<HTMLButtonElement>(host, "[part=increment-trigger]");
+
+    await userEvent.click(increment);
+    await waitForChanges();
+
+    expect(input.value).toBe("3");
+    expect(increment.disabled).toBe(true);
+  });
+});
+
+describe("qui-number-input typing", () => {
+  it("keeps the caret when typing a leading decimal separator", async () => {
+    const { root, waitForChanges } = await render(h("qui-number-input", {}));
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    await userEvent.type(input, ".5");
+    await waitForChanges();
+
+    expect(input.value).toBe("0.5");
+    expect(input.selectionStart).toBe(3);
+  });
+
+  it("keeps the caret when typing a leading negative decimal", async () => {
+    const { root, waitForChanges } = await render(h("qui-number-input", {}));
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    await userEvent.type(input, "-.5");
+    await waitForChanges();
+
+    expect(input.value).toBe("-0.5");
+    expect(input.selectionStart).toBe(4);
+  });
+
+  it("accepts a leading locale decimal separator", async () => {
+    const { root, spyOnEvent, waitForChanges } = await render(
+      h("qui-number-input", { numberLocale: "de-DE" }),
+    );
+    const spy = spyOnEvent("valuechange");
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    await waitForChanges();
+    typeInto(input, ",5");
+    await waitForChanges();
+
+    expect(input.value).toBe(",5");
+    expect(spy).toHaveReceivedEventDetail({ value: ",5", unmaskedValue: "0.5" });
+  });
+
+  it("allows a partial negative number while editing", async () => {
+    const { root, waitForChanges } = await render(
+      h("form", null, h("qui-number-input", { name: "qty" })),
+    );
+    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
+    if (!(form instanceof HTMLFormElement)) {
+      throw new TypeError("Expected a form");
+    }
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    await userEvent.click(input);
+    await userEvent.keyboard("-");
+    await waitForChanges();
+
+    expect(input.value).toBe("-");
+    expect(form.checkValidity()).toBe(true);
+
+    input.blur();
+    await waitForChanges();
+
+    expect(form.checkValidity()).toBe(false);
+  });
+
+  it("accepts decimal input through the keyboard", async () => {
+    const { root, waitForChanges } = await render(h("qui-number-input", {}));
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    await userEvent.type(input, "12.5");
+    await waitForChanges();
+
+    expect(input.value).toBe("12.5");
+  });
+});

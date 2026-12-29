@@ -2,13 +2,13 @@ import { maskitoTransform } from "@maskito/core";
 import { describe, expect, it } from "vitest";
 
 import {
-  canStepNumber,
-  compileNumberMask,
+  createNumberMask,
   formatNumber,
   numberParams,
   numberValidity,
   parseNumber,
   plainNumber,
+  stepAvailability,
   stepNumber,
 } from "./number-mask";
 
@@ -16,15 +16,15 @@ const english = numberParams({ allowNegative: true, decimal: true, locale: "en-U
 const german = numberParams({ allowNegative: true, decimal: true, locale: "de-DE" });
 const integer = numberParams({ allowNegative: false, decimal: false, locale: "en-US" });
 
-describe("compileNumberMask", () => {
+describe("createNumberMask", () => {
   it("groups digits with the locale separators", () => {
-    expect(maskitoTransform("1234.5", compileNumberMask(english))).toBe("1,234.5");
-    expect(maskitoTransform("1234,5", compileNumberMask(german))).toBe("1.234,5");
+    expect(maskitoTransform("1234.5", createNumberMask(english).options)).toBe("1,234.5");
+    expect(maskitoTransform("1234,5", createNumberMask(german).options)).toBe("1.234,5");
   });
 
   it("rejects the minus sign and decimals when they are not allowed", () => {
-    expect(maskitoTransform("-12", compileNumberMask(integer))).toBe("12");
-    expect(maskitoTransform("1.5", compileNumberMask(integer))).toBe("1");
+    expect(maskitoTransform("-12", createNumberMask(integer).options)).toBe("12");
+    expect(maskitoTransform("1.5", createNumberMask(integer).options)).toBe("1");
   });
 
   it("falls back to the default locale for an invalid tag", () => {
@@ -64,6 +64,9 @@ describe("number helpers", () => {
     expect(stepNumber(1.5, 1, {})).toBe(2.5);
     expect(stepNumber(1.5, 1, { step: 1 })).toBe(2);
     expect(stepNumber(3, 1, { min: 1, max: 3, step: 1 })).toBe(3);
-    expect(canStepNumber("3", 1, { max: 3 }, english)).toBe(false);
+    expect(stepAvailability("3", { max: 3 }, english)).toEqual({
+      canIncrement: false,
+      canDecrement: true,
+    });
   });
 });

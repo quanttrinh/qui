@@ -1,8 +1,8 @@
 # `qui-input`
 
-Single-line, form-associated input with text/tel/search/password/url/number
-types, masks, text casing, prefix/suffix slots, number stepping, and password
-visibility. Inside `qui-field`, it inherits field ids and state.
+Single-line, form-associated input with text/tel/search/password/url types,
+masks, text casing, prefix/suffix slots, and password visibility. For numbers,
+use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it inherits the field's state and label.
 
 ## Tags
 
@@ -29,33 +29,29 @@ visibility. Inside `qui-field`, it inherits field ids and state.
 
 ## Properties
 
-| Tag         | Property             | Attribute             | Type                     | Default        | Description                                              |
-| ----------- | -------------------- | --------------------- | ------------------------ | -------------- | -------------------------------------------------------- |
-| `qui-input` | `inputType`          | `input-type`          | `InputType`              | `"text"`       | `text`, `tel`, `search`, `password`, `url`, or `number`  |
-| `qui-input` | `mask`               | `mask`                | `string`                 | —              | Compact text mask (see Behavior)                         |
-| `qui-input` | `maskExpression`     | _(property only)_     | `MaskitoOptions["mask"]` | —              | Native Maskito mask; takes precedence over `mask`        |
-| `qui-input` | `textCase`           | `text-case`           | `InputTextCase`          | `"none"`       | `none`, `uppercase`, or `lowercase`; ignored for numbers |
-| `qui-input` | `autocapitalizeHint` | `autocapitalize-hint` | `InputAutocapitalize`    | derived        | Native `autocapitalize` hint                             |
-| `qui-input` | `value`              | `value` (mutable)     | `string \| number`       | —              | Controlled value                                         |
-| `qui-input` | `defaultValue`       | `default-value`       | `string \| number`       | —              | Initial value for uncontrolled use                       |
-| `qui-input` | `inputId`            | `input-id`            | `string`                 | generated      | Overrides the inner input id                             |
-| `qui-input` | `name`               | `name`                | `string`                 | —              | Form field name                                          |
-| `qui-input` | `placeholder`        | `placeholder`         | `string`                 | —              | Placeholder text                                         |
-| `qui-input` | `autocomplete`       | `autocomplete`        | `string`                 | —              | Autocomplete hint                                        |
-| `qui-input` | `keyboardHint`       | `keyboard-hint`       | `InputEnterKeyHint`      | `""`           | Native `enterkeyhint`                                    |
-| `qui-input` | `spellcheckHint`     | `spellcheck-hint`     | `boolean`                | —              | Native `spellcheck` hint for text/search                 |
-| `qui-input` | `inputModeHint`      | `input-mode-hint`     | `InputMode`              | —              | Native input-mode hint                                   |
-| `qui-input` | `numberLocale`       | `number-locale`       | `string`                 | browser locale | Locale for number formatting and parsing                 |
-| `qui-input` | `maxLength`          | `max-length`          | `number`                 | —              | Maximum characters                                       |
-| `qui-input` | `minLength`          | `min-length`          | `number`                 | —              | Minimum characters                                       |
-| `qui-input` | `inputPattern`       | `input-pattern`       | `string`                 | —              | Native validation pattern                                |
-| `qui-input` | `invalid`            | `invalid`             | `boolean`                | `false`        | Marks invalid; ignored inside a field                    |
-| `qui-input` | `disabled`           | `disabled`            | `boolean`                | `false`        | Disables; ignored inside a field                         |
-| `qui-input` | `readOnly`           | `read-only`           | `boolean`                | `false`        | Read-only; ignored inside a field                        |
-| `qui-input` | `required`           | `required`            | `boolean`                | `false`        | Required; ignored inside a field                         |
-| `qui-input` | `step`               | `step` (mutable)      | `number \| "any"`        | `1`            | Number step amount or arbitrary values                   |
-| `qui-input` | `min`                | `min`                 | `number`                 | —              | Lower bound for stepping/validation                      |
-| `qui-input` | `max`                | `max`                 | `number`                 | —              | Upper bound for stepping/validation                      |
+| Tag         | Property             | Attribute             | Type                     | Default  | Description                                               |
+| ----------- | -------------------- | --------------------- | ------------------------ | -------- | --------------------------------------------------------- |
+| `qui-input` | `inputType`          | `input-type`          | `InputType`              | `"text"` | `text`, `tel`, `search`, `password`, or `url`             |
+| `qui-input` | `mask`               | `mask`                | `string`                 | —        | Compact text mask (see Behavior)                          |
+| `qui-input` | `maskExpression`     | _(property only)_     | `MaskitoOptions["mask"]` | —        | Native Maskito mask; takes precedence over `mask`         |
+| `qui-input` | `textCase`           | `text-case`           | `InputTextCase`          | `"none"` | `none`, `uppercase`, or `lowercase`                       |
+| `qui-input` | `autocapitalizeHint` | `autocapitalize-hint` | `InputAutocapitalize`    | derived  | Native `autocapitalize` hint                              |
+| `qui-input` | `value`              | `value`               | `string \| number`       | —        | Text to show; see [state props](../README.md#state-props) |
+| `qui-input` | `defaultValue`       | `default-value`       | `string \| number`       | —        | Initial value for uncontrolled use                        |
+| `qui-input` | `name`               | `name`                | `string`                 | —        | Form field name                                           |
+| `qui-input` | `placeholder`        | `placeholder`         | `string`                 | —        | Placeholder text                                          |
+| `qui-input` | `autocomplete`       | `autocomplete`        | `string`                 | —        | Autocomplete hint                                         |
+| `qui-input` | `keyboardHint`       | `keyboard-hint`       | `InputEnterKeyHint`      | `""`     | Native `enterkeyhint`                                     |
+| `qui-input` | `spellcheckHint`     | `spellcheck-hint`     | `boolean`                | —        | Native `spellcheck` hint for text/search                  |
+| `qui-input` | `inputModeHint`      | `input-mode-hint`     | `InputMode`              | —        | Native input-mode hint                                    |
+| `qui-input` | `maxLength`          | `max-length`          | `number`                 | —        | Maximum characters                                        |
+| `qui-input` | `minLength`          | `min-length`          | `number`                 | —        | Minimum characters                                        |
+| `qui-input` | `inputPattern`       | `input-pattern`       | `string`                 | —        | Native validation pattern                                 |
+| `qui-input` | `invalid`            | `invalid`             | `boolean`                | `false`  | Marks invalid; ignored inside a field                     |
+| `qui-input` | `disabled`           | `disabled`            | `boolean`                | `false`  | Disables; ignored inside a field                          |
+| `qui-input` | `readOnly`           | `read-only`           | `boolean`                | `false`  | Read-only; ignored inside a field                         |
+| `qui-input` | `required`           | `required`            | `boolean`                | `false`  | Required; ignored inside a field                          |
+| `qui-input` | `min`                | `min`                 | `number`                 | —        | Zero or more drops the minus in numeric and decimal modes |
 
 ## Events
 
@@ -98,7 +94,7 @@ visibility. Inside `qui-field`, it inherits field ids and state.
 | `--qui-field-focus-border-color`  | `--md-sys-color-primary`            | Border while focused   |
 | `--qui-field-error-color`         | `--md-sys-color-error`              | Invalid border         |
 
-These are shared by the field-surface family (`qui-input`, `qui-textarea`,
+These are shared by the field-surface family (`qui-input`, `qui-number-input`, `qui-textarea`,
 `qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
 `qui-field` or a form section can theme all of its controls:
 
@@ -115,7 +111,7 @@ These are shared by the field-surface family (`qui-input`, `qui-textarea`,
 
 ### Masks
 
-Use `mask` on non-number inputs; literals are inserted automatically.
+Use `mask` for fixed formats; literals are inserted automatically.
 
 ```html
 <qui-input mask="(###) ###-####"></qui-input>
@@ -148,26 +144,9 @@ Maskito mask; it takes precedence over `mask`.
 ```
 
 `ab1234` becomes `AB-1234` with the masked example; the display value, unmasked
-value, and form submission all use the normalized case. `text-case` is ignored
-for number inputs. `autocapitalize` is derived from `text-case`
+value, and form submission all use the normalized case. `autocapitalize` is derived from `text-case`
 (`characters`/`none`); override it with `autocapitalize-hint`. For display-only
 casing, use CSS instead: `qui-input::part(input) { text-transform: uppercase; }`.
-
-### Number inputs
-
-`input-type="number"` uses the [Maskito kit number mask](https://maskito.dev/kit/number).
-The display is formatted for the locale, with grouping (`1,234.5` in `en-US`,
-`1.234,5` in `de-DE`). It accepts digits, an optional leading `-` and the
-locale's decimal separator. Number inputs default to `inputmode="numeric"` but
-still accept decimals; set `input-mode-hint="numeric"` to allow integers only.
-`min`, `max` and `step` drive stepping and constraint validation, and
-`step="any"` allows any decimal (the stepper still moves by `1`). The locale
-comes from `number-locale`, then the document `lang`, then the browser.
-
-`value` and `getValue()` return the formatted display. `valuechange`'s
-`unmaskedValue` and the submitted form value are plain numbers with a `.`
-decimal and no grouping (`1234.5`). Programmatic plain numbers such as
-`value="1234.5"` are formatted for display.
 
 ### Native hints
 
@@ -181,4 +160,5 @@ decimal and no grouping (`1234.5`). Programmatic plain numbers such as
 
 ## Related
 
-- [`qui-field`](../qui-field/README.md), [`qui-textarea`](../qui-textarea/README.md)
+- [`qui-number-input`](../qui-number-input/README.md),
+  [`qui-field`](../qui-field/README.md), [`qui-textarea`](../qui-textarea/README.md)

@@ -4,59 +4,27 @@ export interface NumericOrDecimalFilterOptions {
   readonly mode: "numeric" | "decimal";
 }
 
-function isSignOrSeparator(char: string): boolean {
-  return char === "-" || char === "." || char === ",";
-}
-
-function normalizeLeadingZeros(value: string): string {
-  const sign = value.startsWith("-") ? "-" : "";
-  const body = value.slice(sign.length);
-  if (!body.startsWith("0")) {
-    return value;
-  }
-  let index = 0;
-  while (index < body.length && body[index] === "0") {
-    index += 1;
-  }
-  const next = body[index];
-  const normalized =
-    index < body.length && next >= "0" && next <= "9" ? body.slice(index) : `0${body.slice(index)}`;
-  return sign + normalized;
-}
-
-/** Appends a character if it is valid in the current filter mode. */
-export function appendAcceptedNumericOrDecimalCharacter(
-  result: string,
-  char: string,
-  options: NumericOrDecimalFilterOptions,
-): string | undefined {
-  if (char >= "0" && char <= "9") {
-    return result + char;
-  }
-  if (char === "-") {
-    return options.allowNegative && result.length === 0 ? "-" : undefined;
-  }
-  if (options.mode === "decimal" && (char === "." || char === ",")) {
-    if (result === "-") {
-      return `-0${char}`;
+/** Appends the characters of `chars` that keep `accepted` a valid partial number. */
+export function appendNumericOrDecimal(
+  accepted: string,
+  chars: string,
+  { allowNegative, mode }: NumericOrDecimalFilterOptions,
+): string {
+  let result = accepted;
+  for (const char of chars) {
+    if (/\d/u.test(char) || (char === "-" && allowNegative && result === "")) {
+      result += char;
+    } else if (mode === "decimal" && (char === "." || char === ",") && !/[.,]$/u.test(result)) {
+      result += result === "-" ? `0${char}` : char;
     }
-    const previous = result.at(-1);
-    return previous !== undefined && isSignOrSeparator(previous) ? undefined : result + char;
   }
-  return undefined;
+  return result;
 }
 
-/** Filters and normalizes a raw value for numeric or decimal input modes. */
+/** Filters a raw value for numeric or decimal input modes and drops leading zeros. */
 export function filterNumericOrDecimalInput(
   raw: string,
   options: NumericOrDecimalFilterOptions,
 ): string {
-  let result = "";
-  for (const char of raw) {
-    const next = appendAcceptedNumericOrDecimalCharacter(result, char, options);
-    if (next !== undefined) {
-      result = next;
-    }
-  }
-  return normalizeLeadingZeros(result);
+  return appendNumericOrDecimal("", raw, options).replace(/^(-?)0+(?=\d)/u, "$1");
 }

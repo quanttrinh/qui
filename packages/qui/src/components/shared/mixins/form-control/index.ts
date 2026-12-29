@@ -12,7 +12,7 @@ export interface FormControlMixinInstance {
  * Mixin that forwards the browser form-associated callbacks to a form control's
  * `FormController`.
  *
- * Compose it after `ControllerHostMixin`:
+ * Compose it on either side of `ControllerHostMixin`:
  *
  * ```ts
  * class MyComponent extends Mixin(ControllerHostMixin, FormControlMixin) {}

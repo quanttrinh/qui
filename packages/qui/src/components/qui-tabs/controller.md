@@ -1,49 +1,26 @@
 # TabsController
 
-Selection, focus, registration, and keyboard navigation for `qui-tabs`.
+Selection, part registration, and keyboard navigation for `qui-tabs`. The
+controller is also the value of `tabsContext`, so parts call it directly.
 
 ## Role
 
-Component controller. Extends `ControlledControllerBase<string | undefined>`;
-lives beside `qui-tabs`.
-
-## Options
-
-| Option              | Type                            | Description                              |
-| ------------------- | ------------------------------- | ---------------------------------------- |
-| `getValue`          | `() => string \| undefined`     | Controlled selected value                |
-| `getDefaultValue`   | `() => string \| undefined`     | Initial selected value                   |
-| `getActivationMode` | `() => "manual" \| "automatic"` | Select on focus or on activation         |
-| `getLoopFocus`      | `() => boolean`                 | Wrap arrow navigation                    |
-| `getDeselectable`   | `() => boolean`                 | Clicking the active tab clears selection |
-| `onChange`          | `(value) => void`               | Emits `valuechange`                      |
+Component controller. Extends `ControlledControllerBase<string | undefined>` and
+reads its configuration from the `qui-tabs` props (`TabsHost`).
 
 ## API
 
-| Member                            | Description                          |
-| --------------------------------- | ------------------------------------ |
-| `focusedValue` / `hasFocus`       | Focus bookkeeping                    |
-| `registerList(host)`              | Registers the tab list               |
-| `triggers`                        | `RovingFocusRegistry` of tab buttons |
-| `panels`                          | `KeyedHostRegistry` of panel hosts   |
-| `registerList(host)` / `listHost` | The single tab list host             |
-| `select(value)`                   | Commits the next selection           |
-| `focus(value)` / `blur()`         | Focus transitions                    |
-| `move(delta)` / `edge(edge)`      | Arrow-key and Home/End navigation    |
-
-## Lifecycle
-
-- `hostWillLoad` — resets `FocusState` to the initial selected tab.
-- `onValueChanged` — notifies context subscribers and renders,
-  because the root template shows `data-focus`.
+| Member                        | Description                                      |
+| ----------------------------- | ------------------------------------------------ |
+| `props`                       | The `qui-tabs` props parts style themselves from |
+| `triggers`                    | `RovingFocusRegistry` of tab buttons             |
+| `panels`                      | `KeyedHostRegistry` of panel hosts               |
+| `isSelected(value)`           | Whether a tab is selected                        |
+| `select(value)`               | Selects a tab, or clears it when `deselectable`  |
+| `handleKeyDown(event, value)` | Moves focus; also selects in automatic mode      |
 
 ## Notes
 
-- `select` handles deselectable clearing, programmatic focus changes, selection
-  commits, and focus-within renders.
-- `move`/`edge` focus the next trigger; automatic activation then selects it,
-  manual activation only moves focus.
-- `triggers` is a `RovingFocusRegistry`; `panels` and `lists` are
-  `KeyedHostRegistry` instances.
-- Registration changes notify context subscribers; parts select the values they
-  render, so unaffected parts skip the re-render.
+- Value and registration changes notify context subscribers. Parts select the
+  values they render, so unaffected parts skip the re-render.
+- Parts register after each render through `ContextPartController.register`.

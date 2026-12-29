@@ -20,11 +20,8 @@ Only compose the mixin for components that render styled content inside their
 shadow root. Host-only and data-only components — for example `qui-option`,
 `qui-dialog`, and the field helper/error/required text — simply leave it out.
 
-Place the mixin **first**: `Mixin` applies factories right-to-left, so the first
-factory is the outermost class and its `connectedCallback` wins.
-
-The mixin resolves the host from the `@Element()` `host` property, falling back
-to `hostElement` from `ControllerHostMixin`.
+It works before or after `ControllerHostMixin`; both forward the hooks of the
+class they wrap.
 
 ## Notes
 

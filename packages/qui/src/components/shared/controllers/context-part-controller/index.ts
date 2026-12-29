@@ -14,8 +14,11 @@ export interface ContextPartOptions<TContext, TSelection = unknown> {
   update?: (context: TContext) => void;
   /** Whether to receive value updates. Defaults to `true`. */
   subscribe?: boolean;
-  /** Rendered-value snapshot; updates only when it changes. */
-  select?: (context: TContext) => TSelection;
+  /**
+   * The state this part renders, read back through `selected`. The host only
+   * updates when an entry changes. Runs without a context before one attaches.
+   */
+  select?: (context: TContext | undefined) => TSelection;
   /** Runs on every provider notification, even if the selector filtered a render. */
   onNotify?: (context: TContext) => void;
 }
@@ -27,6 +30,7 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
   private unsubscribe?: () => void;
   private teardown?: () => void;
   private selection: { value: TSelection } | undefined;
+  private registration: { inputs: readonly unknown[]; clear: () => void } | undefined;
   private requested = false;
   private starting = false;
 
@@ -38,6 +42,26 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
   /** The nearest ancestor context, or `undefined` while waiting for a provider. */
   get context(): TContext | undefined {
     return this.attached;
+  }
+
+  /** The current `select` result; render from this so updates cannot be missed. */
+  get selected(): TSelection {
+    return this.options.select?.(this.attached) as TSelection;
+  }
+
+  /**
+   * Registers with the context once per set of `inputs`. Call it after each
+   * render; the registration is undone when an input or the context changes.
+   */
+  register(inputs: readonly unknown[], register: (context: TContext) => () => void): void {
+    if (
+      this.attached === undefined ||
+      (this.registration !== undefined && shallowEqual(this.registration.inputs, inputs))
+    ) {
+      return;
+    }
+    this.registration?.clear();
+    this.registration = { inputs, clear: register(this.attached) };
   }
 
   hostConnected(): void {
@@ -65,8 +89,7 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
   hostDisconnected(): void {
     this.unsubscribe?.();
     this.unsubscribe = undefined;
-    this.teardown?.();
-    this.teardown = undefined;
+    this.detach();
     this.attached = undefined;
     this.selection = undefined;
     this.requested = false;
@@ -79,8 +102,7 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
     }
     const changed = !Object.is(context, this.attached);
     if (changed) {
-      this.teardown?.();
-      this.teardown = undefined;
+      this.detach();
       this.attached = context;
       this.teardown = context === undefined ? undefined : this.options.setup?.(context);
       const { select, subscribe } = this.options;
@@ -102,7 +124,7 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
 
   private readonly notifySelected = (
     context: TContext,
-    select: (context: TContext) => TSelection,
+    select: (context: TContext | undefined) => TSelection,
   ): void => {
     const next = select(context);
     if (this.selection !== undefined && shallowEqual(this.selection.value, next)) {
@@ -121,6 +143,13 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
     } else {
       this.notifySelected(context, select);
     }
+  }
+
+  private detach(): void {
+    this.registration?.clear();
+    this.registration = undefined;
+    this.teardown?.();
+    this.teardown = undefined;
   }
 
   private notify(context: TContext): void {

@@ -2,19 +2,18 @@ import type { VNode } from "@stencil/core";
 
 import { Mixin, Component, Element, h, Host, Prop, Watch } from "@stencil/core";
 
-import { FieldController } from "../shared/controllers";
-import { dataAttr } from "../shared/helpers/aria/attr";
-import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
-import { fieldStyles } from "./styles";
+import type { FieldApi } from "../shared/helpers/field";
 
-/** Props that only feed the field context; the template ignores them. */
-const RENDER_INDEPENDENT_PROPS = new Set(["required"]);
+import { ContextProviderController } from "../shared/controllers";
+import { dataAttr } from "../shared/helpers/aria/attr";
+import { createFieldApi, fieldContext } from "../shared/helpers/field";
+import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
+import { fieldStyles } from "./styles";
 
 /**
  * Groups a control with its label, helper text, and error text.
  *
- * Descendant `qui-input`, `qui-textarea`, `qui-checkbox`, `qui-switch`, and
- * `qui-radio-group` read the field state through a DOM context instead of
+ * Descendant controls read the field state through a DOM context instead of
  * duplicating it.
  *
  * @slot - Field label, control, helper text, and error text.
@@ -23,21 +22,9 @@ const RENDER_INDEPENDENT_PROPS = new Set(["required"]);
   tag: "qui-field",
   encapsulation: { type: "shadow" },
 })
-export class QuiField extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
+export class QuiField extends Mixin(ShadowStylesMixin, ControllerHostMixin, ContextProviderMixin) {
   @Element() host!: HTMLQuiFieldElement;
 
-  /** Base id used to derive the field part ids. Defaults to the host id. */
-  @Prop() fieldId?: string;
-  /** Overrides the generated root id. */
-  @Prop() rootId?: string;
-  /** Overrides the generated control id. */
-  @Prop() controlId?: string;
-  /** Overrides the generated label id. */
-  @Prop() labelId?: string;
-  /** Overrides the generated error-text id. */
-  @Prop() errorTextId?: string;
-  /** Overrides the generated helper-text id. */
-  @Prop() helperTextId?: string;
   /** Marks the field invalid. */
   @Prop() invalid = false;
   /** Disables the field and its controls. */
@@ -47,62 +34,32 @@ export class QuiField extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   /** Marks the field required. */
   @Prop() required = false;
 
-  private readonly field = new FieldController(this, {
-    getFieldId: () => this.fieldId,
-    getElementIds: () => ({
-      root: this.rootId,
-      control: this.controlId,
-      label: this.labelId,
-      errorText: this.errorTextId,
-      helperText: this.helperTextId,
-    }),
-    isInvalid: () => this.invalid,
-    isDisabled: () => this.disabled,
-    isReadOnly: () => this.readOnly,
-    isRequired: () => this.required,
+  private readonly field: FieldApi = createFieldApi(this, () => {
+    this.provider.notify();
   });
+  private readonly provider = new ContextProviderController(this, fieldContext, () => this.field);
 
-  @Watch("fieldId")
-  @Watch("rootId")
-  @Watch("controlId")
-  @Watch("labelId")
-  @Watch("errorTextId")
-  @Watch("helperTextId")
-  @Watch("invalid")
-  @Watch("disabled")
-  @Watch("readOnly")
-  @Watch("required")
-  notify(): void {
-    this.field.notify();
+  protected onRequestUpdate(): void {
+    this.provider.notify();
   }
 
-  componentShouldUpdate(changes: Record<string, { newVal: unknown; oldVal: unknown }>): boolean {
-    const propNames = Object.keys(changes ?? {});
-    // `required` only feeds the field context; the field template ignores it.
-    return propNames.some((propName) => !RENDER_INDEPENDENT_PROPS.has(propName));
+  // Every prop read by the root template must be listed here.
+  @Watch("disabled")
+  renderRoot(): void {
+    this.requestUpdate();
+  }
+
+  @Watch("invalid")
+  @Watch("readOnly")
+  @Watch("required")
+  syncContext(): void {
+    this.provider.notify();
   }
 
   render(): VNode {
-    const { ids } = this.field;
     return (
-      <Host
-        id={ids.root}
-        data-scope="field"
-        data-part="root"
-        data-disabled={dataAttr(this.disabled)}
-        data-invalid={dataAttr(this.invalid)}
-        data-readonly={dataAttr(this.readOnly)}
-        class={fieldStyles.host}
-      >
-        <div
-          class={fieldStyles.root}
-          part="root"
-          data-scope="field"
-          data-part="root"
-          data-disabled={dataAttr(this.disabled)}
-          data-invalid={dataAttr(this.invalid)}
-          data-readonly={dataAttr(this.readOnly)}
-        >
+      <Host class={fieldStyles.host}>
+        <div class={fieldStyles.root} part="root" data-disabled={dataAttr(this.disabled)}>
           <slot />
         </div>
       </Host>

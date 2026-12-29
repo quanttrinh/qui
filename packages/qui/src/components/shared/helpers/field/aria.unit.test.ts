@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { FieldApi } from "./context";
+import type { FieldApi, FieldPart } from "./context";
 
 import { createReflectionElement, fakeTarget } from "../../../../../tests/test-utils/fake-aria";
 import { applyFieldAria } from "./aria";
@@ -18,11 +18,12 @@ function createField(
   helpers: HTMLElement[] = [],
   errors: HTMLElement[] = [],
 ): FieldApi {
-  return {
-    getLabelHost: () => label,
-    getHelperTextHosts: () => helpers,
-    getErrorTextHosts: () => errors,
-  } as unknown as FieldApi;
+  const parts = {
+    label: label === undefined ? [] : [label],
+    "helper-text": helpers,
+    "error-text": errors,
+  };
+  return { parts: (part: FieldPart) => parts[part] } as unknown as FieldApi;
 }
 
 describe("applyFieldAria", () => {

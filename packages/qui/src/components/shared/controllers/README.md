@@ -50,8 +50,6 @@ Controllers can request work in two ways:
 | [`controlled-controller`](./controlled-controller/README.md)     | Controlled/uncontrolled value state                      |
 | [`checkable-controller`](./checkable-controller/README.md)       | Checked/indeterminate state for checkbox-like controls   |
 | [`context-part-controller`](./context-part-controller/README.md) | Discover a provider, subscribe, retry on late providers  |
-| [`field-controller`](./field-controller/README.md)               | Provider side of `qui-field`                             |
-| [`field-part-controller`](./field-part-controller/README.md)     | Label/helper/error/required parts of a field             |
 | [`form-controller`](./form-controller/README.md)                 | Form value, validity, reset, restore, field integration  |
 | [`list-window-controller`](./list-window-controller/README.md)   | Virtualized list measurement and windows                 |
 | [`option`](./option/README.md)                                   | Shared select/combobox selection, navigation, and source |
@@ -61,12 +59,10 @@ Controllers can request work in two ways:
 These live in [`../helpers`](../helpers) because they are plain classes and
 functions, not reactive controllers:
 
-| Folder                                                                    | Responsibility                                                 |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| [`focus-state`](../helpers/focus-state/README.md)                         | Focused value, focus-within, focus-visible bookkeeping         |
-| [`keyed-host-registry`](../helpers/keyed-host-registry/README.md)         | Value-keyed registration registry with scoped change callbacks |
-| [`registration-reconciler`](../helpers/registration-reconciler/README.md) | Re-run a registration only when its signature changes          |
-| [`roving-focus`](../helpers/roving-focus/README.md)                       | Roving-focus registries, index movement, and edge handling     |
+| Folder                                                            | Responsibility                                                 |
+| ----------------------------------------------------------------- | -------------------------------------------------------------- |
+| [`keyed-host-registry`](../helpers/keyed-host-registry/README.md) | Value-keyed registration registry with scoped change callbacks |
+| [`roving-focus`](../helpers/roving-focus/README.md)               | Single tab stop, arrow-key navigation, and document ordering   |
 
 ## Related
 

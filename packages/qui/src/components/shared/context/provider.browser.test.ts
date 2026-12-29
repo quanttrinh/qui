@@ -1,109 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { AccordionContext, AccordionItemContext } from "../../qui-accordion/accordion-context";
-import type { DialogContext } from "../../qui-dialog/context";
-import type { RadioGroupContext } from "../../qui-radio/context";
-import type { TabsContext } from "../../qui-tabs/context";
+import type { AccordionItemContext } from "../../qui-accordion/accordion-context";
 import type { ContextPartOptions } from "../controllers";
 import type { FieldApi } from "../helpers/field";
 
 import { createTestControllerHost } from "../../../../tests/test-utils/controller-host";
 import { accordionContext, accordionItemContext } from "../../qui-accordion/accordion-context";
-import { dialogContext } from "../../qui-dialog/context";
-import { radioGroupContext } from "../../qui-radio/context";
-import { tabsContext } from "../../qui-tabs/context";
+import { AccordionController } from "../../qui-accordion/controller";
 import { ContextPartController, FormController } from "../controllers";
-import { fieldContext } from "../helpers/field";
-import { KeyedHostRegistry } from "../helpers/keyed-host-registry";
-import { RovingFocusRegistry } from "../helpers/roving-focus";
+import { createFieldApi, fieldContext } from "../helpers/field";
 import { clearContext, provideContext } from "./index";
 
-function createFieldApi(): FieldApi {
+function createField(): FieldApi {
+  const state = { disabled: false, readOnly: false, required: false, invalid: false };
+  return createFieldApi(state, () => undefined);
+}
+
+function createItemContext(accordion: AccordionController, value: string): AccordionItemContext {
   return {
-    ids: {
-      root: "field",
-      control: "field-control",
-      label: "field-label",
-      errorText: "field-error",
-      helperText: "field-helper",
-    },
-    invalid: () => false,
-    disabled: () => false,
-    readOnly: () => false,
-    required: () => false,
-    getInputProps: () => ({
-      id: "field-control",
-      disabled: false,
-      required: false,
-      "data-scope": "field",
-      "data-part": "input",
-    }),
-    getLabelProps: () => ({
-      id: "field-label",
-      htmlFor: "field-control",
-      "data-scope": "field",
-      "data-part": "label",
-    }),
-    getHelperTextProps: () => ({
-      id: "field-helper",
-      "data-scope": "field",
-      "data-part": "helper-text",
-    }),
-    getErrorTextProps: () => ({
-      id: "field-error",
-      "data-scope": "field",
-      "data-part": "error-text",
-    }),
-    getLabelHost: () => undefined,
-    getHelperTextHosts: () => [],
-    getErrorTextHosts: () => [],
-    registerLabel: () => () => undefined,
-    registerHelperText: () => () => undefined,
-    registerErrorText: () => () => undefined,
-    registerControl: () => () => undefined,
-    focusControl: () => undefined,
-    clickControl: () => undefined,
-  };
-}
-
-function createTabsContext(): TabsContext {
-  return { subscribe: () => () => undefined } as unknown as TabsContext;
-}
-
-function createRadioGroupContext(): RadioGroupContext {
-  return { subscribe: () => () => undefined } as unknown as RadioGroupContext;
-}
-
-function createDialogContext(): DialogContext {
-  return { subscribe: () => () => undefined } as unknown as DialogContext;
-}
-
-function createAccordionContext(): AccordionContext {
-  return {
+    accordion,
+    value: () => value,
     isExpanded: () => false,
-    isFocused: () => false,
     isDisabled: () => false,
-    orientation: () => "vertical",
-    textDirection: () => undefined,
-    toggle: () => undefined,
-    focus: () => undefined,
-    blur: () => undefined,
-    move: () => undefined,
-    edge: () => undefined,
-    triggers: new RovingFocusRegistry(),
-    contents: new KeyedHostRegistry(),
-    rootId: () => "accordion",
-    itemId: (value) => `accordion-item-${value}`,
-    triggerId: (value) => `accordion-trigger-${value}`,
-    contentId: (value) => `accordion-content-${value}`,
-  };
-}
-
-function createItemContext(accordion: AccordionContext, value: string): AccordionItemContext {
-  return {
-    ...accordion,
-    item: () => ({ value }),
-    isItemDisabled: () => accordion.isDisabled(),
   };
 }
 
@@ -133,7 +51,7 @@ function createPart<TContext>(
 describe("context provider notifications", () => {
   it("notifies a waiting part when a real field provider registers", async () => {
     const { provider, consumer } = createTree();
-    const field = createFieldApi();
+    const field = createField();
     const update = vi.fn((): void => undefined);
     const part = createPart(consumer, {
       context: fieldContext,
@@ -156,7 +74,7 @@ describe("context provider notifications", () => {
 
   it("attaches a FormController after a late field provider", async () => {
     const { provider, consumer } = createTree();
-    const field = createFieldApi();
+    const field = createField();
     const onChange = vi.fn((): void => undefined);
     const requestUpdate = vi.fn((): void => undefined);
     const internals = {
@@ -201,8 +119,8 @@ describe("context provider notifications", () => {
 
   it("replaces a field and tears down the previous registration", async () => {
     const { provider, consumer } = createTree();
-    const first = createFieldApi();
-    const second = createFieldApi();
+    const first = createField();
+    const second = createField();
     const teardown = vi.fn();
     const setup = vi.fn(() => teardown);
     const part = createPart(consumer, {
@@ -228,70 +146,14 @@ describe("context provider notifications", () => {
   });
 });
 
-describe("late providers for other context families", () => {
-  it("attaches a tabs part after its provider", async () => {
-    const { provider, consumer } = createTree();
-    const tabs = createTabsContext();
-    const part = createPart(consumer, {
-      context: tabsContext,
-    });
-
-    part.hostWillLoad();
-    provideContext(provider, tabsContext, tabs);
-    await Promise.resolve();
-
-    expect(part.context).toBe(tabs);
-
-    part.hostDisconnected();
-    clearContext(provider, tabsContext);
-    provider.remove();
-  });
-
-  it("attaches a radio part after its group", async () => {
-    const { provider, consumer } = createTree();
-    const group = createRadioGroupContext();
-    const part = createPart(consumer, {
-      context: radioGroupContext,
-    });
-
-    part.hostWillLoad();
-    provideContext(provider, radioGroupContext, group);
-    await Promise.resolve();
-
-    expect(part.context).toBe(group);
-
-    part.hostDisconnected();
-    clearContext(provider, radioGroupContext);
-    provider.remove();
-  });
-
-  it("attaches a dialog part after its provider", async () => {
-    const { provider, consumer } = createTree();
-    const dialog = createDialogContext();
-    const part = createPart(consumer, {
-      context: dialogContext,
-    });
-
-    part.hostWillLoad();
-    provideContext(provider, dialogContext, dialog);
-    await Promise.resolve();
-
-    expect(part.context).toBe(dialog);
-
-    part.hostDisconnected();
-    clearContext(provider, dialogContext);
-    provider.remove();
-  });
-});
-
 function createAccordionTree(values: string[]): {
   host: HTMLElement;
-  itemParts: ContextPartController<AccordionContext>[];
+  itemParts: ContextPartController<AccordionController>[];
   contentParts: ContextPartController<AccordionItemContext>[];
 } {
   const host = document.createElement("div");
   document.body.append(host);
-  const itemParts: ContextPartController<AccordionContext>[] = [];
+  const itemParts: ContextPartController<AccordionController>[] = [];
   const contentParts: ContextPartController<AccordionItemContext>[] = [];
 
   for (const value of values) {
@@ -302,7 +164,7 @@ function createAccordionTree(values: string[]): {
 
     const itemPart = createPart(itemHost, {
       context: accordionContext,
-      setup: (accordion: AccordionContext) => {
+      setup: (accordion: AccordionController) => {
         provideContext(itemHost, accordionItemContext, createItemContext(accordion, value));
         return () => {
           clearContext(itemHost, accordionItemContext);
@@ -336,7 +198,15 @@ describe("accordion cascading notifications", () => {
     expect(tree.itemParts.every((part) => part.context === undefined)).toBe(true);
     expect(tree.contentParts.every((part) => part.context === undefined)).toBe(true);
 
-    const accordion = createAccordionContext();
+    const accordion = new AccordionController(
+      Object.assign(createTestControllerHost(), {
+        multiple: false,
+        collapsible: false,
+        disabled: false,
+        orientation: "vertical" as const,
+      }),
+      () => undefined,
+    );
     provideContext(tree.host, accordionContext, accordion);
     await Promise.resolve();
 

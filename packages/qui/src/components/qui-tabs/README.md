@@ -7,8 +7,8 @@ MD3 tabs composed from a tabs root, tab list, tab trigger, and tab panel.
 | Tag               | Summary                                                |
 | ----------------- | ------------------------------------------------------ |
 | `qui-tabs`        | Root: selected value, orientation, activation, variant |
-| `qui-tab-list`    | Container for triggers; owns tablist keyboard handling |
-| `qui-tab-trigger` | Button for one tab                                     |
+| `qui-tab-list`    | Container for triggers                                 |
+| `qui-tab-trigger` | Button for one tab; handles arrow, Home, and End keys  |
 | `qui-tab-panel`   | Content region for one tab                             |
 
 ## Usage
@@ -34,7 +34,6 @@ MD3 tabs composed from a tabs root, tab list, tab trigger, and tab panel.
 | `qui-tabs`        | `activationMode` | `activation-mode` | `"manual" \| "automatic"`    | `"automatic"`  | Focus activates or requires Enter/Space    |
 | `qui-tabs`        | `loopFocus`      | `loop-focus`      | `boolean`                    | `true`         | Wrap arrow navigation                      |
 | `qui-tabs`        | `deselectable`   | `deselectable`    | `boolean`                    | `false`        | Clicking the active tab clears selection   |
-| `qui-tabs`        | `textDirection`  | `text-direction`  | `"ltr" \| "rtl"`             | `"ltr"`        | Text direction                             |
 | `qui-tabs`        | `variant`        | `variant`         | `TabsVariant`                | `"primary"`    | MD3 tab style: `primary` or `secondary`    |
 | `qui-tab-trigger` | `value`          | `value`           | `string`                     | —              | Value linking trigger and panel (required) |
 | `qui-tab-trigger` | `disabled`       | `disabled`        | `boolean`                    | `false`        | Disables the tab                           |
@@ -86,7 +85,10 @@ None.
 - `activationMode="automatic"` selects on arrow-key focus; `"manual"` requires
   Enter or Space.
 - `deselectable` clears the selection when the active trigger is clicked.
-- Arrow/Home/End navigation moves focus; `loopFocus` controls wrapping.
+- Arrow/Home/End navigation moves focus; `loopFocus` controls wrapping. Left and
+  right arrows follow the native `dir` attribute.
+- The selected tab is the only tab stop. Without a selection, the first enabled
+  tab is.
 - Panels are hidden when not selected; the selected panel receives a tab stop
   when it contains no focusable content.
 - ARIA (`aria-controls`, `aria-labelledby`, `aria-selected`) is wired across

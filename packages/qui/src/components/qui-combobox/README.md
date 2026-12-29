@@ -45,7 +45,6 @@ combo.items = [
 | `qui-combobox` | `closeOnSelect`     | `close-on-select`     | `boolean`            | `true`         | Close the list after selecting                   |
 | `qui-combobox` | `open`              | `open`                | `boolean`            | —              | Controlled open state                            |
 | `qui-combobox` | `defaultOpen`       | `default-open`        | `boolean`            | `false`        | Initial open state                               |
-| `qui-combobox` | `textDirection`     | `text-direction`      | `"ltr" \| "rtl"`     | —              | Text direction                                   |
 | `qui-combobox` | `overscan`          | `overscan`            | `number`             | `6`            | Extra rows above/below the window                |
 | `qui-combobox` | `estimateSize`      | `estimate-size`       | `number`             | `40`           | Initial row-height estimate                      |
 | `qui-combobox` | `inputValue`        | `input-value`         | `string`             | —              | Controlled input text                            |

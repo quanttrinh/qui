@@ -1,10 +1,10 @@
 import { Build } from "@stencil/core";
 
 import type { FieldApi } from "../../helpers/field/context";
-import type { FieldControlHandle } from "../../helpers/field/registry";
+import type { FieldControlHandle } from "../../helpers/field/control";
 import type { ReactiveControllerHost } from "../reactive-controller";
 
-import { ariaAttr, dataAttr } from "../../helpers/aria/attr";
+import { ariaAttr } from "../../helpers/aria/attr";
 import { shallowEqual } from "../../helpers/equality";
 import { fieldContext } from "../../helpers/field/context";
 import { ContextPartController } from "../context-part-controller";
@@ -16,17 +16,11 @@ export interface FormValidity {
   element?: HTMLElement;
 }
 
-/** Props for the native control inside a text-entry component. */
-export interface NativeControlProps {
-  id: string;
+/** Props every native form control inside a component receives. */
+interface NativeControlProps {
   disabled: boolean;
   required: boolean;
   "aria-invalid"?: "true";
-  "data-scope": string;
-  "data-part": "input";
-  "data-invalid"?: "";
-  "data-required"?: "";
-  "data-readonly"?: "";
 }
 
 /**
@@ -177,41 +171,30 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
   }
 
   get isDisabled(): boolean {
-    return this.formDisabled || (this.fieldApi?.disabled() ?? this.host.disabled);
+    return this.formDisabled || (this.fieldApi?.state.disabled ?? this.host.disabled);
   }
 
   get isReadOnly(): boolean {
-    return this.fieldApi?.readOnly() ?? this.host.readOnly;
+    return this.fieldApi?.state.readOnly ?? this.host.readOnly;
   }
 
   get isRequired(): boolean {
-    return this.fieldApi?.required() ?? this.host.required;
+    return this.fieldApi?.state.required ?? this.host.required;
   }
 
   get isInvalid(): boolean {
-    return this.fieldApi?.invalid() ?? this.host.invalid;
+    return this.fieldApi?.state.invalid ?? this.host.invalid;
   }
 
   /**
-   * Props for the native control: the field's ids and scope when attached,
-   * otherwise `id` and `scope`. State always comes from this controller, so a
-   * disabled fieldset also disables the native control. `readOnly` is left to
-   * text controls; HTML does not allow it on checkboxes.
+   * Shared native control props. `readOnly` is left to text controls; HTML
+   * does not allow it on checkboxes.
    */
-  controlProps(scope: string, id: string): NativeControlProps {
-    const invalid = this.isInvalid;
-    const readOnly = this.isReadOnly;
-    const required = this.isRequired;
+  get controlProps(): NativeControlProps {
     return {
-      id: this.fieldApi?.ids.control ?? id,
-      "data-scope": this.fieldApi === undefined ? scope : "field",
-      "data-part": "input",
       disabled: this.isDisabled,
-      required,
-      "aria-invalid": ariaAttr(invalid),
-      "data-invalid": dataAttr(invalid),
-      "data-required": dataAttr(required),
-      "data-readonly": dataAttr(readOnly),
+      required: this.isRequired,
+      "aria-invalid": ariaAttr(this.isInvalid),
     };
   }
 

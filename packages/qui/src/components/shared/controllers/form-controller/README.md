@@ -38,14 +38,15 @@ string value still submits an empty entry.
 
 ## API
 
-| Member                                                   | Description                                             |
-| -------------------------------------------------------- | ------------------------------------------------------- |
-| `fieldApi`                                               | Nearest `FieldApi`, or `undefined`                      |
-| `isDisabled` / `isReadOnly` / `isRequired` / `isInvalid` | Field value when present, otherwise host prop           |
-| `setDisabled(disabled)`                                  | Form-disabled path: notify, request render, sync        |
-| `reset()`                                                | Runs `onReset`, then syncs                              |
-| `restore(state)`                                         | Restores the submitted value, runs `onRestore`, syncs   |
-| `sync()`                                                 | Writes form value when raw inputs change, plus validity |
+| Member                                                   | Description                                                       |
+| -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `fieldApi`                                               | Nearest `FieldApi`, or `undefined`                                |
+| `isDisabled` / `isReadOnly` / `isRequired` / `isInvalid` | Field value when present, otherwise host prop                     |
+| `controlProps`                                           | `disabled`, `required`, and `aria-invalid` for the native control |
+| `setDisabled(disabled)`                                  | Form-disabled path: notify, request render, sync                  |
+| `reset()`                                                | Runs `onReset`, then syncs                                        |
+| `restore(state)`                                         | Restores the submitted value, runs `onRestore`, syncs             |
+| `sync()`                                                 | Writes form value when raw inputs change, plus validity           |
 
 ## Lifecycle
 

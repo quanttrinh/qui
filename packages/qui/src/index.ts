@@ -35,24 +35,24 @@ export { QuiSwitch } from "./components/qui-switch/qui-switch";
 
 export { QuiRadioGroup } from "./components/qui-radio/qui-radio-group";
 export { QuiRadio } from "./components/qui-radio/qui-radio";
-export type { RadioItem as RadioItemProps } from "./components/qui-radio/context";
 
 export { QuiField } from "./components/qui-field/qui-field";
 export { QuiFieldLabel } from "./components/qui-field/qui-field-label";
 export { QuiFieldHelperText } from "./components/qui-field/qui-field-helper-text";
 export { QuiFieldErrorText } from "./components/qui-field/qui-field-error-text";
 export { QuiFieldRequiredIndicator } from "./components/qui-field/qui-field-required-indicator";
-export type { FieldApi, FieldIds } from "./components/shared/helpers/field";
+export type { FieldApi, FieldState } from "./components/shared/helpers/field";
 
 export { QuiInput } from "./components/qui-input/qui-input";
 export type {
   InputAutocapitalize,
-  InputEnterKeyHint,
   InputMode,
   InputTextCase,
   InputType,
-  InputValueDetails,
 } from "./components/qui-input/qui-input";
+export type { InputEnterKeyHint, InputValueDetails } from "./components/shared/mixins/masked-input";
+
+export { QuiNumberInput } from "./components/qui-number-input/qui-number-input";
 
 export { QuiTextarea } from "./components/qui-textarea/qui-textarea";
 export type { TextareaResize, TextareaValueDetails } from "./components/qui-textarea/qui-textarea";
@@ -67,12 +67,11 @@ export { QuiTabs } from "./components/qui-tabs/qui-tabs";
 export { QuiTabList } from "./components/qui-tabs/qui-tab-list";
 export { QuiTabTrigger } from "./components/qui-tabs/qui-tab-trigger";
 export { QuiTabPanel } from "./components/qui-tabs/qui-tab-panel";
-export type { TabsVariant } from "./components/qui-tabs/context";
+export type { TabsVariant } from "./components/qui-tabs/controller";
 export type { TabsValueChangeDetails } from "./components/qui-tabs/qui-tabs";
 
 export { QuiDialog } from "./components/qui-dialog/qui-dialog";
 export { QuiDialogTrigger } from "./components/qui-dialog/qui-dialog-trigger";
-export { QuiDialogContent } from "./components/qui-dialog/qui-dialog-content";
 export { QuiDialogTitle } from "./components/qui-dialog/qui-dialog-title";
 export { QuiDialogDescription } from "./components/qui-dialog/qui-dialog-description";
 export { QuiDialogActions } from "./components/qui-dialog/qui-dialog-actions";

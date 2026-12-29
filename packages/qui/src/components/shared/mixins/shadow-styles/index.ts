@@ -23,9 +23,6 @@ interface ShadowStylesBase {
  * ```ts
  * class Styled extends Mixin(ShadowStylesMixin, ControllerHostMixin) {}
  * ```
- *
- * Place the mixin first: `Mixin` applies factories right-to-left, so the first
- * factory is the outermost class and its `connectedCallback` wins.
  */
 const ShadowStylesMixin = (
   Base: MixedInCtor<ShadowStylesBase>,

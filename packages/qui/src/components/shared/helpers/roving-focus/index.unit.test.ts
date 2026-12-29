@@ -1,114 +1,106 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { TriggerRegistration } from "./index";
+import { fakeTrigger, keyEvent } from "../../../../../tests/test-utils/fake-trigger";
+import { arrowDelta, moveIndex, RovingFocusRegistry } from "./index";
 
-import { moveIndex, RovingFocusRegistry, sameTriggerRegistration } from "./index";
-
-interface FakeHost extends HTMLElement {
-  order: number;
+function add(registry: RovingFocusRegistry, value: string, order: number) {
+  const trigger = fakeTrigger(order);
+  const element = trigger as unknown as HTMLButtonElement;
+  return { trigger, remove: registry.add(value, element, element) };
 }
 
-function registration(value: string, disabled = false, order = 0): TriggerRegistration {
-  const trigger = { disabled, focus: vi.fn() } as unknown as HTMLButtonElement;
-  const host = {
-    order,
-    compareDocumentPosition(this: FakeHost, other: FakeHost): number {
-      if (this.order === other.order) {
-        return 0;
-      }
-      return this.order < other.order ? 4 : 2;
-    },
-  } as unknown as FakeHost;
-  return { value, host, trigger };
-}
-
-const entries = ["one", "two", "three"];
+const values = (registry: RovingFocusRegistry): string[] =>
+  registry.enabled().map(({ value }) => value);
 
 describe("moveIndex", () => {
   it("moves within the list and stops at edges when not looping", () => {
-    expect(moveIndex(entries, 0, { delta: 1 })).toBe(1);
-    expect(moveIndex(entries, 2, { delta: -1 })).toBe(1);
-    expect(moveIndex(entries, 2, { delta: 1 })).toBeUndefined();
-    expect(moveIndex(entries, 0, { delta: -1 })).toBeUndefined();
+    expect(moveIndex(3, 0, { delta: 1 })).toBe(1);
+    expect(moveIndex(3, 2, { delta: -1 })).toBe(1);
+    expect(moveIndex(3, 2, { delta: 1 })).toBeUndefined();
+    expect(moveIndex(3, 0, { delta: -1 })).toBeUndefined();
   });
 
   it("wraps when looping", () => {
-    expect(moveIndex(entries, 2, { delta: 1, loop: true })).toBe(0);
-    expect(moveIndex(entries, 0, { delta: -1, loop: true })).toBe(2);
+    expect(moveIndex(3, 2, { delta: 1, loop: true })).toBe(0);
+    expect(moveIndex(3, 0, { delta: -1, loop: true })).toBe(2);
   });
 
   it("selects an edge when the current index is missing", () => {
-    expect(moveIndex(entries, -1, { delta: 1 })).toBe(0);
-    expect(moveIndex(entries, -1, { delta: -1 })).toBe(2);
-    expect(moveIndex(entries, -1, { delta: 1, selectEdge: false })).toBe(0);
+    expect(moveIndex(3, -1, { delta: 1 })).toBe(0);
+    expect(moveIndex(3, -1, { delta: -1 })).toBe(2);
   });
 
   it("returns undefined for an empty list", () => {
-    expect(moveIndex([], -1, { delta: 1, loop: true })).toBeUndefined();
+    expect(moveIndex(0, -1, { delta: 1, loop: true })).toBeUndefined();
+  });
+});
+
+describe("arrowDelta", () => {
+  it("limits arrows to the given axis", () => {
+    expect(arrowDelta("ArrowDown", "vertical")).toBe(1);
+    expect(arrowDelta("ArrowUp", "vertical")).toBe(-1);
+    expect(arrowDelta("ArrowDown", "horizontal")).toBeUndefined();
+    expect(arrowDelta("ArrowRight", "vertical")).toBeUndefined();
+    expect(arrowDelta("ArrowDown")).toBe(1);
+    expect(arrowDelta("ArrowLeft")).toBe(-1);
+    expect(arrowDelta("Enter")).toBeUndefined();
+  });
+
+  it("mirrors only the horizontal arrows in RTL", () => {
+    expect(arrowDelta("ArrowLeft", "horizontal", true)).toBe(1);
+    expect(arrowDelta("ArrowRight", "horizontal", true)).toBe(-1);
+    expect(arrowDelta("ArrowDown", "vertical", true)).toBe(1);
   });
 });
 
 describe("RovingFocusRegistry", () => {
-  it("returns enabled registrations in order and ignores disabled ones", () => {
-    const registry = new RovingFocusRegistry<TriggerRegistration>();
-    const first = registration("one", false, 1);
-    const disabled = registration("two", true, 2);
-    const last = registration("three", false, 3);
-    registry.register("one", first, sameTriggerRegistration);
-    registry.register("two", disabled, sameTriggerRegistration);
-    registry.register("three", last, sameTriggerRegistration);
+  it("lists enabled entries in document order", () => {
+    const registry = new RovingFocusRegistry();
+    add(registry, "three", 3);
+    add(registry, "one", 1);
+    const { trigger } = add(registry, "two", 2);
+    expect(values(registry)).toEqual(["one", "two", "three"]);
 
-    expect(registry.enabled()).toEqual([first, last]);
-    expect(registry.edge("first")).toBe(first);
-    expect(registry.edge("last")).toBe(last);
+    trigger.disabled = true;
+    expect(values(registry)).toEqual(["one", "three"]);
   });
 
-  it("orders registrations by DOM position rather than registration order", () => {
-    const registry = new RovingFocusRegistry<TriggerRegistration>();
-    const third = registration("three", false, 3);
-    const first = registration("one", false, 1);
-    const second = registration("two", false, 2);
-
-    registry.register("three", third, sameTriggerRegistration);
-    registry.register("one", first, sameTriggerRegistration);
-    registry.register("two", second, sameTriggerRegistration);
-
-    expect(registry.enabled()).toEqual([first, second, third]);
-  });
-
-  it("adds a trigger and ignores an identical re-registration", () => {
+  it("reports changes and ignores a stale teardown", () => {
     const onChange = vi.fn();
-    const registry = new RovingFocusRegistry<TriggerRegistration>({ onChange });
-    const { host, trigger } = registration("one");
-
-    registry.add("one", host, trigger);
-    registry.add("one", host, trigger);
-
-    expect(registry.get("one")).toEqual({ value: "one", host, trigger });
-    expect(onChange).toHaveBeenCalledOnce();
+    const registry = new RovingFocusRegistry(onChange);
+    const first = add(registry, "one", 1);
+    const second = add(registry, "one", 1);
+    first.remove();
+    expect(registry.get("one")?.control).toBe(second.trigger);
+    expect(onChange).toHaveBeenCalledTimes(2);
   });
 
-  it("returns undefined at an edge when every trigger is disabled", () => {
-    const registry = new RovingFocusRegistry<TriggerRegistration>();
-    registry.register("one", registration("one", true), sameTriggerRegistration);
+  it("resolves arrow, Home, and End keys past disabled entries", () => {
+    const registry = new RovingFocusRegistry();
+    add(registry, "one", 1);
+    add(registry, "two", 2).trigger.disabled = true;
+    add(registry, "three", 3);
 
-    expect(registry.edge("first")).toBeUndefined();
-    expect(registry.edge("last")).toBeUndefined();
+    expect(registry.fromKey(keyEvent("ArrowDown"), "one")?.value).toBe("three");
+    expect(registry.fromKey(keyEvent("End"), "one")?.value).toBe("three");
+    expect(registry.fromKey(keyEvent("Home"), "three")?.value).toBe("one");
   });
 
-  it("recomputes the enabled list after invalidation", () => {
-    const registry = new RovingFocusRegistry<TriggerRegistration>();
-    const first = registration("one", false, 1);
-    const second = registration("two", false, 2);
-    registry.register("one", first, sameTriggerRegistration);
-    registry.register("two", second, sameTriggerRegistration);
+  it("claims navigation keys even when the move is blocked", () => {
+    const registry = new RovingFocusRegistry();
+    add(registry, "one", 1);
+    const event = keyEvent("ArrowDown");
+    expect(registry.fromKey(event, "one")).toBeUndefined();
+    expect(event.defaultPrevented).toBe(true);
+  });
 
-    expect(registry.enabled()).toEqual([first, second]);
-
-    second.trigger.disabled = true;
-    expect(registry.enabled()).toEqual([first, second]);
-
-    registry.invalidate();
-    expect(registry.enabled()).toEqual([first]);
+  it("leaves other keys and modified arrows to the browser", () => {
+    const registry = new RovingFocusRegistry();
+    add(registry, "one", 1);
+    add(registry, "two", 2);
+    for (const event of [keyEvent("a"), keyEvent("ArrowRight", { altKey: true })]) {
+      expect(registry.fromKey(event, "one")).toBeUndefined();
+      expect(event.defaultPrevented).toBe(false);
+    }
   });
 });

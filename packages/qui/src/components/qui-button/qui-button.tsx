@@ -178,22 +178,11 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
     return button({ size: this.size, variant: this.variant, iconOnly: this.iconOnly });
   }
 
-  private get dataProps(): Record<string, string | undefined> {
-    return {
-      "data-scope": "button",
-      "data-part": "root",
-      "data-variant": this.variant,
-      "data-size": this.size,
-      "data-icon-only": this.iconOnly ? "" : undefined,
-    };
-  }
-
   render(): VNode {
     return (
       <Host class={styles.host}>
         {this.href ? (
           <a
-            {...this.dataProps}
             part="button"
             class={`${this.buttonClass} ${styles.linkFont} ${styles.linkDecoration}`}
             href={this.disabled ? undefined : this.href}
@@ -213,7 +202,6 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
           </a>
         ) : (
           <button
-            {...this.dataProps}
             part="button"
             class={this.buttonClass}
             type={this.type}

@@ -5,8 +5,7 @@ and owns the subscription, setup, and teardown lifecycle.
 
 ## Role
 
-Reactive controller. Extends `ReactiveControllerBase`. Extended by
-`FieldPartController`.
+Reactive controller. Extends `ReactiveControllerBase`.
 
 ## Options
 
@@ -16,14 +15,16 @@ Reactive controller. Extends `ReactiveControllerBase`. Extended by
 | `setup`     | `(context) => (() => void) \| undefined` (optional) | Side effect after attach; returns teardown   |
 | `update`    | `(context) => void` (optional)                      | Custom notification handler; default renders |
 | `subscribe` | `boolean` (optional)                                | Set `false` for a one-shot request           |
-| `select`    | `(context) => unknown` (optional)                   | Snapshot of context values the part renders  |
+| `select`    | `(context \| undefined) => TSelection` (optional)   | Snapshot of context values the part renders  |
 | `onNotify`  | `(context) => void` (optional)                      | Runs on every provider notification          |
 
 ## API
 
-| Member             | Description                                        |
-| ------------------ | -------------------------------------------------- |
-| `context` (getter) | The attached context, or `undefined` while waiting |
+| Member                       | Description                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `context`                    | The attached context, or `undefined` while waiting                            |
+| `selected`                   | The current `select` result; render from this                                 |
+| `register(inputs, register)` | Registers once per set of inputs; undone when an input or the context changes |
 
 ## Lifecycle
 
@@ -43,8 +44,8 @@ Reactive controller. Extends `ReactiveControllerBase`. Extended by
   unchanged snapshots do not re-render the part. Without `select`, every
   notification re-renders.
 - `select` must include everything the part reads from the context, including
-  values used by post-render sync such as ids and registration lookups, not
-  just rendered attributes.
+  values used after rendering. Reading `selected` in `render()` guarantees that.
+- Call `register` from `componentDidRender`, once the element to register exists.
 - `onNotify` runs even when `select` filtered a render. Nested providers such
   as `qui-accordion-item` use it to wake their own subscribers.
 - With `subscribe: false` the provider does not retain the callback; late

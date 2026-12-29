@@ -25,18 +25,17 @@ const ALL_COMPONENTS = `
   <qui-checkbox>Check</qui-checkbox>
   <qui-combobox></qui-combobox>
   <qui-dialog>
-    <qui-dialog-trigger>Open</qui-dialog-trigger>
-    <qui-dialog-content>
+    <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
       <qui-dialog-title>Title</qui-dialog-title>
       <qui-dialog-description>Description</qui-dialog-description>
       <qui-dialog-close>Close</qui-dialog-close>
       <qui-dialog-actions>Actions</qui-dialog-actions>
-    </qui-dialog-content>
   </qui-dialog>
   <qui-field id="field">
     <qui-field-label>Label</qui-field-label>
     <qui-field-required-indicator>*</qui-field-required-indicator>
     <qui-input></qui-input>
+    <qui-number-input></qui-number-input>
     <qui-field-helper-text>Help</qui-field-helper-text>
     <qui-field-error-text>Error</qui-field-error-text>
   </qui-field>
@@ -70,7 +69,6 @@ const ALL_COMPONENT_TAGS = [
   "qui-dialog",
   "qui-dialog-actions",
   "qui-dialog-close",
-  "qui-dialog-content",
   "qui-dialog-description",
   "qui-dialog-title",
   "qui-dialog-trigger",
@@ -81,6 +79,7 @@ const ALL_COMPONENT_TAGS = [
   "qui-field-required-indicator",
   "qui-icon",
   "qui-input",
+  "qui-number-input",
   "qui-option",
   "qui-popover",
   "qui-radio",
@@ -111,7 +110,7 @@ describe("shadow DOM SSR", () => {
     expect(html).toContain('href="/assets/qui.css"');
     expect(html).toContain("data-qui-styles");
     expect(html).toContain("data-qui-shadow-styles");
-    expect(html).toContain('<button data-scope="button" data-part="root"');
+    expect(html).toContain('<button part="button"');
     expect(html).not.toMatch(INLINE_STYLE);
   });
 
@@ -232,8 +231,8 @@ describe("shadow DOM SSR", () => {
         <qui-select><qui-option value="a">Apple</qui-option></qui-select>
         <qui-combobox></qui-combobox>
         <qui-dialog>
-          <qui-dialog-trigger>Open</qui-dialog-trigger>
-          <qui-dialog-content>Body</qui-dialog-content>
+          <qui-dialog-trigger slot="trigger">Open</qui-dialog-trigger>
+          Body
         </qui-dialog>
         <qui-tabs>
           <qui-tab-list><qui-tab-trigger value="a">A</qui-tab-trigger></qui-tab-list>

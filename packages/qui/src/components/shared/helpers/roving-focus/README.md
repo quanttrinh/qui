@@ -1,38 +1,23 @@
 # Roving focus
 
-Shared helpers for widgets with a single tab stop and arrow-key navigation.
-
-## Role
-
-Support utilities. Not reactive controllers.
-
-## Options
-
-None.
+Helpers for widgets with a single tab stop and arrow-key navigation.
 
 ## API
 
-| Member                                      | Description                                       |
-| ------------------------------------------- | ------------------------------------------------- |
-| `TriggerRegistration`                       | `{ value, host, trigger }`                        |
-| `moveIndex(entries, currentIndex, options)` | Computes the next index                           |
-| `sameTriggerRegistration`                   | Equality for trigger re-registration              |
-| `RovingFocusRegistry.enabled()`             | Enabled entries sorted by document order (cached) |
-| `RovingFocusRegistry.add(value, host, btn)` | Registers a trigger; ignores identical re-adds    |
-| `RovingFocusRegistry.edge(edge)`            | First/last enabled trigger                        |
-| `RovingFocusRegistry.invalidate()`          | Clears the enabled cache                          |
-
-`moveIndex` options: `delta`, `loop` (wrap), `selectEdge` (default `true`; a
-missing current index selects the first/last entry in the direction of travel).
-
-## Lifecycle
-
-None — registries are driven by the owning controller.
+| Member                                               | Description                                            |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| `moveIndex(length, current, { delta, loop })`        | The next index, or `undefined` when blocked at an edge |
+| `arrowDelta(key, orientation?, rtl?)`                | Direction of an arrow key, mirrored in RTL             |
+| `RovingFocusRegistry.add(value, host, control)`      | Registers a control; returns an unregister function    |
+| `RovingFocusRegistry.enabled()`                      | Enabled entries in document order                      |
+| `RovingFocusRegistry.tabStop(selected)`              | The selected entry, or else the first enabled one      |
+| `RovingFocusRegistry.fromKey(event, value, options)` | The entry an Arrow, Home, or End key moves to          |
 
 ## Notes
 
-- The enabled list is cached because navigation re-reads it on every key; it is
-  cleared by register/unregister/clear and by `invalidate()`.
+- Text direction comes from the native `dir` attribute through `:dir(rtl)`.
+- `fromKey` prevents the default action of every navigation key it handles, and
+  leaves Alt, Ctrl, and Meta combinations to the browser.
 - Entries are sorted with `compareDocumentPosition` because registration order
-  does not always match slotted DOM order.
+  does not always match document order.
 - `RovingFocusRegistry` extends `KeyedHostRegistry`.

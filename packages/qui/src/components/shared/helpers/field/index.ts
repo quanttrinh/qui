@@ -1,3 +1,3 @@
 export { applyFieldAria } from "./aria";
-export { fieldContext, type FieldApi, type FieldIds } from "./context";
+export { createFieldApi, fieldContext, type FieldApi, type FieldState } from "./context";
 export { createFieldControl } from "./control";

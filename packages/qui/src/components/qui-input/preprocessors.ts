@@ -4,46 +4,28 @@ import type { TextCase } from "./case";
 import type { NumericOrDecimalFilterOptions } from "./input-filter";
 
 import { applyTextCase } from "./case";
-import {
-  appendAcceptedNumericOrDecimalCharacter,
-  filterNumericOrDecimalInput,
-} from "./input-filter";
+import { appendNumericOrDecimal, filterNumericOrDecimalInput } from "./input-filter";
+
+type ElementState = Parameters<MaskitoPreprocessor>[0]["elementState"];
+
+/**
+ * Transforms the value and moves the selection with it. A transform can change
+ * the length, so each offset is measured on its transformed prefix.
+ */
+function transformState(
+  { value, selection: [from, to] }: ElementState,
+  transform: (value: string) => string,
+): ElementState {
+  const offset = (index: number): number => transform(value.slice(0, index)).length;
+  return { value: transform(value), selection: [offset(from), offset(to)] };
+}
 
 /** Normalizes case before the mask sees the value. */
 export function createTextCasePreprocessor(textCase: TextCase): MaskitoPreprocessor {
-  return ({ elementState, data }) => {
-    const [from, to] = elementState.selection;
-    const valueBeforeCaret = applyTextCase(elementState.value.slice(0, from), textCase);
-    const valueBeforeSelectionEnd =
-      from === to ? valueBeforeCaret : applyTextCase(elementState.value.slice(0, to), textCase);
-
-    return {
-      elementState: {
-        value: applyTextCase(elementState.value, textCase),
-        selection: [valueBeforeCaret.length, valueBeforeSelectionEnd.length],
-      },
-      data,
-    };
-  };
-}
-
-function filterIncomingData(
-  valueBeforeCaret: string,
-  data: string,
-  options: NumericOrDecimalFilterOptions,
-): string {
-  let acceptedValue = valueBeforeCaret;
-  let acceptedData = "";
-
-  for (const character of data) {
-    const next = appendAcceptedNumericOrDecimalCharacter(acceptedValue, character, options);
-    if (next !== undefined) {
-      acceptedData += next.slice(acceptedValue.length);
-      acceptedValue = next;
-    }
-  }
-
-  return acceptedData;
+  return ({ elementState, data }) => ({
+    elementState: transformState(elementState, (value) => applyTextCase(value, textCase)),
+    data,
+  });
 }
 
 /** Keeps only characters accepted by the numeric or decimal input mode. */
@@ -51,23 +33,13 @@ export function createNumericFilterPreprocessor(
   options: NumericOrDecimalFilterOptions,
 ): MaskitoPreprocessor {
   return ({ elementState, data }) => {
-    const [from, to] = elementState.selection;
-    const value = filterNumericOrDecimalInput(elementState.value, options);
-    const valueBeforeCaret = filterNumericOrDecimalInput(
-      elementState.value.slice(0, from),
-      options,
+    const state = transformState(elementState, (value) =>
+      filterNumericOrDecimalInput(value, options),
     );
-    const valueBeforeSelectionEnd =
-      from === to
-        ? valueBeforeCaret
-        : filterNumericOrDecimalInput(elementState.value.slice(0, to), options);
-
+    const beforeCaret = state.value.slice(0, state.selection[0]);
     return {
-      elementState: {
-        value,
-        selection: [valueBeforeCaret.length, valueBeforeSelectionEnd.length],
-      },
-      data: filterIncomingData(valueBeforeCaret, data, options),
+      elementState: state,
+      data: appendNumericOrDecimal(beforeCaret, data, options).slice(beforeCaret.length),
     };
   };
 }

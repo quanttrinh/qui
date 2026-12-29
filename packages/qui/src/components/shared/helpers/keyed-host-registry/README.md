@@ -1,37 +1,18 @@
 # KeyedHostRegistry
 
-Value-keyed registry of mounted parts, kept in registration order.
-
-## Role
-
-Support utility. Not a reactive controller.
-
-## Options
-
-| Option     | Type                                  | Description                                          |
-| ---------- | ------------------------------------- | ---------------------------------------------------- |
-| `onChange` | `(value?: string) => void` (optional) | Receives the affected value, or `undefined` on clear |
+Registry of mounted parts by key, kept in registration order.
 
 ## API
 
-| Member                               | Description                                       |
-| ------------------------------------ | ------------------------------------------------- |
-| `register(value, entry, sameEntry?)` | Stores an entry; returns an idempotent unregister |
-| `get(value)`                         | Entry for a value                                 |
-| `values()`                           | Entries in registration order                     |
-| `clear()`                            | Removes every entry and calls `onChange()`        |
-
-## Lifecycle
-
-None — registration is DOM-free and driven by the owner.
+| Member                             | Description                                     |
+| ---------------------------------- | ----------------------------------------------- |
+| `new KeyedHostRegistry(onChange?)` | `onChange` runs after every change              |
+| `register(key, entry)`             | Stores an entry; returns an unregister function |
+| `get(key)`                         | Entry for a key                                 |
+| `values()`                         | Entries in registration order                   |
 
 ## Notes
 
-- Re-registering an equivalent entry under the same key is a no-op; callers pass
-  `sameEntry` when equality is not identity (e.g. `sameTriggerRegistration`).
-- An unregister only removes the entry it created, so replacement registrations
-  are unaffected.
-- Controllers use the reported value to scope notifications to the affected
-  parts only.
-- Extended by `RovingFocusRegistry`, which adds document ordering, an enabled
-  cache, `add`, and `edge`.
+- An unregister function removes only its own entry, so a stale call cannot drop
+  a replacement.
+- Extended by `RovingFocusRegistry`.

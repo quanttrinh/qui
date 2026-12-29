@@ -28,17 +28,16 @@ MD3 accordion composed from an accordion root, item, trigger, and content.
 
 ## Properties
 
-| Tag                  | Property        | Attribute         | Type                         | Default      | Description                                |
-| -------------------- | --------------- | ----------------- | ---------------------------- | ------------ | ------------------------------------------ |
-| `qui-accordion`      | `multiple`      | `multiple`        | `boolean`                    | `false`      | Allow several items open                   |
-| `qui-accordion`      | `collapsible`   | `collapsible`     | `boolean`                    | `false`      | Allow closing the open item in single mode |
-| `qui-accordion`      | `value`         | _(property only)_ | `string[]`                   | —            | Controlled expanded values                 |
-| `qui-accordion`      | `defaultValue`  | _(property only)_ | `string[]`                   | —            | Initial expanded values                    |
-| `qui-accordion`      | `disabled`      | `disabled`        | `boolean`                    | `false`      | Disables every item                        |
-| `qui-accordion`      | `orientation`   | `orientation`     | `"horizontal" \| "vertical"` | `"vertical"` | Layout orientation                         |
-| `qui-accordion`      | `textDirection` | `text-direction`  | `"ltr" \| "rtl"`             | —            | Text direction                             |
-| `qui-accordion-item` | `value`         | `value`           | `string`                     | —            | Item identifier (required)                 |
-| `qui-accordion-item` | `disabled`      | `disabled`        | `boolean`                    | `false`      | Disables this item                         |
+| Tag                  | Property       | Attribute         | Type                         | Default      | Description                                |
+| -------------------- | -------------- | ----------------- | ---------------------------- | ------------ | ------------------------------------------ |
+| `qui-accordion`      | `multiple`     | `multiple`        | `boolean`                    | `false`      | Allow several items open                   |
+| `qui-accordion`      | `collapsible`  | `collapsible`     | `boolean`                    | `false`      | Allow closing the open item in single mode |
+| `qui-accordion`      | `value`        | _(property only)_ | `string[]`                   | —            | Controlled expanded values                 |
+| `qui-accordion`      | `defaultValue` | _(property only)_ | `string[]`                   | —            | Initial expanded values                    |
+| `qui-accordion`      | `disabled`     | `disabled`        | `boolean`                    | `false`      | Disables every item                        |
+| `qui-accordion`      | `orientation`  | `orientation`     | `"horizontal" \| "vertical"` | `"vertical"` | Which arrow keys move between triggers     |
+| `qui-accordion-item` | `value`        | `value`           | `string`                     | —            | Item identifier (required)                 |
+| `qui-accordion-item` | `disabled`     | `disabled`        | `boolean`                    | `false`      | Disables this item                         |
 
 ## Events
 

@@ -5,8 +5,6 @@ import { Mixin, Component, Element, h, Host, Method, Prop } from "@stencil/core"
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { RadioGroupContext, RadioItem, RadioItemState } from "./context";
-
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { focusElement } from "../shared/helpers/dom/focus";
@@ -37,7 +35,7 @@ const styles = {
     borderStyle: "solid",
     borderColor: `var(--qui-radio-outline-color, ${token("colors.outline")})`,
     transition: "border-color 150ms",
-    _checked: {
+    "[data-state=checked] > &": {
       borderColor: `var(--qui-radio-checked-color, ${token("colors.primary")})`,
       "&::after": {
         content: '""',
@@ -47,10 +45,10 @@ const styles = {
         bgColor: `var(--qui-radio-checked-color, ${token("colors.primary")})`,
       },
     },
-    _invalid: {
+    "[data-state][data-invalid] > &": {
       borderColor: `var(--qui-radio-error-color, ${token("colors.error")})`,
     },
-    _focusVisible: {
+    "label:has(:focus-visible) > &": {
       ...focusRing,
       ringColor: `var(--qui-radio-focus-ring-color, ${token("colors.primary")})`,
     },
@@ -84,66 +82,35 @@ export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   /** Plain-text label fallback when no slot content is supplied. */
   @Prop() label?: string;
 
+  private inputEl?: HTMLInputElement;
+
   protected readonly contextPart = new ContextPartController(this, {
     context: radioGroupContext,
-    // Keep in sync with render() and the post-render sync.
     select: (group) => {
-      const state = group.itemState(this.item());
-      return [
-        state.checked,
-        state.disabled,
-        state.invalid,
-        state.focused,
-        state.focusVisible,
-        group.orientation(),
-        group.textDirection(),
-        group.isReadOnly(),
-        group.rootId(),
-        group.itemId(this.value),
-        group.inputId(this.value),
-        group.controlId(this.value),
-        group.labelId(this.value),
-      ];
+      const disabled = this.disabled || (group?.form.isDisabled ?? false);
+      return {
+        checked: group?.isSelected(this.value) ?? false,
+        disabled,
+        // Native radios have no read-only state.
+        locked: disabled || (group?.form.isReadOnly ?? false),
+        invalid: this.invalid || (group?.form.isInvalid ?? false),
+        tabStop: group === undefined || group.tabStop() === this.inputEl,
+      };
     },
   });
-  private inputEl?: HTMLInputElement;
-  private registeredInput?: HTMLInputElement;
-  private registeredValue?: string;
-  private unregisterInput?: () => void;
-  private validationDisabled?: boolean;
-
-  private get group(): RadioGroupContext | undefined {
-    return this.contextPart.context;
-  }
 
   componentDidRender(): void {
-    const checked = this.group?.itemState(this.item()).checked ?? false;
-    if (this.inputEl !== undefined && this.inputEl.checked !== checked) {
-      this.inputEl.checked = checked;
+    super.componentDidRender();
+    const { inputEl } = this;
+    if (inputEl === undefined) {
+      return;
     }
-    if (this.validationDisabled !== this.disabled) {
-      this.validationDisabled = this.disabled;
-      this.group?.refreshValidation();
-    }
-    const { group } = this;
-    if (
-      group !== undefined &&
-      this.inputEl !== undefined &&
-      (this.registeredInput !== this.inputEl || this.registeredValue !== this.value)
-    ) {
-      this.unregisterInput?.();
-      this.unregisterInput = group.registerInput(this.value, this.inputEl);
-      this.registeredInput = this.inputEl;
-      this.registeredValue = this.value;
-    }
-  }
-
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.unregisterInput?.();
-    this.unregisterInput = undefined;
-    this.registeredInput = undefined;
-    this.registeredValue = undefined;
+    const { checked, locked } = this.contextPart.selected;
+    inputEl.checked = checked;
+    // Registering again after `locked` changes lets the group pick a new tab stop.
+    this.contextPart.register([this.value, inputEl, locked], (group) =>
+      group.inputs.add(this.value, this.host, inputEl),
+    );
   }
 
   /** Moves focus to the internal native radio input. */
@@ -152,106 +119,52 @@ export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     await focusElement(this.inputEl, options);
   }
 
-  private item(): RadioItem {
-    return {
-      value: this.value,
-      disabled: this.disabled ? true : undefined,
-      invalid: this.invalid ? true : undefined,
-    };
-  }
-
-  private readonly handleClick = (event: Event): void => {
-    const { group } = this;
+  private readonly handleClick = (event: MouseEvent): void => {
+    const group = this.contextPart.context;
     if (group === undefined) {
       return;
     }
-    if (group.isDisabled() || group.isReadOnly() || this.disabled) {
-      event.preventDefault();
-      return;
-    }
     group.select(this.value);
+    if (!group.isSelected(this.value)) {
+      // A controlled group kept its value, so undo the native check.
+      event.preventDefault();
+    }
   };
 
-  private readonly handleFocus = (event: FocusEvent): void => {
-    const target = event.currentTarget;
-    const focusVisible = target instanceof HTMLInputElement && target.matches(":focus-visible");
-    this.group?.focus(this.value, focusVisible);
-  };
-
-  private readonly handleBlur = (): void => {
-    this.group?.blur();
+  private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    this.contextPart.context?.handleKeyDown(event, this.value);
   };
 
   render(): VNode {
-    const { group } = this;
-    const item = this.item();
-    const state: RadioItemState = group?.itemState(item) ?? {
-      checked: false,
-      disabled: this.disabled,
-      invalid: this.invalid,
-      focused: false,
-      focusVisible: false,
-    };
-    const orientation = group?.orientation() ?? "vertical";
-    const textDirection = group?.textDirection();
-    const readOnly = group?.isReadOnly() ?? false;
-    const dataAttrs = {
-      "data-state": state.checked ? "checked" : "unchecked",
-      "data-disabled": dataAttr(state.disabled),
-      "data-readonly": dataAttr(readOnly),
-      "data-invalid": dataAttr(state.invalid),
-      "data-focus": dataAttr(state.focused),
-      "data-focus-visible": dataAttr(state.focusVisible),
-      "data-orientation": orientation,
-      dir: textDirection,
-    };
+    const { checked, disabled, invalid, locked, tabStop } = this.contextPart.selected;
 
     return (
       <Host class={styles.host}>
+        {/* The label text is slotted, which the rule cannot see. */}
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control */}
         <label
-          id={group?.itemId(this.value)}
-          htmlFor={group?.inputId(this.value)}
-          data-scope="radio-group"
-          data-part="item"
-          {...dataAttrs}
+          data-state={checked ? "checked" : "unchecked"}
+          data-disabled={dataAttr(disabled)}
+          data-invalid={dataAttr(invalid)}
           class={styles.item}
           part="root"
         >
-          <span
-            id={group?.controlId(this.value)}
-            data-scope="radio-group"
-            data-part="item-control"
-            aria-hidden="true"
-            {...dataAttrs}
-            class={styles.control}
-            part="control"
-          />
-          <span
-            id={group?.labelId(this.value)}
-            data-scope="radio-group"
-            data-part="item-text"
-            {...dataAttrs}
-            class={styles.label}
-            part="label"
-          >
+          <span aria-hidden="true" class={styles.control} part="control" />
+          <span class={styles.label} part="label">
             <slot>{this.label}</slot>
           </span>
           <input
             ref={(el) => {
               this.inputEl = el;
             }}
-            id={group?.inputId(this.value)}
             type="radio"
             value={this.value}
-            checked={state.checked}
-            disabled={state.disabled || readOnly}
-            aria-labelledby={group?.labelId(this.value)}
-            data-ownedby={group?.rootId()}
+            checked={checked}
+            disabled={locked}
+            tabIndex={tabStop ? 0 : -1}
             class={styles.input}
             onClick={this.handleClick}
-            onChange={this.handleClick}
-            onFocus={this.handleFocus}
-            onBlur={this.handleBlur}
+            onKeyDown={this.handleKeyDown}
           />
         </label>
       </Host>

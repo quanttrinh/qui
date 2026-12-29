@@ -7,7 +7,8 @@ import {
   resolveForm,
   resolveHost,
 } from "../../../tests/test-utils/component";
-import { expectFocusedDeep } from "../../../tests/test-utils/interactions";
+import { waitForShadowStyles } from "../../../tests/test-utils/dom-ready";
+import { expectFocusedDeep, pressKey } from "../../../tests/test-utils/interactions";
 import { shadowOf } from "../../../tests/test-utils/shadow";
 
 function radioItems(root: HTMLElement): HTMLElement[] {
@@ -17,6 +18,9 @@ function radioItems(root: HTMLElement): HTMLElement[] {
     ),
   ];
 }
+
+const inputOf = (item: HTMLElement): HTMLInputElement =>
+  queryControl<HTMLInputElement>(item, "input");
 
 describe("qui-radio-group", () => {
   it("selects an uncontrolled item and submits it with the form", async () => {
@@ -156,7 +160,7 @@ describe("qui-radio-group", () => {
     group.disabled = true;
     await waitForChanges();
 
-    expect(queryPartIn(group, "root")).toHaveAttribute("data-disabled");
+    expect(queryPartIn(group, "root")).toHaveAttribute("aria-disabled", "true");
     expect(new FormData(form).get("plan")).toBeNull();
     for (const item of radioItems(root)) {
       expect(queryControl<HTMLInputElement>(item, "input").disabled).toBe(true);
@@ -234,6 +238,91 @@ describe("qui-radio-group focus and validation", () => {
 
     expect(form.reportValidity()).toBe(false);
     expectFocusedDeep(queryPartIn(group, "root"));
+  });
+});
+
+describe("qui-radio-group layout", () => {
+  it("lays radios out along its orientation", async () => {
+    const { root, setProps } = await render(
+      <qui-radio-group>
+        <qui-radio value="free">Free</qui-radio>
+        <qui-radio value="pro">Pro</qui-radio>
+      </qui-radio-group>,
+    );
+    await waitForShadowStyles(root);
+    const layout = getComputedStyle(queryPartIn(root, "root"));
+
+    expect(layout.display).toBe("flex");
+    expect(layout.flexDirection).toBe("column");
+    await setProps({ orientation: "horizontal" });
+    expect(layout.flexDirection).toBe("row");
+  });
+});
+
+describe("qui-radio-group keyboard", () => {
+  it("moves focus and selection with Arrow, Home, and End keys", async () => {
+    const { root, spyOnEvent, waitForChanges } = await render(
+      <qui-radio-group defaultValue="free">
+        <qui-radio value="free">Free</qui-radio>
+        <qui-radio value="pro" disabled>
+          Pro
+        </qui-radio>
+        <qui-radio value="team">Team</qui-radio>
+        <qui-radio value="business">Business</qui-radio>
+      </qui-radio-group>,
+    );
+    await waitForChanges();
+    const spy = spyOnEvent("valuechange");
+    const items = radioItems(root);
+    const press = async (from: number, key: string, to: number): Promise<void> => {
+      pressKey(inputOf(items[from]), key);
+      await waitForChanges();
+      expectFocusedDeep(inputOf(items[to]));
+      expect(items.map((item) => inputOf(item).checked)).toEqual(items.map((_, i) => i === to));
+      expect(items.map((item) => inputOf(item).tabIndex)).toEqual(
+        items.map((_, i) => (i === to ? 0 : -1)),
+      );
+    };
+
+    inputOf(items[0]).focus();
+    await press(0, "ArrowDown", 2);
+    await press(2, "End", 3);
+    await press(3, "ArrowRight", 0);
+    await press(0, "ArrowUp", 3);
+    await press(3, "Home", 0);
+    expect(spy).toHaveReceivedEventTimes(5);
+  });
+
+  it("exposes the first enabled radio as the tab stop without a selection", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-radio-group>
+        <qui-radio value="free" disabled>
+          Free
+        </qui-radio>
+        <qui-radio value="pro">Pro</qui-radio>
+        <qui-radio value="team">Team</qui-radio>
+      </qui-radio-group>,
+    );
+    await waitForChanges();
+    expect(radioItems(root).map((item) => inputOf(item).tabIndex)).toEqual([-1, 0, -1]);
+  });
+
+  it("keeps the native radio in sync when a controlled group rejects a click", async () => {
+    const { root, spyOnEvent, waitForChanges } = await render(
+      <qui-radio-group value="free">
+        <qui-radio value="free">Free</qui-radio>
+        <qui-radio value="pro">Pro</qui-radio>
+      </qui-radio-group>,
+    );
+    await waitForChanges();
+    const spy = spyOnEvent("valuechange");
+    const items = radioItems(root);
+
+    inputOf(items[1]).click();
+    await waitForChanges();
+
+    expect(spy).toHaveReceivedEventDetail({ value: "pro" });
+    expect(items.map((item) => inputOf(item).checked)).toEqual([true, false]);
   });
 });
 
@@ -430,7 +519,7 @@ describe("qui-radio-group render scoping", () => {
     expect(deltas.every((delta) => delta > 0)).toBe(true);
   });
 
-  it("re-renders only the focused radio when focus moves", async () => {
+  it("does not re-render radios when focus moves", async () => {
     const { root, waitForChanges } = await render(
       <qui-radio-group name="plan" defaultValue="pro">
         <qui-radio value="free">Free</qui-radio>
@@ -458,9 +547,7 @@ describe("qui-radio-group render scoping", () => {
         (getComponentSpies(item)?.lifecycle.render?.mock.calls.length ?? 0) -
         (baseline[index] ?? 0),
     );
-    expect(deltas[0]).toBe(0);
-    expect(deltas[1]).toBe(0);
-    expect(deltas[2]).toBeGreaterThan(0);
+    expect(deltas).toEqual([0, 0, 0]);
   });
 
   it("re-renders the root when a template prop changes", async () => {
@@ -481,12 +568,12 @@ describe("qui-radio-group render scoping", () => {
     const rootRenders = (): number => spies?.lifecycle.render?.mock.calls.length ?? 0;
     const baseline = rootRenders();
 
-    expect(part.dataset.orientation).toBe("vertical");
+    expect(part.getAttribute("aria-orientation")).toBe("vertical");
 
     await setProps({ orientation: "horizontal" });
 
     expect(rootRenders()).toBeGreaterThan(baseline);
-    expect(part.dataset.orientation).toBe("horizontal");
+    expect(part.getAttribute("aria-orientation")).toBe("horizontal");
   });
 
   it("skips the root while reflecting value and name changes", async () => {

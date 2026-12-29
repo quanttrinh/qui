@@ -18,6 +18,18 @@ export interface ControllerHostMixinInstance extends ReactiveControllerHost {
   componentDidUpdate(): void;
 }
 
+/** Hooks the wrapped class may already define. */
+interface ControllerHostBase {
+  connectedCallback?(): void;
+  disconnectedCallback?(): void;
+  componentWillLoad?(): void;
+  componentDidLoad?(): void;
+  componentWillRender?(): void;
+  componentDidRender?(): void;
+  componentWillUpdate?(): void;
+  componentDidUpdate?(): void;
+}
+
 /**
  * Mixin that forwards Stencil lifecycle hooks to registered controllers.
  *
@@ -26,8 +38,13 @@ export interface ControllerHostMixinInstance extends ReactiveControllerHost {
  * ```ts
  * class MyComponent extends Mixin(ControllerHostMixin, FormControlMixin) {}
  * ```
+ *
+ * Every hook calls the wrapped class first, so mixins that add their own hooks
+ * work on either side of this one.
  */
-const ControllerHostMixin = (Base: MixedInCtor): MixedInCtor<ControllerHostMixinInstance> =>
+const ControllerHostMixin = (
+  Base: MixedInCtor<ControllerHostBase>,
+): MixedInCtor<ControllerHostMixinInstance> =>
   class extends Base implements ReactiveControllerHost {
     private readonly controllers = new Set<ReactiveController>();
     private connected = false;
@@ -72,6 +89,7 @@ const ControllerHostMixin = (Base: MixedInCtor): MixedInCtor<ControllerHostMixin
     protected onRequestUpdate?(): void;
 
     connectedCallback(): void {
+      super.connectedCallback?.();
       this.connected = true;
       for (const controller of this.controllers) {
         controller.hostConnected?.();
@@ -79,6 +97,7 @@ const ControllerHostMixin = (Base: MixedInCtor): MixedInCtor<ControllerHostMixin
     }
 
     disconnectedCallback(): void {
+      super.disconnectedCallback?.();
       this.connected = false;
       for (const controller of this.controllers) {
         controller.hostDisconnected?.();
@@ -86,36 +105,42 @@ const ControllerHostMixin = (Base: MixedInCtor): MixedInCtor<ControllerHostMixin
     }
 
     componentWillLoad(): void {
+      super.componentWillLoad?.();
       for (const controller of this.controllers) {
         controller.hostWillLoad?.();
       }
     }
 
     componentDidLoad(): void {
+      super.componentDidLoad?.();
       for (const controller of this.controllers) {
         controller.hostDidLoad?.();
       }
     }
 
     componentWillRender(): void {
+      super.componentWillRender?.();
       for (const controller of this.controllers) {
         controller.hostWillRender?.();
       }
     }
 
     componentDidRender(): void {
+      super.componentDidRender?.();
       for (const controller of this.controllers) {
         controller.hostDidRender?.();
       }
     }
 
     componentWillUpdate(): void {
+      super.componentWillUpdate?.();
       for (const controller of this.controllers) {
         controller.hostWillUpdate?.();
       }
     }
 
     componentDidUpdate(): void {
+      super.componentDidUpdate?.();
       for (const controller of this.controllers) {
         controller.hostDidUpdate?.();
       }

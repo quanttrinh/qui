@@ -20,17 +20,17 @@ MD3 switch. Form-associated; checked state is boolean (no indeterminate).
 
 ## Properties
 
-| Tag          | Property         | Attribute           | Type      | Default | Description                                    |
-| ------------ | ---------------- | ------------------- | --------- | ------- | ---------------------------------------------- |
-| `qui-switch` | `checked`        | `checked` (mutable) | `boolean` | —       | Controlled state; leave unset for uncontrolled |
-| `qui-switch` | `defaultChecked` | `default-checked`   | `boolean` | —       | Initial state for uncontrolled use             |
-| `qui-switch` | `disabled`       | `disabled`          | `boolean` | `false` | Disables the control                           |
-| `qui-switch` | `invalid`        | `invalid`           | `boolean` | `false` | Marks the control invalid                      |
-| `qui-switch` | `required`       | `required`          | `boolean` | `false` | Marks the control required                     |
-| `qui-switch` | `readOnly`       | `read-only`         | `boolean` | `false` | Makes the control read-only                    |
-| `qui-switch` | `name`           | `name`              | `string`  | —       | Form field name                                |
-| `qui-switch` | `value`          | `value`             | `string`  | `"on"`  | Form field value when checked                  |
-| `qui-switch` | `label`          | `label`             | `string`  | —       | Plain-text label fallback                      |
+| Tag          | Property         | Attribute         | Type      | Default | Description                                    |
+| ------------ | ---------------- | ----------------- | --------- | ------- | ---------------------------------------------- |
+| `qui-switch` | `checked`        | `checked`         | `boolean` | —       | Controlled state; leave unset for uncontrolled |
+| `qui-switch` | `defaultChecked` | `default-checked` | `boolean` | —       | Initial state for uncontrolled use             |
+| `qui-switch` | `disabled`       | `disabled`        | `boolean` | `false` | Disables the control                           |
+| `qui-switch` | `invalid`        | `invalid`         | `boolean` | `false` | Marks the control invalid                      |
+| `qui-switch` | `required`       | `required`        | `boolean` | `false` | Marks the control required                     |
+| `qui-switch` | `readOnly`       | `read-only`       | `boolean` | `false` | Makes the control read-only                    |
+| `qui-switch` | `name`           | `name`            | `string`  | —       | Form field name                                |
+| `qui-switch` | `value`          | `value`           | `string`  | `"on"`  | Form field value when checked                  |
+| `qui-switch` | `label`          | `label`           | `string`  | —       | Plain-text label fallback                      |
 
 ## Events
 

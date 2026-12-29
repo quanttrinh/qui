@@ -76,23 +76,17 @@ export class QuiCard extends Mixin(ShadowStylesMixin) {
   render(): VNode {
     return (
       <Host class={styles.host}>
-        <div
-          data-scope="card"
-          data-part="root"
-          part="root"
-          data-variant={this.variant}
-          class={styles.root}
-        >
-          <div data-scope="card" data-part="title" class={styles.title}>
+        <div part="root" data-variant={this.variant} class={styles.root}>
+          <div part="title" class={styles.title}>
             <slot name="title" />
           </div>
-          <div data-scope="card" data-part="description" class={styles.description}>
+          <div part="description" class={styles.description}>
             <slot name="description" />
           </div>
-          <div data-scope="card" data-part="content" class={styles.content}>
+          <div part="content" class={styles.content}>
             <slot />
           </div>
-          <div data-scope="card" data-part="actions" class={styles.actions}>
+          <div part="actions" class={styles.actions}>
             <slot name="actions" />
           </div>
         </div>

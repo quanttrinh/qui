@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { FieldApi } from "../../helpers/field/context";
-import type { FieldControlHandle } from "../../helpers/field/registry";
+import type { FieldControlHandle } from "../../helpers/field/control";
 
 import {
   contextDocument,
@@ -13,48 +13,13 @@ import {
   type TestControllerHost,
 } from "../../../../../tests/test-utils/controller-host";
 import { clearContext, provideContext } from "../../context";
-import { fieldContext } from "../../helpers/field/context";
+import { createFieldApi as createField, fieldContext } from "../../helpers/field/context";
 import { FormController } from "./index";
 
 function createFieldApi(): { field: FieldApi; registerControl: ReturnType<typeof vi.fn> } {
   const registerControl = vi.fn(() => vi.fn());
-  const field: FieldApi = {
-    ids: {
-      root: "field",
-      control: "control",
-      label: "label",
-      errorText: "error",
-      helperText: "helper",
-    },
-    registerControl,
-    registerLabel: () => (): void => undefined,
-    registerHelperText: () => (): void => undefined,
-    registerErrorText: () => (): void => undefined,
-    getLabelHost: () => undefined,
-    getHelperTextHosts: () => [],
-    getErrorTextHosts: () => [],
-    getInputProps: () => ({
-      id: "control",
-      disabled: false,
-      required: false,
-      "data-scope": "field",
-      "data-part": "input",
-    }),
-    getLabelProps: () => ({
-      id: "label",
-      htmlFor: "control",
-      "data-scope": "field",
-      "data-part": "label",
-    }),
-    getHelperTextProps: () => ({ id: "helper", "data-scope": "field", "data-part": "helper-text" }),
-    getErrorTextProps: () => ({ id: "error", "data-scope": "field", "data-part": "error-text" }),
-    focusControl: (): void => undefined,
-    clickControl: (): void => undefined,
-    disabled: () => false,
-    readOnly: () => false,
-    required: () => false,
-    invalid: () => false,
-  };
+  const state = { disabled: false, readOnly: false, required: false, invalid: false };
+  const field: FieldApi = { ...createField(state, () => undefined), registerControl };
   return { field, registerControl };
 }
 

@@ -65,46 +65,6 @@ describe("qui-input with Playwright", () => {
     expect(input.selectionStart).toBe(1);
   });
 
-  it("keeps the caret when typing a leading decimal separator", async () => {
-    const { root, waitForChanges } = await render(h("qui-input", { inputType: "number" }));
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-
-    await userEvent.type(input, ".5");
-    await waitForChanges();
-
-    expect(input.value).toBe("0.5");
-    expect(input.selectionStart).toBe(3);
-  });
-
-  it("keeps the caret when typing a leading negative decimal", async () => {
-    const { root, waitForChanges } = await render(h("qui-input", { inputType: "number" }));
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-
-    await userEvent.type(input, "-.5");
-    await waitForChanges();
-
-    expect(input.value).toBe("-0.5");
-    expect(input.selectionStart).toBe(4);
-  });
-
-  it("accepts a leading locale decimal separator", async () => {
-    const { root, spyOnEvent, waitForChanges } = await render(
-      h("qui-input", { inputType: "number", numberLocale: "de-DE" }),
-    );
-    const spy = spyOnEvent("valuechange");
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-
-    await waitForChanges();
-    typeInto(input, ",5");
-    await waitForChanges();
-
-    expect(input.value).toBe(",5");
-    expect(spy).toHaveReceivedEventDetail({ value: ",5", unmaskedValue: "0.5" });
-  });
-
   it("emits valuechange once when Maskito corrects an input event", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(h("qui-input", { mask: "###-###" }));
     const spy = spyOnEvent("valuechange");
@@ -152,55 +112,5 @@ describe("qui-input with Playwright", () => {
 
     expect(input.value).toBe("12-34");
     expect(host.hasAttribute("mask-expression")).toBe(false);
-  });
-
-  it("steps a number input with a real click", async () => {
-    const { root, waitForChanges } = await render(
-      h("qui-input", { inputType: "number", value: 2, min: 1, max: 3 }),
-    );
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-    const increment = queryControl<HTMLButtonElement>(host, "[data-part=increment-trigger]");
-
-    await userEvent.click(increment);
-    await waitForChanges();
-
-    expect(input.value).toBe("3");
-    expect(increment.disabled).toBe(true);
-  });
-
-  it("allows a partial negative number while editing", async () => {
-    const { root, waitForChanges } = await render(
-      h("form", null, h("qui-input", { inputType: "number", name: "qty" })),
-    );
-    const form = root instanceof HTMLFormElement ? root : root.querySelector("form");
-    if (!(form instanceof HTMLFormElement)) {
-      throw new TypeError("Expected a form");
-    }
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-
-    await userEvent.click(input);
-    await userEvent.keyboard("-");
-    await waitForChanges();
-
-    expect(input.value).toBe("-");
-    expect(form.checkValidity()).toBe(true);
-
-    input.blur();
-    await waitForChanges();
-
-    expect(form.checkValidity()).toBe(false);
-  });
-
-  it("accepts decimal input through the keyboard", async () => {
-    const { root, waitForChanges } = await render(h("qui-input", { inputType: "number" }));
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-
-    await userEvent.type(input, "12.5");
-    await waitForChanges();
-
-    expect(input.value).toBe("12.5");
   });
 });

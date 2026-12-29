@@ -1,7 +1,6 @@
 # CheckableController
 
-Checked state, native-input synchronization, and focus-visible tracking shared
-by checkbox-like controls.
+Checked state and native-input synchronization shared by checkbox-like controls.
 
 ## Role
 
@@ -22,25 +21,22 @@ Reactive controller. Extends `ControlledControllerBase<CheckedState>`, where
 
 ## API
 
-| Member                                        | Description                                           |
-| --------------------------------------------- | ----------------------------------------------------- |
-| `checked`                                     | Effective state, honoring the indeterminate override  |
-| `state`                                       | `"checked"`, `"unchecked"`, or `"indeterminate"`      |
-| `isChecked` / `isIndeterminate`               | Boolean views of `checked`                            |
-| `hasFocus` / `hasFocusVisible`                | Focus state for `data-focus` styles                   |
-| `initialChecked`                              | Initial state used by form reset                      |
-| `normalize(value)`                            | Applies the attribute/form normalization rules        |
-| `setInput(input)`                             | Tracks the native input and syncs its state           |
-| `toggle()`                                    | Flips state; indeterminate becomes checked            |
-| `setChecked(value)`                           | Commits unless disabled/read-only; otherwise re-syncs |
-| `syncInput()`                                 | Pushes state into the native input                    |
-| `handleChange` / `handleFocus` / `handleBlur` | JSX handlers for the native input                     |
+| Member                          | Description                                           |
+| ------------------------------- | ----------------------------------------------------- |
+| `checked`                       | Effective state, honoring the indeterminate override  |
+| `state`                         | `"checked"`, `"unchecked"`, or `"indeterminate"`      |
+| `isChecked` / `isIndeterminate` | Boolean views of `checked`                            |
+| `initialChecked`                | Initial state used by form reset                      |
+| `normalize(value)`              | Applies the attribute/form normalization rules        |
+| `setInput(input)`               | Tracks the native input and syncs its state           |
+| `toggle()`                      | Flips state; indeterminate becomes checked            |
+| `setChecked(value)`             | Commits unless disabled/read-only; otherwise re-syncs |
+| `syncInput()`                   | Pushes state into the native input                    |
+| `handleChange`                  | JSX handler for the native input                      |
 
 ## Lifecycle
 
-- `hostConnected` — re-requests a render if focus was left behind on disconnect.
 - `hostDidRender` — syncs `input.checked` and `input.indeterminate`.
-- `hostDisconnected` — remembers pending focus cleanup.
 
 ## Notes
 
@@ -48,5 +44,3 @@ Reactive controller. Extends `ControlledControllerBase<CheckedState>`, where
   unchecked, and `"indeterminate"` when supported.
 - Disabled and read-only controls never commit from native input events; the
   native state is re-synced instead.
-- `focusRenderPending` avoids losing a focus-state render when focus is active
-  during a disconnect/reconnect cycle.

@@ -5,10 +5,7 @@ import { Mixin, Component, Element, Event, h, Host, Prop, Watch } from "@stencil
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { AccordionContext } from "./accordion-context";
-
 import { ContextProviderController } from "../shared/controllers";
-import { nextId } from "../shared/helpers/dom/id";
 import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { accordionContext } from "./accordion-context";
 import { AccordionController } from "./controller";
@@ -57,118 +54,35 @@ export class QuiAccordion extends Mixin(
   @Prop({ attribute: null }) defaultValue?: string[];
   /** Disables every item. */
   @Prop() disabled = false;
-  /** Layout orientation. */
+  /** Which arrow keys move between triggers. */
   @Prop() orientation: "horizontal" | "vertical" = "vertical";
-  /** Text direction. */
-  @Prop() textDirection?: "ltr" | "rtl";
 
   /** Emitted whenever the expanded values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<AccordionValueChangeDetails>;
 
-  private idBase = "";
-  private readonly generatedId = nextId("qui-accordion");
+  private readonly controller = new AccordionController(this, (value) => {
+    this.valueChange.emit({ value });
+  });
   private readonly provider = new ContextProviderController(
     this,
     accordionContext,
-    () => this.context,
+    () => this.controller,
   );
-  private readonly controller = new AccordionController(this, {
-    getValue: (): string[] | undefined => this.value,
-    getDefaultValue: (): string[] | undefined => this.defaultValue,
-    getMultiple: (): boolean => this.multiple,
-    getCollapsible: (): boolean => this.collapsible,
-    onChange: (value: string[]): void => {
-      this.valueChange.emit({ value });
-    },
-  });
-  private readonly context: AccordionContext = {
-    isExpanded: (value: string): boolean => this.controller.value.includes(value),
-    isFocused: (value: string): boolean => this.controller.focusedValue === value,
-    isDisabled: (): boolean => this.disabled,
-    orientation: (): "horizontal" | "vertical" => this.orientation,
-    textDirection: (): "ltr" | "rtl" | undefined => this.textDirection,
-    toggle: (value: string): void => {
-      this.controller.toggle(value);
-    },
-    focus: (value: string): void => {
-      this.controller.focus(value);
-    },
-    blur: (): void => {
-      this.controller.blur();
-    },
-    move: (fromValue: string, delta: 1 | -1): void => {
-      this.controller.move(fromValue, delta);
-    },
-    edge: (edge: "first" | "last"): void => {
-      this.controller.edge(edge);
-    },
-    triggers: this.controller.triggers,
-    contents: this.controller.contents,
-    rootId: (): string => this.rootId,
-    itemId: (value: string): string => this.itemId(value),
-    triggerId: (value: string): string => this.triggerId(value),
-    contentId: (value: string): string => this.contentId(value),
-  };
 
   protected onRequestUpdate(): void {
     this.provider.notify();
   }
 
-  connectedCallback(): void {
-    super.connectedCallback();
-    if (this.idBase === "") {
-      this.idBase = this.host.id || this.generatedId;
-    }
-  }
-
-  componentWillLoad(): void {
-    super.componentWillLoad();
-    this.idBase = this.host.id || this.generatedId;
-  }
-
-  // Every prop read by the root template must be listed here.
-  @Watch("orientation")
-  @Watch("textDirection")
-  renderRoot(): void {
-    this.requestUpdate();
-  }
-
-  @Watch("multiple")
-  @Watch("collapsible")
   @Watch("value")
   @Watch("disabled")
   syncContext(): void {
     this.provider.notify();
   }
 
-  private get rootId(): string {
-    return `accordion:${this.idBase || this.generatedId}`;
-  }
-
-  private itemId(value: string): string {
-    return `${this.rootId}:item:${value}`;
-  }
-
-  private triggerId(value: string): string {
-    return `${this.rootId}:trigger:${value}`;
-  }
-
-  private contentId(value: string): string {
-    return `${this.rootId}:content:${value}`;
-  }
-
   render(): VNode {
     return (
       <Host class={styles.host}>
-        <div
-          id={this.rootId}
-          data-scope="accordion"
-          data-part="root"
-          data-orientation={this.orientation}
-          dir={this.textDirection}
-          class={styles.root}
-          part="root"
-        >
+        <div class={styles.root} part="root">
           <slot />
         </div>
       </Host>

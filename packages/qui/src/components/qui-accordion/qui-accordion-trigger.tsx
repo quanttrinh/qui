@@ -5,14 +5,9 @@ import { Mixin, Component, Element, h, Host } from "@stencil/core";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { AccordionItemContext } from "./accordion-context";
-
 import { ExpandMoreIcon } from "../qui-icon/icons";
 import { ContextPartController } from "../shared/controllers";
 import { setAriaControls } from "../shared/helpers/aria/aria";
-import { dataAttr } from "../shared/helpers/aria/attr";
-import { arrowDelta, edgeKey } from "../shared/helpers/dom/keyboard";
-import { RegistrationReconciler } from "../shared/helpers/registration-reconciler";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
 import { accordionItemContext } from "./accordion-context";
@@ -53,7 +48,7 @@ const styles = {
     color: `var(--qui-accordion-indicator-color, ${token("colors.onSurfaceVariant")})`,
     fontSize: "md",
     transition: "transform 200ms ease",
-    "&[data-state=open]": { transform: "rotate(180deg)" },
+    "[aria-expanded=true] > &": { transform: "rotate(180deg)" },
   }),
 };
 
@@ -70,167 +65,60 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
   @Element() host!: HTMLQuiAccordionTriggerElement;
 
   private triggerEl?: HTMLButtonElement;
-  private readonly registration = new RegistrationReconciler();
-  private lastDisabled?: boolean;
-  private ariaTriggerEl?: HTMLButtonElement;
-  private ariaContent?: HTMLElement;
 
   protected readonly contextPart = new ContextPartController(this, {
     context: accordionItemContext,
-    // Keep in sync with render() and the post-render sync.
-    select: (item) => [
-      item.isExpanded(item.item().value),
-      item.isFocused(item.item().value),
-      item.isItemDisabled(),
-      item.orientation(),
-      item.textDirection(),
-      item.triggerId(item.item().value),
-      item.contentId(item.item().value),
-      item.rootId(),
-      item.contents.get(item.item().value),
-    ],
+    select: (item) => ({
+      expanded: item?.isExpanded() ?? false,
+      disabled: item?.isDisabled() ?? false,
+      value: item?.value(),
+      content: item?.accordion.contents.get(item.value()),
+    }),
   });
 
-  private get item(): AccordionItemContext | undefined {
-    return this.contextPart.context;
-  }
-
   componentDidRender(): void {
-    this.syncRegistration();
-    this.syncAria();
-    // Only invalidate the enabled cache when the computed disabled state flips.
-    const disabled = this.disabled();
-    if (disabled !== this.lastDisabled) {
-      this.lastDisabled = disabled;
-      this.item?.triggers.invalidate();
-    }
-  }
-
-  disconnectedCallback(): void {
-    this.registration.clear();
-    super.disconnectedCallback();
-  }
-
-  private syncRegistration(): void {
-    const { item, triggerEl } = this;
-    if (!item || !triggerEl) {
+    super.componentDidRender();
+    const { triggerEl } = this;
+    if (triggerEl === undefined) {
       return;
     }
-    const { value } = item.item();
-    this.registration.reconcile([item, value, triggerEl], () =>
-      item.triggers.add(value, this.host, triggerEl),
+    const { content, value } = this.contextPart.selected;
+    this.contextPart.register([value, triggerEl], (item) =>
+      item.accordion.triggers.add(item.value(), this.host, triggerEl),
     );
-  }
-
-  private syncAria(): void {
-    const { item, triggerEl } = this;
-    if (!item || !triggerEl) {
-      return;
-    }
-    const content = item.contents.get(item.item().value);
-    if (this.ariaTriggerEl === triggerEl && this.ariaContent === content) {
-      return;
-    }
-    this.ariaTriggerEl = triggerEl;
-    this.ariaContent = content;
     setAriaControls(triggerEl, content === undefined ? [] : [content]);
   }
 
-  private disabled(): boolean {
-    return this.item?.isItemDisabled() ?? false;
-  }
-
   private readonly handleClick = (): void => {
-    if (!this.disabled()) {
-      this.item?.toggle(this.item.item().value);
-    }
-  };
-
-  private readonly handleFocus = (): void => {
-    if (!this.disabled()) {
-      this.item?.focus(this.item.item().value);
-    }
-  };
-
-  private readonly handleBlur = (event: FocusEvent): void => {
-    const next = event.relatedTarget;
-    // Moving between sibling triggers keeps the accordion focused.
-    if (next instanceof HTMLElement && next.localName === this.host.localName) {
-      return;
-    }
-    if (!this.disabled()) {
-      this.item?.blur();
-    }
+    const item = this.contextPart.context;
+    item?.accordion.toggle(item.value());
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    const { item } = this;
-    if (!item || this.disabled() || event.defaultPrevented) {
-      return;
-    }
-    const orientation = item.orientation();
-    const rtl = item.textDirection() === "rtl" && orientation === "horizontal";
-    const { value } = item.item();
-    const delta = arrowDelta(event.key, orientation, rtl);
-    if (delta !== undefined) {
-      event.preventDefault();
-      item.move(value, delta);
-      return;
-    }
-    const edge = edgeKey(event.key);
-    if (edge !== undefined) {
-      event.preventDefault();
-      item.edge(edge);
-    }
+    const item = this.contextPart.context;
+    item?.accordion.handleKeyDown(event, item.value());
   };
 
   render(): VNode {
-    const { item } = this;
-    const value = item?.item().value ?? "";
-    const expanded = item?.isExpanded(value) ?? false;
-    const focused = item?.isFocused(value) ?? false;
-    const disabled = this.disabled();
-    const orientation = item?.orientation() ?? "vertical";
+    const { disabled, expanded } = this.contextPart.selected;
 
     return (
-      <Host id={item?.triggerId(value)} class={styles.host}>
+      <Host class={styles.host}>
         <h3 class={styles.heading}>
           <button
             ref={(el) => {
               this.triggerEl = el;
             }}
             type="button"
-            aria-controls={item?.contentId(value)}
-            data-controls={item?.contentId(value)}
             aria-expanded={expanded ? "true" : "false"}
             disabled={disabled}
-            data-scope="accordion"
-            data-part="item-trigger"
-            data-state={expanded ? "open" : "closed"}
-            data-focus={dataAttr(focused)}
-            data-ownedby={item?.rootId()}
-            data-orientation={orientation}
-            dir={item?.textDirection()}
             class={styles.trigger}
             part="trigger"
             onClick={this.handleClick}
-            onFocus={this.handleFocus}
-            onBlur={this.handleBlur}
             onKeyDown={this.handleKeyDown}
           >
             <slot />
-            <span
-              aria-hidden="true"
-              data-scope="accordion"
-              data-part="item-indicator"
-              data-state={expanded ? "open" : "closed"}
-              data-disabled={dataAttr(disabled)}
-              data-focus={dataAttr(focused)}
-              data-orientation={orientation}
-              dir={item?.textDirection()}
-              class={styles.indicator}
-              part="indicator"
-            >
+            <span aria-hidden="true" class={styles.indicator} part="indicator">
               <ExpandMoreIcon />
             </span>
           </button>

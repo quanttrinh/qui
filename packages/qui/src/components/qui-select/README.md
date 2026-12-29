@@ -29,28 +29,27 @@ select.items = [
 
 ## Properties
 
-| Tag          | Property        | Attribute         | Type             | Default              | Description                                      |
-| ------------ | --------------- | ----------------- | ---------------- | -------------------- | ------------------------------------------------ |
-| `qui-select` | `items`         | _(property only)_ | `OptionItem[]`   | —                    | Options as data; overrides `qui-option` children |
-| `qui-select` | `optionRender`  | _(property only)_ | `OptionRender`   | —                    | Replaces option row content                      |
-| `qui-select` | `value`         | _(property only)_ | `string[]`       | —                    | Controlled selected values                       |
-| `qui-select` | `defaultValue`  | _(property only)_ | `string[]`       | —                    | Initial selected values                          |
-| `qui-select` | `name`          | `name`            | `string`         | —                    | Form field name                                  |
-| `qui-select` | `disabled`      | `disabled`        | `boolean`        | `false`              | Disables the control                             |
-| `qui-select` | `invalid`       | `invalid`         | `boolean`        | `false`              | Marks invalid                                    |
-| `qui-select` | `readOnly`      | `read-only`       | `boolean`        | `false`              | Makes read-only                                  |
-| `qui-select` | `required`      | `required`        | `boolean`        | `false`              | Marks required                                   |
-| `qui-select` | `multiple`      | `multiple`        | `boolean`        | `false`              | Allows multiple selected values                  |
-| `qui-select` | `closeOnSelect` | `close-on-select` | `boolean`        | `true`               | Close the list after selecting                   |
-| `qui-select` | `open`          | `open`            | `boolean`        | —                    | Controlled open state                            |
-| `qui-select` | `defaultOpen`   | `default-open`    | `boolean`        | `false`              | Initial open state                               |
-| `qui-select` | `textDirection` | `text-direction`  | `"ltr" \| "rtl"` | —                    | Text direction                                   |
-| `qui-select` | `overscan`      | `overscan`        | `number`         | `6`                  | Extra rows above/below the window                |
-| `qui-select` | `estimateSize`  | `estimate-size`   | `number`         | `40`                 | Initial row-height estimate                      |
-| `qui-select` | `placeholder`   | `placeholder`     | `string`         | `"Select an option"` | Trigger text when empty                          |
-| `qui-select` | `loopFocus`     | `loop-focus`      | `boolean`        | `false`              | Wrap keyboard navigation                         |
-| `qui-select` | `deselectable`  | `deselectable`    | `boolean`        | `false`              | Selecting the current value clears it            |
-| `qui-select` | `emptyText`     | `empty-text`      | `string`         | `"No options"`       | Message when there are no options                |
+| Tag          | Property        | Attribute         | Type           | Default              | Description                                      |
+| ------------ | --------------- | ----------------- | -------------- | -------------------- | ------------------------------------------------ |
+| `qui-select` | `items`         | _(property only)_ | `OptionItem[]` | —                    | Options as data; overrides `qui-option` children |
+| `qui-select` | `optionRender`  | _(property only)_ | `OptionRender` | —                    | Replaces option row content                      |
+| `qui-select` | `value`         | _(property only)_ | `string[]`     | —                    | Controlled selected values                       |
+| `qui-select` | `defaultValue`  | _(property only)_ | `string[]`     | —                    | Initial selected values                          |
+| `qui-select` | `name`          | `name`            | `string`       | —                    | Form field name                                  |
+| `qui-select` | `disabled`      | `disabled`        | `boolean`      | `false`              | Disables the control                             |
+| `qui-select` | `invalid`       | `invalid`         | `boolean`      | `false`              | Marks invalid                                    |
+| `qui-select` | `readOnly`      | `read-only`       | `boolean`      | `false`              | Makes read-only                                  |
+| `qui-select` | `required`      | `required`        | `boolean`      | `false`              | Marks required                                   |
+| `qui-select` | `multiple`      | `multiple`        | `boolean`      | `false`              | Allows multiple selected values                  |
+| `qui-select` | `closeOnSelect` | `close-on-select` | `boolean`      | `true`               | Close the list after selecting                   |
+| `qui-select` | `open`          | `open`            | `boolean`      | —                    | Controlled open state                            |
+| `qui-select` | `defaultOpen`   | `default-open`    | `boolean`      | `false`              | Initial open state                               |
+| `qui-select` | `overscan`      | `overscan`        | `number`       | `6`                  | Extra rows above/below the window                |
+| `qui-select` | `estimateSize`  | `estimate-size`   | `number`       | `40`                 | Initial row-height estimate                      |
+| `qui-select` | `placeholder`   | `placeholder`     | `string`       | `"Select an option"` | Trigger text when empty                          |
+| `qui-select` | `loopFocus`     | `loop-focus`      | `boolean`      | `false`              | Wrap keyboard navigation                         |
+| `qui-select` | `deselectable`  | `deselectable`    | `boolean`      | `false`              | Selecting the current value clears it            |
+| `qui-select` | `emptyText`     | `empty-text`      | `string`       | `"No options"`       | Message when there are no options                |
 
 ## Events
 
@@ -135,7 +134,8 @@ These are shared by the field-surface family (`qui-input`, `qui-textarea`,
   window.
 - `value` and `defaultValue` are property-only string arrays.
 - Disabled options cannot be selected; `deselectable` clears a single selection.
-- `closeOnSelect` and `open` provide controlled open behavior.
+- Set `closeOnSelect` to `false` to keep the list open after a selection. While
+  `open` is set, the list follows it; see [state props](../README.md#state-props).
 - The list renders in the top layer with `popover="manual"` and is positioned
   with JavaScript.
 

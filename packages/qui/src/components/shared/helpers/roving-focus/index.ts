@@ -1,112 +1,117 @@
-import type { KeyedHostRegistryOptions } from "../keyed-host-registry";
-
 import { KeyedHostRegistry } from "../keyed-host-registry";
 
-/** A trigger registered with a composite widget. */
-export interface TriggerRegistration {
+/** A focusable control registered with a composite widget. */
+export interface RovingEntry {
   readonly value: string;
+  /** The component host, which carries the document position. */
   readonly host: HTMLElement;
-  readonly trigger: HTMLButtonElement;
+  /** The control inside the host's shadow root. */
+  readonly control: HTMLButtonElement | HTMLInputElement;
 }
 
-export type FocusEdge = "first" | "last";
-
-export interface MoveIndexOptions {
+interface MoveOptions {
   delta: 1 | -1;
   loop?: boolean;
-  /** When set, a missing current index selects the first or last entry. */
-  selectEdge?: boolean;
+}
+
+interface KeyOptions {
+  /** Limits arrow keys to one axis. Both axes move when omitted. */
+  orientation?: "horizontal" | "vertical";
+  loop?: boolean;
 }
 
 /**
- * Returns the next index in a roving list, or `undefined` when the move is
- * blocked at an edge. When `selectEdge` is set, a missing current index selects
- * the first or last entry, matching the tabs and option-list behavior.
+ * The next index in a list of `length` entries, or `undefined` when the move is
+ * blocked at an edge. A missing current index (`-1`) selects the nearest edge.
  */
 export function moveIndex(
-  entries: readonly unknown[],
-  currentIndex: number,
-  { delta, loop = false, selectEdge = true }: MoveIndexOptions,
+  length: number,
+  current: number,
+  { delta, loop = false }: MoveOptions,
 ): number | undefined {
-  const { length } = entries;
   if (length === 0) {
     return undefined;
   }
-  let next = currentIndex + delta;
-  if (currentIndex === -1 && selectEdge) {
-    next = delta > 0 ? 0 : length - 1;
+  const next = current === -1 && delta < 0 ? length - 1 : current + delta;
+  if (next >= 0 && next < length) {
+    return next;
   }
-  if (next < 0 || next >= length) {
-    if (!loop) {
+  return loop ? (next + length) % length : undefined;
+}
+
+/** Resolves an arrow key to a direction, mirroring left and right in RTL. */
+export function arrowDelta(
+  key: string,
+  orientation?: "horizontal" | "vertical",
+  rtl = false,
+): 1 | -1 | undefined {
+  const vertical = key === "ArrowDown" || key === "ArrowUp";
+  if (!vertical && key !== "ArrowLeft" && key !== "ArrowRight") {
+    return undefined;
+  }
+  if (orientation !== undefined && vertical !== (orientation === "vertical")) {
+    return undefined;
+  }
+  return key === "ArrowDown" || key === (rtl ? "ArrowLeft" : "ArrowRight") ? 1 : -1;
+}
+
+/** `Node.DOCUMENT_POSITION_FOLLOWING`, inlined so unit tests need no DOM globals. */
+const FOLLOWING = 4;
+
+/** Focusable controls of a composite widget, navigated in document order. */
+export class RovingFocusRegistry extends KeyedHostRegistry<RovingEntry> {
+  // Stencil v5.0.0-rc.27's lazy build gives a subclass without a constructor an
+  // empty one, which drops the arguments. Remove this once that is fixed.
+  // oxlint-disable-next-line no-useless-constructor
+  constructor(onChange?: () => void) {
+    super(onChange);
+  }
+
+  add(value: string, host: HTMLElement, control: RovingEntry["control"]): () => void {
+    return this.register(value, { value, host, control });
+  }
+
+  /** Enabled entries in document order. */
+  enabled(): RovingEntry[] {
+    return this.values()
+      .filter(({ control }) => !control.disabled)
+      .toSorted((left, right) =>
+        left.host.compareDocumentPosition(right.host) & FOLLOWING ? -1 : 1,
+      );
+  }
+
+  /** The widget's single tab stop: the selected entry, or the first enabled one. */
+  tabStop(selected: string | undefined): RovingEntry | undefined {
+    const entries = this.enabled();
+    return entries.find(({ value }) => value === selected) ?? entries[0];
+  }
+
+  /**
+   * The entry an Arrow, Home, or End key moves to from `value`. Claims the
+   * event for every navigation key, even when the move is blocked at an edge.
+   */
+  fromKey(
+    event: KeyboardEvent,
+    value: string,
+    { orientation, loop }: KeyOptions = {},
+  ): RovingEntry | undefined {
+    // Modified arrows belong to the browser, e.g. Alt+Left goes back.
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
       return undefined;
     }
-    next = (next + length) % length;
-  }
-  return next;
-}
-
-/** `Node.DOCUMENT_POSITION_FOLLOWING`, inlined so SSR and unit tests need no DOM globals. */
-const DOCUMENT_POSITION_FOLLOWING = 4;
-
-/** Orders registrations by their host's position in the document. */
-function compareHostOrder(left: TriggerRegistration, right: TriggerRegistration): number {
-  if (left.host === right.host) {
-    return 0;
-  }
-  return left.host.compareDocumentPosition(right.host) & DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
-}
-
-/** Whether two registrations point at the same host and internal button. */
-export function sameTriggerRegistration(
-  existing: TriggerRegistration,
-  next: TriggerRegistration,
-): boolean {
-  return existing.host === next.host && existing.trigger === next.trigger;
-}
-
-/**
- * Trigger registry with the roving-focus behavior shared by accordion and
- * tabs. Movement strategies and activation stay with the specific controller.
- *
- * The enabled list is cached because keyboard navigation re-reads it on every
- * key. The cache is cleared when registrations change and when a trigger
- * reports that its disabled state changed.
- */
-export class RovingFocusRegistry<
-  TEntry extends TriggerRegistration,
-> extends KeyedHostRegistry<TEntry> {
-  private enabledCache?: readonly TEntry[];
-
-  constructor({ onChange }: KeyedHostRegistryOptions = {}) {
-    super({
-      onChange: (value) => {
-        this.enabledCache = undefined;
-        onChange?.(value);
-      },
-    });
-  }
-
-  /** Clears the cached enabled list after a trigger's state changes. */
-  invalidate(): void {
-    this.enabledCache = undefined;
-  }
-
-  /** Enabled registrations in document order. */
-  enabled(): readonly TEntry[] {
-    this.enabledCache ??= this.values()
-      .filter(({ trigger }) => !trigger.disabled)
-      .toSorted(compareHostOrder);
-    return this.enabledCache;
-  }
-
-  /** Registers a trigger host and its internal button. Returns an unregister function. */
-  add(value: string, host: HTMLElement, trigger: HTMLButtonElement): () => void {
-    return this.register(value, { value, host, trigger } as TEntry, sameTriggerRegistration);
-  }
-
-  /** The enabled entry at an edge of the registration order. */
-  edge(edge: FocusEdge): TEntry | undefined {
+    const target = event.currentTarget as Element | null;
+    const rtl = target?.matches(":dir(rtl)") ?? false;
+    const delta = arrowDelta(event.key, orientation, rtl);
+    if (delta === undefined && event.key !== "Home" && event.key !== "End") {
+      return undefined;
+    }
+    event.preventDefault();
     const entries = this.enabled();
-    return edge === "first" ? entries[0] : entries.at(-1);
+    if (delta === undefined) {
+      return event.key === "Home" ? entries[0] : entries.at(-1);
+    }
+    const current = entries.findIndex((entry) => entry.value === value);
+    const next = moveIndex(entries.length, current, { delta, loop });
+    return next === undefined ? undefined : entries[next];
   }
 }

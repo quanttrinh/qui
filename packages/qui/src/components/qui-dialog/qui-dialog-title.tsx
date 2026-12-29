@@ -5,8 +5,6 @@ import { Mixin, Component, Element, h, Host } from "@stencil/core";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { DialogContext } from "./context";
-
 import { ContextPartController } from "../shared/controllers";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { dialogContext } from "./context";
@@ -34,17 +32,13 @@ export class QuiDialogTitle extends Mixin(ShadowStylesMixin, ControllerHostMixin
 
   protected readonly contextPart = new ContextPartController(this, {
     context: dialogContext,
-    setup: (dialog): (() => void) => dialog.registerTitle(this.host),
+    setup: (dialog) => dialog.parts.register("title", this.host),
     subscribe: false,
   });
 
-  private get dialog(): DialogContext | undefined {
-    return this.contextPart.context;
-  }
-
   render(): VNode {
     return (
-      <Host id={this.dialog?.ids.title} class={styles.host}>
+      <Host class={styles.host}>
         <h2 class={styles.title} part="title">
           <slot />
         </h2>

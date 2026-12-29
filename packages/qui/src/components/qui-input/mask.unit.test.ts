@@ -1,7 +1,7 @@
 import { maskitoTransform } from "@maskito/core";
 import { describe, expect, it } from "vitest";
 
-import { clearMaskCache, compileMask } from "./mask";
+import { compileMask } from "./mask";
 
 const BACKSLASH = String.fromCodePoint(92);
 
@@ -69,14 +69,5 @@ describe("compileMask", () => {
     expect(() => compileMask("[abc")).toThrow("missing its closing ]");
     expect(() => compileMask(BACKSLASH)).toThrow("unescaped backslash");
     expect(() => compileMask("[]")).toThrow("cannot be empty");
-  });
-
-  it("caches compiled masks", () => {
-    clearMaskCache();
-    const pattern = "###";
-    const first = compileMask(pattern);
-    const second = compileMask(pattern);
-
-    expect(first).toBe(second);
   });
 });

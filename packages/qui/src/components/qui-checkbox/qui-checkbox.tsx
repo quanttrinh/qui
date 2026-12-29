@@ -58,20 +58,20 @@ const styles = {
     "&:hover": {
       borderColor: `var(--qui-checkbox-hover-outline-color, ${token("colors.onSurface")})`,
     },
-    _checked: {
+    "[data-state=checked] > &": {
       borderColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       bgColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       color: `var(--qui-checkbox-checked-text-color, ${token("colors.onPrimary")})`,
     },
-    _indeterminate: {
+    "[data-state=indeterminate] > &": {
       borderColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       bgColor: `var(--qui-checkbox-checked-color, ${token("colors.primary")})`,
       color: `var(--qui-checkbox-checked-text-color, ${token("colors.onPrimary")})`,
     },
-    _invalid: {
+    "[data-state][data-invalid] > &": {
       borderColor: `var(--qui-checkbox-error-color, ${token("colors.error")})`,
     },
-    _focusVisible: {
+    "label:has(:focus-visible) > &": {
       ...focusRing,
       ringColor: `var(--qui-checkbox-focus-ring-color, ${token("colors.primary")})`,
     },
@@ -111,7 +111,7 @@ export class QuiCheckbox extends Mixin(
   @AttachInternals() internals!: ElementInternals;
 
   /** The controlled checked state. Leave unset for an uncontrolled checkbox. */
-  @Prop({ mutable: true }) checked?: CheckedState;
+  @Prop() checked?: CheckedState;
   /** The initial checked state for an uncontrolled checkbox. */
   @Prop() defaultChecked?: CheckedState;
   /** Renders the indeterminate state instead of checked/unchecked. */
@@ -120,7 +120,6 @@ export class QuiCheckbox extends Mixin(
   /** Emitted whenever the checked state changes. */
   @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: CheckedState }>;
 
-  protected readonly scope = "checkbox";
   protected readonly checkable = new CheckableController(this, {
     getChecked: (): CheckedState | undefined => this.checked,
     getDefaultChecked: (): CheckedState | undefined => this.defaultChecked,
@@ -132,10 +131,6 @@ export class QuiCheckbox extends Mixin(
       this.form.sync();
     },
   });
-
-  protected applyChecked(checked: CheckedState): void {
-    this.checked = checked;
-  }
 
   /** Returns the current checked state, including uncontrolled changes. */
   @Method()
@@ -150,34 +145,12 @@ export class QuiCheckbox extends Mixin(
 
   render(): VNode {
     const { isChecked: checked, isIndeterminate: indeterminate } = this.checkable;
-    const { stateAttrs } = this;
 
     return (
       <Host class={styles.host}>
-        <label
-          data-scope={this.scope}
-          data-part="root"
-          {...stateAttrs}
-          htmlFor={this.inputId}
-          class={styles.root}
-          part="root"
-        >
-          <span
-            data-scope={this.scope}
-            data-part="control"
-            {...stateAttrs}
-            aria-hidden="true"
-            class={styles.control}
-            part="control"
-          >
-            <span
-              data-scope={this.scope}
-              data-part="indicator"
-              {...stateAttrs}
-              hidden={!checked && !indeterminate}
-              class={styles.indicator}
-              part="indicator"
-            >
+        <label {...this.stateAttrs} class={styles.root} part="root">
+          <span aria-hidden="true" class={styles.control} part="control">
+            <span hidden={!checked && !indeterminate} class={styles.indicator} part="indicator">
               {indeterminate ? <RemoveIcon /> : <CheckIcon />}
             </span>
           </span>
@@ -185,17 +158,11 @@ export class QuiCheckbox extends Mixin(
             ref={(el) => {
               this.labelEl = el;
             }}
-            data-scope={this.scope}
-            data-part="label"
-            {...stateAttrs}
-            id={this.labelId}
             class={styles.label}
             part="label"
           >
             <slot>{this.label}</slot>
             <span
-              data-scope={this.scope}
-              data-part="required-indicator"
               aria-hidden="true"
               data-required={dataAttr(this.form.isRequired)}
               class={requiredIndicatorStyle}
@@ -205,18 +172,14 @@ export class QuiCheckbox extends Mixin(
             </span>
           </span>
           <input
-            {...this.inputProps}
+            {...this.form.controlProps}
             ref={(el) => {
               this.inputEl = el;
               this.checkable.setInput(el);
             }}
             onChange={this.checkable.handleChange}
-            onFocus={this.checkable.handleFocus}
-            onBlur={this.checkable.handleBlur}
             type="checkbox"
             value={this.submitValue}
-            aria-required={this.form.isRequired ? "true" : undefined}
-            aria-labelledby={this.labelId}
             class={styles.input}
             part="input"
           />

@@ -1,5 +1,6 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
 
+import { expectAriaElements } from "../../../tests/test-utils/aria";
 import {
   queryControl,
   queryPartIn,
@@ -15,7 +16,7 @@ const pixels = (value: string): number => Number(value.replace(/px$/u, ""));
 function queryCounter(root: HTMLElement): HTMLElement | null {
   return queryInside<HTMLElement>(
     resolveHost<HTMLQuiTextareaElement>(root, "qui-textarea"),
-    "[data-part=counter]",
+    "[part=counter]",
   );
 }
 
@@ -127,8 +128,6 @@ describe("qui-textarea", () => {
       throw new TypeError("Expected the counter and helper text");
     }
 
-    expect(counter.id).not.toBe("");
-    expect(helperHost.id).not.toBe("");
     expect(Reflect.get(textarea, "ariaDescribedByElements")).toEqual([helperHost, counter]);
   });
 
@@ -165,7 +164,7 @@ describe("qui-textarea", () => {
     expect(counter?.textContent).toBe("3");
   });
 
-  it("inherits field ids, state, and ARIA", async () => {
+  it("inherits field state and ARIA", async () => {
     const { root } = await render(
       <qui-field id="bio" required invalid>
         <qui-field-label>Bio</qui-field-label>
@@ -180,13 +179,10 @@ describe("qui-textarea", () => {
     if (labelHost === null) {
       throw new TypeError("Expected a field label");
     }
-    const label = queryPartIn<HTMLLabelElement>(labelHost, "label");
 
-    expect(textarea.id).toBe("bio::control");
-    expect(label.htmlFor).toBe("bio::control");
+    expectAriaElements(textarea, { ariaLabelledByElements: [labelHost] });
     expect(textarea.getAttribute("aria-invalid")).toBe("true");
     expect(textarea.required).toBe(true);
-    expect(textarea).toHaveAttribute("data-required");
   });
 
   it("inherits disabled and read-only state", async () => {

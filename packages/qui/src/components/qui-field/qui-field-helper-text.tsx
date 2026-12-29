@@ -4,9 +4,8 @@ import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
 import { css, cx } from "#styled-system/css";
 
-import type { FieldApi } from "../shared/helpers/field";
-
-import { FieldPartController } from "../shared/controllers";
+import { ContextPartController } from "../shared/controllers";
+import { fieldContext } from "../shared/helpers/field";
 import { ControllerHostMixin } from "../shared/mixins";
 import { fieldStyles } from "./styles";
 
@@ -27,24 +26,15 @@ const styles = {
 export class QuiFieldHelperText extends Mixin(ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldHelperTextElement;
 
-  protected readonly fieldPart = new FieldPartController(this, { part: "helper-text" });
-
-  private get field(): FieldApi | undefined {
-    return this.fieldPart.field;
-  }
+  protected readonly contextPart = new ContextPartController(this, {
+    context: fieldContext,
+    setup: (field) => field.registerPart("helper-text", this.host),
+    subscribe: false,
+  });
 
   render(): VNode {
-    const props = this.field?.getHelperTextProps();
-
     return (
-      <Host
-        id={props?.id}
-        data-scope="field"
-        data-part="helper-text"
-        data-disabled={props?.["data-disabled"]}
-        class={cx(styles.host, fieldStyles.helperText)}
-        part="helper-text"
-      >
+      <Host class={cx(styles.host, fieldStyles.helperText)} part="helper-text">
         <slot />
       </Host>
     );

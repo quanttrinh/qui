@@ -1,8 +1,9 @@
-import type { MaskitoOptions } from "@maskito/core";
 import type { MaskitoNumberParams } from "@maskito/kit";
 
-import { maskitoChangeEventPlugin } from "@maskito/core";
+import { maskitoChangeEventPlugin, maskitoTransform } from "@maskito/core";
 import { maskitoNumber, maskitoParseNumber, maskitoStringifyNumber } from "@maskito/kit";
+
+import type { InputMask } from "../shared/mixins/masked-input";
 
 export interface NumberMaskOptions {
   readonly allowNegative: boolean;
@@ -57,9 +58,24 @@ export function numberParams({
 }
 
 /** Maskito's number mask plus the native `change` event plugin. */
-export function compileNumberMask(params: MaskitoNumberParams): MaskitoOptions {
-  const options = maskitoNumber(params);
-  return { ...options, plugins: [...(options.plugins ?? []), maskitoChangeEventPlugin()] };
+export function createNumberMask(params: MaskitoNumberParams): InputMask {
+  const mask = maskitoNumber(params);
+  const options = { ...mask, plugins: [...(mask.plugins ?? []), maskitoChangeEventPlugin()] };
+  const unmask = (masked: string): string => plainNumber(masked, params);
+  return {
+    options,
+    format: (value) => {
+      // Supplied numbers are plain (`1234.5`); show them grouped.
+      const plain = Number(value);
+      const masked =
+        value.trim() !== "" && Number.isFinite(plain)
+          ? formatNumber(plain, params)
+          : maskitoTransform(value, options);
+      return { masked, canonical: unmask(masked) };
+    },
+    unmask,
+    submit: unmask,
+  };
 }
 
 /** Parses a masked value; `NaN` for empty or incomplete input. */
@@ -76,16 +92,6 @@ export function formatNumber(value: number, params: MaskitoNumberParams): string
 export function plainNumber(value: string, params: MaskitoNumberParams): string {
   const parsed = parseNumber(value, params);
   return Number.isNaN(parsed) ? "" : String(parsed);
-}
-
-function rejectionMessage(value: number, constraints: NumberConstraints): string | undefined {
-  if (constraints.min !== undefined && value < constraints.min) {
-    return `Value must be greater than or equal to ${String(constraints.min)}.`;
-  }
-  if (constraints.max !== undefined && value > constraints.max) {
-    return `Value must be less than or equal to ${String(constraints.max)}.`;
-  }
-  return undefined;
 }
 
 function stepMismatchMessage(parsed: number, constraints: NumberConstraints): string | undefined {
@@ -111,32 +117,26 @@ export function numberValidity(
   options: NumberValidationOptions = {},
 ): NumberValidation {
   const parsed = parseNumber(value, params);
-  if (options.allowPartial && Number.isNaN(parsed)) {
-    return { flags: {} };
-  }
-
-  const flags: ValidityStateFlags = {};
-  if (value !== "" && Number.isNaN(parsed)) {
-    return { flags: { badInput: true }, message: "Please enter a valid number." };
-  }
   if (Number.isNaN(parsed)) {
-    return { flags };
+    return value === "" || options.allowPartial === true
+      ? { flags: {} }
+      : { flags: { badInput: true }, message: "Please enter a valid number." };
   }
 
-  const message = rejectionMessage(parsed, constraints);
-  if (constraints.min !== undefined && parsed < constraints.min) {
-    flags.rangeUnderflow = true;
-  }
-  if (constraints.max !== undefined && parsed > constraints.max) {
-    flags.rangeOverflow = true;
-  }
-
-  const stepMessage = stepMismatchMessage(parsed, constraints);
-  if (stepMessage !== undefined) {
+  const { max, min } = constraints;
+  const flags: ValidityStateFlags = {};
+  let message = stepMismatchMessage(parsed, constraints);
+  if (message !== undefined) {
     flags.stepMismatch = true;
-    return { flags, message: message ?? stepMessage };
   }
-
+  if (max !== undefined && parsed > max) {
+    flags.rangeOverflow = true;
+    message = `Value must be less than or equal to ${String(max)}.`;
+  }
+  if (min !== undefined && parsed < min) {
+    flags.rangeUnderflow = true;
+    message = `Value must be greater than or equal to ${String(min)}.`;
+  }
   return { flags, message };
 }
 
@@ -160,17 +160,6 @@ export function stepAvailability(
     canIncrement: constraints.max === undefined || parsed < constraints.max,
     canDecrement: constraints.min === undefined || parsed > constraints.min,
   };
-}
-
-/** Whether the value can move one step in the requested direction. */
-export function canStepNumber(
-  value: string,
-  direction: 1 | -1,
-  constraints: Pick<NumberConstraints, "min" | "max">,
-  params: MaskitoNumberParams,
-): boolean {
-  const availability = stepAvailability(value, constraints, params);
-  return direction > 0 ? availability.canIncrement : availability.canDecrement;
 }
 
 /** Snaps a numeric value one step in the requested direction. */

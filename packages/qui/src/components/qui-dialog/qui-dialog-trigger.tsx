@@ -4,8 +4,6 @@ import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
 
 import { css } from "#styled-system/css";
 
-import type { DialogContext } from "./context";
-
 import { ContextPartController } from "../shared/controllers";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { dialogButtonBase } from "../shared/styles";
@@ -20,7 +18,7 @@ const styles = {
 };
 
 /**
- * Opens a `qui-dialog`.
+ * Opens a `qui-dialog`. Place it in the dialog's `trigger` slot.
  *
  * @slot - Trigger label.
  */
@@ -36,15 +34,10 @@ export class QuiDialogTrigger extends Mixin(ShadowStylesMixin, ControllerHostMix
 
   protected readonly contextPart = new ContextPartController(this, {
     context: dialogContext,
+    select: (dialog) => dialog?.isOpen() ?? false,
   });
 
-  private get dialog(): DialogContext | undefined {
-    return this.contextPart.context;
-  }
-
   render(): VNode {
-    const open = this.dialog?.open() ?? false;
-
     return (
       <Host class={styles.host}>
         {/* The label is provided by the slotted button content. */}
@@ -55,9 +48,9 @@ export class QuiDialogTrigger extends Mixin(ShadowStylesMixin, ControllerHostMix
           type="button"
           disabled={this.disabled}
           aria-haspopup="dialog"
-          aria-expanded={open ? "true" : "false"}
+          aria-expanded={this.contextPart.selected ? "true" : "false"}
           onClick={() => {
-            this.dialog?.requestOpen();
+            this.contextPart.context?.request(true);
           }}
         >
           <slot />
