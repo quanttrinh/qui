@@ -39,6 +39,7 @@ const [intro, reference] = readmeParts(entry);
         ))}
         <article>
             <div class="prose" set:html={intro} />
+            <h2 class="unseen">Example</h2>
             <div class="example">
                 <div>
                     <Live />
@@ -67,6 +68,15 @@ const [intro, reference] = readmeParts(entry);
 </Layout>
 
 <style>
+    /* Only screen readers need it: the example is plain to see. */
+    .unseen {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
     .page {
         display: grid;
         grid-template-columns: 150px minmax(0, 1fr);

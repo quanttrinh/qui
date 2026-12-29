@@ -42,6 +42,8 @@ export class QuiAccordion extends Mixin(
   @Prop() disabled = false;
   /** Which arrow keys move between triggers. */
   @Prop() orientation: "horizontal" | "vertical" = "vertical";
+  /** Heading level of the triggers, from 1 to 6, to fit the page's outline. */
+  @Prop() headingLevel = 3;
 
   /** Emitted whenever the expanded values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<AccordionValueChangeDetails>;
@@ -61,6 +63,7 @@ export class QuiAccordion extends Mixin(
 
   @Watch("value")
   @Watch("disabled")
+  @Watch("headingLevel")
   syncContext(): void {
     this.provider.notify();
   }

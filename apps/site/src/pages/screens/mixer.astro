@@ -43,7 +43,7 @@ const channels = [
                 </qui-tab-list>
 
                 <qui-tab-panel value="channels">
-                    <qui-accordion id="channels" multiple>
+                    <qui-accordion id="channels" heading-level="2" multiple>
                         {channels.map((channel) => (
                             <qui-accordion-item value={channel.id}>
                                 <qui-accordion-trigger>{channel.name}</qui-accordion-trigger>

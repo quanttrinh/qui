@@ -66,6 +66,11 @@ const styles = {
   }),
 };
 
+/** Only the page knows its outline. An invalid level is the default one. */
+function headingTag(level: number | undefined): string {
+  return level !== undefined && [1, 2, 3, 4, 5, 6].includes(level) ? `h${String(level)}` : "h3";
+}
+
 @Component({
   tag: "qui-accordion-trigger",
   encapsulation: { type: "shadow" },
@@ -81,6 +86,7 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
       expanded: item?.isExpanded() ?? false,
       disabled: item?.isDisabled() ?? false,
       value: item?.value(),
+      heading: headingTag(item?.accordion.props.headingLevel),
       content: item?.accordion.contents.get(item.value()),
     }),
   });
@@ -109,11 +115,11 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
   };
 
   render(): VNode {
-    const { disabled, expanded } = this.contextPart.selected;
+    const { disabled, expanded, heading: Heading } = this.contextPart.selected;
 
     return (
       <Host class={styles.host}>
-        <h3 class={styles.heading}>
+        <Heading class={styles.heading}>
           <button
             ref={(el) => {
               this.triggerEl = el;
@@ -131,7 +137,7 @@ export class QuiAccordionTrigger extends Mixin(ShadowStylesMixin, ControllerHost
               <ExpandMoreIcon />
             </span>
           </button>
-        </h3>
+        </Heading>
       </Host>
     );
   }

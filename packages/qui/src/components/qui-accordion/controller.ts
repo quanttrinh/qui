@@ -13,6 +13,7 @@ export interface AccordionHost extends ReactiveControllerHost {
   readonly collapsible: boolean;
   readonly disabled: boolean;
   readonly orientation: "horizontal" | "vertical";
+  readonly headingLevel: number;
 }
 
 /** Expanded state and keyboard navigation for `qui-accordion`; doubles as its context. */

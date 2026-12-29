@@ -18,6 +18,7 @@ function createEnvironment(options?: {
     collapsible: false,
     disabled: false,
     orientation: "vertical" as const,
+    headingLevel: 3,
     ...options,
   });
   const controller = new AccordionController(host, (value) => {

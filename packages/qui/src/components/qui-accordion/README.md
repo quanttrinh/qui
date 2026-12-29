@@ -36,6 +36,7 @@ Accordion composed from an accordion root, item, trigger, and content.
 | `qui-accordion`      | `defaultValue` | `default-value` | `string \| string[]`         | —            | Initial expanded items                       |
 | `qui-accordion`      | `disabled`     | `disabled`      | `boolean`                    | `false`      | Disables every item                          |
 | `qui-accordion`      | `orientation`  | `orientation`   | `"horizontal" \| "vertical"` | `"vertical"` | Which arrow keys move between triggers       |
+| `qui-accordion`      | `headingLevel` | `heading-level` | `number`                     | `3`          | Heading level of the triggers, 1 to 6        |
 | `qui-accordion-item` | `value`        | `value`         | `string`                     | —            | Item identifier (required)                   |
 | `qui-accordion-item` | `disabled`     | `disabled`      | `boolean`                    | `false`      | Disables this item                           |
 
@@ -85,6 +86,8 @@ None.
 - Closing the only open item requires `collapsible` in single mode.
 - In HTML, `value` and `default-value` take one value. Set an array from
   JavaScript for several. `valuechange` always gives an array.
+- Each trigger is a heading. Set `heading-level` to one more than the heading
+  above the accordion, such as `2` directly under an `<h1>`.
 - Arrow, Home, and End keys move focus between triggers within one accordion.
 - ARIA (`aria-expanded`, `aria-controls`, `aria-labelledby`) is wired across
   shadow roots; collapsed content uses `inert`.

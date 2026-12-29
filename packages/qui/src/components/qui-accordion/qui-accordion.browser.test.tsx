@@ -37,6 +37,32 @@ function renderCount(element: HTMLElement): number {
 }
 
 describe("qui-accordion", () => {
+  it("renders triggers at the page's heading level and keeps them working when it changes", async () => {
+    const { root, setProps, waitForChanges } = await render(
+      <qui-accordion heading-level="2">
+        <qui-accordion-item value="one">
+          <qui-accordion-trigger>One</qui-accordion-trigger>
+          <qui-accordion-content>One content</qui-accordion-content>
+        </qui-accordion-item>
+      </qui-accordion>,
+    );
+    const heading = () => items(root)[0].trigger.parentElement?.localName;
+    expect(heading()).toBe("h2");
+
+    await setProps({ headingLevel: 4 });
+    await waitForChanges();
+    expect(heading()).toBe("h4");
+    const [item] = items(root);
+    item.trigger.click();
+    await waitForChanges();
+    expect(item.trigger).toHaveAttribute("aria-expanded", "true");
+    expectItemLinked(item);
+
+    await setProps({ headingLevel: 7 });
+    await waitForChanges();
+    expect(heading()).toBe("h3");
+  });
+
   it("expands an item and emits the new values", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <qui-accordion>

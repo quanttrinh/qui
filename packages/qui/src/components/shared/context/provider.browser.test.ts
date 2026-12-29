@@ -203,6 +203,7 @@ describe("accordion cascading notifications", () => {
         collapsible: false,
         disabled: false,
         orientation: "vertical" as const,
+        headingLevel: 3,
       }),
       () => undefined,
     );
