@@ -101,4 +101,5 @@ run = ["changeset version", "oxfmt"]
 
 [tasks."release:publish"]
 description = "Publish versions that are not on the registry yet"
-run = "aube -r publish --no-git-checks"
+# The release action reads what `changeset git-tag` reports to create tags and GitHub releases.
+run = ["node packages/qui/tooling/publish.ts", "changeset git-tag"]

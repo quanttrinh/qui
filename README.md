@@ -41,6 +41,16 @@ same format: Renovate is configured with semantic commits, the Changesets
 release PR is titled `chore: version packages`, and the AI PR description
 workflow generates a Conventional Commit title.
 
+## Releases
+
+Merging the `chore: version packages` PR publishes the package and creates a
+GitHub release from its changelog.
+
+For a beta or release candidate, run `node_modules/.bin/changeset pre enter beta`
+(or `rc`) and merge `.changeset/pre.json`. To move from beta to `rc`, change the
+tag in that file. Run `changeset pre exit` the same way to release the stable
+version. While `main` is in prerelease mode, it cannot publish stable versions.
+
 ## Development
 
 Open the repository in its dev container (`.devcontainer/`), which installs
