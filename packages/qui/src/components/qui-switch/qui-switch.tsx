@@ -15,8 +15,6 @@ import {
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { CheckedState } from "../shared/controllers";
-
 import { CheckableController } from "../shared/controllers";
 import {
   CheckableControlMixin,
@@ -101,19 +99,18 @@ export class QuiSwitch extends Mixin(
   /** The controlled checked state. Leave unset for an uncontrolled switch. */
   @Prop() checked?: boolean;
   /** The initial checked state for an uncontrolled switch. */
-  @Prop() defaultChecked?: boolean;
+  @Prop() defaultChecked = false;
 
   /** Emitted whenever the checked state changes. */
   @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: boolean }>;
 
   protected readonly checkable = new CheckableController(this, {
     getChecked: (): boolean | undefined => this.checked,
-    getDefaultChecked: (): boolean | undefined => this.defaultChecked,
-    supportsIndeterminate: false,
+    getDefaultChecked: (): boolean => this.defaultChecked,
     isDisabled: (): boolean => this.form.isDisabled,
     isReadOnly: (): boolean => this.form.isReadOnly,
-    onChange: (checked: CheckedState): void => {
-      this.checkedChange.emit({ checked: checked === true });
+    onChange: (checked: boolean): void => {
+      this.checkedChange.emit({ checked });
       this.form.sync();
     },
   });

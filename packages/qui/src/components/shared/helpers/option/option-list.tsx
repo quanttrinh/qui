@@ -7,7 +7,7 @@ import { token } from "#styled-system/tokens";
 
 import type { PopoverDismissEvent } from "../../../qui-popover/qui-popover";
 import type { ListEntry, ListWindow } from "../list-window/model";
-import type { OptionItem, OptionRender, OptionRenderState } from "./option";
+import type { OptionItem } from "./option";
 
 import { CheckIcon } from "../../../qui-icon/icons";
 
@@ -122,7 +122,6 @@ interface OptionListProps<TItem extends OptionItem> {
   loading?: boolean;
   activeValue?: string;
   selected: readonly string[];
-  optionRender?: OptionRender<TItem>;
   viewportRef: (element?: HTMLDivElement) => void;
   onDismiss: (event: CustomEvent<PopoverDismissEvent>) => void;
   onScroll: (event: Event) => void;
@@ -133,7 +132,7 @@ interface OptionListProps<TItem extends OptionItem> {
 
 interface OptionRowProps<TItem extends OptionItem> extends Pick<
   OptionListProps<TItem>,
-  "activeValue" | "optionRender" | "onRowClick" | "onRowPointerMove"
+  "activeValue" | "onRowClick" | "onRowPointerMove"
 > {
   entry: ListEntry<TItem>;
   total: number;
@@ -145,6 +144,11 @@ function keepFocus(event: MouseEvent): void {
   event.preventDefault();
 }
 
+/** The slot that replaces an option's label. */
+export function optionSlot({ value }: OptionItem): string {
+  return `option:${value}`;
+}
+
 /** Shared popover + listbox markup used by select and combobox. */
 export function renderOptionList<TItem extends OptionItem>({
   list,
@@ -154,7 +158,6 @@ export function renderOptionList<TItem extends OptionItem>({
   loading = false,
   activeValue,
   selected,
-  optionRender,
   viewportRef,
   onDismiss,
   onScroll,
@@ -169,7 +172,6 @@ export function renderOptionList<TItem extends OptionItem>({
       placement="bottom-start"
       maxHeight={PANEL_MAX_HEIGHT}
       bare
-      closeOnEscape={false}
       onDismiss={onDismiss}
     >
       <div
@@ -189,7 +191,6 @@ export function renderOptionList<TItem extends OptionItem>({
                   total: list.total,
                   activeValue,
                   selected: selectedValues.has(entry.item.value),
-                  optionRender,
                   onRowClick,
                   onRowPointerMove,
                 }),
@@ -215,17 +216,10 @@ function renderOptionRow<TItem extends OptionItem>({
   total,
   activeValue,
   selected,
-  optionRender,
   onRowClick,
   onRowPointerMove,
 }: OptionRowProps<TItem>): VNode {
   const { item } = entry;
-  const state: OptionRenderState = {
-    index: entry.index,
-    selected,
-    active: item.value === activeValue,
-    disabled: item.disabled,
-  };
   return (
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- The control keeps focus and handles keys through `aria-activedescendant`.
     <div
@@ -247,21 +241,12 @@ function renderOptionRow<TItem extends OptionItem>({
       onPointerMove={onRowPointerMove}
       onClick={onRowClick}
     >
-      {optionRender === undefined
-        ? [
-            <span key="text" class={listStyles.itemText} part="option-text">
-              {item.label}
-            </span>,
-            <span
-              key="indicator"
-              class={listStyles.itemIndicator}
-              part="option-indicator"
-              hidden={!selected}
-            >
-              <CheckIcon />
-            </span>,
-          ]
-        : optionRender(item, state)}
+      <span class={listStyles.itemText} part="option-text">
+        <slot name={optionSlot(item)}>{item.label}</slot>
+      </span>
+      <span class={listStyles.itemIndicator} part="option-indicator" hidden={!selected}>
+        <CheckIcon />
+      </span>
     </div>
   );
 }

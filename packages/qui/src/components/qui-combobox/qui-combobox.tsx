@@ -14,7 +14,7 @@ import {
 
 import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { OptionItem } from "../shared/helpers/option";
-import type { ComboboxFilter, ComboboxFilterMode, ComboboxOption } from "./model";
+import type { ComboboxFilter, ComboboxFilterMode, ComboboxOpenOn, ComboboxOption } from "./model";
 
 import { UnfoldMoreIcon } from "../qui-icon/icons";
 import { OptionListController } from "../shared/controllers/option";
@@ -74,14 +74,10 @@ export class QuiCombobox extends Mixin(
   @Prop() defaultInputValue = "";
   /** Placeholder text. */
   @Prop() placeholder?: string;
-  /** Whether clicking the input opens the list. */
-  @Prop() openOnClick = false;
-  /** Whether typing opens the list. Defaults to `true`. */
-  @Prop() openOnChange?: boolean;
+  /** What opens the list besides its button and the arrow keys: `input` (typing), `click` (typing or a click) or `manual`. */
+  @Prop() openOn: ComboboxOpenOn = "input";
   /** Whether custom input values are committed as selections. */
   @Prop() allowCustomValue = false;
-  /** Whether keyboard navigation wraps around. Defaults to `true`. */
-  @Prop() loopFocus?: boolean;
   /** Custom matcher for the visible options. Property-only. Receives each item and the trimmed input value. */
   @Prop({ attribute: null }) filter?: ComboboxFilter;
   /** Built-in matching used without `filter`. Set to `none` when `items` is already filtered, e.g. by a server. */
@@ -106,7 +102,7 @@ export class QuiCombobox extends Mixin(
   private rootEl?: HTMLDivElement;
   private inputEl?: HTMLInputElement;
   protected readonly list: OptionListController = new OptionListController(this, {
-    getRoot: () => this.rootEl,
+    loop: true,
     getControl: () => this.inputEl,
     filter: (items) => this.input.filter(items),
     onSelect: (value) => {
@@ -126,7 +122,8 @@ export class QuiCombobox extends Mixin(
 
   private readonly input = new ComboboxInputController(this, {
     getControlledValue: (): string | undefined => this.inputValue,
-    getFilter: (): ComboboxFilter | undefined => this.filter,
+    getFilter: (): ComboboxFilter | undefined =>
+      typeof this.filter === "function" ? this.filter : undefined,
     getFilterMode: (): ComboboxFilterMode => this.filterMode,
     getFilterDebounce: (): number => this.filterDebounce,
     onInputValueChange: (value: string, reason: string): void => {
@@ -204,13 +201,13 @@ export class QuiCombobox extends Mixin(
       return;
     }
     this.input.handleInput(input.value);
-    if (this.openOnChange !== false) {
+    if (this.openOn !== "manual") {
       this.openMenu("input");
     }
   };
 
   private readonly handleInputClick = (): void => {
-    if (this.openOnClick && !this.list.navigation.open) {
+    if (this.openOn === "click" && !this.list.navigation.open) {
       this.openMenu("input-click");
     }
   };
@@ -321,7 +318,7 @@ export class QuiCombobox extends Mixin(
     } else {
       this.setInput(item.label, "select");
       this.input.resetQuery();
-      if (this.closeOnSelect !== false) {
+      if (!this.keepOpen) {
         this.closeMenu("select", false);
       }
     }

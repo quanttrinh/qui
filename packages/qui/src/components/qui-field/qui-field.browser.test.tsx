@@ -129,7 +129,7 @@ describe("qui-field", () => {
         <qui-select>
           <qui-option value="a">A</qui-option>
         </qui-select>
-        <qui-combobox openOnClick>
+        <qui-combobox openOn="click">
           <qui-option value="b">B</qui-option>
         </qui-combobox>
       </qui-field>,

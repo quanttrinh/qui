@@ -1,5 +1,3 @@
-import type { VNode } from "@stencil/core";
-
 export interface OptionItem {
   value: string;
   label: string;
@@ -8,21 +6,32 @@ export interface OptionItem {
   keywords?: string;
 }
 
-/** State passed to a custom option renderer. */
-export interface OptionRenderState {
-  /** Zero-based index within the rendered list, after any filtering. */
-  index: number;
+/** A rendered option, and the slot that replaces its label. */
+export interface OptionRow {
+  slot: string;
+  item: OptionItem;
   selected: boolean;
-  /** Highlighted by keyboard or pointer. */
-  active: boolean;
-  disabled: boolean;
 }
 
-/** Replaces a row's content, including the selected indicator. Keep it presentational. */
-export type OptionRender<TItem extends OptionItem = OptionItem> = (
-  item: TItem,
-  state: OptionRenderState,
-) => VNode | VNode[] | string | null | undefined;
+/** Whether both lists show the same content. Items compare by field, so equal copies match. */
+export function sameRows(a: readonly OptionRow[], b: readonly OptionRow[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((row, index) => {
+      const other = b[index];
+      return row.selected === other.selected && sameItem(row.item, other.item);
+    })
+  );
+}
+
+function sameItem(a: OptionItem, b: OptionItem): boolean {
+  const fields = Object.entries(a);
+  const others = new Map<string, unknown>(Object.entries(b));
+  return (
+    fields.length === others.size &&
+    fields.every(([key, value]) => others.has(key) && Object.is(value, others.get(key)))
+  );
+}
 
 /** Label for a value, falling back to the value itself. */
 export function labelForValue(items: readonly OptionItem[], value: string): string {

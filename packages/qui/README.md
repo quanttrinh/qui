@@ -24,7 +24,8 @@ aube add @quanttrinh/qui
 ## Quick start
 
 Mark the stylesheet with `data-qui-styles`. It holds the theme and the component styles. Each
-component copies the marked link into its shadow root; the browser fetches it once.
+component copies the marked link, with settings such as `integrity`, into its shadow root; the
+browser fetches it once. Mark only one link.
 
 ```html
 <link rel="stylesheet" href="/styles.css" data-qui-styles />
@@ -93,7 +94,6 @@ const { html, components, diagnostics } = await renderToString(
 - Links use the `nonce` option, or the document's `<meta name="csp-nonce">`.
 - Only declarative shadow DOM is supported, or `serializeShadowRoot: false` to render on
   the client.
-- For a document that is already rendered, call `injectShadowStylesheet(document, options)`.
 - Render nested parts together so field, tabs, dialog and option context resolves on the
   server. Cross-shadow-root ARIA links are added after hydration.
 

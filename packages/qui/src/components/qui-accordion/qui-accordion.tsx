@@ -34,10 +34,10 @@ export class QuiAccordion extends Mixin(
   @Prop() multiple = false;
   /** Whether an expanded item may be collapsed. */
   @Prop() collapsible = false;
-  /** The controlled expanded values. Property-only. */
-  @Prop({ attribute: null }) value?: string[];
-  /** The initial expanded values. Property-only. */
-  @Prop({ attribute: null }) defaultValue?: string[];
+  /** The controlled expanded items: one value, or an array. An empty string expands nothing. */
+  @Prop() value?: string | string[];
+  /** The initial expanded items: one value, or an array. */
+  @Prop() defaultValue?: string | string[];
   /** Disables every item. */
   @Prop() disabled = false;
   /** Which arrow keys move between triggers. */

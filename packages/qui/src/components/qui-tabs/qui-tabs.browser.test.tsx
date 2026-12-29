@@ -375,7 +375,6 @@ describe("qui-tabs prop updates", () => {
 
     await setProps({ value: "one" });
     await setProps({ activationMode: "manual" });
-    await setProps({ loopFocus: false });
     await setProps({ deselectable: true });
 
     expect(rootRenders()).toBe(baseline);

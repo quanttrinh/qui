@@ -2,79 +2,47 @@ import type { ReactiveControllerHost } from "../reactive-controller";
 
 import { ControlledControllerBase } from "../controlled-controller";
 
-export type CheckedState = boolean | "indeterminate";
-
 interface CheckableControllerOptions {
-  getChecked: () => unknown;
-  getDefaultChecked: () => unknown;
-  /** A prop-level indeterminate override, used by the checkbox. */
+  getChecked: () => boolean | undefined;
+  getDefaultChecked: () => boolean;
+  /** Shows the indeterminate state instead of the checked one, for the checkbox. */
   getIndeterminate?: () => boolean;
-  /** Whether the control supports the indeterminate state. Defaults to `true`. */
-  supportsIndeterminate?: boolean;
   isDisabled: () => boolean;
   isReadOnly: () => boolean;
-  onChange: (checked: CheckedState) => void;
-}
-
-function normalizeChecked(value: unknown, supportsIndeterminate = true): CheckedState | undefined {
-  if (value === "indeterminate") {
-    return supportsIndeterminate ? "indeterminate" : undefined;
-  }
-  if (value === "" || value === "true" || value === true) {
-    return true;
-  }
-  if (value === "false" || value === false) {
-    return false;
-  }
-  return undefined;
+  onChange: (checked: boolean) => void;
 }
 
 export type CheckableState = "checked" | "unchecked" | "indeterminate";
 
 /** Checked state and native input sync for checkbox and switch. */
-export class CheckableController extends ControlledControllerBase<CheckedState> {
+export class CheckableController extends ControlledControllerBase<boolean> {
   private readonly options: CheckableControllerOptions;
-  private readonly supportsIndeterminate: boolean;
   private input?: HTMLInputElement;
 
   constructor(host: ReactiveControllerHost, options: CheckableControllerOptions) {
-    const supportsIndeterminate = options.supportsIndeterminate !== false;
     super(host, {
-      getValue: (): CheckedState | undefined =>
-        normalizeChecked(options.getChecked(), supportsIndeterminate),
-      getDefaultValue: (): CheckedState | undefined =>
-        normalizeChecked(options.getDefaultChecked(), supportsIndeterminate),
+      getValue: options.getChecked,
+      // Without a default, a form reset returns to `checked`.
+      getDefaultValue: () => options.getDefaultChecked() || undefined,
       getFallback: () => false,
       onChange: options.onChange,
     });
     this.options = options;
-    this.supportsIndeterminate = supportsIndeterminate;
-  }
-
-  normalize(value: unknown): CheckedState | undefined {
-    return normalizeChecked(value, this.supportsIndeterminate);
-  }
-
-  get checked(): CheckedState {
-    if (this.options.getIndeterminate?.()) {
-      return "indeterminate";
-    }
-    return this.value;
   }
 
   get state(): CheckableState {
-    if (this.checked === "indeterminate") {
+    if (this.isIndeterminate) {
       return "indeterminate";
     }
     return this.isChecked ? "checked" : "unchecked";
   }
 
   get isChecked(): boolean {
-    return this.checked === true;
+    return this.value && !this.isIndeterminate;
   }
 
   get isIndeterminate(): boolean {
-    return this.checked === "indeterminate";
+    return this.options.getIndeterminate?.() === true;
   }
 
   hostDidRender(): void {
@@ -87,11 +55,10 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
   }
 
   toggle(): void {
-    const { checked } = this;
-    this.setChecked(checked === "indeterminate" ? true : !checked);
+    this.setChecked(!this.isChecked);
   }
 
-  setChecked(checked: CheckedState): void {
+  setChecked(checked: boolean): void {
     if (this.options.isDisabled() || this.options.isReadOnly()) {
       this.syncInput();
       return;
@@ -104,9 +71,8 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     if (input === undefined) {
       return;
     }
-    const { checked } = this;
-    input.checked = checked === true;
-    input.indeterminate = checked === "indeterminate";
+    input.checked = this.isChecked;
+    input.indeterminate = this.isIndeterminate;
   }
 
   readonly handleChange = (): void => {

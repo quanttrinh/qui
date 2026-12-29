@@ -1,11 +1,10 @@
 import type { SerializeDocumentOptions } from "@stencil/core/compiler";
 
-import { SHADOW_STYLES_HOST_SELECTOR, uniqueHrefs } from "../internal/index.js";
-import { linkShadowStylesheets, markDocumentStylesheets } from "../styles/index.js";
+import { markDocumentStylesheet } from "../styles/index.js";
 
 export interface ShadowStylesheetOptions {
-  /** Component stylesheet URL for each shadow root. */
-  href: string | string[];
+  /** URL of the stylesheet for the page and every shadow root. */
+  href: string;
   /** CSP nonce for generated links. Defaults to the document's `meta[name="csp-nonce"]`. */
   nonce?: string;
 }
@@ -22,30 +21,7 @@ function resolveNonce(document: Document, nonce: string | undefined): string | u
   );
 }
 
-function linkRoots(root: Document | ShadowRoot, hrefs: string[], nonce: string | undefined): void {
-  for (const element of root.querySelectorAll(SHADOW_STYLES_HOST_SELECTOR)) {
-    const { shadowRoot } = element;
-    if (shadowRoot !== null) {
-      linkShadowStylesheets(shadowRoot, hrefs, nonce);
-      linkRoots(shadowRoot, hrefs, nonce);
-    }
-  }
-}
-
-/** Marks or adds the document's stylesheet links, which components copy into their shadow roots. */
-export function injectDocumentStylesheet(
-  document: Document,
-  options: ShadowStylesheetOptions,
-): void {
-  markDocumentStylesheets(document, options.href, resolveNonce(document, options.nonce));
-}
-
-/** Adds the links to an already rendered document. `withShadowStylesheet()` does not need this. */
-export function injectShadowStylesheet(document: Document, options: ShadowStylesheetOptions): void {
-  linkRoots(document, uniqueHrefs(options.href), resolveNonce(document, options.nonce));
-}
-
-/** Stencil hydrate options that add the links before render, without a second pass over the document. */
+/** Stencil SSR options that mark or add the document's link before render, so components copy it. */
 export function withShadowStylesheet(
   options: ShadowStylesheetOptions,
   renderOptions: SsrRenderOptions = {},
@@ -65,7 +41,7 @@ export function withShadowStylesheet(
   return {
     ...renderOptions,
     async beforeSsr(document: Document): Promise<void> {
-      injectDocumentStylesheet(document, options);
+      markDocumentStylesheet(document, options.href, resolveNonce(document, options.nonce));
       await beforeSsr?.(document);
     },
   };

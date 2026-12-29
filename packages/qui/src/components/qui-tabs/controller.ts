@@ -11,7 +11,6 @@ export interface TabsHost extends ReactiveControllerHost {
   readonly defaultValue?: string;
   readonly orientation: "horizontal" | "vertical";
   readonly activationMode: "manual" | "automatic";
-  readonly loopFocus?: boolean;
   readonly deselectable: boolean;
 }
 
@@ -50,10 +49,10 @@ export class TabsController extends ControlledControllerBase<string | undefined>
 
   /** Moves focus from the trigger for `value`, selecting in automatic mode. */
   handleKeyDown(event: KeyboardEvent, value: string): void {
-    const { activationMode, loopFocus, orientation } = this.props;
+    const { activationMode, orientation } = this.props;
     const next: RovingEntry | undefined = this.triggers.fromKey(event, value, {
       orientation,
-      loop: loopFocus !== false,
+      loop: true,
     });
     next?.control.focus();
     if (next !== undefined && activationMode === "automatic" && !this.isSelected(next.value)) {

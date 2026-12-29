@@ -1,76 +1,42 @@
-/** Shadow roots do not inherit document styles, so components copy the `<link data-qui-styles>` links. */
-import {
-  SHADOW_STYLES_MARKER,
-  STYLESHEET_ATTRIBUTE,
-  STYLESHEET_SELECTOR,
-  uniqueHrefs,
-} from "../internal/index.js";
+/** Shadow roots do not inherit document styles, so components copy the `<link data-qui-styles>`. */
+import { STYLESHEET_ATTRIBUTE, STYLESHEET_SELECTOR } from "../internal/index.js";
 
-function documentHrefs(document: Document): string[] {
-  return uniqueHrefs(
-    [...document.querySelectorAll(STYLESHEET_SELECTOR)].map(
-      (link) => link.getAttribute("href") ?? "",
-    ),
-  );
-}
-
-function createStylesheetLink(document: Document, href: string, nonce?: string): HTMLLinkElement {
-  const link = document.createElement("link");
-  link.setAttribute("rel", "stylesheet");
-  link.setAttribute("href", href);
-  link.setAttribute(STYLESHEET_ATTRIBUTE, "");
-  if (nonce !== undefined && nonce.length > 0) {
-    link.setAttribute("nonce", nonce);
-  }
-  return link;
-}
-
-/** Adds the links as the first children of `root` unless it already has some. */
-export function linkShadowStylesheets(
-  root: ShadowRoot,
-  hrefs: readonly string[],
-  nonce?: string,
-): void {
-  if (hrefs.length === 0 || root.querySelector(STYLESHEET_SELECTOR) !== null) {
-    return;
-  }
-  const document = root.ownerDocument;
-  root.prepend(...hrefs.map((href) => createStylesheetLink(document, href, nonce)));
-}
-
-/** Marks a styled host and links the stylesheet into its shadow root. */
+/** Copies the document's marked link into the host's shadow root, unless it has one. */
 export function ensureShadowStylesheet(host: HTMLElement): void {
-  host.setAttribute(SHADOW_STYLES_MARKER, "");
   const root = host.shadowRoot;
-  if (root === null) {
+  const link = host.ownerDocument.querySelector<HTMLLinkElement>(STYLESHEET_SELECTOR);
+  if (root === null || link === null || root.querySelector(STYLESHEET_SELECTOR) !== null) {
     return;
   }
-  const document = host.ownerDocument;
-  const marked = document.querySelector<HTMLLinkElement>(STYLESHEET_SELECTOR);
-  // Browsers move the nonce to a property after load. Stencil's server DOM only has the attribute.
-  const nonce = marked?.nonce || marked?.getAttribute("nonce") || undefined;
-  linkShadowStylesheets(root, documentHrefs(document), nonce);
-}
-
-/** Marks the document's links for `hrefs`, and adds missing ones to `<head>`. */
-export function markDocumentStylesheets(
-  document: Document,
-  href: string | string[],
-  nonce?: string,
-): void {
-  for (const value of uniqueHrefs(href)) {
-    const existing = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].find(
-      (link) => link.getAttribute("href") === value,
-    );
-    if (existing === undefined) {
-      document.head.append(createStylesheetLink(document, value, nonce));
-    } else {
-      existing.setAttribute(STYLESHEET_ATTRIBUTE, "");
-    }
+  const copy = link.cloneNode() as HTMLLinkElement;
+  // Firefox does not clone the nonce. Stencil's server DOM only has the attribute, which is cloned.
+  if (link.nonce) {
+    copy.nonce = link.nonce;
   }
+  root.prepend(copy);
 }
 
-/** For stylesheets the page cannot mark itself, e.g. hashed URLs. */
-export function setQuiStylesHref(href: string | string[]): void {
-  markDocumentStylesheets(document, href);
+/** Marks the document's link for `href`, or adds one to `<head>`. Only one link stays marked. */
+export function markDocumentStylesheet(document: Document, href: string, nonce?: string): void {
+  for (const marked of document.querySelectorAll(STYLESHEET_SELECTOR)) {
+    marked.removeAttribute(STYLESHEET_ATTRIBUTE);
+  }
+  let link = [...document.querySelectorAll('link[rel="stylesheet"]')].find(
+    (candidate) => candidate.getAttribute("href") === href,
+  );
+  if (link === undefined) {
+    link = document.createElement("link");
+    link.setAttribute("rel", "stylesheet");
+    link.setAttribute("href", href);
+    if (nonce) {
+      link.setAttribute("nonce", nonce);
+    }
+    document.head.append(link);
+  }
+  link.setAttribute(STYLESHEET_ATTRIBUTE, "");
+}
+
+/** For a stylesheet the page cannot mark itself, e.g. with a hashed URL. */
+export function setQuiStylesHref(href: string): void {
+  markDocumentStylesheet(document, href);
 }

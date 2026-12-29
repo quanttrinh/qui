@@ -111,7 +111,6 @@ describe("shadow DOM SSR", () => {
     expect(html).toContain('<template shadowrootmode="open">');
     expect(html).toContain('href="/assets/qui.css"');
     expect(html).toContain("data-qui-styles");
-    expect(html).toContain("data-qui-shadow-styles");
     expect(html).toContain('<button part="button"');
     expect(html).not.toMatch(INLINE_STYLE);
   });
@@ -224,16 +223,12 @@ describe("shadow DOM SSR", () => {
     const { renderToString } = await loadHydrate();
     const { html } = await renderToString(
       '<qui-select><qui-option value="a">Apple</qui-option><qui-option value="b">Banana</qui-option></qui-select>',
-      withShadowStylesheet(
-        { href: ["/assets/theme-overrides.css", "/assets/qui.css"] },
-        { fullDocument: false },
-      ),
+      withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
     );
 
     expect(html).toContain("qui-popover");
-    expect(html).toContain('href="/assets/theme-overrides.css"');
     expect(html).toContain('href="/assets/qui.css"');
-    expect(shadowLinks(html).length).toBeGreaterThanOrEqual(4);
+    expect(shadowLinks(html).length).toBeGreaterThanOrEqual(2);
   });
 
   it("marks hideable content hosts as hydrated in SSR output", async () => {

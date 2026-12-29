@@ -10,6 +10,7 @@ Why the library is built this way, and what was tried and rejected. Component us
 - **Keyboard:** `RovingFocusRegistry` owns tab stops, arrow, Home and End keys, and reads direction from `:dir(rtl)`.
 - **Forms:** `FormController` owns the form value, validity, reset, restore and field state. `nativeControlValidity()` reuses the inner native control's validity and the browser's own localized message.
 - **Option lists:** `OptionListController` wires the form, source, selection, window and navigation for select and combobox. Rows share one listener per event and read their data from `currentTarget`. A closed list renders no rows.
+- **Custom option content:** the `optionrows` event lists the visible rows, and the app fills a slot for each. Any framework can render it, and page styles apply.
 - **Imports that cost size:** import `OptionListController`, `OptionControlMixin` and `MaskedInputMixin` from their own files. Through the shared indexes they add about 1 kB to unrelated components.
 - **Dialog:** `qui-dialog` contains the native `<dialog>`. `syncDialog()` applies the open state and modality after each render or request.
 - **Popover:** keep `position-try-fallbacks` at five entries, because Chromium ignores the rest.
@@ -61,7 +62,8 @@ Sizes are gzip, measured in December 2026.
 - **Stencil's `globalScript`:** it runs with the components' JavaScript, too late for server-rendered styles, and it cannot know the stylesheet's URL.
 - **Stencil's `globalStyle` option:** the older form of the `global-style` output already in use.
 - **Component `styleUrl` with Panda:** each component needs its own reset, tokens and utilities. That is 235 kB of CSS instead of 47 kB, before compression, and server rendering repeats it in every instance.
-- **`adoptedStyleSheets`:** 500 buttons took 38 to 67 ms instead of 68 to 161 ms, but server-rendered shadow roots still need the link. Recheck when a browser ships declarative shared stylesheets.
+- **A render function for option rows:** it ties the app to Stencil's `h`, and page styles cannot reach the shadow root. A function that fills an element needs a root for each row in React. The [community draft](https://github.com/webcomponents-cg/community-protocols/blob/main/proposals/slottable-request.md) sends one event for each row and more to remove them; one list needs neither.
+- **`adoptedStyleSheets`:** 500 buttons took 38 to 67 ms instead of 68 to 161 ms, but server-rendered shadow roots still need the link. Recheck when a browser ships a [`<link>` that shares one stylesheet](https://github.com/whatwg/html/issues/10673).
 - **Material's color library at runtime:** 20.5 kB for a theme that CSS derives from one property.
 - **Stencil signals:** they cannot find an ancestor, so context stays. `signalBacking` grew the full library from 59.4 to 62.6 kB, and the button from 13.1 to 16.8 kB.
 - **`referenceTarget`:** only Chromium supported it. ARIA element reflection works in every current browser.

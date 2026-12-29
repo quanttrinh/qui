@@ -162,23 +162,6 @@
                         <qui-field-error-text>Use at least three characters.</qui-field-error-text>
                     </qui-field>
 
-                    <qui-field id="field-numeric">
-                        <qui-field-label>Numeric only</qui-field-label>
-                        <qui-input
-                            input-mode-hint="numeric"
-                            placeholder="Digits and leading minus"
-                        ></qui-input>
-                        <qui-field-helper-text>Letters are removed.</qui-field-helper-text>
-                    </qui-field>
-
-                    <qui-field id="field-decimal">
-                        <qui-field-label>Decimal input</qui-field-label>
-                        <qui-input input-mode-hint="decimal" placeholder="1,234.56"></qui-input>
-                        <qui-field-helper-text
-                            >Decimal punctuation is preserved.</qui-field-helper-text
-                        >
-                    </qui-field>
-
                     <qui-field id="field-mask">
                         <qui-field-label>Card number</qui-field-label>
                         <qui-input
@@ -216,15 +199,14 @@
                         <qui-field-label>Native Maskito mask</qui-field-label>
                         <qui-input id="native-mask" placeholder="12-34"></qui-input>
                         <qui-field-helper-text
-                            >Set through the property-only
-                            <code>maskExpression</code>.</qui-field-helper-text
+                            >Set from JavaScript with <code>mask</code>.</qui-field-helper-text
                         >
                     </qui-field>
 
                     <qui-field id="field-number">
                         <qui-field-label>Quantity</qui-field-label>
                         <qui-number-input
-                            input-mode-hint="numeric"
+                            integer
                             value="3"
                             min="0"
                             max="10"
@@ -465,7 +447,7 @@
             customElements.whenDefined("qui-input").then(() => {
                 const input = document.getElementById("native-mask");
                 if (input) {
-                    input.maskExpression = [/\d/u, /\d/u, "-", /\d/u, /\d/u];
+                    input.mask = [/\d/u, /\d/u, "-", /\d/u, /\d/u];
                 }
             });
 

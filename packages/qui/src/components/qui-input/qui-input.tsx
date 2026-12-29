@@ -26,6 +26,9 @@ export type InputMode =
   | "decimal"
   | "search";
 
+/** A mask written with tokens, or a Maskito mask. */
+export type InputMaskPattern = string | MaskitoOptions["mask"];
+
 /** How the input normalizes the value's case. */
 export type InputTextCase = TextCase;
 
@@ -48,20 +51,16 @@ export class QuiInput extends Mixin(
 
   /** The input type to render. */
   @Prop() inputType: InputType = "text";
-  /** Mask tokens: `#` digit, `A` letter, `W` word character, `?` any, `[a-z]` class, `{n}` repeat, `\` literal. */
-  @Prop() mask?: string;
-  /** A native Maskito mask, which takes precedence over `mask`. Property-only. */
-  @Prop({ attribute: null }) maskExpression?: MaskitoOptions["mask"];
+  /** Tokens: `#` digit, `A` letter, `W` word character, `?` any, `[a-z]` class, `{n}` repeat, `\` literal. Or a Maskito mask from JavaScript. */
+  @Prop() mask?: InputMaskPattern;
   /** Normalizes the value's case before masking. */
   @Prop() textCase: InputTextCase = "none";
   /** Native `autocapitalize` hint. Defaults to `characters` or `none` to match `textCase`. */
   @Prop() autocapitalizeHint?: InputAutocapitalize;
-  /** Native `spellcheck` hint for text and search inputs. */
-  @Prop() spellcheckHint?: boolean;
-  /** Input mode hint. */
+  /** Turns off the browser's spellcheck. */
+  @Prop() noSpellcheck = false;
+  /** Native `inputmode` hint for the virtual keyboard. It does not restrict the text. */
   @Prop() inputModeHint?: InputMode;
-  /** Numeric and decimal input modes drop a leading minus when this is zero or more. */
-  @Prop() min?: number;
   /** Maximum number of characters. */
   @Prop() maxLength?: number;
   /** Minimum number of characters. */
@@ -74,23 +73,13 @@ export class QuiInput extends Mixin(
   private textMask?: TextMask;
 
   @Watch("mask")
-  @Watch("maskExpression")
   @Watch("textCase")
-  @Watch("inputModeHint")
-  @Watch("min")
   syncMask(): void {
     this.reformat();
   }
 
   protected getInputMask(): InputMask {
-    const mode = this.inputModeHint;
-    this.textMask = resolveTextMask(this.textMask, {
-      mask: this.mask,
-      maskExpression: this.maskExpression,
-      textCase: this.textCase,
-      filterMode: mode === "numeric" || mode === "decimal" ? mode : undefined,
-      allowNegative: this.min == null || this.min < 0,
-    });
+    this.textMask = resolveTextMask(this.textMask, this.mask, this.textCase);
     return this.textMask;
   }
 
@@ -114,8 +103,7 @@ export class QuiInput extends Mixin(
     return this.renderField(
       {
         type: isPassword && passwordVisible ? "text" : inputType,
-        spellcheck:
-          inputType === "text" || inputType === "search" ? this.spellcheckHint : undefined,
+        spellcheck: this.noSpellcheck ? false : undefined,
         autocapitalize: this.resolvedAutocapitalize,
         inputMode: this.inputModeHint,
         maxLength: this.maxLength,

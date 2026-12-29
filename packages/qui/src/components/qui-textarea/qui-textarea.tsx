@@ -61,8 +61,8 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   @Prop() minLength?: number;
   /** Autocomplete hint. */
   @Prop() autocomplete?: string;
-  /** Whether the browser can spellcheck the value. */
-  @Prop() spellcheckHint?: boolean;
+  /** Turns off the browser's spellcheck. */
+  @Prop() noSpellcheck = false;
   /** Marks the textarea invalid. Ignored while nested in a `qui-field`. */
   @Prop() invalid = false;
   /** Disables the textarea. Ignored while nested in a `qui-field`. */
@@ -214,7 +214,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
               rows={this.rows}
               placeholder={this.placeholder}
               autocomplete={this.autocomplete}
-              spellcheck={this.spellcheckHint}
+              spellcheck={this.noSpellcheck ? false : undefined}
               maxLength={this.maxLength}
               minLength={this.minLength}
               data-resize={this.resize}

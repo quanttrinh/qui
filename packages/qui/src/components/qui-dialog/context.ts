@@ -4,6 +4,9 @@ import { createContext } from "../shared/context";
 
 export type DialogRole = "dialog" | "alertdialog";
 
+/** The values of the native `closedby` attribute. */
+export type DialogClosedBy = "any" | "closerequest" | "none";
+
 export interface DialogContext {
   /** Mounted title and description hosts, for the dialog's accessible name. */
   readonly parts: KeyedHostRegistry<HTMLElement>;

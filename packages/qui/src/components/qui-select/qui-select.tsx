@@ -2,6 +2,7 @@ import type { EventEmitter, VNode } from "@stencil/core";
 
 import { Mixin, AttachInternals, Component, Element, Event, h, Host, Prop } from "@stencil/core";
 
+import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { OptionItem } from "../shared/helpers/option";
 
 import { UnfoldMoreIcon } from "../qui-icon/icons";
@@ -50,8 +51,6 @@ export class QuiSelect extends Mixin(
 
   /** Trigger text when no value is selected. */
   @Prop() placeholder = "Select an option";
-  /** Whether keyboard navigation wraps. */
-  @Prop() loopFocus = false;
   /** Whether selecting the current value clears it. */
   @Prop() deselectable = false;
   /** Message shown when there are no options. */
@@ -63,12 +62,10 @@ export class QuiSelect extends Mixin(
   /** Emitted whenever the list opens or closes. */
   @Event({ eventName: "openchange" }) openChange!: EventEmitter<SelectOpenChangeDetails>;
 
-  private rootEl?: HTMLDivElement;
   private triggerEl?: HTMLButtonElement;
   private typeahead = "";
   private typeaheadTimer?: ReturnType<typeof setTimeout>;
   protected readonly list = new OptionListController(this, {
-    getRoot: () => this.rootEl,
     getControl: () => this.triggerEl,
     onSelect: (value) => {
       this.handleSelect(value);
@@ -96,8 +93,8 @@ export class QuiSelect extends Mixin(
     this.list.navigation.toggleMenu("trigger");
   };
 
-  private readonly handleDismiss = (): void => {
-    this.list.navigation.closeMenu("outside");
+  private readonly handleDismiss = (event: CustomEvent<PopoverDismissEvent>): void => {
+    this.list.navigation.closeMenu(event.detail.reason);
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
@@ -165,7 +162,7 @@ export class QuiSelect extends Mixin(
 
   private handleSelect(value: string): void {
     const item = this.list.selection.select(value);
-    if (item !== undefined && !this.multiple && this.closeOnSelect !== false) {
+    if (item !== undefined && !this.multiple && !this.keepOpen) {
       this.list.navigation.closeMenu("select");
     }
   }
@@ -179,13 +176,7 @@ export class QuiSelect extends Mixin(
 
     return (
       <Host class={styles.host}>
-        <div
-          ref={(el) => {
-            this.rootEl = el;
-          }}
-          class={styles.root}
-          part="root"
-        >
+        <div class={styles.root} part="root">
           <div class={styles.control} part="control">
             <button
               ref={(el) => {

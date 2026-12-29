@@ -384,6 +384,27 @@ describe.each(engines)("shadow DOM hydration in $name", ({ type }) => {
     }
   }, 15_000);
 
+  it("styles client-rendered components under a CSP that needs a nonce", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.route(`${origin}/csp`, (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          headers: { "content-security-policy": "style-src 'nonce-abc'" },
+          body: `<!doctype html><link rel="stylesheet" href="/styles.css" nonce="abc" data-qui-styles>
+            <qui-button>Save</qui-button>
+            <script type="module" src="/standalone/loader.js"></script>`,
+        }),
+      );
+      await page.goto(`${origin}/csp`);
+      await waitForShadowStylesheet(page, "qui-button");
+
+      expect((await buttonMetrics(page)).height).toBe("40px");
+    } finally {
+      await page.close();
+    }
+  }, 15_000);
+
   it("exposes the button by role and name", async () => {
     const page = await browser.newPage();
     try {

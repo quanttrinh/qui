@@ -29,29 +29,27 @@ use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it 
 
 ## Properties
 
-| Tag         | Property             | Attribute             | Type                     | Default  | Description                                               |
-| ----------- | -------------------- | --------------------- | ------------------------ | -------- | --------------------------------------------------------- |
-| `qui-input` | `inputType`          | `input-type`          | `InputType`              | `"text"` | `text`, `tel`, `search`, `password`, or `url`             |
-| `qui-input` | `mask`               | `mask`                | `string`                 | —        | Compact text mask (see Behavior)                          |
-| `qui-input` | `maskExpression`     | _(property only)_     | `MaskitoOptions["mask"]` | —        | Native Maskito mask; takes precedence over `mask`         |
-| `qui-input` | `textCase`           | `text-case`           | `InputTextCase`          | `"none"` | `none`, `uppercase`, or `lowercase`                       |
-| `qui-input` | `autocapitalizeHint` | `autocapitalize-hint` | `InputAutocapitalize`    | derived  | Native `autocapitalize` hint                              |
-| `qui-input` | `value`              | `value`               | `string \| number`       | —        | Text to show; see [state props](../README.md#state-props) |
-| `qui-input` | `defaultValue`       | `default-value`       | `string \| number`       | —        | Initial value for uncontrolled use                        |
-| `qui-input` | `name`               | `name`                | `string`                 | —        | Form field name                                           |
-| `qui-input` | `placeholder`        | `placeholder`         | `string`                 | —        | Placeholder text                                          |
-| `qui-input` | `autocomplete`       | `autocomplete`        | `string`                 | —        | Autocomplete hint                                         |
-| `qui-input` | `keyboardHint`       | `keyboard-hint`       | `InputEnterKeyHint`      | `""`     | Native `enterkeyhint`                                     |
-| `qui-input` | `spellcheckHint`     | `spellcheck-hint`     | `boolean`                | —        | Native `spellcheck` hint for text/search                  |
-| `qui-input` | `inputModeHint`      | `input-mode-hint`     | `InputMode`              | —        | Native input-mode hint                                    |
-| `qui-input` | `maxLength`          | `max-length`          | `number`                 | —        | Maximum characters                                        |
-| `qui-input` | `minLength`          | `min-length`          | `number`                 | —        | Minimum characters                                        |
-| `qui-input` | `inputPattern`       | `input-pattern`       | `string`                 | —        | Native validation pattern                                 |
-| `qui-input` | `invalid`            | `invalid`             | `boolean`                | `false`  | Marks invalid; ignored inside a field                     |
-| `qui-input` | `disabled`           | `disabled`            | `boolean`                | `false`  | Disables; ignored inside a field                          |
-| `qui-input` | `readOnly`           | `read-only`           | `boolean`                | `false`  | Read-only; ignored inside a field                         |
-| `qui-input` | `required`           | `required`            | `boolean`                | `false`  | Required; ignored inside a field                          |
-| `qui-input` | `min`                | `min`                 | `number`                 | —        | Zero or more drops the minus in numeric and decimal modes |
+| Tag         | Property             | Attribute             | Type                  | Default  | Description                                                   |
+| ----------- | -------------------- | --------------------- | --------------------- | -------- | ------------------------------------------------------------- |
+| `qui-input` | `inputType`          | `input-type`          | `InputType`           | `"text"` | `text`, `tel`, `search`, `password`, or `url`                 |
+| `qui-input` | `mask`               | `mask`                | `InputMaskPattern`    | —        | Mask tokens, or a Maskito mask from JavaScript (see Behavior) |
+| `qui-input` | `textCase`           | `text-case`           | `InputTextCase`       | `"none"` | `none`, `uppercase`, or `lowercase`                           |
+| `qui-input` | `autocapitalizeHint` | `autocapitalize-hint` | `InputAutocapitalize` | derived  | Native `autocapitalize` hint                                  |
+| `qui-input` | `value`              | `value`               | `string \| number`    | —        | Text to show; see [state props](../README.md#state-props)     |
+| `qui-input` | `defaultValue`       | `default-value`       | `string \| number`    | —        | Initial value for uncontrolled use                            |
+| `qui-input` | `name`               | `name`                | `string`              | —        | Form field name                                               |
+| `qui-input` | `placeholder`        | `placeholder`         | `string`              | —        | Placeholder text                                              |
+| `qui-input` | `autocomplete`       | `autocomplete`        | `string`              | —        | Autocomplete hint                                             |
+| `qui-input` | `keyboardHint`       | `keyboard-hint`       | `InputEnterKeyHint`   | `""`     | Native `enterkeyhint`                                         |
+| `qui-input` | `noSpellcheck`       | `no-spellcheck`       | `boolean`             | `false`  | Turn off the browser's spellcheck                             |
+| `qui-input` | `inputModeHint`      | `input-mode-hint`     | `InputMode`           | —        | Native `inputmode`; does not restrict the text                |
+| `qui-input` | `maxLength`          | `max-length`          | `number`              | —        | Maximum characters                                            |
+| `qui-input` | `minLength`          | `min-length`          | `number`              | —        | Minimum characters                                            |
+| `qui-input` | `inputPattern`       | `input-pattern`       | `string`              | —        | Native validation pattern                                     |
+| `qui-input` | `invalid`            | `invalid`             | `boolean`             | `false`  | Marks invalid; ignored inside a field                         |
+| `qui-input` | `disabled`           | `disabled`            | `boolean`             | `false`  | Disables; ignored inside a field                              |
+| `qui-input` | `readOnly`           | `read-only`           | `boolean`             | `false`  | Read-only; ignored inside a field                             |
+| `qui-input` | `required`           | `required`            | `boolean`             | `false`  | Required; ignored inside a field                              |
 
 ## Events
 
@@ -131,8 +129,7 @@ Use `mask` for fixed formats; literals are inserted automatically.
 
 Backslash always means literal, even for tokens (`\A-####` → `A-1234`).
 Variable-width repeats (`*`, `+`, `{n,}`, `{n,m}`) are not supported. For
-JavaScript-level masks, set the property-only `maskExpression` to a native
-Maskito mask; it takes precedence over `mask`.
+those, set `mask` from JavaScript to a [Maskito mask](https://maskito.dev/core-concepts/mask-expression).
 
 ### Text case
 
@@ -151,12 +148,8 @@ casing, use CSS instead: `qui-input::part(input) { text-transform: uppercase; }`
 ### Native hints
 
 - `keyboard-hint` forwards `enterkeyhint` for every input type.
-- `spellcheck-hint` applies to `text` and `search`; presence is `true` in HTML,
-  set the property to `false` from JavaScript.
-- `input-mode-hint="numeric"` keeps digits and a leading `-` when `min` is unset
-  or negative; `"decimal"` keeps digits, `-`, `.`, and `,` under the same rules.
-  Masks do not preserve leading signs or decimal separators, so use decimal mode
-  without a mask.
+- `input-mode-hint` only chooses the virtual keyboard. To accept only digits, use a
+  `mask`, or [`qui-number-input`](../qui-number-input/README.md) for a number.
 
 ## Related
 

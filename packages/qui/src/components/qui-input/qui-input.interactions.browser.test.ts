@@ -45,26 +45,6 @@ describe("qui-input with Playwright", () => {
     expect(input.value).toBe("123-4");
   });
 
-  it("keeps the caret when numeric mode rejects a character", async () => {
-    const { root, waitForChanges } = await render(h("qui-input", { inputModeHint: "numeric" }));
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-
-    await userEvent.type(input, "123");
-    input.focus();
-    input.setSelectionRange(0, 0);
-
-    await userEvent.keyboard("+");
-    await waitForChanges();
-    expect(input.value).toBe("123");
-    expect(input.selectionStart).toBe(0);
-
-    await userEvent.keyboard("-");
-    await waitForChanges();
-    expect(input.value).toBe("-123");
-    expect(input.selectionStart).toBe(1);
-  });
-
   it("emits valuechange once when Maskito corrects an input event", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(h("qui-input", { mask: "###-###" }));
     const spy = spyOnEvent("valuechange");
@@ -101,7 +81,7 @@ describe("qui-input with Playwright", () => {
   it("supports a native Maskito mask expression from JavaScript", async () => {
     const { root, waitForChanges } = await render(
       h("qui-input", {
-        maskExpression: [/\d/u, /\d/u, "-", /\d/u, /\d/u],
+        mask: [/\d/u, /\d/u, "-", /\d/u, /\d/u],
       }),
     );
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
@@ -111,6 +91,5 @@ describe("qui-input with Playwright", () => {
     await waitForChanges();
 
     expect(input.value).toBe("12-34");
-    expect(host.hasAttribute("mask-expression")).toBe(false);
   });
 });

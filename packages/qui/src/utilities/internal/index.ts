@@ -1,12 +1,3 @@
-/** Attribute that marks a document or shadow-root stylesheet managed by qui. */
+/** Marks the document's qui stylesheet link, and its copies in shadow roots. */
 export const STYLESHEET_ATTRIBUTE = "data-qui-styles";
 export const STYLESHEET_SELECTOR = `link[${STYLESHEET_ATTRIBUTE}]`;
-/** Set by components that call `ensureShadowStylesheet`. */
-export const SHADOW_STYLES_MARKER = "data-qui-shadow-styles";
-/** Selector for hosts that opted into shadow-root stylesheet management. */
-export const SHADOW_STYLES_HOST_SELECTOR = `[${SHADOW_STYLES_MARKER}]`;
-
-/** Removes empty and duplicate stylesheet hrefs while preserving order. */
-export function uniqueHrefs(href: string | string[]): string[] {
-  return [...new Set([href].flat())].filter((value) => value.length > 0);
-}

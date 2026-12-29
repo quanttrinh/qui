@@ -22,7 +22,6 @@ describe("ShadowStylesMixin", () => {
     document.body.append(element);
 
     expect(calls).toEqual(["base"]);
-    expect(element.dataset.quiShadowStyles).toBe("");
     expect(element.shadowRoot?.querySelector("link[data-qui-styles]")).not.toBeNull();
     element.remove();
   });

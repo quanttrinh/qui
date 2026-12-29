@@ -1,7 +1,2 @@
-export {
-  labelForValue,
-  type OptionItem,
-  type OptionRender,
-  type OptionRenderState,
-} from "./option";
+export { labelForValue, type OptionItem, type OptionRow } from "./option";
 export { LIST_ID, optionId } from "./option-list";

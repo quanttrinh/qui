@@ -34,17 +34,15 @@ stays hidden until it opens. Leave the trigger out to open the dialog with
 
 ## Properties
 
-| Tag                  | Property                 | Attribute                   | Type                        | Default    | Description                                  |
-| -------------------- | ------------------------ | --------------------------- | --------------------------- | ---------- | -------------------------------------------- |
-| `qui-dialog`         | `open`                   | `open`                      | `boolean`                   | —          | Controlled open state                        |
-| `qui-dialog`         | `defaultOpen`            | `default-open`              | `boolean`                   | `false`    | Initial open state                           |
-| `qui-dialog`         | `modal`                  | `modal`                     | `boolean`                   | `true`     | Use `showModal()` instead of `show()`        |
-| `qui-dialog`         | `closeOnEscape`          | `close-on-escape`           | `boolean`                   | `true`     | Escape closes the dialog                     |
-| `qui-dialog`         | `closeOnInteractOutside` | `close-on-interact-outside` | `boolean`                   | `true`     | Outside interaction closes the dialog        |
-| `qui-dialog`         | `preventScroll`          | `prevent-scroll`            | `boolean`                   | —          | Prevent page scrolling while a modal is open |
-| `qui-dialog`         | `dialogRole`             | `dialog-role`               | `"dialog" \| "alertdialog"` | `"dialog"` | ARIA role                                    |
-| `qui-dialog`         | `dialogLabel`            | `dialog-label`              | `string`                    | —          | Accessible label when no title is rendered   |
-| `qui-dialog-trigger` | `disabled`               | `disabled`                  | `boolean`                   | `false`    | Disables the trigger                         |
+| Tag                  | Property      | Attribute      | Type                                | Default    | Description                                                      |
+| -------------------- | ------------- | -------------- | ----------------------------------- | ---------- | ---------------------------------------------------------------- |
+| `qui-dialog`         | `open`        | `open`         | `boolean`                           | —          | Controlled open state                                            |
+| `qui-dialog`         | `defaultOpen` | `default-open` | `boolean`                           | `false`    | Initial open state                                               |
+| `qui-dialog`         | `nonModal`    | `non-modal`    | `boolean`                           | `false`    | Use `show()` instead of `showModal()`, so the page stays usable  |
+| `qui-dialog`         | `closedby`    | `closedby`     | `"any" \| "closerequest" \| "none"` | `"any"`    | What closes it: anything, only Escape or back, or only your code |
+| `qui-dialog`         | `dialogRole`  | `dialog-role`  | `"dialog" \| "alertdialog"`         | `"dialog"` | ARIA role                                                        |
+| `qui-dialog`         | `dialogLabel` | `dialog-label` | `string`                            | —          | Accessible label when no title is rendered                       |
+| `qui-dialog-trigger` | `disabled`    | `disabled`     | `boolean`                           | `false`    | Disables the trigger                                             |
 
 ## Events
 
@@ -104,16 +102,13 @@ stays hidden until it opens. Leave the trigger out to open the dialog with
   only emit `openchange`; update `open` in response. Use `default-open` for a
   dialog that starts open and manages itself. Browsers do not let a page cancel
   Escape twice in a row, so a dialog kept open may close and reopen at once.
-- Changing `modal` while open reopens the dialog because the native API requires
+- Changing `nonModal` while open reopens the dialog because the native API requires
   it.
-- `preventScroll` participates in a shared scroll lock; the page stays locked
-  until every open modal dialog closes.
-- Escape and outside interaction emit `openchange` and/or `dialogcancel` only
-  when the corresponding `closeOn*` option allows it.
+- Page scrolling is locked until every open modal dialog closes.
+- `closedby` works as on the native `<dialog>`. Escape and outside clicks emit
+  `dialogcancel` and `openchange` only when it allows them.
 - Title and description are wired to the native dialog's accessible name and
   description across shadow roots.
-- With `close-on-escape="false"`, outside clicks still close the dialog unless
-  `close-on-interact-outside="false"` is also set.
 
 ## Related
 

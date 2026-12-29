@@ -15,7 +15,6 @@ Components use the parts through the controller (`list.navigation`,
 
 ```ts
 protected readonly list = new OptionListController(this, {
-  getRoot: () => this.rootEl,
   getControl: () => this.inputEl,
   // Combobox only: narrow the options, and keep the text in step.
   filter: (items) => this.input.filter(items),
@@ -39,5 +38,8 @@ controller in `list`.
   template reads open/active/selected state.
 - When `items` is a property, the source returns it directly. With DOM children
   it caches the read and invalidates through a `MutationObserver`.
+- `announceRows()` runs after each render and emits `optionrows` when the rendered
+  rows differ from the last ones sent. Items compare by field, so an app that
+  rebuilds `items` on every render does not loop.
 - `OptionListNavigationController.hostDidRender` clears an active value that
   disappeared from the item list and reveals the active row when it changes.

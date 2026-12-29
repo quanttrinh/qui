@@ -13,7 +13,6 @@ export interface OptionSourceAdapter {
 
 interface OptionSourceControllerOptions {
   getItems: () => readonly OptionItem[] | undefined;
-  getRenderedRoot: () => HTMLElement | undefined;
   adapter: OptionSourceAdapter;
   onInvalidate?: () => void;
 }
@@ -64,23 +63,20 @@ export class OptionSourceController extends ReactiveControllerBase {
     if (this.observer !== undefined || !Build.isBrowser) {
       return;
     }
-    const { adapter } = this.options;
-    const host = this.hostElement;
-    this.observer = new MutationObserver((records) => {
-      const root = this.options.getRenderedRoot();
-      if (
-        records.every(
-          (record) =>
-            Boolean(root?.contains(record.target)) ||
-            (record.type === "attributes" && record.target === host),
-        )
-      ) {
-        return;
-      }
-      this.dirty = true;
+    this.observer = new MutationObserver(this.handleMutation);
+    this.observer.observe(this.hostElement, this.options.adapter.observerInit);
+  }
+
+  /** Slotted row content also mutates the host, so only a change to the options counts. */
+  private readonly handleMutation = (): void => {
+    this.dirty = true;
+    if (this.options.getItems() !== undefined) {
+      return;
+    }
+    const previous = JSON.stringify(this.cached);
+    if (JSON.stringify(this.items) !== previous) {
       this.options.onInvalidate?.();
       this.requestUpdate();
-    });
-    this.observer.observe(this.hostElement, adapter.observerInit);
-  }
+    }
+  };
 }

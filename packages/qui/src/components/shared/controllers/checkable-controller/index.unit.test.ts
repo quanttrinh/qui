@@ -1,24 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import type { CheckedState } from "./index";
-
 import { createTestControllerHost } from "../../../../../tests/test-utils/controller-host";
 import { CheckableController } from "./index";
 
 function createController(options?: {
-  checked?: CheckedState;
-  defaultChecked?: CheckedState;
+  checked?: boolean;
+  defaultChecked?: boolean;
   indeterminate?: boolean;
-  supportsIndeterminate?: boolean;
 }) {
-  const changes: CheckedState[] = [];
+  const changes: boolean[] = [];
   let disabled = false;
   let readOnly = false;
   const controller = new CheckableController(createTestControllerHost(), {
     getChecked: () => options?.checked,
-    getDefaultChecked: () => options?.defaultChecked,
+    getDefaultChecked: () => options?.defaultChecked ?? false,
     getIndeterminate: () => options?.indeterminate ?? false,
-    supportsIndeterminate: options?.supportsIndeterminate,
     isDisabled: () => disabled,
     isReadOnly: () => readOnly,
     onChange: (checked) => {
@@ -84,23 +80,9 @@ describe("CheckableController", () => {
     expect(controller.isChecked).toBe(false);
   });
 
-  it("normalizes attribute-style values", () => {
-    const { controller } = createController();
-
-    expect(controller.normalize("")).toBe(true);
-    expect(controller.normalize("true")).toBe(true);
-    expect(controller.normalize(true)).toBe(true);
-    expect(controller.normalize("false")).toBe(false);
-    expect(controller.normalize(false)).toBe(false);
-    expect(controller.normalize("indeterminate")).toBe("indeterminate");
-    expect(controller.normalize("other")).toBeUndefined();
-  });
-
-  it("rejects indeterminate when the control does not support it", () => {
-    const { controller } = createController({ supportsIndeterminate: false });
-
-    expect(controller.normalize("indeterminate")).toBeUndefined();
-    expect(controller.normalize("true")).toBe(true);
+  it("resets to the controlled value without a default", () => {
+    const { controller } = createController({ checked: true });
+    expect(controller.initialValue).toBe(true);
   });
 
   it("resets and restores state", () => {
@@ -109,7 +91,7 @@ describe("CheckableController", () => {
     expect(controller.isChecked).toBe(false);
     controller.reset();
     expect(controller.isChecked).toBe(true);
-    controller.restore("indeterminate");
-    expect(controller.state).toBe("indeterminate");
+    controller.restore(false);
+    expect(controller.isChecked).toBe(false);
   });
 });

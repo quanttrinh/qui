@@ -28,16 +28,16 @@ Accordion composed from an accordion root, item, trigger, and content.
 
 ## Properties
 
-| Tag                  | Property       | Attribute         | Type                         | Default      | Description                                |
-| -------------------- | -------------- | ----------------- | ---------------------------- | ------------ | ------------------------------------------ |
-| `qui-accordion`      | `multiple`     | `multiple`        | `boolean`                    | `false`      | Allow several items open                   |
-| `qui-accordion`      | `collapsible`  | `collapsible`     | `boolean`                    | `false`      | Allow closing the open item in single mode |
-| `qui-accordion`      | `value`        | _(property only)_ | `string[]`                   | —            | Controlled expanded values                 |
-| `qui-accordion`      | `defaultValue` | _(property only)_ | `string[]`                   | —            | Initial expanded values                    |
-| `qui-accordion`      | `disabled`     | `disabled`        | `boolean`                    | `false`      | Disables every item                        |
-| `qui-accordion`      | `orientation`  | `orientation`     | `"horizontal" \| "vertical"` | `"vertical"` | Which arrow keys move between triggers     |
-| `qui-accordion-item` | `value`        | `value`           | `string`                     | —            | Item identifier (required)                 |
-| `qui-accordion-item` | `disabled`     | `disabled`        | `boolean`                    | `false`      | Disables this item                         |
+| Tag                  | Property       | Attribute       | Type                         | Default      | Description                                  |
+| -------------------- | -------------- | --------------- | ---------------------------- | ------------ | -------------------------------------------- |
+| `qui-accordion`      | `multiple`     | `multiple`      | `boolean`                    | `false`      | Allow several items open                     |
+| `qui-accordion`      | `collapsible`  | `collapsible`   | `boolean`                    | `false`      | Allow closing the open item in single mode   |
+| `qui-accordion`      | `value`        | `value`         | `string \| string[]`         | —            | Controlled expanded items; `""` expands none |
+| `qui-accordion`      | `defaultValue` | `default-value` | `string \| string[]`         | —            | Initial expanded items                       |
+| `qui-accordion`      | `disabled`     | `disabled`      | `boolean`                    | `false`      | Disables every item                          |
+| `qui-accordion`      | `orientation`  | `orientation`   | `"horizontal" \| "vertical"` | `"vertical"` | Which arrow keys move between triggers       |
+| `qui-accordion-item` | `value`        | `value`         | `string`                     | —            | Item identifier (required)                   |
+| `qui-accordion-item` | `disabled`     | `disabled`      | `boolean`                    | `false`      | Disables this item                           |
 
 ## Events
 
@@ -83,7 +83,8 @@ None.
 
 - Single mode replaces the expanded value; multiple mode adds/removes.
 - Closing the only open item requires `collapsible` in single mode.
-- `value` and `defaultValue` are property-only arrays.
+- In HTML, `value` and `default-value` take one value. Set an array from
+  JavaScript for several. `valuechange` always gives an array.
 - Arrow, Home, and End keys move focus between triggers within one accordion.
 - ARIA (`aria-expanded`, `aria-controls`, `aria-labelledby`) is wired across
   shadow roots; collapsed content uses `inert`.

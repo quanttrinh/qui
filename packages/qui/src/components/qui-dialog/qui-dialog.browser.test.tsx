@@ -135,7 +135,7 @@ describe("qui-dialog", () => {
     expect(dialog.matches(":modal")).toBe(true);
     expectScrollLocked(true);
 
-    await setProps({ modal: false });
+    await setProps({ nonModal: true });
     await waitForChanges();
 
     expect(dialog.open).toBe(true);
@@ -145,7 +145,7 @@ describe("qui-dialog", () => {
 
   it("switches from non-modal to modal without closing", async () => {
     const { root, setProps, spyOnEvent, waitForChanges } = await render(
-      <qui-dialog open modal={false}>
+      <qui-dialog open nonModal>
         <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
@@ -159,7 +159,7 @@ describe("qui-dialog", () => {
     expectScrollLocked(false);
     expect(await host.isDialogOpen()).toBe(true);
 
-    await setProps({ modal: true });
+    await setProps({ nonModal: false });
     await waitForChanges();
 
     expect(dialog.open).toBe(true);
@@ -194,27 +194,6 @@ describe("qui-dialog", () => {
 });
 
 describe("qui-dialog scroll behavior", () => {
-  it("updates the scroll lock when preventScroll changes while open", async () => {
-    const { root, setProps, waitForChanges } = await render(
-      <qui-dialog open preventScroll={false}>
-        <qui-dialog-title>Title</qui-dialog-title>
-      </qui-dialog>,
-    );
-
-    await waitForChanges();
-    expectScrollLocked(false);
-
-    await setProps({ preventScroll: true });
-    await waitForChanges();
-    expectScrollLocked(true);
-
-    await setProps({ preventScroll: false });
-    await waitForChanges();
-    expectScrollLocked(false);
-
-    expect(queryDialog(root).open).toBe(true);
-  });
-
   it("keeps the scroll lock until every open modal dialog closes", async () => {
     const { root, waitForChanges } = await render(
       <div>
@@ -293,7 +272,7 @@ describe("qui-dialog scroll behavior", () => {
         <button id="outside" type="button">
           Outside
         </button>
-        <qui-dialog modal={false}>
+        <qui-dialog nonModal>
           <qui-dialog-title>Title</qui-dialog-title>
         </qui-dialog>
       </div>,
@@ -314,9 +293,9 @@ describe("qui-dialog scroll behavior", () => {
     expect(dialog.open).toBe(false);
   });
 
-  it("closes a non-modal dialog on Escape unless closeOnEscape is false", async () => {
+  it("closes a non-modal dialog on Escape unless closedby is none", async () => {
     const { root, setProps, waitForChanges } = await render(
-      <qui-dialog modal={false} closeOnInteractOutside={false}>
+      <qui-dialog nonModal closedby="none">
         <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
@@ -324,12 +303,10 @@ describe("qui-dialog scroll behavior", () => {
     const dialog = queryDialog(root);
 
     await (root as HTMLQuiDialogElement).show();
-    await setProps({ closeOnEscape: false });
-    await waitForChanges();
     await userEvent.keyboard("{Escape}");
     expect(dialog.open).toBe(true);
 
-    await setProps({ closeOnEscape: true });
+    await setProps({ closedby: "closerequest" });
     await waitForChanges();
     await userEvent.keyboard("{Escape}");
     await waitForChanges();
@@ -338,7 +315,7 @@ describe("qui-dialog scroll behavior", () => {
 
   it("emits dialogcancel when the native dialog is cancelled", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
-      <qui-dialog modal={false} open>
+      <qui-dialog nonModal open>
         <qui-dialog-title>Title</qui-dialog-title>
       </qui-dialog>,
     );
@@ -415,7 +392,7 @@ describe("qui-dialog native element", () => {
 
   it("lets Escape close a dialog above one that ignores it", async () => {
     const { root } = await render(
-      <qui-dialog defaultOpen closeOnEscape={false}>
+      <qui-dialog defaultOpen closedby="none">
         <qui-dialog class="inner">
           <button>Inner</button>
         </qui-dialog>
@@ -429,18 +406,24 @@ describe("qui-dialog native element", () => {
     expect(queryDialog(root).open).toBe(true);
   });
 
-  it("closes on an outside click when only Escape is disabled", async () => {
-    const { root } = await render(
-      <qui-dialog defaultOpen closeOnEscape={false}>
+  it("closes only on Escape with closerequest, and on nothing with none", async () => {
+    const { root, setProps } = await render(
+      <qui-dialog defaultOpen closedby="none">
         Body
       </qui-dialog>,
     );
+    const outside = { position: { x: 2, y: 2 } };
 
     await userEvent.keyboard("{Escape}");
     await userEvent.keyboard("{Escape}");
+    await userEvent.click(document.documentElement, outside);
     expect(queryDialog(root).open).toBe(true);
 
-    await userEvent.click(document.documentElement, { position: { x: 2, y: 2 } });
+    await setProps({ closedby: "closerequest" });
+    await userEvent.click(document.documentElement, outside);
+    expect(queryDialog(root).open).toBe(true);
+
+    await userEvent.keyboard("{Escape}");
     await expect.poll(() => queryDialog(root).open).toBe(false);
   });
 });

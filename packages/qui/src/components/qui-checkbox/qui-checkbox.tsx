@@ -16,8 +16,6 @@ import {
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { CheckedState } from "../shared/controllers";
-
 import { CheckIcon, RemoveIcon } from "../qui-icon/icons";
 import { CheckableController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
@@ -105,22 +103,22 @@ export class QuiCheckbox extends Mixin(
   @AttachInternals() internals!: ElementInternals;
 
   /** The controlled checked state. Leave unset for an uncontrolled checkbox. */
-  @Prop() checked?: CheckedState;
+  @Prop() checked?: boolean;
   /** The initial checked state for an uncontrolled checkbox. */
-  @Prop() defaultChecked?: CheckedState;
-  /** Renders the indeterminate state instead of checked/unchecked. */
+  @Prop() defaultChecked = false;
+  /** Shows the indeterminate state, whatever `checked` is, until you unset it. */
   @Prop() indeterminate = false;
 
   /** Emitted whenever the checked state changes. */
-  @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: CheckedState }>;
+  @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: boolean }>;
 
   protected readonly checkable = new CheckableController(this, {
-    getChecked: (): CheckedState | undefined => this.checked,
-    getDefaultChecked: (): CheckedState | undefined => this.defaultChecked,
+    getChecked: (): boolean | undefined => this.checked,
+    getDefaultChecked: (): boolean => this.defaultChecked,
     getIndeterminate: (): boolean => this.indeterminate,
     isDisabled: (): boolean => this.form.isDisabled,
     isReadOnly: (): boolean => this.form.isReadOnly,
-    onChange: (checked: CheckedState): void => {
+    onChange: (checked: boolean): void => {
       this.checkedChange.emit({ checked });
       this.form.sync();
     },
@@ -128,8 +126,8 @@ export class QuiCheckbox extends Mixin(
 
   /** Returns the current checked state, including uncontrolled changes. */
   @Method()
-  async getChecked(): Promise<CheckedState> {
-    return this.checkable.checked;
+  async getChecked(): Promise<boolean> {
+    return this.checkable.isChecked;
   }
 
   @Watch("indeterminate")

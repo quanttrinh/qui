@@ -1,63 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { SHADOW_STYLES_MARKER, STYLESHEET_SELECTOR } from "../internal";
-import { injectDocumentStylesheet, injectShadowStylesheet, withShadowStylesheet } from "./index";
+import { STYLESHEET_SELECTOR } from "../internal";
+import { withShadowStylesheet } from "./index";
 
 function blankDocument(): Document {
   return document.implementation.createHTMLDocument("ssr");
 }
-
-function styledHost(doc: Document, parent: ParentNode): ShadowRoot {
-  const element = doc.createElement("div");
-  element.setAttribute(SHADOW_STYLES_MARKER, "");
-  parent.append(element);
-  return element.attachShadow({ mode: "open" });
-}
-
-describe("injectDocumentStylesheet", () => {
-  it("adds missing links and marks matching ones", () => {
-    const doc = blankDocument();
-    const existing = doc.createElement("link");
-    existing.setAttribute("rel", "stylesheet");
-    existing.setAttribute("href", "/a.css");
-    doc.head.append(existing);
-
-    injectDocumentStylesheet(doc, { href: ["/a.css", "/b.css"], nonce: "n" });
-
-    const links = [...doc.head.querySelectorAll(STYLESHEET_SELECTOR)];
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/a.css", "/b.css"]);
-    expect(links[1]?.getAttribute("nonce")).toBe("n");
-  });
-
-  it("uses the document CSP nonce by default", () => {
-    const doc = blankDocument();
-    const meta = doc.createElement("meta");
-    meta.setAttribute("name", "csp-nonce");
-    meta.setAttribute("content", "meta-nonce");
-    doc.head.append(meta);
-
-    injectDocumentStylesheet(doc, { href: "/a.css" });
-    expect(doc.querySelector(STYLESHEET_SELECTOR)?.getAttribute("nonce")).toBe("meta-nonce");
-  });
-});
-
-describe("injectShadowStylesheet", () => {
-  it("links nested styled roots and skips unmarked ones", () => {
-    const doc = blankDocument();
-    const outer = styledHost(doc, doc.body);
-    const inner = styledHost(doc, outer);
-    const plain = doc.createElement("div");
-    plain.attachShadow({ mode: "open" });
-    doc.body.append(plain);
-
-    injectShadowStylesheet(doc, { href: "/a.css" });
-    injectShadowStylesheet(doc, { href: "/a.css" });
-
-    expect(outer.querySelectorAll(STYLESHEET_SELECTOR)).toHaveLength(1);
-    expect(inner.querySelectorAll(STYLESHEET_SELECTOR)).toHaveLength(1);
-    expect(plain.shadowRoot?.querySelector(STYLESHEET_SELECTOR)).toBeNull();
-  });
-});
 
 describe("withShadowStylesheet", () => {
   it("adds the document link before the caller's beforeSsr", () => {
@@ -73,6 +21,21 @@ describe("withShadowStylesheet", () => {
     );
     options.beforeSsr?.(doc);
     expect(seen).toEqual([1]);
+  });
+
+  it("marks a matching link and uses the document CSP nonce for a new one", () => {
+    const doc = blankDocument();
+    doc.head.innerHTML =
+      '<meta name="csp-nonce" content="meta-nonce"><link rel="stylesheet" href="/a.css">';
+
+    withShadowStylesheet({ href: "/a.css" }).beforeSsr?.(doc);
+    expect(doc.querySelectorAll("link")).toHaveLength(1);
+    expect(doc.querySelector(STYLESHEET_SELECTOR)?.getAttribute("href")).toBe("/a.css");
+
+    withShadowStylesheet({ href: "/b.css" }).beforeSsr?.(doc);
+    const links = [...doc.querySelectorAll(STYLESHEET_SELECTOR)];
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/b.css"]);
+    expect(links[0]?.getAttribute("nonce")).toBe("meta-nonce");
   });
 
   it("rejects unsupported shadow root serialization modes", () => {

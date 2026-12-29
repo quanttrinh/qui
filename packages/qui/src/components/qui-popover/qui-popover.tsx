@@ -50,7 +50,7 @@ const anchored = css({
   },
   "&[data-placement=top-start]": { positionArea: "self-block-start span-self-inline-end" },
   "&[data-placement=top-end]": { positionArea: "self-block-start span-self-inline-start" },
-  "&[data-flip=false]": { positionTryFallbacks: `flip-inline, ${fit}` },
+  "&[data-no-flip]": { positionTryFallbacks: `flip-inline, ${fit}` },
   "&[data-same-width]": { w: "anchor" },
   "&[hidden]": { display: "none" },
 });
@@ -93,8 +93,8 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   @Prop({ attribute: null }) anchor?: HTMLElement;
   /** Preferred side and alignment relative to the anchor. */
   @Prop() placement: PopoverPlacement = "bottom-start";
-  /** Whether the popover flips sides when space runs out. Defaults to `true`. */
-  @Prop() flip?: boolean;
+  /** Keeps the popover on its side when space runs out. */
+  @Prop() noFlip = false;
   /** Whether the popover matches the anchor width. */
   @Prop() sameWidth = false;
   /** Gap in pixels between the anchor and the popover. */
@@ -105,10 +105,6 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   @Prop() maxHeight?: number;
   /** Removes the default surface, border, and shadow. */
   @Prop() bare = false;
-  /** Whether an outside press asks the owner to close. Defaults to `true`. */
-  @Prop() closeOnOutsideClick?: boolean;
-  /** Whether Escape asks the owner to close. Defaults to `true`. */
-  @Prop() closeOnEscape?: boolean;
 
   /** Emitted when the popover asks its owner to close it. */
   @Event({ eventName: "dismiss" }) dismiss!: EventEmitter<PopoverDismissEvent>;
@@ -154,7 +150,8 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   }
 
   private resolveAnchor(): HTMLElement | undefined {
-    if (this.anchor !== undefined) {
+    // Stencil 5.0.0-rc.27 also sets property-only props from attributes, as strings.
+    if (this.anchor instanceof HTMLElement) {
       return this.anchor;
     }
     const sibling = this.host.previousElementSibling;
@@ -174,9 +171,6 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   }
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
-    if (this.closeOnOutsideClick === false) {
-      return;
-    }
     const path = event.composedPath();
     if (path.includes(this.host) || path.includes(this.resolveAnchor() ?? this.host)) {
       return;
@@ -185,7 +179,8 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    if (this.closeOnEscape === false || event.key !== "Escape") {
+    // An anchor that handles Escape itself, such as a select, prevents the default.
+    if (event.defaultPrevented || event.key !== "Escape") {
       return;
     }
     // One Escape closes one layer, so a dialog around the popover stays open.
@@ -203,7 +198,7 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
           popover="manual"
           hidden={!this.open}
           data-placement={this.placement}
-          data-flip={this.flip === false ? "false" : undefined}
+          data-no-flip={this.noFlip ? "" : undefined}
           data-same-width={this.sameWidth ? "" : undefined}
           style={{
             "--qui-popover-offset": `${this.offset}px`,

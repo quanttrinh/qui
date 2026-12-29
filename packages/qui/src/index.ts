@@ -27,7 +27,6 @@ export { QuiCard } from "./components/qui-card/qui-card";
 export type { CardVariant } from "./components/qui-card/qui-card";
 
 export { QuiCheckbox } from "./components/qui-checkbox/qui-checkbox";
-export type { CheckedState as CheckboxState } from "./components/shared/controllers";
 
 export { QuiSwitch } from "./components/qui-switch/qui-switch";
 
@@ -44,6 +43,7 @@ export type { FieldApi, FieldState } from "./components/shared/helpers/field";
 export { QuiInput } from "./components/qui-input/qui-input";
 export type {
   InputAutocapitalize,
+  InputMaskPattern,
   InputMode,
   InputTextCase,
   InputType,
@@ -77,13 +77,7 @@ export { QuiDialogActions } from "./components/qui-dialog/qui-dialog-actions";
 export { QuiDialogClose } from "./components/qui-dialog/qui-dialog-close";
 
 export { QuiOption } from "./components/qui-option/qui-option";
-export type {
-  OptionItem,
-  OptionRender as OptionRenderer,
-  OptionRenderState,
-} from "./components/shared/helpers/option";
-export { Fragment, h } from "./utilities/h";
-export type { VNode } from "./utilities/h";
+export type { OptionItem, OptionRow } from "./components/shared/helpers/option";
 export { QuiPopover } from "./components/qui-popover/qui-popover";
 export type { PopoverDismissEvent } from "./components/qui-popover/qui-popover";
 export type { PopoverPlacement } from "./components/qui-popover/qui-popover";
@@ -102,5 +96,6 @@ export type {
 export type {
   ComboboxFilter,
   ComboboxFilterMode,
+  ComboboxOpenOn,
   ComboboxOption,
 } from "./components/qui-combobox/model";

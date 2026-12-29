@@ -77,20 +77,22 @@ describe("qui-number-input values", () => {
 });
 
 describe("qui-number-input constraints", () => {
-  it("defaults number inputs to numeric input mode", async () => {
+  it("shows a keyboard with a decimal separator", async () => {
     const { root } = await render(<qui-number-input />);
     const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
     const input = queryControl<HTMLInputElement>(host, "input");
 
-    expect(input.inputMode).toBe("numeric");
+    expect(input.inputMode).toBe("decimal");
   });
 
-  it("keeps an explicit input mode on number inputs", async () => {
-    const { root } = await render(<qui-number-input inputModeHint="decimal" />);
+  it("accepts only whole numbers with integer", async () => {
+    const { root } = await render(<qui-number-input integer />);
     const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
     const input = queryControl<HTMLInputElement>(host, "input");
 
-    expect(input.inputMode).toBe("decimal");
+    expect(input.inputMode).toBe("numeric");
+    typeInto(input, "1.5");
+    expect(input.value).toBe("1");
   });
 
   it("validates number constraints through the form", async () => {

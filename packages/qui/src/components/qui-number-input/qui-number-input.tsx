@@ -34,8 +34,8 @@ export class QuiNumberInput extends Mixin(
   @Element() host!: HTMLQuiNumberInputElement;
   @AttachInternals() internals!: ElementInternals;
 
-  /** On-screen keyboard. `numeric` also allows only integers. */
-  @Prop() inputModeHint?: "numeric" | "decimal";
+  /** Allows only whole numbers. */
+  @Prop() integer = false;
   /** Locale used to format and parse. Defaults to the document or browser locale. */
   @Prop() numberLocale?: string;
   /** Amount the buttons add or remove, or `any` for arbitrary values. Defaults to `1`. */
@@ -63,7 +63,7 @@ export class QuiNumberInput extends Mixin(
   }
 
   @Watch("numberLocale")
-  @Watch("inputModeHint")
+  @Watch("integer")
   @Watch("min")
   syncMask(): void {
     this.reformat();
@@ -80,7 +80,7 @@ export class QuiNumberInput extends Mixin(
   protected getInputMask(): NumberMask {
     const locale = hostLocale(this.host, this.numberLocale);
     const allowNegative = this.min == null || this.min < 0;
-    const decimal = this.inputModeHint !== "numeric";
+    const decimal = !this.integer;
     const key = JSON.stringify([locale, allowNegative, decimal]);
     if (this.numberMask?.key !== key) {
       const params = numberParams({ allowNegative, decimal, locale });
@@ -135,7 +135,7 @@ export class QuiNumberInput extends Mixin(
     return this.renderField(
       {
         type: "text",
-        inputMode: this.inputModeHint ?? "numeric",
+        inputMode: this.integer ? "numeric" : "decimal",
         onFocus: this.handleFocusChange,
         onBlur: this.handleFocusChange,
       },

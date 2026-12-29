@@ -1,22 +1,11 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
-import {
-  Build,
-  Mixin,
-  Component,
-  Element,
-  Event,
-  h,
-  Host,
-  Listen,
-  Method,
-  Prop,
-} from "@stencil/core";
+import { Build, Mixin, Component, Element, Event, h, Host, Method, Prop } from "@stencil/core";
 
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { DialogContext, DialogRole } from "./context";
+import type { DialogClosedBy, DialogContext, DialogRole } from "./context";
 
 import { ContextProviderController } from "../shared/controllers";
 import { setAriaDescribedBy, setAriaLabelledBy } from "../shared/helpers/aria/aria";
@@ -79,14 +68,10 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Prop() open?: boolean;
   /** The initial open state. */
   @Prop() defaultOpen = false;
-  /** Uses modal behavior (`showModal`) instead of non-modal (`show`). */
-  @Prop() modal?: boolean;
-  /** Whether Escape closes the dialog. */
-  @Prop() closeOnEscape?: boolean;
-  /** Whether clicking outside closes the dialog. */
-  @Prop() closeOnInteractOutside?: boolean;
-  /** Whether page scrolling is prevented while a modal dialog is open. */
-  @Prop() preventScroll?: boolean;
+  /** Leaves the page usable while the dialog is open, with `show()` instead of `showModal()`. */
+  @Prop() nonModal = false;
+  /** What closes the dialog, as on `<dialog>`: `any`, `closerequest` (only Escape or back) or `none`. */
+  @Prop() closedby: DialogClosedBy = "any";
   /** The dialog ARIA role. */
   @Prop() dialogRole: DialogRole = "dialog";
   /** Accessible label when no title is rendered. */
@@ -174,7 +159,7 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   }
 
   private get isModal(): boolean {
-    return this.modal !== false;
+    return !this.nonModal;
   }
 
   /** Opens or closes, or only emits while the `open` prop is set. */
@@ -231,7 +216,7 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     if (Build.isServer) {
       return;
     }
-    if (this.isOpen && this.isModal && this.preventScroll !== false && this.host.isConnected) {
+    if (this.isOpen && this.isModal && this.host.isConnected) {
       this.releaseScrollLock ??= lockDocumentScroll(document);
       return;
     }
@@ -249,18 +234,6 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     const description = parts.get("description");
     setAriaLabelledBy(dialogEl, title === undefined ? [] : [title]);
     setAriaDescribedBy(dialogEl, description === undefined ? [] : [description]);
-  }
-
-  /** Escape and outside clicks send the same `cancel`, and `closedby` cannot allow only outside clicks. */
-  @Listen("keydown", { target: "document" })
-  blockEscape(event: KeyboardEvent): void {
-    if (event.key !== "Escape" || this.closeOnEscape !== false || !this.isOpen) {
-      return;
-    }
-    const target = event.composedPath().find((node) => node instanceof HTMLDialogElement);
-    if (target === undefined || target === this.dialogEl) {
-      event.preventDefault();
-    }
   }
 
   private readonly handleClose = (): void => {
@@ -291,7 +264,6 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   };
 
   render(): VNode {
-    const closesOnEscape = this.closeOnEscape !== false;
     return (
       <Host class={styles.host}>
         <slot name="trigger" />
@@ -303,14 +275,7 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
           part="dialog"
           role={this.dialogRole}
           aria-label={this.dialogLabel === "" ? undefined : this.dialogLabel}
-          // Native light dismiss and Escape handling. `blockEscape` covers outside clicks without Escape.
-          closedby={
-            this.closeOnInteractOutside === false
-              ? closesOnEscape
-                ? "closerequest"
-                : "none"
-              : "any"
-          }
+          closedby={this.closedby}
           onClose={this.handleClose}
           onCancel={this.handleCancel}
         >

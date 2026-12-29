@@ -9,6 +9,9 @@ export type ComboboxFilter = (item: ComboboxOption, query: string) => boolean;
 
 export type ComboboxFilterMode = "contains" | "startsWith" | "words" | "none";
 
+/** What opens the list, besides its button and the arrow keys. */
+export type ComboboxOpenOn = "input" | "click" | "manual";
+
 export interface FilterOptions {
   query: string;
   mode: ComboboxFilterMode;

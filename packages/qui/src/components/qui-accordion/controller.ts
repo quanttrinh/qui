@@ -3,11 +3,12 @@ import type { ReactiveControllerHost } from "../shared/controllers";
 import { ControlledControllerBase } from "../shared/controllers";
 import { KeyedHostRegistry } from "../shared/helpers/keyed-host-registry";
 import { RovingFocusRegistry } from "../shared/helpers/roving-focus";
+import { valueList } from "../shared/helpers/value-list";
 
 /** The `qui-accordion` props the controller reads. */
 export interface AccordionHost extends ReactiveControllerHost {
-  readonly value?: string[];
-  readonly defaultValue?: string[];
+  readonly value?: string | string[];
+  readonly defaultValue?: string | string[];
   readonly multiple: boolean;
   readonly collapsible: boolean;
   readonly disabled: boolean;
@@ -26,8 +27,8 @@ export class AccordionController extends ControlledControllerBase<string[]> {
 
   constructor(host: AccordionHost, onChange: (value: string[]) => void) {
     super(host, {
-      getValue: () => host.value,
-      getDefaultValue: () => host.defaultValue,
+      getValue: () => valueList(host.value),
+      getDefaultValue: () => valueList(host.defaultValue),
       getFallback: () => [],
       onChange,
       copy: (value) => [...value],

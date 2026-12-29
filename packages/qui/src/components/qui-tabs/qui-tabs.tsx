@@ -43,8 +43,6 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Prop() orientation: "horizontal" | "vertical" = "horizontal";
   /** Whether focus activates a tab or Enter/Space is required. */
   @Prop() activationMode: "manual" | "automatic" = "automatic";
-  /** Whether keyboard navigation wraps. */
-  @Prop() loopFocus?: boolean;
   /** Whether clicking the active tab clears the selection. */
   @Prop() deselectable = false;
 

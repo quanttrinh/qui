@@ -1,9 +1,9 @@
-import type { MixedInCtor } from "@stencil/core";
+import type { EventEmitter, MixedInCtor } from "@stencil/core";
 
-import { Method, Prop, Watch } from "@stencil/core";
+import { Event, Method, Prop, Watch } from "@stencil/core";
 
 import type { OptionListController } from "../../controllers/option";
-import type { OptionItem, OptionRender } from "../../helpers/option/option";
+import type { OptionItem, OptionRow } from "../../helpers/option/option";
 import type { ControllerHostMixinInstance } from "../controller-host";
 
 import { focusElement } from "../../helpers/dom/focus";
@@ -11,16 +11,16 @@ import { applyFieldAria } from "../../helpers/field";
 
 export interface OptionControlMixinInstance {
   items?: OptionItem[];
-  optionRender?: OptionRender;
-  value?: string[];
-  defaultValue?: string[];
+  optionRows: EventEmitter<OptionRow[]>;
+  value?: string | string[];
+  defaultValue?: string | string[];
   name?: string;
   disabled: boolean;
   invalid: boolean;
   readOnly: boolean;
   required: boolean;
   multiple: boolean;
-  closeOnSelect?: boolean;
+  keepOpen: boolean;
   open?: boolean;
   defaultOpen: boolean;
   overscan: number;
@@ -38,12 +38,10 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
 
     /** Options supplied as data. Property-only; overrides `qui-option` children. */
     @Prop({ attribute: null }) items?: OptionItem[];
-    /** Replaces the content of each option row, including the selected indicator. Property-only. */
-    @Prop({ attribute: null }) optionRender?: OptionRender;
-    /** The controlled selected values. Property-only. */
-    @Prop({ attribute: null }) value?: string[];
-    /** The initial selected values. Property-only. */
-    @Prop({ attribute: null }) defaultValue?: string[];
+    /** The controlled selection: one value, or an array. An empty string selects nothing. */
+    @Prop() value?: string | string[];
+    /** The initial selection: one value, or an array. */
+    @Prop() defaultValue?: string | string[];
     /** The form field name. */
     @Prop({ reflect: true }) name?: string;
     /** Disables the control. */
@@ -56,8 +54,8 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
     @Prop() required = false;
     /** Allows multiple selected values. */
     @Prop() multiple = false;
-    /** Whether selecting an item closes the list. Defaults to `true`. */
-    @Prop() closeOnSelect?: boolean;
+    /** Keeps the list open after a selection. It always stays open with `multiple`. */
+    @Prop() keepOpen = false;
     /** The controlled open state. */
     @Prop() open?: boolean;
     /** The initial open state. */
@@ -67,8 +65,13 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
     /** Row height in pixels until a row is measured. */
     @Prop() estimateSize = 38;
 
+    /** Emitted when the rendered options change. Fill each row's `slot` to replace its label. */
+    @Event({ eventName: "optionrows", bubbles: false, composed: false })
+    optionRows!: EventEmitter<OptionRow[]>;
+
     componentDidRender(): void {
       super.componentDidRender();
+      this.list.announceRows();
       applyFieldAria(this.list.control, this.list.form.fieldApi);
     }
 

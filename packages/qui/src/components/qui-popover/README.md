@@ -1,7 +1,7 @@
 # `qui-popover`
 
 Renders children in the top layer with the native popover API and positions them
-next to an anchor with JavaScript, without CSS anchor positioning.
+next to an anchor with CSS anchor positioning.
 
 ## Tags
 
@@ -26,19 +26,17 @@ Without `anchor`, the popover uses its previous element sibling:
 
 ## Properties
 
-| Tag           | Property              | Attribute                | Type               | Default          | Description                                |
-| ------------- | --------------------- | ------------------------ | ------------------ | ---------------- | ------------------------------------------ |
-| `qui-popover` | `open`                | `open`                   | `boolean`          | `false`          | Whether the popover is visible             |
-| `qui-popover` | `anchor`              | _(property only)_        | `HTMLElement`      | previous sibling | Anchor element                             |
-| `qui-popover` | `placement`           | `placement`              | `PopoverPlacement` | `"bottom-start"` | Preferred side and alignment               |
-| `qui-popover` | `flip`                | `flip`                   | `boolean`          | `true`           | Flip sides when space runs out             |
-| `qui-popover` | `sameWidth`           | `same-width`             | `boolean`          | `false`          | Match the anchor width                     |
-| `qui-popover` | `offset`              | `offset`                 | `number`           | `4`              | Gap from the anchor in pixels              |
-| `qui-popover` | `padding`             | `padding`                | `number`           | `8`              | Minimum viewport-edge distance             |
-| `qui-popover` | `maxHeight`           | `max-height`             | `number`           | available space  | Maximum panel height                       |
-| `qui-popover` | `bare`                | `bare`                   | `boolean`          | `false`          | Remove default surface, border, and shadow |
-| `qui-popover` | `closeOnOutsideClick` | `close-on-outside-click` | `boolean`          | `true`           | Outside press asks the owner to close      |
-| `qui-popover` | `closeOnEscape`       | `close-on-escape`        | `boolean`          | `true`           | Escape asks the owner to close             |
+| Tag           | Property    | Attribute         | Type               | Default          | Description                                |
+| ------------- | ----------- | ----------------- | ------------------ | ---------------- | ------------------------------------------ |
+| `qui-popover` | `open`      | `open`            | `boolean`          | `false`          | Whether the popover is visible             |
+| `qui-popover` | `anchor`    | _(property only)_ | `HTMLElement`      | previous sibling | Anchor element                             |
+| `qui-popover` | `placement` | `placement`       | `PopoverPlacement` | `"bottom-start"` | Preferred side and alignment               |
+| `qui-popover` | `noFlip`    | `no-flip`         | `boolean`          | `false`          | Keep its side when space runs out          |
+| `qui-popover` | `sameWidth` | `same-width`      | `boolean`          | `false`          | Match the anchor width                     |
+| `qui-popover` | `offset`    | `offset`          | `number`           | `4`              | Gap from the anchor in pixels              |
+| `qui-popover` | `padding`   | `padding`         | `number`           | `8`              | Minimum viewport-edge distance             |
+| `qui-popover` | `maxHeight` | `max-height`      | `number`           | available space  | Maximum panel height                       |
+| `qui-popover` | `bare`      | `bare`            | `boolean`          | `false`          | Remove default surface, border, and shadow |
 
 ## Events
 
@@ -69,11 +67,11 @@ Without `anchor`, the popover uses its previous element sibling:
 ## Behavior
 
 - The popover is controlled: it never closes itself. Listen for `dismiss` and set
-  `open` to `false`.
+  `open` to `false`, or ignore a `reason` you do not want to close it.
 - Positioning is native CSS anchor positioning (Baseline since December 2026):
   the anchor is passed to `showPopover({ source })`, so it works across shadow
   roots, and the browser keeps the panel attached on scroll and resize. The
-  panel opens on the `placement` side, flips when it does not fit, slides into
+  panel opens on the `placement` side, flips when it does not fit unless `no-flip` is set, slides into
   view when it is too wide for either edge, and shrinks to the remaining space
   only when neither side fits.
 - Start and end follow the panel's own direction. Firefox 162 misplaces the

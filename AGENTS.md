@@ -23,6 +23,7 @@ Read before you start:
 - Fix the cause of a lint or type error. A disable needs its reason on the same line.
 - Use logical CSS properties and native `dir`, so right-to-left works without special cases.
 - Expose a `part` for anything a consumer may style. Use `data-*` only for the component's own CSS, on one root element.
+- A boolean prop defaults to off and is named for the less common case, because HTML turns it on by presence. `tests/boolean-props.unit.test.ts` checks this.
 - Connect elements with ARIA element reflection, not generated ids.
 - Test files sit beside the source: `*.unit.test.ts` runs in Node, `*.integration.test.ts` covers SSR and hydration, `*.browser.test.tsx` runs in real browsers.
 

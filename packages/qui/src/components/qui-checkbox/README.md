@@ -22,31 +22,31 @@ disabled, read-only, required, and invalid states.
 
 ## Properties
 
-| Tag            | Property         | Attribute         | Type           | Default | Description                                       |
-| -------------- | ---------------- | ----------------- | -------------- | ------- | ------------------------------------------------- |
-| `qui-checkbox` | `checked`        | `checked`         | `CheckedState` | —       | Controlled state; leave unset for uncontrolled    |
-| `qui-checkbox` | `defaultChecked` | `default-checked` | `CheckedState` | —       | Initial state for uncontrolled use                |
-| `qui-checkbox` | `indeterminate`  | `indeterminate`   | `boolean`      | `false` | Render indeterminate instead of checked/unchecked |
-| `qui-checkbox` | `disabled`       | `disabled`        | `boolean`      | `false` | Disables the control                              |
-| `qui-checkbox` | `invalid`        | `invalid`         | `boolean`      | `false` | Marks the control invalid                         |
-| `qui-checkbox` | `required`       | `required`        | `boolean`      | `false` | Marks the control required                        |
-| `qui-checkbox` | `readOnly`       | `read-only`       | `boolean`      | `false` | Makes the control read-only                       |
-| `qui-checkbox` | `name`           | `name`            | `string`       | —       | Form field name                                   |
-| `qui-checkbox` | `value`          | `value`           | `string`       | `"on"`  | Form field value when checked                     |
-| `qui-checkbox` | `label`          | `label`           | `string`       | —       | Plain-text label fallback                         |
+| Tag            | Property         | Attribute         | Type      | Default | Description                                    |
+| -------------- | ---------------- | ----------------- | --------- | ------- | ---------------------------------------------- |
+| `qui-checkbox` | `checked`        | `checked`         | `boolean` | —       | Controlled state; leave unset for uncontrolled |
+| `qui-checkbox` | `defaultChecked` | `default-checked` | `boolean` | `false` | Initial state for uncontrolled use             |
+| `qui-checkbox` | `indeterminate`  | `indeterminate`   | `boolean` | `false` | Show indeterminate, whatever `checked` is      |
+| `qui-checkbox` | `disabled`       | `disabled`        | `boolean` | `false` | Disables the control                           |
+| `qui-checkbox` | `invalid`        | `invalid`         | `boolean` | `false` | Marks the control invalid                      |
+| `qui-checkbox` | `required`       | `required`        | `boolean` | `false` | Marks the control required                     |
+| `qui-checkbox` | `readOnly`       | `read-only`       | `boolean` | `false` | Makes the control read-only                    |
+| `qui-checkbox` | `name`           | `name`            | `string`  | —       | Form field name                                |
+| `qui-checkbox` | `value`          | `value`           | `string`  | `"on"`  | Form field value when checked                  |
+| `qui-checkbox` | `label`          | `label`           | `string`  | —       | Plain-text label fallback                      |
 
 ## Events
 
-| Tag            | Event           | Detail                      | Description                                |
-| -------------- | --------------- | --------------------------- | ------------------------------------------ |
-| `qui-checkbox` | `checkedchange` | `{ checked: CheckedState }` | Emitted whenever the checked state changes |
+| Tag            | Event           | Detail                 | Description                                |
+| -------------- | --------------- | ---------------------- | ------------------------------------------ |
+| `qui-checkbox` | `checkedchange` | `{ checked: boolean }` | Emitted whenever the checked state changes |
 
 ## Methods
 
-| Tag            | Method                   | Returns                 | Description                                 |
-| -------------- | ------------------------ | ----------------------- | ------------------------------------------- |
-| `qui-checkbox` | `focusControl(options?)` | `Promise<void>`         | Focuses the internal native input           |
-| `qui-checkbox` | `getChecked()`           | `Promise<CheckedState>` | Current state, including uncontrolled edits |
+| Tag            | Method                   | Returns            | Description                                 |
+| -------------- | ------------------------ | ------------------ | ------------------------------------------- |
+| `qui-checkbox` | `focusControl(options?)` | `Promise<void>`    | Focuses the internal native input           |
+| `qui-checkbox` | `getChecked()`           | `Promise<boolean>` | Current state, including uncontrolled edits |
 
 ## Slots
 
@@ -79,7 +79,9 @@ disabled, read-only, required, and invalid states.
 
 ## Behavior
 
-- `indeterminate` takes precedence over `checked` for display.
+- `indeterminate` takes precedence over `checked`, and an indeterminate checkbox is
+  not submitted. A click emits `checkedchange` with `true`; unset `indeterminate`
+  in response.
 - Disabled and read-only controls do not commit from native input events.
 - `value` defaults to `"on"` when checked and no value is supplied.
 - Works with `qui-field`; field state overrides local disabled/invalid/required.

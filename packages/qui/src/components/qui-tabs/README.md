@@ -32,7 +32,6 @@ Tabs composed from a tabs root, tab list, tab trigger, and tab panel.
 | `qui-tabs`        | `defaultValue`   | `default-value`   | `string`                     | —              | Initial selected tab                       |
 | `qui-tabs`        | `orientation`    | `orientation`     | `"horizontal" \| "vertical"` | `"horizontal"` | Tab layout                                 |
 | `qui-tabs`        | `activationMode` | `activation-mode` | `"manual" \| "automatic"`    | `"automatic"`  | Focus activates or requires Enter/Space    |
-| `qui-tabs`        | `loopFocus`      | `loop-focus`      | `boolean`                    | `true`         | Wrap arrow navigation                      |
 | `qui-tabs`        | `deselectable`   | `deselectable`    | `boolean`                    | `false`        | Clicking the active tab clears selection   |
 | `qui-tab-trigger` | `value`          | `value`           | `string`                     | —              | Value linking trigger and panel (required) |
 | `qui-tab-trigger` | `disabled`       | `disabled`        | `boolean`                    | `false`        | Disables the tab                           |
@@ -86,7 +85,7 @@ None.
 - `activationMode="automatic"` selects on arrow-key focus; `"manual"` requires
   Enter or Space.
 - `deselectable` clears the selection when the active trigger is clicked.
-- Arrow/Home/End navigation moves focus; `loopFocus` controls wrapping. Left and
+- Arrow/Home/End navigation moves focus and wraps around at the ends. Left and
   right arrows follow the native `dir` attribute.
 - The selected tab is the only tab stop. Without a selection, the first enabled
   tab is.

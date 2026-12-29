@@ -81,12 +81,21 @@ Panda’s internal `--colors-*` aliases are implementation details. Set the
 Material tokens for app theming and the documented component properties for
 per-instance colors.
 
+## Boolean props
+
+A boolean attribute works as in native HTML: present is on, absent is off, and its
+text does not matter, so `disabled="false"` is still disabled. Every boolean prop
+therefore defaults to off and is named for the less common case, such as
+`non-modal` or `keep-open`. `open` and `checked` have a third state; see below.
+
 ## State props
 
 `value`, `checked` and `open` follow one rule: a prop you set wins, and the
 component never writes to it. User actions then only emit the change event;
 update the prop in response. Form reset and restore only change internal state.
 
+- In HTML, `open` or `checked` holds the state on. Holding it off needs
+  JavaScript: `element.open = false`.
 - For a control that manages itself, leave the prop unset and use
   `default-value`, `default-checked` or `default-open`.
 - After `open` or `checked` is set, the state no longer changes on its own. Set
@@ -117,7 +126,7 @@ const input = document.querySelector("qui-input");
 await input.getValue(); // current native input value
 
 const checkbox = document.querySelector("qui-checkbox");
-await checkbox.getChecked(); // true | false | "indeterminate"
+await checkbox.getChecked(); // true | false
 ```
 
 | Method         | Components                                                                                                          |

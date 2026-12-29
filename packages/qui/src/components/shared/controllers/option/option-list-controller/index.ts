@@ -1,12 +1,18 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
 import type { PopoverDismissEvent } from "../../../../qui-popover/qui-popover";
-import type { OptionItem, OptionRender } from "../../../helpers/option/option";
+import type { OptionItem, OptionRow } from "../../../helpers/option/option";
 import type { FormControlHost } from "../../form-controller";
 
 import { quiOptionSource } from "../../../../qui-option/option-source";
 import { createFieldControl } from "../../../helpers/field/control";
-import { PANEL_MAX_HEIGHT, renderOptionList } from "../../../helpers/option/option-list";
+import { sameRows } from "../../../helpers/option/option";
+import {
+  optionSlot,
+  PANEL_MAX_HEIGHT,
+  renderOptionList,
+} from "../../../helpers/option/option-list";
+import { valueList } from "../../../helpers/value-list";
 import { FormController } from "../../form-controller";
 import { ListWindowController } from "../../list-window-controller";
 import { OptionListNavigationController } from "../option-list-navigation-controller";
@@ -16,23 +22,22 @@ import { OptionSourceController } from "../option-source-controller";
 /** The props and events the controller reads from its component. */
 export interface OptionListHost extends FormControlHost {
   readonly items?: OptionItem[];
-  readonly optionRender?: OptionRender;
-  readonly value?: string[];
-  readonly defaultValue?: string[];
+  readonly value?: string | string[];
+  readonly defaultValue?: string | string[];
   readonly multiple: boolean;
   readonly deselectable?: boolean;
   readonly open?: boolean;
   readonly defaultOpen: boolean;
-  readonly loopFocus?: boolean;
   readonly overscan: number;
   readonly estimateSize: number;
   readonly valueChange: EventEmitter<{ value: string[]; items: OptionItem[] }>;
+  readonly optionRows: EventEmitter<OptionRow[]>;
   readonly openChange: EventEmitter<{ open: boolean; reason: string }>;
 }
 
 interface OptionListControllerOptions {
-  /** The rendered root, whose own mutations are not option changes. */
-  getRoot: () => HTMLElement | undefined;
+  /** Whether arrow keys wrap around at the ends. */
+  loop?: boolean;
   /** The element that owns focus, the field label, and validation. */
   getControl: () => HTMLElement | undefined;
   /** Narrows the options, e.g. to those matching a query. Defaults to all. */
@@ -63,6 +68,9 @@ export class OptionListController {
   readonly window: ListWindowController;
   readonly navigation: OptionListNavigationController<OptionItem>;
 
+  private rows: OptionRow[] = [];
+  private announcedRows: OptionRow[] = [];
+
   constructor(host: OptionListHost, options: OptionListControllerOptions) {
     this.host = host;
     this.options = options;
@@ -86,13 +94,13 @@ export class OptionListController {
     });
     this.source = new OptionSourceController(host, {
       adapter: quiOptionSource,
-      getItems: () => host.items,
-      getRenderedRoot: options.getRoot,
+      // Stencil 5.0.0-rc.27 also sets property-only props from attributes, as strings.
+      getItems: () => (Array.isArray(host.items) ? host.items : undefined),
       onInvalidate: options.onInvalidate,
     });
     this.selection = new OptionSelectionController(host, {
-      getValue: () => host.value,
-      getDefaultValue: () => host.defaultValue,
+      getValue: () => valueList(host.value),
+      getDefaultValue: () => valueList(host.defaultValue),
       getItems: () => this.source.items,
       getMultiple: () => host.multiple,
       getDeselectable: () => host.deselectable === true,
@@ -114,7 +122,7 @@ export class OptionListController {
       getDefaultOpen: () => host.defaultOpen,
       isDisabled: () => this.form.isDisabled,
       isReadOnly: () => this.form.isReadOnly,
-      isLooping: () => host.loopFocus !== false,
+      isLooping: () => options.loop === true,
       onOpenChange: (open, reason) => {
         host.openChange.emit({ open, reason });
         if (!open && reason === "prop") {
@@ -142,23 +150,38 @@ export class OptionListController {
   render({ loading, onDismiss, status }: OptionListRenderProps): VNode {
     const { open } = this.navigation;
     const { visibleItems } = this;
+    const { selected } = this.selection;
+    const list = open
+      ? this.window.getList(visibleItems)
+      : { total: visibleItems.length, entries: [], offset: 0, totalSize: 0 };
+    this.rows = list.entries.map(({ item }) => ({
+      slot: optionSlot(item),
+      item,
+      selected: selected.includes(item.value),
+    }));
     return renderOptionList({
-      list: open
-        ? this.window.getList(visibleItems)
-        : { total: visibleItems.length, entries: [], offset: 0, totalSize: 0 },
+      list,
       open,
       multiple: this.host.multiple,
       status,
       loading,
       activeValue: this.navigation.activeValue,
-      selected: this.selection.selected,
-      optionRender: this.host.optionRender,
+      selected,
       viewportRef: this.setViewport,
       onDismiss,
       onScroll: this.handleScroll,
       onRowClick: this.handleRowClick,
       onRowPointerMove: this.handleRowPointerMove,
     });
+  }
+
+  /** Reports the rendered rows, unless the app already has the same ones. */
+  announceRows(): void {
+    const { rows } = this;
+    if (!sameRows(rows, this.announcedRows)) {
+      this.announcedRows = rows;
+      this.host.optionRows.emit(rows);
+    }
   }
 
   private readonly setViewport = (element?: HTMLElement): void => {
