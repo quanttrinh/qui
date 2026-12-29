@@ -41,6 +41,6 @@ jobs:
           version-script: mise run release:version
           commit-message: "chore: version packages"
           pr-title: "chore: version packages"
-          create-github-releases: false
-          push-git-tags: false
+          create-github-releases: true
+          push-git-tags: true
           github-token: ${{ github.token }}
