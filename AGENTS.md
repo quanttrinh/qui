@@ -50,6 +50,6 @@ A change is finished when these pass, the component's README matches it, and any
 ## Commits
 
 - Commit locally and **push only when the owner asks**.
-- Use one line in Conventional Commits format, for example `fix(qui): keep focus on close`.
-- The author and committer are `Quan Trinh <44539970+quanttrinh@users.noreply.github.com>`. Perplexity adds the trailer `Co-authored-by: Perplexity <noreply@perplexity.ai>`.
+- The whole message is one line in Conventional Commits format, for example `fix(qui): keep focus on close`. Add no body and no trailers, such as `Co-authored-by`.
+- The author and committer are `Quan Trinh <44539970+quanttrinh@users.noreply.github.com>`.
 - The hooks run `mise run check` and validate the message. Fix what they report instead of skipping them.
