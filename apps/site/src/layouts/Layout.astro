@@ -54,14 +54,14 @@ const accents = [
             <a class="mark" href={route("")}>
                 qui
             </a>
-            <nav aria-label="Site">
+            <qui-nav label="Site" orientation="horizontal">
                 {links.map(([path, label]) => (
                     <a href={route(path)} aria-current={isCurrent(path) ? "page" : undefined}>
                         {label}
                     </a>
                 ))}
                 <a href="https://github.com/quanttrinh/qui">GitHub</a>
-            </nav>
+            </qui-nav>
             <div>
                 <qui-button id="theme-button" variant="outlined" size="sm">Theme</qui-button>
                 <qui-popover id="theme-popover" placement="bottom-end">

@@ -18,6 +18,8 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-icon`](./qui-icon/README.md)                 | `qui-icon`                                                                  | Inline SVG icon                                  |
 | [`qui-input`](./qui-input/README.md)               | `qui-input`                                                                 | Single-line text input with masks and filters    |
 | [`qui-date-picker`](./qui-date-picker/README.md)   | `qui-date-picker`                                                           | Date input with a mask and a calendar            |
+| [`qui-menu`](./qui-menu/README.md)                 | `qui-menu`, `-item`                                                         | Menu of actions                                  |
+| [`qui-nav`](./qui-nav/README.md)                   | `qui-nav`, `-group`, `-item`                                                | Links between pages                              |
 | [`qui-number-input`](./qui-number-input/README.md) | `qui-number-input`                                                          | Number input with locale formatting and stepping |
 | [`qui-option`](./qui-option/README.md)             | `qui-option`                                                                | Option data for select/combobox                  |
 | [`qui-otp-input`](./qui-otp-input/README.md)       | `qui-otp-input`                                                             | One-time code input                              |

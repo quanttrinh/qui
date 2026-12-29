@@ -293,6 +293,28 @@
             </section>
 
             <section>
+                <h2>Menu</h2>
+                <qui-menu>
+                    <qui-button slot="trigger" variant="tonal">Actions</qui-button>
+                    <qui-menu-item>Rename<span slot="suffix">F2</span></qui-menu-item>
+                    <qui-menu-item disabled>Export</qui-menu-item>
+                    <hr />
+                    <qui-menu-item destructive>Delete</qui-menu-item>
+                </qui-menu>
+            </section>
+
+            <section>
+                <h2>Navigation</h2>
+                <qui-nav label="Example">
+                    <a href="#overview" aria-current="page">Overview</a>
+                    <qui-nav-group label="Forms">
+                        <a href="#input">Input</a>
+                        <a href="#select">Select</a>
+                    </qui-nav-group>
+                </qui-nav>
+            </section>
+
+            <section>
                 <h2>Tabs</h2>
                 <qui-tabs default-value="overview">
                     <qui-tab-list>

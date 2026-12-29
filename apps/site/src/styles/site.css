@@ -106,26 +106,8 @@ main {
     text-decoration: none;
 }
 
-.top nav {
-    display: flex;
+.top qui-nav {
     flex: 1;
-    flex-wrap: wrap;
-    gap: 4px 18px;
-}
-
-.top nav a {
-    padding-block: 6px;
-    color: var(--md-sys-color-on-surface-variant);
-    text-decoration: none;
-}
-
-.top nav a:hover,
-.top nav a[aria-current] {
-    color: var(--md-sys-color-on-surface);
-}
-
-.top nav a[aria-current] {
-    font-weight: 500;
 }
 
 .theme-panel {
@@ -136,7 +118,7 @@ main {
 }
 
 @media (width < 620px) {
-    .top nav {
+    .top qui-nav {
         order: 1;
         flex-basis: 100%;
     }

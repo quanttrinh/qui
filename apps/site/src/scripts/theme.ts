@@ -31,11 +31,16 @@ export async function setUpThemePanel(): Promise<void> {
       dark.checked = event.detail.checked;
       setTheme(source, event.detail.checked);
     });
+    const show = (open: boolean): void => {
+      popover.open = open;
+      button.setAttribute("expanded", String(open));
+    };
+    show(false);
     button.addEventListener("click", () => {
-      popover.open = !popover.open;
+      show(!popover.open);
     });
     popover.addEventListener("dismiss", () => {
-      popover.open = false;
+      show(false);
     });
   }
 }

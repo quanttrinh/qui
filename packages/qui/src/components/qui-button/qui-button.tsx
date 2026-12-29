@@ -141,6 +141,10 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
   @Prop() type: "button" | "submit" | "reset" = "button";
   /** Associates the button with a form by id; takes precedence over an ancestor form. */
   @Prop() form?: string;
+  /** What the button opens, as in `aria-haspopup`. */
+  @Prop() haspopup?: "menu" | "dialog" | "listbox" | "true";
+  /** Whether what the button controls is open, as in `aria-expanded`. */
+  @Prop() expanded?: "true" | "false";
 
   private formOwner(): HTMLFormElement | null {
     if (this.form !== undefined) {
@@ -218,6 +222,8 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
             type={this.type}
             disabled={this.disabled}
             aria-label={this.label === "" ? undefined : this.label}
+            aria-haspopup={this.haspopup}
+            aria-expanded={this.expanded}
             onClick={this.handleNativeClick}
           >
             <slot />

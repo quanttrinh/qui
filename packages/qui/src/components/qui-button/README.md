@@ -21,19 +21,21 @@ anchor when `href` is set; otherwise a native `<button>`.
 
 ## Properties
 
-| Tag          | Property   | Attribute   | Type                              | Default    | Description                                                                    |
-| ------------ | ---------- | ----------- | --------------------------------- | ---------- | ------------------------------------------------------------------------------ |
-| `qui-button` | `variant`  | `variant`   | `ButtonVariant`                   | `"filled"` | Visual style: `filled`, `tonal`, `elevated`, `outlined`, `text`, `destructive` |
-| `qui-button` | `size`     | `size`      | `ButtonSize`                      | `"md"`     | Control size: `sm`, `md`, `lg`                                                 |
-| `qui-button` | `iconOnly` | `icon-only` | `boolean`                         | `false`    | Renders a square button sized for a single icon                                |
-| `qui-button` | `label`    | `label`     | `string`                          | —          | Accessible name, primarily for icon-only buttons                               |
-| `qui-button` | `disabled` | `disabled`  | `boolean`                         | `false`    | Disables the control                                                           |
-| `qui-button` | `href`     | `href`      | `string`                          | —          | Renders an anchor instead of a button                                          |
-| `qui-button` | `target`   | `target`    | `string`                          | —          | Anchor target                                                                  |
-| `qui-button` | `rel`      | `rel`       | `string`                          | —          | Anchor relationship                                                            |
-| `qui-button` | `download` | `download`  | `string`                          | —          | Anchor download hint                                                           |
-| `qui-button` | `type`     | `type`      | `"button" \| "submit" \| "reset"` | `"button"` | Native button type                                                             |
-| `qui-button` | `form`     | `form`      | `string`                          | —          | Associates the button with a form by id, like a native button                  |
+| Tag          | Property   | Attribute   | Type                                        | Default    | Description                                                                    |
+| ------------ | ---------- | ----------- | ------------------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| `qui-button` | `variant`  | `variant`   | `ButtonVariant`                             | `"filled"` | Visual style: `filled`, `tonal`, `elevated`, `outlined`, `text`, `destructive` |
+| `qui-button` | `size`     | `size`      | `ButtonSize`                                | `"md"`     | Control size: `sm`, `md`, `lg`                                                 |
+| `qui-button` | `iconOnly` | `icon-only` | `boolean`                                   | `false`    | Renders a square button sized for a single icon                                |
+| `qui-button` | `label`    | `label`     | `string`                                    | —          | Accessible name, primarily for icon-only buttons                               |
+| `qui-button` | `disabled` | `disabled`  | `boolean`                                   | `false`    | Disables the control                                                           |
+| `qui-button` | `href`     | `href`      | `string`                                    | —          | Renders an anchor instead of a button                                          |
+| `qui-button` | `target`   | `target`    | `string`                                    | —          | Anchor target                                                                  |
+| `qui-button` | `rel`      | `rel`       | `string`                                    | —          | Anchor relationship                                                            |
+| `qui-button` | `download` | `download`  | `string`                                    | —          | Anchor download hint                                                           |
+| `qui-button` | `type`     | `type`      | `"button" \| "submit" \| "reset"`           | `"button"` | Native button type                                                             |
+| `qui-button` | `form`     | `form`      | `string`                                    | —          | Associates the button with a form by id, like a native button                  |
+| `qui-button` | `haspopup` | `haspopup`  | `"menu" \| "dialog" \| "listbox" \| "true"` | —          | What the button opens, as in `aria-haspopup`                                   |
+| `qui-button` | `expanded` | `expanded`  | `"true" \| "false"`                         | —          | Whether what it controls is open, as in `aria-expanded`                        |
 
 ## Events
 

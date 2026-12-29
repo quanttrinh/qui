@@ -168,6 +168,26 @@
       "types": "./dist/standalone/qui-input.d.ts",
       "import": "./dist/standalone/qui-input.js"
     },
+    "./qui-menu": {
+      "types": "./dist/standalone/qui-menu.d.ts",
+      "import": "./dist/standalone/qui-menu.js"
+    },
+    "./qui-menu-item": {
+      "types": "./dist/standalone/qui-menu-item.d.ts",
+      "import": "./dist/standalone/qui-menu-item.js"
+    },
+    "./qui-nav": {
+      "types": "./dist/standalone/qui-nav.d.ts",
+      "import": "./dist/standalone/qui-nav.js"
+    },
+    "./qui-nav-group": {
+      "types": "./dist/standalone/qui-nav-group.d.ts",
+      "import": "./dist/standalone/qui-nav-group.js"
+    },
+    "./qui-nav-item": {
+      "types": "./dist/standalone/qui-nav-item.d.ts",
+      "import": "./dist/standalone/qui-nav-item.js"
+    },
     "./qui-number-input": {
       "types": "./dist/standalone/qui-number-input.d.ts",
       "import": "./dist/standalone/qui-number-input.js"

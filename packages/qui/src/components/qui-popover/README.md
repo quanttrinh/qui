@@ -12,17 +12,12 @@ next to an anchor with CSS anchor positioning.
 ## Usage
 
 ```html
-<button type="button" id="menu-button">Menu</button>
-<qui-popover anchor="menu-button" placement="bottom-start" open>
-    <div role="menu">…</div>
-</qui-popover>
+<qui-button>Show levels</qui-button>
+<qui-popover placement="bottom-start" open>Main output peaks at −6 dB.</qui-popover>
 ```
 
-Without `anchor`, the popover uses its previous element sibling:
-
-```html
-<button>Open</button> <qui-popover>…</qui-popover>
-```
+The popover opens next to its previous sibling. Set the `anchor` property to use another
+element.
 
 ## Properties
 
@@ -83,5 +78,5 @@ Without `anchor`, the popover uses its previous element sibling:
 
 ## Related
 
-- [`qui-dialog`](../qui-dialog/README.md), [`qui-select`](../qui-select/README.md),
+- [`qui-menu`](../qui-menu/README.md), [`qui-dialog`](../qui-dialog/README.md), [`qui-select`](../qui-select/README.md),
   [`qui-combobox`](../qui-combobox/README.md)

@@ -13,6 +13,8 @@ Why the library is built this way, and what was tried and rejected. Component us
 - **Custom option content:** the `optionrows` event lists the visible rows, and the app fills a slot for each. Any framework can render it, and page styles apply.
 - **Imports that cost size:** import `OptionListController`, `OptionControlMixin` and `MaskedInputMixin` from their own files. Through the shared indexes they add about 1 kB to unrelated components.
 - **Dialog:** `qui-dialog` contains the native `<dialog>`. `syncDialog()` applies the open state and modality after each render or request.
+- **Menu:** `qui-menu` uses a native `popover="auto"`, which closes on Escape and outside clicks. It returns focus itself, because the browser only does so for focus inside the shadow root. Chrome plans [native menu elements](https://chromestatus.com/feature/5206029088063488) for 162; recheck then before adding submenus or checkable items.
+- **Navigation:** the links stay in the page and are styled with `::slotted()`. Page styles win over that, so the properties a CSS reset touches are `!important`.
 - **Popover:** keep `position-try-fallbacks` at five entries, because Chromium ignores the rest.
 - **Tab panel:** `qui-tab-panel` observes every attribute on purpose. `href`, `contenteditable` and others decide whether its content can take focus.
 
@@ -66,6 +68,7 @@ Sizes are gzip, measured in December 2026.
 - **`adoptedStyleSheets`:** 500 buttons took 38 to 67 ms instead of 68 to 161 ms, but server-rendered shadow roots still need the link. Recheck when a browser ships a [`<link>` that shares one stylesheet](https://github.com/whatwg/html/issues/10673).
 - **Material's color library at runtime:** 20.5 kB for a theme that CSS derives from one property.
 - **Stencil signals:** they cannot find an ancestor, so context stays. `signalBacking` grew the full library from 59.4 to 62.6 kB, and the button from 13.1 to 16.8 kB.
+- **`focusgroup` for arrow keys:** [only Chromium has it](https://web-platform-dx.github.io/web-features-explorer/features/focusgroup/), so `RovingFocusRegistry` stays.
 - **`referenceTarget`:** only Chromium supported it. ARIA element reflection works in every current browser.
 - **Stencil's automatic JSX (`jsxImportSource`):** it only removes the `h` imports, and adds 0.1 kB to a button and 0.2 kB to the full library.
 - **`@stencil/unplugin` for tests:** it compiles components from source, so the tests would not cover the published files.

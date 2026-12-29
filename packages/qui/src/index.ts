@@ -78,11 +78,18 @@ export { QuiDialogDescription } from "./components/qui-dialog/qui-dialog-descrip
 export { QuiDialogActions } from "./components/qui-dialog/qui-dialog-actions";
 export { QuiDialogClose } from "./components/qui-dialog/qui-dialog-close";
 
+export { QuiMenu } from "./components/qui-menu/qui-menu";
+export { QuiMenuItem } from "./components/qui-menu/qui-menu-item";
+
+export { QuiNav } from "./components/qui-nav/qui-nav";
+export { QuiNavItem } from "./components/qui-nav/qui-nav-item";
+export { QuiNavGroup } from "./components/qui-nav/qui-nav-group";
+
 export { QuiOption } from "./components/qui-option/qui-option";
 export type { OptionItem, OptionRow } from "./components/shared/helpers/option";
 export { QuiPopover } from "./components/qui-popover/qui-popover";
 export type { PopoverDismissEvent } from "./components/qui-popover/qui-popover";
-export type { PopoverPlacement } from "./components/qui-popover/qui-popover";
+export type { PopoverPlacement } from "./components/shared/styles/anchored";
 export { QuiSelect } from "./components/qui-select/qui-select";
 export type {
   SelectOpenChangeDetails,

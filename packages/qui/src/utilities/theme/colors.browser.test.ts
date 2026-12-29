@@ -19,6 +19,8 @@ const PAIRS: [foreground: ColorRole, background: ColorRole, ratio: number][] = [
   ["primary", "surface", 4.5],
   ["primary", "surfaceContainer", 4.5],
   ["error", "surface", 4.5],
+  ["error", "surfaceContainer", 4.5],
+  ["error", "surfaceContainerHighest", 4.5],
   ["outline", "surface", 3],
   ["outline", "surfaceContainer", 3],
 ];

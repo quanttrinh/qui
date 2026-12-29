@@ -9,3 +9,9 @@ export async function focusElement(
   }
   element.focus(options);
 }
+
+/** Whether `host` or its content has focus. `:focus-within` stops at an open popover, so ask the root. */
+export function hasFocusInside(host: HTMLElement): boolean {
+  const { activeElement } = host.getRootNode() as Document | ShadowRoot;
+  return host.contains(activeElement);
+}

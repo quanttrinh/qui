@@ -146,7 +146,7 @@ One muted accent on neutral surfaces. Components use MD3 role names, published a
 ### Primary
 
 - **Muted Accent** (`primary`): the main action, whatever is selected or on, and focus rings.
-- **Quiet Accent** (`primary-container`): tonal buttons.
+- **Quiet Accent** (`primary-container`): tonal buttons and the current page in navigation.
 
 ### Neutral
 
@@ -236,11 +236,19 @@ A panel with one coloured plate in `primary` behind the selected label. There is
 - **Taut glide:** CSS anchors the plate to the selected tab, so right-to-left and uneven widths need no special case. The plate's leading edge moves for 0.88 × 180ms and its trailing edge for 1.12 × 180ms, so it stretches slightly in the direction of travel.
 - **Label timing:** the old label changes colour immediately over 0.1 × the duration. The new label does the same after a 0.34 × delay, once the plate reaches it.
 
+### Navigation
+
+- Links are 36px rows, in a column or a row, directly on the page without a panel. Text is Soft Ink; hover fills with `surface-container-highest`.
+- The current page fills with `primary-container` and becomes fully round, with medium text. This Quiet Accent keeps it apart from a selected tab, which switches content in place.
+- In a column, groups open under their name, inset 12px. In a row, they open a Floating panel like a menu. Their arrow turns.
+- A closed group that holds the current page takes the current fill.
+
 ### Option Lists (select, combobox, popover menus)
 
 - Floating panel, 13px corners, 4px padding, 2px between options. Options are 36px high with 9px corners.
 - The selected option fills with `primary`, becomes fully round and shows a tick. While it is also active, by pointer or arrow keys, the fill takes in 16% `on-primary`; single and multiple choice behave the same, with no inner ring. The highlight changes in place; the glide belongs to tabs.
-- Popover actions have hover only, with no selected state.
+- Menu actions have no selected state. The pointer and the arrow keys share one highlight in `surface-container-highest`. Shortcuts use Caption in Soft Ink, a destructive action uses `error`, and a 1px `outline-variant` line separates groups.
+- Menu and navigation rows grow to 44px on touch.
 
 ### Fields
 
