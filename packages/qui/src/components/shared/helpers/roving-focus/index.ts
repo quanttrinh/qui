@@ -57,28 +57,42 @@ const FOLLOWING = 4;
 
 /** Focusable controls of a composite widget, navigated in document order. */
 export class RovingFocusRegistry extends KeyedHostRegistry<RovingEntry> {
+  /** Sorting is slow, and every part of a group asks for the order after each change. */
+  private sorted?: RovingEntry[];
+
   // oxlint-disable-next-line no-useless-constructor -- Stencil 5.0.0-rc.27's lazy build otherwise drops the arguments.
   constructor(onChange?: () => void) {
     super(onChange);
+  }
+
+  /** An element that moves in the document registers again. */
+  protected override changed(): void {
+    this.sorted = undefined;
+    super.changed();
   }
 
   add(value: string, host: HTMLElement, control: RovingEntry["control"]): () => void {
     return this.register(value, { value, host, control });
   }
 
+  private get ordered(): RovingEntry[] {
+    this.sorted ??= this.values().toSorted((left, right) =>
+      left.host.compareDocumentPosition(right.host) & FOLLOWING ? -1 : 1,
+    );
+    return this.sorted;
+  }
+
   /** Enabled entries in document order. */
   enabled(): RovingEntry[] {
-    return this.values()
-      .filter(({ control }) => !control.disabled)
-      .toSorted((left, right) =>
-        left.host.compareDocumentPosition(right.host) & FOLLOWING ? -1 : 1,
-      );
+    return this.ordered.filter(({ control }) => !control.disabled);
   }
 
   /** The widget's single tab stop: the selected entry, or the first enabled one. */
   tabStop(selected: string | undefined): RovingEntry | undefined {
-    const entries = this.enabled();
-    return entries.find(({ value }) => value === selected) ?? entries[0];
+    const entry = selected === undefined ? undefined : this.get(selected);
+    return entry?.control.disabled === false
+      ? entry
+      : this.ordered.find(({ control }) => !control.disabled);
   }
 
   /** The entry a navigation key moves to. Claims the event even when blocked at an edge. */

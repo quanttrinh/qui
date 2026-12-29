@@ -15,6 +15,7 @@
   "files": [
     "dist",
     "styled-system",
+    "!styled-system/styles.css",
     "README.md",
     "LICENSE"
   ],

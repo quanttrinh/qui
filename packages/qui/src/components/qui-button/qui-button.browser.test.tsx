@@ -359,6 +359,8 @@ describe("qui-button shape", () => {
     const button = queryPartIn<HTMLButtonElement>(root, "button");
     button.style.setProperty("transition", "none", "important");
     const radius = (): number => Number.parseFloat(getComputedStyle(button).borderTopLeftRadius);
+    // An earlier test file can leave the pointer where the button renders.
+    await userEvent.unhover(button);
     await expect.poll(radius).toBe(9);
 
     await userEvent.hover(button);

@@ -65,14 +65,40 @@ describe("RovingFocusRegistry", () => {
     expect(values(registry)).toEqual(["one", "three"]);
   });
 
-  it("reports changes and ignores a stale teardown", () => {
+  it("sorts only after a change, so large groups stay fast", () => {
+    const registry = new RovingFocusRegistry();
+    add(registry, "two", 2);
+    const { trigger } = add(registry, "one", 1);
+    const compare = vi.spyOn(trigger, "compareDocumentPosition");
+    expect(registry.tabStop(undefined)?.value).toBe("one");
+    const calls = compare.mock.calls.length;
+    expect(registry.tabStop("missing")?.value).toBe("one");
+    expect(compare).toHaveBeenCalledTimes(calls);
+
+    const { remove } = add(registry, "zero", 0);
+    expect(registry.tabStop(undefined)?.value).toBe("zero");
+    remove();
+    expect(registry.tabStop(undefined)?.value).toBe("one");
+  });
+
+  it("uses the selected entry as the tab stop unless it is disabled", () => {
+    const registry = new RovingFocusRegistry();
+    add(registry, "one", 1);
+    const { trigger } = add(registry, "two", 2);
+    expect(registry.tabStop("two")?.value).toBe("two");
+    trigger.disabled = true;
+    expect(registry.tabStop("two")?.value).toBe("one");
+  });
+
+  it("reports changes and ignores a stale teardown", async () => {
     const onChange = vi.fn();
     const registry = new RovingFocusRegistry(onChange);
     const first = add(registry, "one", 1);
     const second = add(registry, "one", 1);
     first.remove();
     expect(registry.get("one")?.control).toBe(second.trigger);
-    expect(onChange).toHaveBeenCalledTimes(2);
+    await Promise.resolve();
+    expect(onChange).toHaveBeenCalledOnce();
   });
 
   it("resolves arrow, Home, and End keys past disabled entries", () => {

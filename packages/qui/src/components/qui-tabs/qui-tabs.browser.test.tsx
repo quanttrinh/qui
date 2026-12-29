@@ -73,6 +73,16 @@ function glides(root: HTMLElement): Animation[] {
 }
 
 describe("qui-tabs", () => {
+  it("lays out the open panel at its real height, so the page below does not move", async () => {
+    const { root } = await render(
+      <qui-tabs default-value="one">
+        <qui-tab-panel value="one">One</qui-tab-panel>
+      </qui-tabs>,
+    );
+    const panel = queryPartIn(queryHost(root, "qui-tab-panel"), "panel");
+    expect(getComputedStyle(panel).contentVisibility).toBe("visible");
+  });
+
   it("selects a tab and shows the matching panel", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <qui-tabs defaultValue="one">

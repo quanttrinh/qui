@@ -19,8 +19,8 @@ export interface DateMask extends InputMask {
 /** Maskito's date mask in the locale's order, with ISO dates as the plain value. */
 export function createDateMask(locale: string): DateMask {
   // `step` lets the arrow keys change the part under the caret, like a native date input.
-  const params = { locale, step: 1 };
-  const { mode, separator } = maskitoWithDateDefaults(params);
+  const { mode, separator } = maskitoWithDateDefaults({ locale });
+  const params = { mode, separator, step: 1 };
   const order = mode.split("/");
 
   const display = (iso: string): string => {

@@ -6,7 +6,7 @@ Registry of mounted parts by key, kept in registration order.
 
 | Member                             | Description                                     |
 | ---------------------------------- | ----------------------------------------------- |
-| `new KeyedHostRegistry(onChange?)` | `onChange` runs after every change              |
+| `new KeyedHostRegistry(onChange?)` | `onChange` runs once after a batch of changes   |
 | `register(key, entry)`             | Stores an entry; returns an unregister function |
 | `get(key)`                         | Entry for a key                                 |
 | `values()`                         | Entries in registration order                   |

@@ -7,16 +7,16 @@ Why the library is built this way, and what was tried and rejected. Component us
 - **Controllers:** behaviour lives in reactive controllers. `ControllerHostMixin` forwards the Stencil lifecycle to them and calls `super` in every hook. Mixins that create controllers (checkable, masked input, option control) go before it in `Mixin()`.
 - **Context:** [`@lit/context`](https://lit.dev/docs/data/context/) finds the provider. `ContextProviderController` publishes a value and `ContextPartController` reads it. The accordion, radio and tabs controllers are themselves the context value. Parts render from `contextPart.selected` and register with `contextPart.register(inputs, ...)`.
 - **State props:** a `value`, `checked` or `open` that is set always wins, and components never write to it. The full rule is in [the components README](packages/qui/src/components/README.md#state-props), tested in `shared/controlled-state.browser.test.tsx`.
-- **Keyboard:** `RovingFocusRegistry` owns tab stops, arrow, Home and End keys, and reads direction from `:dir(rtl)`.
+- **Keyboard:** `RovingFocusRegistry` owns tab stops, arrow, Home and End keys, and reads direction from `:dir(rtl)`. It sorts once after each change, and a group's parts share one notification when they register together. Without both, 400 radios took 27 seconds to appear instead of 0.12.
 - **Forms:** `FormController` owns the form value, validity, reset, restore and field state. `nativeControlValidity()` reuses the inner native control's validity and the browser's own localized message.
 - **Option lists:** `OptionListController` wires the form, source, selection, window and navigation for select and combobox. Rows share one listener per event and read their data from `currentTarget`. A closed list renders no rows.
 - **Custom option content:** the `optionrows` event lists the visible rows, and the app fills a slot for each. Any framework can render it, and page styles apply.
 - **Imports that cost size:** import `OptionListController`, `OptionControlMixin` and `MaskedInputMixin` from their own files. Through the shared indexes they add about 1 kB to unrelated components.
 - **Dialog:** `qui-dialog` contains the native `<dialog>`. `syncDialog()` applies the open state and modality after each render or request.
 - **Menu:** `qui-menu` uses a native `popover="auto"`, which closes on Escape and outside clicks. It returns focus itself, because the browser only does so for focus inside the shadow root. Chrome plans [native menu elements](https://chromestatus.com/feature/5206029088063488) for 162; recheck then before adding submenus or checkable items.
-- **Navigation:** the links stay in the page and are styled with `::slotted()`. Page styles win over that, so the properties a CSS reset touches are `!important`.
+- **Navigation:** the links stay in the page and are styled with `::slotted()`. Page styles win over that, so the properties a CSS reset touches are `!important`. A group finds the current link with a `MutationObserver`, because Chromium does not support `:host(:has())`.
 - **Popover:** keep `position-try-fallbacks` at five entries, because Chromium ignores the rest.
-- **Tab panel:** `qui-tab-panel` observes every attribute on purpose. `href`, `contenteditable` and others decide whether its content can take focus.
+- **Tab panel:** `qui-tab-panel` observes every attribute on purpose. `href`, `contenteditable` and others decide whether its content can take focus. It has no `content-visibility`, whose placeholder height moved the page when the panel first appeared.
 
 ## Styles
 

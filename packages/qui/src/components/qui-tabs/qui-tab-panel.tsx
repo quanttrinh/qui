@@ -20,9 +20,6 @@ const styles = {
     outlineStyle: "none",
     fontSize: "sm",
     color: `var(--qui-tabs-panel-text-color, ${token("colors.onSurfaceVariant")})`,
-    // Skips layout and paint for long panels below the fold.
-    contentVisibility: "auto",
-    containIntrinsicSize: "auto 100px",
     "&[data-orientation=vertical]": { py: "0", ps: "4" },
     "&:focus-visible": focusRing,
   }),

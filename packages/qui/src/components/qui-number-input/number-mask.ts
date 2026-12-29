@@ -1,7 +1,12 @@
 import type { MaskitoNumberParams } from "@maskito/kit";
 
 import { maskitoChangeEventPlugin, maskitoTransform } from "@maskito/core";
-import { maskitoNumber, maskitoParseNumber, maskitoStringifyNumber } from "@maskito/kit";
+import {
+  maskitoNumber,
+  maskitoParseNumber,
+  maskitoStringifyNumber,
+  maskitoWithNumberDefaults,
+} from "@maskito/kit";
 
 import type { InputMask } from "../shared/mixins/masked-input";
 
@@ -36,12 +41,14 @@ export function numberParams({
   decimal,
   locale,
 }: NumberMaskOptions): MaskitoNumberParams {
-  return {
+  const params = maskitoWithNumberDefaults({
     locale: validLocale(locale),
     minusSign: "-",
     min: allowNegative ? Number.NEGATIVE_INFINITY : 0,
     maximumFractionDigits: decimal ? Number.POSITIVE_INFINITY : 0,
-  };
+  });
+  // The separators are known now. With a locale, Maskito looks them up again for every parse.
+  return { ...params, locale: "" };
 }
 
 /** Maskito's number mask plus the native `change` event plugin. */

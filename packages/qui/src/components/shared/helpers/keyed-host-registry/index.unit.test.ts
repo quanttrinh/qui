@@ -55,16 +55,21 @@ describe("KeyedHostRegistry", () => {
     expect(registry.get("one")).toBeUndefined();
   });
 
-  it("notifies once per change", () => {
+  it("notifies once for changes made together, and not for a stale teardown", async () => {
     const onChange = vi.fn((): void => undefined);
     const registry = new KeyedHostRegistry<Entry>(onChange);
     const value = entry("one");
     const unregister = registry.register("one", value);
-
+    registry.register("two", entry("two"));
+    expect(onChange).not.toHaveBeenCalled();
+    await Promise.resolve();
     expect(onChange).toHaveBeenCalledOnce();
+
     unregister();
+    await Promise.resolve();
     expect(onChange).toHaveBeenCalledTimes(2);
     unregister();
+    await Promise.resolve();
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 });

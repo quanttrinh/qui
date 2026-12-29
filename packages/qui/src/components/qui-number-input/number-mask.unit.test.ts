@@ -1,5 +1,5 @@
 import { maskitoTransform } from "@maskito/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   createNumberMask,
@@ -17,6 +17,15 @@ const german = numberParams({ allowNegative: true, decimal: true, locale: "de-DE
 const integer = numberParams({ allowNegative: false, decimal: false, locale: "en-US" });
 
 describe("createNumberMask", () => {
+  it("does not look up the locale again for each edit", () => {
+    const { format, unmask } = createNumberMask(german);
+    const lookup = vi.spyOn(Intl, "NumberFormat");
+    expect(format("1234.5").masked).toBe("1.234,5");
+    expect(unmask("1.234,5")).toBe("1234.5");
+    expect(lookup).not.toHaveBeenCalled();
+    lookup.mockRestore();
+  });
+
   it("groups digits with the locale separators", () => {
     expect(maskitoTransform("1234.5", createNumberMask(english).options)).toBe("1,234.5");
     expect(maskitoTransform("1234,5", createNumberMask(german).options)).toBe("1.234,5");
@@ -28,9 +37,9 @@ describe("createNumberMask", () => {
   });
 
   it("falls back to the default locale for an invalid tag", () => {
-    expect(
-      numberParams({ allowNegative: true, decimal: true, locale: "not a locale" }).locale,
-    ).toBe(undefined);
+    const options = { allowNegative: true, decimal: true };
+    const invalid = numberParams({ ...options, locale: "not a locale" });
+    expect(formatNumber(1234.5, invalid)).toBe(formatNumber(1234.5, numberParams(options)));
   });
 });
 
