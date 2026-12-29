@@ -32,27 +32,37 @@ description = "Start the component dev server"
 run = "aube -F @quanttrinh/qui run dev"
 
 [tasks."dev:site"]
-description = "Start the example site; needs a build of the library"
+description = "Start the example site"
+depends = ["build:qui"]
 run = "aube -F @quanttrinh/qui-site run dev"
 
 [tasks.build]
 description = "Build every package"
-run = "aube -r run build"
+depends = ["build:*"]
 
 [tasks."build:qui"]
-description = "Build the component library and its demo"
+description = "Build the component library, unless it is up to date"
 run = "aube -F @quanttrinh/qui run build"
+sources = [
+    "pnpm-lock.yaml",
+    "packages/qui/{package.json,*.ts,tsconfig*.json}",
+    "packages/qui/{src,tooling}/**/*",
+]
+outputs = ["packages/qui/dist/panda/lib.json"]
 
 [tasks."build:site"]
-description = "Build the example site; needs a build of the library"
+description = "Build the example site"
+depends = ["build:qui"]
 run = "aube -F @quanttrinh/qui-site run build"
 
 [tasks.test]
-description = "Run the library tests; needs a build"
+description = "Run the library tests"
+depends = ["build:qui"]
 run = "aube -F @quanttrinh/qui run test"
 
 [tasks."test:browsers"]
 description = "Run the library tests in Chromium, Firefox and WebKit"
+depends = ["build:qui"]
 env = { TEST_ALL_BROWSERS = "1" }
 run = "aube -F @quanttrinh/qui run test"
 
@@ -68,6 +78,7 @@ depends = ["check:*"]
 run = "oxfmt --check"
 
 [tasks."check:lint"]
+depends = ["build:qui"]
 run = "oxlint"
 
 [tasks."check:unused"]
@@ -79,6 +90,10 @@ run = ["actionlint", "zizmor --quiet --offline .github"]
 [tasks.commit-msg]
 description = "Check a commit message file; the git hook runs it"
 run = "committed --commit-file"
+
+[tasks."release:dependencies"]
+description = "Add a changeset for the dependency updates since the last release"
+run = "node packages/qui/tooling/dependency-changeset.ts"
 
 [tasks."release:version"]
 description = "Apply the changesets"

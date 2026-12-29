@@ -4,14 +4,7 @@ import {
   STYLESHEET_ATTRIBUTE,
   STYLESHEET_SELECTOR,
   uniqueHrefs,
-} from "../internal";
-
-export {
-  SHADOW_STYLES_HOST_SELECTOR,
-  SHADOW_STYLES_MARKER,
-  STYLESHEET_ATTRIBUTE,
-  STYLESHEET_SELECTOR,
-} from "../internal";
+} from "../internal/index.js";
 
 function documentHrefs(document: Document): string[] {
   return uniqueHrefs(
@@ -21,11 +14,7 @@ function documentHrefs(document: Document): string[] {
   );
 }
 
-export function createStylesheetLink(
-  document: Document,
-  href: string,
-  nonce?: string,
-): HTMLLinkElement {
+function createStylesheetLink(document: Document, href: string, nonce?: string): HTMLLinkElement {
   const link = document.createElement("link");
   link.setAttribute("rel", "stylesheet");
   link.setAttribute("href", href);

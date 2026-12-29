@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SHADOW_STYLES_MARKER, STYLESHEET_SELECTOR } from "../styles";
+import { SHADOW_STYLES_MARKER, STYLESHEET_SELECTOR } from "../internal";
 import { injectDocumentStylesheet, injectShadowStylesheet, withShadowStylesheet } from "./index";
 
 function blankDocument(): Document {

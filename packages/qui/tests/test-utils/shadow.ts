@@ -113,9 +113,3 @@ export function deepActiveElement(doc: Document = document): Element | null {
 export function isDeepActiveElement(element: Element | null): boolean {
   return element !== null && deepActiveElement(element.ownerDocument) === element;
 }
-
-/** Focuses `host` and resolves after the focus operation settles. */
-export async function focusHost(host: HTMLElement): Promise<void> {
-  host.focus();
-  await Promise.resolve();
-}

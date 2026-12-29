@@ -1,4 +1,4 @@
-import { buildRecord } from "./record";
+import { buildRecord } from "./record.js";
 
 /** Free of the Material color utilities, so the Panda preset can import it without them. */
 export const colorRoles = [
@@ -62,7 +62,7 @@ function toKebabCase(value: string): string {
   return value.replaceAll(UPPERCASE, (character) => `-${character.toLowerCase()}`);
 }
 
-export function cssVariableName(role: ColorRole): `--${string}` {
+function cssVariableName(role: ColorRole): `--${string}` {
   return `--md-sys-color-${toKebabCase(role)}`;
 }
 

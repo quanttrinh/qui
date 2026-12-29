@@ -19,14 +19,21 @@ Why the library is built this way, and what was tried and rejected. Component us
 
 - The document's `<link data-qui-styles>` is the only stylesheet setting. Each component links the same file in its shadow root, so server-rendered pages are styled without JavaScript.
 - `styles.css` and `theme.css` are Stencil `global-style` outputs in `dist/assets`. A component that hides slotted content until it is defined declares that rule with `@Component({ globalStyle })`.
-- `tooling/panda/css.ts` takes the layer order from Panda's compiler. It writes one `@layer name;` statement per layer, because a consumer's Panda PostCSS plugin must not see the full statement.
+- `styles-entry.css` and `theme-entry.css` declare each layer in its own `@layer name;` statement, because a consumer's Panda plugin replaces a combined one with its own CSS.
 - `src/utilities/theme/color-roles.ts` is a hand-written list on purpose. The published Panda preset needs it without loading Material's runtime code, and Material's `allColors` depends on the spec version. A browser test keeps it in sync.
+
+## Build
+
+- `tooling/panda.ts` runs Panda inside Stencil's build. It watches Panda's config files itself, because Stencil does not bundle when only those change.
+- `build` clears `dist` first. Stencil documents that it empties `collection`, but rc.27 leaves files of deleted components there and in `types`.
+- Tests load `dist/standalone` and `dist/ssr`, the files that are published. The dev server uses `www` and leaves `dist/standalone` alone.
+- `jsMinifier: "terser"` adds about 6 seconds to a build. In an app, one button drops from 14.4 to 13.4 kB and the full library from 61.4 to 59.3 kB.
 
 ## Stencil workarounds
 
 Stencil v5 is a release candidate, pinned to an exact version. Recheck these on each upgrade; all were seen in rc.27.
 
-- **Dropped constructor arguments:** a subclass without its own constructor gets an empty one in the lazy and test builds. Give it an explicit constructor, as `RovingFocusRegistry` does.
+- **Dropped constructor arguments:** a subclass without its own constructor gets an empty one in the lazy build. Give it an explicit constructor, as `RovingFocusRegistry` does.
 - **Lost early properties:** a property set before its element is defined is dropped, because native class fields overwrite it, and `useDefineForClassFields: false` breaks the mixins. One set before the first client render leaves stale server-rendered attributes. Callers wait for `componentOnReady()`.
 - **No server-side `ReactiveControllerHost`:** `@stencil/core/runtime/server` does not export it, so the SSR build fails. It could replace most of `ControllerHostMixin` once it does.
 - **No re-render from signals:** reading a signal in `render()` does not subscribe the component.
@@ -51,6 +58,8 @@ Sizes are gzip, measured in December 2026.
 - **Stencil's `inject: "client"` or `"all"`:** embeds the CSS in JavaScript. A page with one button grew from 13.6 to 27.7 kB.
 - **Stencil signals:** they cannot find an ancestor, so context stays. `signalBacking` grew the full library from 59.4 to 62.6 kB, and the button from 13.1 to 16.8 kB.
 - **`referenceTarget`:** only Chromium supported it. ARIA element reflection works in every current browser.
+- **Stencil's automatic JSX (`jsxImportSource`):** it only removes the `h` imports, and adds 0.1 kB to a button and 0.2 kB to the full library.
+- **`@stencil/unplugin` for tests:** it compiles components from source, so the tests would not cover the published files.
 - **TanStack `virtual-core`:** about 12.4 kB. The library's own `list-window` stays.
 - **A shared wrapper for `qui-input` and `qui-textarea`:** the form logic is already shared, and the remaining markup is too small to justify one.
 - **`aube-lock.yaml`:** Renovate could not update it, so aube uses `pnpm-lock.yaml`.

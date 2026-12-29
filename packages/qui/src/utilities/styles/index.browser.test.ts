@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { ensureShadowStylesheet, setQuiStylesHref, STYLESHEET_SELECTOR } from "./index";
+import { STYLESHEET_SELECTOR } from "../internal";
+import { ensureShadowStylesheet, setQuiStylesHref } from "./index";
 
 const cleanup: Element[] = [];
 

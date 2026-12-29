@@ -30,11 +30,11 @@ Read before you start:
 
 ```sh
 mise run check                                      # format, lint, types, unused code, workflows
-cd packages/qui && mise exec -- aube run test:browser <paths>   # focused
-mise run build && mise run test:browsers            # everything, in all three browsers
+mise run test -- --project browser <paths>          # focused
+mise run test:browsers                              # everything, in all three browsers
 ```
 
-- Browser tests read the built stylesheet, so run `mise run build` after changing styles.
+- Tests load the published files in `dist`. The `mise` tasks rebuild it when a source changed; Vitest alone does not.
 - Tests must pass on Linux, where CI runs. Wait for a condition, never for a fixed time.
 - For a visual change, look at it in light and dark, with keyboard focus, disabled, in error and with reduced motion. `mise run dev` serves the test page on port 3333, and `mise run dev:site` the example site on port 4321.
 

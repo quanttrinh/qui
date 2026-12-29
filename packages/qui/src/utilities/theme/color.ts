@@ -16,13 +16,13 @@ import {
   SchemeVibrant,
 } from "@material/material-color-utilities";
 
-import type { ColorRole } from "./color-roles";
+import type { ColorRole } from "./color-roles.js";
 
-import { colorRoles } from "./color-roles";
-import { panelColor, SchemeMuted } from "./panel-colors";
-import { buildRecord } from "./record";
+import { colorRoles } from "./color-roles.js";
+import { panelColor, SchemeMuted } from "./panel-colors.js";
+import { buildRecord } from "./record.js";
 
-export { colorRoles, cssVariableName, cssVariableNames, type ColorRole } from "./color-roles";
+export { colorRoles, cssVariableNames, type ColorRole } from "./color-roles.js";
 
 /** The palette style used to derive the scheme: `muted` is the qui design, the rest are MD3 variants. */
 export type SchemeVariant =
@@ -53,9 +53,9 @@ const schemeVariants: Record<
   fruitSalad: SchemeFruitSalad,
 };
 
-export const DEFAULT_SOURCE = "#2e5b3b";
-export const DEFAULT_VARIANT: SchemeVariant = "muted";
-export const DEFAULT_CONTRAST = 0;
+const DEFAULT_SOURCE = "#2e5b3b";
+const DEFAULT_VARIANT: SchemeVariant = "muted";
+const DEFAULT_CONTRAST = 0;
 
 export interface ThemeOptions {
   source?: string;

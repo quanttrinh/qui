@@ -1,4 +1,4 @@
-import { STYLESHEET_SELECTOR } from "../../src/utilities/styles";
+import { STYLESHEET_SELECTOR } from "../../src/utilities/internal";
 import { shadowOf } from "./shadow";
 
 /** Selector Stencil uses for the stylesheet it injects into a shadow root. */

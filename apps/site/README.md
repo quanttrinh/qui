@@ -3,7 +3,6 @@
 An [Astro](https://astro.build/) site that shows `@quanttrinh/qui` in use. GitHub Pages publishes it, with a preview for each pull request.
 
 ```sh
-mise run build:qui     # first: the site uses the built library
 mise run dev:site      # http://localhost:4321
 mise run build:site
 ```

@@ -1,7 +1,7 @@
 import type { SerializeDocumentOptions } from "@stencil/core/compiler";
 
-import { SHADOW_STYLES_HOST_SELECTOR, uniqueHrefs } from "../internal";
-import { linkShadowStylesheets, markDocumentStylesheets } from "../styles";
+import { SHADOW_STYLES_HOST_SELECTOR, uniqueHrefs } from "../internal/index.js";
+import { linkShadowStylesheets, markDocumentStylesheets } from "../styles/index.js";
 
 export interface ShadowStylesheetOptions {
   /** Component stylesheet URL for each shadow root. Never `theme.css`, which is document-only. */

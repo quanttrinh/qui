@@ -61,7 +61,8 @@ setQuiStylesHref("/assets/qui-components.css");
 
 ## TypeScript
 
-Importing from the package root loads Stencil's global element declarations:
+Set `moduleResolution` to `bundler`. Importing from the package root loads Stencil's global
+element declarations:
 
 ```ts
 import type { Components } from "@quanttrinh/qui";
@@ -120,7 +121,7 @@ qui-card::part(root) {
 
 ### Panda
 
-Point an app's Panda config at the design system to share tokens and recipes:
+Point an app's Panda config at the design system to share its tokens and generated helpers:
 
 ```ts
 import { defineConfig } from "@pandacss/dev";
@@ -152,7 +153,6 @@ clearColors();
 | ---------------------------- | --------------------------------- |
 | `@quanttrinh/qui`            | All components and element types  |
 | `@quanttrinh/qui/<tag>`      | One component                     |
-| `@quanttrinh/qui/standalone` | Standalone build                  |
 | `@quanttrinh/qui/loader`     | Auto-loader                       |
 | `@quanttrinh/qui/ssr`        | Stencil SSR module                |
 | `@quanttrinh/qui/ssr-styles` | Stylesheet links for SSR          |
@@ -162,17 +162,20 @@ clearColors();
 | `@quanttrinh/qui/styles.css` | Component CSS                     |
 | `@quanttrinh/qui/css`, …     | Generated Panda helpers and types |
 
+Stencil and Panda generate the other entries in `package.json`, and Panda apps that use
+`designSystem` import several of them. Do not remove one because it looks unused.
+
 ## Development
 
 ```sh
 aube run dev             # Stencil dev server
-aube run build           # production build, checked by publint
-aube run test            # all test projects
+aube run build           # production build
+aube run test            # all test projects, against the build
 aube run test:unit       # or :integration, :browser, :smoke, :watch
 ```
 
-The styles plugin runs `panda codegen` before Stencil reads the components and writes
-`styled-system/styles.css` and `theme.css` on every build. Stencil's `global-style`
+`tooling/panda.ts` generates `styled-system` before Stencil reads the components, and keeps its
+CSS current while the dev server runs. Restart the dev server after changing the theme source. Stencil's `global-style`
 outputs then publish them as `dist/assets/styles.css` (with Stencil's pre-hydration
 rules and each component's `globalStyle`) and `dist/assets/theme.css`.
 
@@ -183,7 +186,8 @@ Tests use `@stencil/vitest`:
 - `*.browser.test.ts(x)` — Chromium, or all three browsers with `mise run test:browsers`
 - `tests/**/*.smoke.browser.test.ts` — cross-browser smoke tests
 
-The test scripts set `NODE_ENV=test`, which builds the test loader into `.stencil-test`.
+Tests load the published files in `dist`, so build first. `mise run test` does that when
+needed, and takes Vitest arguments: `mise run test -- --project browser qui-tabs`.
 
 ## Controllers and context
 

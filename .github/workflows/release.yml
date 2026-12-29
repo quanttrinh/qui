@@ -27,11 +27,7 @@ jobs:
       - run: aube install --frozen-lockfile
 
       - name: Add changesets for dependency updates
-        run: |
-          base="$(git log --format=%H --grep='^chore: version packages' -n 1)"
-          if [ -n "$base" ]; then
-            node packages/qui/tooling/scripts/generate-release-changeset.ts "$base" "$GITHUB_SHA"
-          fi
+        run: mise run release:dependencies
 
       - name: Sign in to GitHub Packages
         env:

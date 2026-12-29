@@ -5,7 +5,7 @@ import { Mixin, Component, Element, h, Host } from "@stencil/core";
 import { css, cx } from "#styled-system/css";
 
 import { ContextPartController } from "../shared/controllers";
-import { fieldContext } from "../shared/helpers/field";
+import { type FieldApi, fieldContext } from "../shared/helpers/field";
 import { ControllerHostMixin } from "../shared/mixins";
 import { fieldStyles } from "./styles";
 
@@ -21,7 +21,7 @@ const styles = {
 export class QuiFieldHelperText extends Mixin(ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldHelperTextElement;
 
-  protected readonly contextPart = new ContextPartController(this, {
+  protected readonly contextPart = new ContextPartController<FieldApi>(this, {
     context: fieldContext,
     setup: (field) => field.registerPart("helper-text", this.host),
     subscribe: false,

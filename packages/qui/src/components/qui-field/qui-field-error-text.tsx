@@ -6,7 +6,7 @@ import { css, cx } from "#styled-system/css";
 
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
-import { fieldContext } from "../shared/helpers/field";
+import { type FieldApi, fieldContext } from "../shared/helpers/field";
 import { ControllerHostMixin } from "../shared/mixins";
 import { fieldStyles } from "./styles";
 
@@ -22,7 +22,7 @@ const styles = {
 export class QuiFieldErrorText extends Mixin(ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldErrorTextElement;
 
-  protected readonly contextPart = new ContextPartController(this, {
+  protected readonly contextPart = new ContextPartController<FieldApi, boolean>(this, {
     context: fieldContext,
     setup: (field) => field.registerPart("error-text", this.host),
     select: (field) => field?.state.invalid ?? false,

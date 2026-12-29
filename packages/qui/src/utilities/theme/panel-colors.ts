@@ -6,7 +6,7 @@ import {
   Variant,
 } from "@material/material-color-utilities";
 
-import type { ColorRole } from "./color-roles";
+import type { ColorRole } from "./color-roles.js";
 
 /** The contrast ratios roles reach at contrast level 1, matching MD3's own targets. */
 const TEXT = 11;

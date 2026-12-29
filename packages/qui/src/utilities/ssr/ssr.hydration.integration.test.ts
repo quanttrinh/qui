@@ -14,14 +14,10 @@ import { withShadowStylesheet } from "./index";
 
 const { join } = path;
 const repoRoot = join(import.meta.dirname, "../../..");
-const testBuildRoot = join(repoRoot, ".stencil-test");
+const distRoot = join(repoRoot, "dist");
 const serverFiles = new Map<string, { contentType: string; file: string }>([
-  ["/theme.css", { contentType: "text/css", file: join(testBuildRoot, "build/theme.css") }],
-  ["/styles.css", { contentType: "text/css", file: join(testBuildRoot, "build/styles.css") }],
-  [
-    "/build/qui.esm.js",
-    { contentType: "text/javascript", file: join(testBuildRoot, "build/qui.esm.js") },
-  ],
+  ["/theme.css", { contentType: "text/css", file: join(distRoot, "assets/theme.css") }],
+  ["/styles.css", { contentType: "text/css", file: join(distRoot, "assets/styles.css") }],
 ]);
 const serverFileContents = new Map<string, Buffer>();
 
@@ -87,7 +83,7 @@ function buildPage(hydrate: boolean, content = buttonHtml): string {
 <link rel="stylesheet" href="/styles.css" data-qui-styles>
 </head><body>
 ${content}
-${hydrate ? '<script type="module" src="/build/qui.esm.js"></script>' : ""}
+${hydrate ? '<script type="module" src="/standalone/loader.js"></script>' : ""}
 </body></html>`;
 }
 
@@ -114,8 +110,8 @@ function serveStatic(response: http.ServerResponse, url: string | undefined): bo
     return true;
   }
 
-  if (url?.startsWith("/build/") && url.endsWith(".js")) {
-    serveFile(response, join(testBuildRoot, url.slice(1)), "text/javascript");
+  if (url?.startsWith("/standalone/") && url.endsWith(".js")) {
+    serveFile(response, join(distRoot, url.slice(1)), "text/javascript");
     return true;
   }
 
@@ -187,7 +183,7 @@ async function startServer(): Promise<void> {
     ...[...serverFiles.values()].map(async (entry) => {
       serverFileContents.set(entry.file, await readFile(entry.file));
     }),
-    preloadBuildFiles(join(testBuildRoot, "build")),
+    preloadBuildFiles(join(distRoot, "standalone")),
   ]);
   server = http.createServer(handleRequest);
   server.listen(0, "127.0.0.1");

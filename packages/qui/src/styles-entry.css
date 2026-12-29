@@ -1,3 +1,8 @@
+@layer reset;
+@layer base;
+@layer tokens;
+@layer recipes;
+@layer utilities;
 @import "stencil-hydrate";
 @import "stencil-css-components";
 @import "stencil-component-globals";

@@ -6,7 +6,7 @@ import { css, cx } from "#styled-system/css";
 
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
-import { fieldContext } from "../shared/helpers/field";
+import { type FieldApi, fieldContext } from "../shared/helpers/field";
 import { ControllerHostMixin } from "../shared/mixins";
 import { requiredIndicatorStyle } from "../shared/styles";
 
@@ -21,7 +21,7 @@ const styles = {
 export class QuiFieldRequiredIndicator extends Mixin(ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldRequiredIndicatorElement;
 
-  protected readonly contextPart = new ContextPartController(this, {
+  protected readonly contextPart = new ContextPartController<FieldApi, boolean>(this, {
     context: fieldContext,
     select: (field) => field?.state.required ?? false,
   });

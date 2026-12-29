@@ -1,89 +1,31 @@
 /// <reference types="node" />
 import type { Config } from "@stencil/core";
 
-import { createNodeLogger } from "@stencil/core/sys/node";
+import { pandacss, writeIfChanged } from "./tooling/panda";
+import { themeCss } from "./tooling/theme-css";
 
-import { createConfig } from "./tooling/config";
-import { createPandaDriver } from "./tooling/panda/panda-driver";
-import { pandacssTransform } from "./tooling/plugins/rolldown/pandacss";
-import { stylesPlugin } from "./tooling/plugins/stencil/styles";
-import { utilitiesOutputTarget } from "./tooling/stencil/utilities-output-target";
-
-const testSourceFilePattern = /\.(?:test|spec|e2e)\.(?:ts|tsx)$/;
-
-const testSupportPathPattern = /(?:^|\/)(?:test-utils|vitest\.(?:config|setup)\.ts)(?:\/|$)/;
-
-const build = createConfig(__dirname);
-const logger = createNodeLogger();
-const pandaDriver = createPandaDriver(build);
-const isTest = process.env.NODE_ENV === "test";
-const isDev = process.argv.some((argument) => argument === "--dev" || argument === "--watch");
-const testProject = process.env.STENCIL_TEST_PROJECT;
-const needsHydrate =
-  !isTest ||
-  testProject === undefined ||
-  testProject === "all" ||
-  testProject === "unit" ||
-  testProject === "integration";
-
-const outputTargets: NonNullable<Config["outputTargets"]> = [
-  isTest
-    ? {
-        type: "www" as const,
-        dir: build.output.test,
-        serviceWorker: null,
-      }
-    : {
-        type: "www" as const,
-        serviceWorker: null,
-      },
-];
-
-if (!isTest) {
-  outputTargets.push({
-    type: "standalone",
-    dir: build.output.shared,
-    customElementsExportBehavior: "single-export-module",
-  });
-}
-
-outputTargets.push(
-  {
-    type: "global-style",
-    input: "./src/styles-entry.css",
-    fileName: "styles.css",
-    inject: "none",
-  },
-  {
-    type: "global-style",
-    input: "./src/theme-entry.css",
-    fileName: "theme.css",
-    inject: "none",
-  },
-);
-
-if (needsHydrate) {
-  outputTargets.push({
-    type: "ssr",
-    dir: build.output.hydrate,
-    skipInDev: false,
-    minify: !isTest && !isDev,
-  });
-}
-
-if (!isTest) {
-  outputTargets.push(utilitiesOutputTarget(build, logger));
-}
+const panda = await pandacss(__dirname);
+writeIfChanged(`${__dirname}/styled-system/theme.css`, themeCss());
 
 export const config: Config = {
   namespace: "qui",
+  // Slower than the default, but one button is 1 kB smaller in an app.
+  jsMinifier: "terser",
   generateExportMaps: true,
-  logger,
-  plugins: [stylesPlugin({ config: build, driver: pandaDriver, logger })],
-  rolldownPlugins: {
-    before: pandacssTransform(pandaDriver),
-  },
-  tsconfig: build.file.tsconfig,
-  watchIgnoredRegex: [testSourceFilePattern, testSupportPathPattern],
-  outputTargets,
+  rolldownPlugins: { before: panda },
+  tsconfig: "tsconfig.build.json",
+  watchIgnoredRegex: [/\.test\.tsx?$/, /\/tests\//],
+  outputTargets: [
+    { type: "www" },
+    {
+      type: "standalone",
+      customElementsExportBehavior: "single-export-module",
+      // The dev server uses `www` and must keep the last production build, which `build` clears itself.
+      skipInDev: true,
+      empty: false,
+    },
+    { type: "ssr", minify: true, empty: false },
+    { type: "global-style", input: "./src/styles-entry.css", fileName: "styles.css" },
+    { type: "global-style", input: "./src/theme-entry.css", fileName: "theme.css" },
+  ],
 };

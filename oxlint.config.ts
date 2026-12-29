@@ -19,11 +19,7 @@ export default defineConfig({
     builtin: true,
     es2024: true,
   },
-  ignorePatterns: [
-    "**/dist/",
-    "**/.astro/",
-    "packages/qui/{styled-system,www,loader,docs,.stencil,.stencil-test}/",
-  ],
+  ignorePatterns: ["**/dist/", "**/.astro/", "packages/qui/{styled-system,www,.stencil}/"],
   rules: {
     "eslint/eqeqeq": ["error", "smart"],
     "typescript/consistent-type-imports": "error",
@@ -48,7 +44,7 @@ export default defineConfig({
       env: { browser: true },
       jsPlugins: [
         { name: "stencil", specifier: "@stencil/eslint-plugin" },
-        "./packages/qui/tooling/plugins/pandacss/oxlint.ts",
+        "./packages/qui/tooling/oxlint-panda.ts",
       ],
       rules: {
         ...stencil.configs.oxlint,

@@ -6,7 +6,7 @@ import { css } from "#styled-system/css";
 
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
-import { fieldContext } from "../shared/helpers/field";
+import { type FieldApi, fieldContext } from "../shared/helpers/field";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { fieldStyles } from "./styles";
 
@@ -24,7 +24,7 @@ const INTERACTIVE_DESCENDANT =
 export class QuiFieldLabel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiFieldLabelElement;
 
-  protected readonly contextPart = new ContextPartController(this, {
+  protected readonly contextPart = new ContextPartController<FieldApi, boolean>(this, {
     context: fieldContext,
     setup: (field) => field.registerPart("label", this.host),
     select: (field) => field?.state.disabled ?? false,

@@ -2,12 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     "packages/qui": {
-      "entry": [
-        "src/index.ts",
-        "src/components/**/*.tsx",
-        "src/utilities/*/index.ts",
-        "tooling/scripts/*.ts"
-      ],
+      "entry": ["src/index.ts", "src/components/**/*.tsx", "src/utilities/*/index.ts"],
       "project": ["src/**/*.{ts,tsx}", "tooling/**/*.ts", "tests/**/*.ts"]
     }
   },

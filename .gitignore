@@ -4,16 +4,13 @@ styled-system/
 www/
 .stencil/
 **/src/components.d.ts
-.head/
 test-results/
 .opencode/
 .impeccable/*
 !.impeccable/design.json
 !.impeccable/reference.html
-__pycache__/
 mise.local.toml
 mise.local.lock
 .npmrc
 .vitest/
 coverage/
-.stencil-test/

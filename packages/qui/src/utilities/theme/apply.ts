@@ -1,6 +1,6 @@
-import type { ColorRole, ThemeOptions } from "./color";
+import type { ColorRole, ThemeOptions } from "./color.js";
 
-import { colorRoles, createScheme, cssVariableNames, schemeToColors } from "./color";
+import { colorRoles, createScheme, cssVariableNames, schemeToColors } from "./color.js";
 
 function defaultTarget(): HTMLElement | undefined {
   return typeof document === "undefined" ? undefined : document.documentElement;

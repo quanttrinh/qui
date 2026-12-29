@@ -36,15 +36,16 @@
       "import": "./dist/standalone/index.js"
     },
     "./loader": {
-      "default": "./dist/standalone/loader.js"
+      "types": "./dist/standalone/loader.d.ts",
+      "import": "./dist/standalone/loader.js"
     },
     "./runtime": {
-      "types": "./dist/utilities/styles/index.d.ts",
-      "default": "./dist/utilities/styles/index.js"
+      "types": "./dist/types/utilities/styles/index.d.ts",
+      "default": "./dist/collection/utilities/styles/index.js"
     },
     "./theme": {
-      "types": "./dist/utilities/theme/index.d.ts",
-      "default": "./dist/utilities/theme/index.js"
+      "types": "./dist/types/utilities/theme/index.d.ts",
+      "default": "./dist/collection/utilities/theme/index.js"
     },
     "./theme.css": "./dist/assets/theme.css",
     "./styles.css": "./dist/assets/styles.css",
@@ -77,8 +78,8 @@
       "types": "./styled-system/types/index.d.ts"
     },
     "./ssr-styles": {
-      "types": "./dist/utilities/ssr/index.d.ts",
-      "default": "./dist/utilities/ssr/index.js"
+      "types": "./dist/types/utilities/ssr/index.d.ts",
+      "default": "./dist/collection/utilities/ssr/index.js"
     },
     "./standalone": {
       "types": "./dist/standalone/index.d.ts",
@@ -231,7 +232,8 @@
       "types": "./dist/ssr/ssr-prop.d.ts",
       "import": "./dist/ssr/ssr-prop.js"
     },
-    "./assets/*": "./dist/assets/*"
+    "./assets/*": "./dist/assets/*",
+    "./panda/*": "./dist/panda/*"
   },
   "publishConfig": {
     "access": "public",
@@ -239,17 +241,14 @@
   },
   "scripts": {
     "dev": "stencil build --dev --watch --serve",
-    "build": "stencil build",
-    "build:all": "aube run build && panda lib --files './**/*.{js,mjs}'",
-    "postbuild": "publint --pack npm",
-    "codegen": "panda codegen",
-    "test": "NODE_ENV=test stencil-test",
-    "test:unit": "NODE_ENV=test STENCIL_TEST_PROJECT=unit stencil-test --project unit",
-    "test:integration": "NODE_ENV=test STENCIL_TEST_PROJECT=integration stencil-test --project integration",
-    "test:browser": "NODE_ENV=test STENCIL_TEST_PROJECT=browser stencil-test --project browser",
-    "test:smoke": "NODE_ENV=test STENCIL_TEST_PROJECT=smoke stencil-test --project smoke",
-    "test:watch": "NODE_ENV=test stencil-test --watch",
-    "prepublishOnly": "aube run build:all"
+    "build": "rm -rf dist && stencil build && panda lib --files './**/*.{js,mjs}'",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:browser": "vitest run --project browser",
+    "test:smoke": "vitest run --project smoke",
+    "test:watch": "vitest",
+    "prepublishOnly": "aube run build"
   },
   "dependencies": {
     "@lit/context": "^1.1.6",
@@ -259,6 +258,7 @@
     "@stencil/core": "5.0.0-rc.27"
   },
   "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
     "@pandacss/compiler": "2.8.0",
     "@pandacss/dev": "^2.8.0",
     "@pandacss/preset-base": "^2.8.0",
@@ -267,9 +267,8 @@
     "@stencil/vitest": "^1.16.3",
     "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "^5.1.2",
-    "jiti": "^2.7.0",
     "playwright": "^1.66.1",
-    "postcss": "^8.5.35",
+    "publint": "^0.3.25",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },

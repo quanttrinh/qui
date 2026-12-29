@@ -1,6 +1,5 @@
 import { defineVitestConfig } from "@stencil/vitest/config";
 import { playwright } from "@vitest/browser-playwright";
-import { fileURLToPath } from "node:url";
 
 const testDefaults = {
   testTimeout: 15_000,
@@ -12,8 +11,6 @@ const mainBrowsers =
   process.env.TEST_ALL_BROWSERS === undefined ? (["chromium"] as const) : allBrowsers;
 
 export default defineVitestConfig({
-  // Absolute, so tools that load this config from the repo root find it too.
-  stencilConfig: fileURLToPath(new URL("stencil.config.ts", import.meta.url)),
   optimizeDeps: {
     include: ["@stencil/vitest"],
   },
@@ -23,7 +20,11 @@ export default defineVitestConfig({
         test: {
           ...testDefaults,
           name: "unit",
-          include: ["src/**/*.unit.test.{ts,tsx}", "tooling/**/*.unit.test.{ts,tsx}"],
+          include: [
+            "src/**/*.unit.test.{ts,tsx}",
+            "tooling/**/*.unit.test.{ts,tsx}",
+            "tests/**/*.unit.test.ts",
+          ],
           environment: "node",
         },
       },

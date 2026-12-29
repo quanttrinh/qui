@@ -24,7 +24,6 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
       - run: aube install --frozen-lockfile
-      - run: mise run build:qui
       - run: mise run build:site -- --base "$BASE"
         env:
           BASE: >-

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll } from "vitest";
 
-import componentCss from "./.stencil-test/build/styles.css?inline";
-import themeCss from "./.stencil-test/build/theme.css?inline";
+import componentCss from "./dist/assets/styles.css?inline";
+import themeCss from "./dist/assets/theme.css?inline";
 import { setQuiStylesHref } from "./src/utilities/styles/index.js";
 
 const documentStyles = document.createElement("style");
@@ -18,5 +18,10 @@ afterAll(() => {
 
 /** Imported after Vitest starts, so `@stencil/vitest` can instrument component registration. */
 beforeAll(async () => {
-  await import("./.stencil-test/build/qui.esm.js");
+  const library: Record<string, unknown> = await import("./dist/standalone/index.js");
+  for (const [name, define] of Object.entries(library)) {
+    if (name.startsWith("defineCustomElement")) {
+      (define as () => void)();
+    }
+  }
 });
