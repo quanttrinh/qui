@@ -1,4 +1,5 @@
 import type { MaskitoOptions } from "@maskito/core";
+import type { MaskitoNumberParams } from "@maskito/kit";
 import type { EventEmitter, VNode } from "@stencil/core";
 
 import { Maskito, maskitoTransform } from "@maskito/core";
@@ -22,7 +23,6 @@ import { cx } from "#styled-system/css";
 import type { FormValidity } from "../shared/controllers";
 import type { TextCase } from "./case";
 import type { InputMaskConfig } from "./mask-config";
-import type { NumberSeparators } from "./number-separators";
 import type { NumberConstraints } from "./number-stepper";
 
 import { FormController } from "../shared/controllers";
@@ -36,7 +36,7 @@ import { renderNumberStepper, renderPasswordToggle } from "./input-controls";
 import { filterNumericOrDecimalInput } from "./input-filter";
 import { resolveInputValidity, resolveInputValidityKey } from "./input-validity";
 import { hasConfiguredMask, resolveInputMaskConfig } from "./mask-config";
-import { resolveNumberSeparators } from "./number-separators";
+import { formatNumber, numberParams, plainNumber } from "./number-mask";
 import { NumberStepper } from "./number-stepper";
 import { styles } from "./styles";
 
@@ -174,8 +174,8 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
   private canonicalValue = "";
   private inputFocused = false;
   private lastEmittedValue?: InputValueDetails;
-  private separatorLocaleKey = "";
-  private resolvedSeparators?: NumberSeparators;
+  private numberParamsKey = "";
+  private cachedNumberParams: MaskitoNumberParams = {};
   private readonly generatedId = nextId("qui-input");
   private readonly fieldControl = createFieldControl(() => this.inputEl);
   protected readonly form = new FormController(this, {
@@ -185,7 +185,11 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
       return {
         name: this.name,
         multiple: false,
-        values: value === undefined ? [] : [value],
+        // Number inputs submit the plain number, not the grouped display value.
+        values:
+          value === undefined
+            ? []
+            : [this.isNumber ? plainNumber(value, this.numberParams) : value],
         validationElement: this.inputEl,
       };
     },
@@ -207,6 +211,7 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
   private readonly numberStepper = new NumberStepper({
     getInput: () => this.inputEl,
     getConstraints: () => this.numberConstraints,
+    getParams: () => this.numberParams,
     getDisabled: () => this.form.isDisabled,
     getReadOnly: () => this.form.isReadOnly,
   });
@@ -330,8 +335,7 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
       textCase: this.textCase,
       filterMode,
       allowNegative: this.allowNegative,
-      numberDecimal: this.numberFilterMode === "decimal",
-      numberSeparators: this.numberSeparators,
+      numberParams: this.numberParams,
     });
     return this.maskConfig;
   }
@@ -448,13 +452,25 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
     return this.min == null || this.min < 0;
   }
 
-  private get numberSeparators(): NumberSeparators {
-    const key = this.numberLocale ?? "";
-    if (this.separatorLocaleKey !== key || this.resolvedSeparators === undefined) {
-      this.separatorLocaleKey = key;
-      this.resolvedSeparators = resolveNumberSeparators(this.numberLocale);
+  /** Maskito number parameters, rebuilt only when their inputs change. */
+  private get numberParams(): MaskitoNumberParams {
+    // Empty `lang` attributes fall through to the next candidate.
+    const locale = [
+      this.numberLocale,
+      this.host.ownerDocument.documentElement.lang,
+      typeof navigator === "undefined" ? undefined : navigator.language,
+    ].find(Boolean);
+    const decimal = this.numberFilterMode === "decimal";
+    const key = [locale, this.allowNegative, decimal].join("\u0000");
+    if (this.numberParamsKey !== key) {
+      this.numberParamsKey = key;
+      this.cachedNumberParams = numberParams({
+        allowNegative: this.allowNegative,
+        decimal,
+        locale,
+      });
     }
-    return this.resolvedSeparators;
+    return this.cachedNumberParams;
   }
 
   /** Number inputs accept decimals unless the numeric hint is explicit. */
@@ -480,8 +496,13 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
   private applyValue(value: string): void {
     const sanitized = this.sanitizeValue(value);
     const mask = this.maskConfig ?? this.inputMaskConfig;
-    const masked = maskitoTransform(sanitized, mask.options);
-    const canonical = this.isNumber ? masked : sanitized;
+    // Programmatic number values are plain (`1234.5`); show them grouped.
+    const plain = Number(sanitized);
+    const masked =
+      this.isNumber && sanitized.trim() !== "" && Number.isFinite(plain)
+        ? formatNumber(plain, this.numberParams)
+        : maskitoTransform(sanitized, mask.options);
+    const canonical = this.isNumber ? mask.rawFromMasked(masked) : sanitized;
     const changed = this.value !== undefined && String(this.value) !== canonical;
 
     if (changed) {
@@ -494,7 +515,7 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
     }
     this.syncStepperAvailability();
     if (changed) {
-      this.emitValue(masked, this.isNumber ? masked : sanitized);
+      this.emitValue(masked, canonical);
     }
     this.form.sync();
   }
@@ -521,6 +542,7 @@ export class QuiInput extends Mixin(ShadowStylesMixin, ControllerHostMixin, Form
       invalid,
       required,
       numberConstraints: this.isNumber ? this.numberConstraints : undefined,
+      numberParams: this.numberParams,
       allowPartialNumber: this.isNumber && this.inputFocused,
     });
     this.validityKey = key;

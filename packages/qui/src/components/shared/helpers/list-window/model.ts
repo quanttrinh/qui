@@ -1,47 +1,32 @@
-/** How a list is presented: a scrolling window or an overflow split. */
-export type ListMode = "virtualize" | "overflow";
-
 /** One rendered item with its absolute position in the source list. */
 export interface ListEntry<TItem> {
   index: number;
   item: TItem;
 }
 
-/** The shared render model produced for both list modes. */
+/** The rendered slice of a virtualized list. */
 export interface ListWindow<TItem> {
   /** Total number of source items. */
   total: number;
   /** Items inside the window. */
   entries: readonly ListEntry<TItem>[];
-  /** Items that move to an overflow submenu. Empty in virtualize mode. */
-  overflow: readonly TItem[];
   /** Pixels to translate the rendered entries block. */
   offset: number;
-  /** Height of the scrolling canvas (virtualize) or rendered block (overflow). */
+  /** Height of the scrolling canvas. */
   totalSize: number;
 }
 
-interface ListWindowBase<TItem> {
+interface ListWindowOptions<TItem> {
   items: readonly TItem[];
-  /** Measured size of the scroll viewport or available menu space. */
+  /** Measured size of the scroll viewport. */
   viewportSize: number;
   /** Size used before the viewport has been measured. */
   fallbackViewportSize?: number;
+  /** Current scroll offset. */
+  scrollOffset?: number;
+  /** Extra items rendered on each side. */
+  overscan?: number;
 }
-
-type ListWindowOptions<TItem> =
-  | (ListWindowBase<TItem> & {
-      mode: "virtualize";
-      /** Current scroll offset. */
-      scrollOffset?: number;
-      /** Extra items rendered on each side. */
-      overscan?: number;
-    })
-  | (ListWindowBase<TItem> & {
-      mode: "overflow";
-      /** Space reserved for the trailing overflow entry, in pixels. */
-      reserveSize?: number;
-    });
 
 interface ListRevealOptions {
   /** Index of the item to reveal. */
@@ -69,46 +54,11 @@ interface RangeOptions {
   viewportSize: number;
   fallbackViewportSize: number;
   overscan: number;
-  includePartial: boolean;
-}
-
-interface BuildOptions<TItem> {
-  items: readonly TItem[];
-  start: number;
-  end: number;
-  offset: number;
-  totalSize: number;
-  overflow: boolean;
-}
-
-function buildWindow<TItem>({
-  items,
-  start,
-  end,
-  offset,
-  totalSize,
-  overflow,
-}: BuildOptions<TItem>): ListWindow<TItem> {
-  const entries: ListEntry<TItem>[] = [];
-  for (let index = start; index < end; index += 1) {
-    entries.push({ index, item: items[index] });
-  }
-  return {
-    total: items.length,
-    entries,
-    overflow: overflow ? items.slice(end) : [],
-    offset,
-    totalSize,
-  };
-}
-
-function emptyWindow<TItem>(): ListWindow<TItem> {
-  return { total: 0, entries: [], overflow: [], offset: 0, totalSize: 0 };
 }
 
 /**
- * The sizing engine shared by virtualized lists and overflow menus. It keeps
- * measured row sizes in a cached prefix sum and turns them into a `ListWindow`.
+ * The sizing engine for virtualized lists. It keeps measured row sizes in a
+ * cached prefix sum and turns them into a `ListWindow`.
  */
 export class ListMetrics {
   private count = 0;
@@ -181,84 +131,33 @@ export class ListMetrics {
   }
 
   /**
-   * Computes the shared render model. Updates the item count from
-   * `options.items`, so callers do not need to synchronise it separately.
+   * Computes the rows to render. Updates the item count from `options.items`,
+   * so callers do not need to synchronise it separately.
    */
-  window<TItem>(options: ListWindowOptions<TItem>): ListWindow<TItem> {
-    this.setTotal(options.items.length);
-    return options.mode === "overflow" ? this.overflowWindow(options) : this.virtualWindow(options);
-  }
-
-  private virtualWindow<TItem>({
+  window<TItem>({
     items,
     viewportSize,
     fallbackViewportSize = 0,
     scrollOffset = 0,
     overscan = 0,
-  }: Extract<ListWindowOptions<TItem>, { mode: "virtualize" }>): ListWindow<TItem> {
-    if (items.length === 0) {
-      return emptyWindow<TItem>();
-    }
-    const range = this.range({
+  }: ListWindowOptions<TItem>): ListWindow<TItem> {
+    this.setTotal(items.length);
+    const { start, end } = this.range({
       scrollOffset,
       viewportSize,
       fallbackViewportSize,
       overscan,
-      includePartial: true,
     });
-    return buildWindow({
-      items,
-      start: range.start,
-      end: range.end,
-      offset: this.offsetOf(range.start),
+    const entries: ListEntry<TItem>[] = [];
+    for (let index = start; index < end; index += 1) {
+      entries.push({ index, item: items[index] });
+    }
+    return {
+      total: items.length,
+      entries,
+      offset: items.length === 0 ? 0 : this.offsetOf(start),
       totalSize: this.totalSize,
-      overflow: false,
-    });
-  }
-
-  private overflowWindow<TItem>({
-    items,
-    viewportSize,
-    fallbackViewportSize = 0,
-    reserveSize = 0,
-  }: Extract<ListWindowOptions<TItem>, { mode: "overflow" }>): ListWindow<TItem> {
-    if (items.length === 0) {
-      return emptyWindow<TItem>();
-    }
-    const available = viewportSize > 0 ? viewportSize : Math.max(0, fallbackViewportSize);
-    const full = this.range({
-      scrollOffset: 0,
-      viewportSize: available,
-      fallbackViewportSize: 0,
-      overscan: 0,
-      includePartial: false,
-    });
-    if (full.end >= items.length) {
-      return buildWindow({
-        items,
-        start: 0,
-        end: items.length,
-        offset: 0,
-        totalSize: this.offsetOf(items.length),
-        overflow: false,
-      });
-    }
-    const fitted = this.range({
-      scrollOffset: 0,
-      viewportSize: Math.max(0, available - Math.max(0, reserveSize)),
-      fallbackViewportSize: 0,
-      overscan: 0,
-      includePartial: false,
-    });
-    const end = Math.min(items.length, fitted.end);
-    return buildWindow({
-      items,
-      start: 0,
-      end,
-      offset: 0,
-      totalSize: this.offsetOf(end),
-      overflow: true,
-    });
+    };
   }
 
   private range({
@@ -266,12 +165,11 @@ export class ListMetrics {
     viewportSize,
     fallbackViewportSize,
     overscan,
-    includePartial,
   }: RangeOptions): WindowRange {
     const viewport = viewportSize > 0 ? viewportSize : Math.max(0, fallbackViewportSize);
     const offset = Math.max(0, scrollOffset);
     const first = this.indexAt(offset);
-    const end = Math.min(this.count, this.bound(offset + viewport, includePartial));
+    const end = Math.min(this.count, this.bound(offset + viewport));
     const extra = Number.isFinite(overscan) ? Math.max(0, Math.floor(overscan)) : 0;
     return { start: Math.max(0, first - extra), end: Math.min(this.count, end + extra) };
   }
@@ -325,26 +223,16 @@ export class ListMetrics {
     return low;
   }
 
-  private bound(limit: number, partial: boolean): number {
+  /** The index after the last row that starts before `limit`. */
+  private bound(limit: number): number {
     let low = 0;
     let high = this.count;
-    if (partial) {
-      while (low < high) {
-        const middle = Math.floor((low + high) / 2);
-        if ((this.offsets[middle] ?? 0) < limit) {
-          low = middle + 1;
-        } else {
-          high = middle;
-        }
-      }
-      return low;
-    }
     while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-      if ((this.offsets[middle] ?? 0) <= limit) {
-        low = middle;
+      const middle = Math.floor((low + high) / 2);
+      if ((this.offsets[middle] ?? 0) < limit) {
+        low = middle + 1;
       } else {
-        high = middle - 1;
+        high = middle;
       }
     }
     return low;

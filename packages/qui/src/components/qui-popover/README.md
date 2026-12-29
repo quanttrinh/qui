@@ -46,12 +46,6 @@ Without `anchor`, the popover uses its previous element sibling:
 | ------------- | --------- | ----------------------------------- | ----------------------------------------- |
 | `qui-popover` | `dismiss` | `{ reason: "outside" \| "escape" }` | Requests that the owner close the popover |
 
-## Methods
-
-| Tag           | Method         | Returns         | Description                                       |
-| ------------- | -------------- | --------------- | ------------------------------------------------- |
-| `qui-popover` | `reposition()` | `Promise<void>` | Repositions an open popover after content changes |
-
 ## Slots
 
 | Tag           | Slot        | Description     |
@@ -75,8 +69,11 @@ Without `anchor`, the popover uses its previous element sibling:
 
 - The popover is controlled: it never closes itself. Listen for `dismiss` and set
   `open` to `false`.
-- Positioning re-runs on open, scroll, resize, and panel resize; positioning
-  props only schedule a reposition without re-rendering the template.
+- Positioning is native CSS anchor positioning (Baseline since December 2026):
+  the anchor is passed to `showPopover({ source })`, so it works across shadow
+  roots, and the browser keeps the panel attached on scroll and resize. The
+  panel opens on the `placement` side, flips when it does not fit, and shrinks
+  to the remaining space only when neither side fits.
 - `anchor` is property-only and normally unnecessary because the previous
   sibling is used.
 

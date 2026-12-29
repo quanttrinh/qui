@@ -1,3 +1,5 @@
+import type { MaskitoNumberParams } from "@maskito/kit";
+
 import type { NumberConstraints, StepAvailability } from "./number-mask";
 
 import {
@@ -16,6 +18,7 @@ const HOLD_INTERVAL_MS = 80;
 export interface NumberStepperOptions {
   getInput: () => HTMLInputElement | undefined;
   getConstraints: () => NumberConstraints;
+  getParams: () => MaskitoNumberParams;
   getDisabled: () => boolean;
   getReadOnly: () => boolean;
 }
@@ -34,7 +37,7 @@ export class NumberStepper {
   /** Resolves both trigger states with a single value parse. */
   getAvailability(value?: string): StepAvailability {
     const currentValue = value ?? this.options.getInput()?.value ?? "";
-    return stepAvailability(currentValue, this.options.getConstraints());
+    return stepAvailability(currentValue, this.options.getConstraints(), this.options.getParams());
   }
 
   /** Steps once without starting hold-to-repeat. */
@@ -82,7 +85,12 @@ export class NumberStepper {
 
   private canStepValue(direction: 1 | -1): boolean {
     const input = this.options.getInput();
-    return canStepNumber(input?.value ?? "", direction, this.options.getConstraints());
+    return canStepNumber(
+      input?.value ?? "",
+      direction,
+      this.options.getConstraints(),
+      this.options.getParams(),
+    );
   }
 
   private step(direction: 1 | -1): void {
@@ -91,13 +99,14 @@ export class NumberStepper {
       return;
     }
 
-    const parsed = parseNumber(input.value);
+    const params = this.options.getParams();
+    const parsed = parseNumber(input.value, params);
     const next = stepNumber(
       Number.isNaN(parsed) ? 0 : parsed,
       direction,
       this.options.getConstraints(),
     );
-    const value = formatNumber(next);
+    const value = formatNumber(next, params);
     if (value === input.value) {
       return;
     }

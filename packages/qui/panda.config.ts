@@ -21,6 +21,10 @@ export const quiPreset: Preset = {
   name: "qui",
   theme: {
     extend: {
+      tokens: {
+        // CSS anchor positioning: the anchor element's width.
+        sizes: { anchor: { value: "anchor-size(width)" } },
+      },
       semanticTokens: {
         colors: colorTokens,
       },

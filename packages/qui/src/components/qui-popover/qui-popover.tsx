@@ -1,19 +1,8 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
-import {
-  Mixin,
-  Build,
-  Component,
-  Element,
-  Event,
-  h,
-  Host,
-  Method,
-  Prop,
-  Watch,
-} from "@stencil/core";
+import { Mixin, Build, Component, Element, Event, h, Host, Prop } from "@stencil/core";
 
-import { css } from "#styled-system/css";
+import { css, cx, positionTry } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
 import { isHTMLElement } from "../shared/helpers/dom/dom";
@@ -24,33 +13,48 @@ export interface PopoverDismissEvent {
   reason: "outside" | "escape";
 }
 
-/** Props whose changes only reposition or retarget; the template ignores them. */
-const POSITION_ONLY_PROPS = new Set([
-  "anchor",
-  "placement",
-  "flip",
-  "sameWidth",
-  "offset",
-  "padding",
-  "maxHeight",
-  "closeOnOutsideClick",
-  "closeOnEscape",
-]);
+/**
+ * Last-resort fallback: shrink the panel to the space left between its anchor
+ * and the viewport edge.
+ */
+const fit = positionTry({
+  maxH: "calc(100% - var(--qui-popover-offset) - var(--qui-popover-padding))",
+});
 
-const layout = {
+/**
+ * Native CSS anchor positioning. The panel opens on the preferred side, flips
+ * when it does not fit, and only shrinks when neither side fits.
+ */
+const anchored = css({
   display: "flex",
   flexDir: "column",
   boxSizing: "border-box",
   pos: "fixed",
   inset: "auto",
+  // oxlint-disable-next-line @pandacss/no-margin-properties -- Resets the UA popover `margin: auto`, which would center the panel in its anchor area.
+  m: "0",
   p: "0",
+  positionArea: "block-end span-inline-end",
+  // Insets shrink the anchor area, so the gap flips with the panel.
+  insetBlockStart: "var(--qui-popover-offset)",
+  maxW: "calc(100vw - 2 * var(--qui-popover-padding))",
+  maxH: "var(--qui-popover-max-height, none)",
+  positionTryFallbacks: `flip-block, flip-inline, flip-block flip-inline, ${fit}, ${fit} flip-block`,
+  "&[data-placement=bottom-end]": { positionArea: "block-end span-inline-start" },
+  "&[data-placement^=top]": {
+    insetBlockStart: "auto",
+    insetBlockEnd: "var(--qui-popover-offset)",
+  },
+  "&[data-placement=top-start]": { positionArea: "block-start span-inline-end" },
+  "&[data-placement=top-end]": { positionArea: "block-start span-inline-start" },
+  "&[data-flip=false]": { positionTryFallbacks: `flip-inline, ${fit}` },
+  "&[data-same-width]": { w: "anchor" },
   "&[hidden]": { display: "none" },
-} as const;
+});
 
 const styles = {
   host: css({ display: "contents" }),
   surface: css({
-    ...layout,
     p: "3",
     overflowY: "auto",
     bgColor: `var(--qui-popover-surface-color, ${token("colors.surface")})`,
@@ -60,7 +64,6 @@ const styles = {
     shadow: "md",
   }),
   bare: css({
-    ...layout,
     overflow: "visible",
     bgColor: "transparent",
     borderWidth: "0",
@@ -70,72 +73,10 @@ const styles = {
 /** Preferred side and alignment of a popover relative to its anchor. */
 export type PopoverPlacement = "bottom-start" | "bottom-end" | "top-start" | "top-end";
 
-export interface ViewportSize {
-  width: number;
-  height: number;
-}
-
-export interface PopoverSize {
-  width: number;
-  height: number;
-}
-
-export interface PlacementOptions {
-  placement: PopoverPlacement;
-  offset: number;
-  padding: number;
-  flip: boolean;
-}
-
-export interface PopoverPlacementOptions extends PlacementOptions {
-  size: PopoverSize;
-  viewport: ViewportSize;
-}
-
-export interface PanelPlacement {
-  left: number;
-  top: number;
-  maxHeight: number;
-  side: "top" | "bottom";
-}
-
-/**
- * Places a panel next to its anchor. The preferred side comes from
- * `placement`, `flip` switches sides when the preferred one is too small, and
- * the result is clamped to the viewport.
- */
-function placePopover(
-  anchor: DOMRect,
-  { size, viewport, placement, offset, padding, flip }: PopoverPlacementOptions,
-): PanelPlacement {
-  const preferred: "top" | "bottom" = placement.startsWith("top") ? "top" : "bottom";
-  const below = viewport.height - anchor.bottom - offset - padding;
-  const above = anchor.top - offset - padding;
-  let side = preferred;
-  if (flip) {
-    if (side === "bottom" && size.height > below && above > below) {
-      side = "top";
-    } else if (side === "top" && size.height > above && below > above) {
-      side = "bottom";
-    }
-  }
-  const available = side === "top" ? above : below;
-  const maxHeight = Math.max(0, available);
-  const height = Math.min(size.height, maxHeight);
-  const top = side === "top" ? anchor.top - offset - height : anchor.bottom + offset;
-  const left = placement.endsWith("end") ? anchor.right - size.width : anchor.left;
-  return {
-    left: Math.round(Math.min(Math.max(left, padding), viewport.width - size.width - padding)),
-    top: Math.max(padding, Math.round(top)),
-    maxHeight,
-    side,
-  };
-}
-
 /**
  * Renders its children in the top layer with the native popover API and
- * positions them next to an anchor with JavaScript, so it does not depend on
- * CSS anchor positioning.
+ * positions them next to an anchor with native CSS anchor positioning. The
+ * anchor is passed as the popover's `source`, so it works across shadow roots.
  *
  * The popover is controlled: it emits `dismiss` when the user clicks outside
  * or presses Escape, and the owner closes it by setting `open` to `false`.
@@ -180,41 +121,18 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   dismiss!: EventEmitter<PopoverDismissEvent>;
 
   private panelEl?: HTMLDivElement;
-  private visible = false;
-  private frame?: number;
-  private sizeObserver?: ResizeObserver;
+  /** The anchor the panel is currently shown against. */
+  private shownAnchor?: HTMLElement | null;
 
   componentDidRender(): void {
     this.sync();
   }
 
-  componentShouldUpdate(changes: Record<string, { newVal: unknown; oldVal: unknown }>): boolean {
-    const propNames = Object.keys(changes ?? {});
-    return propNames.some((propName) => !POSITION_ONLY_PROPS.has(propName));
-  }
-
-  @Watch("anchor")
-  @Watch("placement")
-  @Watch("flip")
-  @Watch("sameWidth")
-  @Watch("offset")
-  @Watch("padding")
-  @Watch("maxHeight")
-  private repositionOnChange(): void {
-    if (this.open) {
-      this.schedule();
-    }
-  }
-
   disconnectedCallback(): void {
-    this.destroy();
-  }
-
-  /** Repositions the open popover, e.g. after its content changed. */
-  @Method()
-  async reposition(): Promise<void> {
-    await Promise.resolve();
-    this.position();
+    if (!Build.isServer) {
+      this.unlisten();
+      this.shownAnchor = undefined;
+    }
   }
 
   private sync(): void {
@@ -225,49 +143,19 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
     if (!panel || !panel.isConnected) {
       return;
     }
-    if (this.open) {
-      if (!this.visible) {
-        this.show(panel);
-        this.listen(panel);
-        this.position();
-      }
+    const anchor = this.open ? (this.resolveAnchor() ?? null) : undefined;
+    if (anchor === this.shownAnchor) {
       return;
     }
-    if (this.visible) {
-      this.hide(panel);
+    if (this.shownAnchor !== undefined) {
+      panel.hidePopover();
       this.unlisten();
     }
-  }
-
-  private position(): void {
-    const anchor = this.resolveAnchor();
-    const panel = this.panelEl;
-    if (!anchor || !panel || !this.visible) {
-      return;
+    this.shownAnchor = anchor;
+    if (anchor !== undefined) {
+      panel.showPopover(anchor === null ? undefined : { source: anchor });
+      this.listen();
     }
-    const viewport = { width: window.innerWidth, height: window.innerHeight };
-    const anchorRect = anchor.getBoundingClientRect();
-    const maxWidth = Math.max(0, viewport.width - this.padding * 2);
-    // CSSOM writes are CSP-safe; width must be applied before measuring.
-    panel.style.width = this.sameWidth ? `${Math.min(anchorRect.width, maxWidth)}px` : "";
-    panel.style.maxWidth = `${maxWidth}px`;
-    const measured = panel.getBoundingClientRect();
-    const limit = this.maxHeight ?? Number.POSITIVE_INFINITY;
-    const naturalHeight = Math.min(Math.max(panel.scrollHeight, measured.height), limit);
-    const placement = placePopover(anchorRect, {
-      size: { width: measured.width, height: naturalHeight },
-      viewport,
-      placement: this.placement,
-      offset: this.offset,
-      padding: this.padding,
-      flip: this.flip !== false,
-    });
-    const height = Math.min(placement.maxHeight, limit);
-    panel.style.top = `${placement.top}px`;
-    panel.style.left = `${placement.left}px`;
-    panel.style.maxHeight = `${height}px`;
-    panel.style.setProperty("--popover-anchor-width", `${anchorRect.width}px`);
-    panel.style.setProperty("--popover-available-height", `${height}px`);
   }
 
   private resolveAnchor(): HTMLElement | undefined {
@@ -278,85 +166,17 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
     return isHTMLElement(sibling) ? sibling : undefined;
   }
 
-  private show(panel: HTMLDivElement): void {
-    if (typeof panel.showPopover === "function") {
-      try {
-        panel.showPopover();
-      } catch {
-        // Fall back to the fixed-position panel already in the DOM.
-      }
-    }
-    this.visible = true;
-  }
-
-  private hide(panel: HTMLDivElement): void {
-    if (typeof panel.hidePopover === "function") {
-      try {
-        panel.hidePopover();
-      } catch {
-        // Hiding is best-effort.
-      }
-    }
-    this.visible = false;
-  }
-
-  private listen(panel: HTMLDivElement): void {
+  private listen(): void {
     const doc = this.host.ownerDocument;
     doc.addEventListener("pointerdown", this.handlePointerDown, true);
     doc.addEventListener("keydown", this.handleKeyDown);
-    window.addEventListener("scroll", this.handleScroll, true);
-    window.addEventListener("resize", this.handleChange);
-    if (typeof ResizeObserver === "function") {
-      this.sizeObserver = new ResizeObserver(() => {
-        this.schedule();
-      });
-      this.sizeObserver.observe(panel);
-    }
   }
 
   private unlisten(): void {
     const doc = this.host.ownerDocument;
     doc.removeEventListener("pointerdown", this.handlePointerDown, true);
     doc.removeEventListener("keydown", this.handleKeyDown);
-    window.removeEventListener("scroll", this.handleScroll, true);
-    window.removeEventListener("resize", this.handleChange);
-    this.sizeObserver?.disconnect();
-    this.sizeObserver = undefined;
   }
-
-  private destroy(): void {
-    if (Build.isServer) {
-      return;
-    }
-    this.unlisten();
-    if (this.frame !== undefined) {
-      cancelAnimationFrame(this.frame);
-      this.frame = undefined;
-    }
-    this.visible = false;
-  }
-
-  private schedule(): void {
-    if (this.frame !== undefined) {
-      return;
-    }
-    this.frame = requestAnimationFrame(() => {
-      this.frame = undefined;
-      this.position();
-    });
-  }
-
-  private readonly handleChange = (): void => {
-    this.schedule();
-  };
-
-  private readonly handleScroll = (event: Event): void => {
-    // Ignore scrolls inside the popover (its own scroll containers).
-    if (event.composedPath().includes(this.host)) {
-      return;
-    }
-    this.schedule();
-  };
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
     if (this.closeOnOutsideClick === false) {
@@ -385,7 +205,17 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
           }}
           popover="manual"
           hidden={!this.open}
-          class={this.bare ? styles.bare : styles.surface}
+          data-placement={this.placement}
+          data-flip={this.flip === false ? "false" : undefined}
+          data-same-width={this.sameWidth ? "" : undefined}
+          style={{
+            "--qui-popover-offset": `${this.offset}px`,
+            "--qui-popover-padding": `${this.padding}px`,
+            ...(this.maxHeight === undefined
+              ? {}
+              : { "--qui-popover-max-height": `${this.maxHeight}px` }),
+          }}
+          class={cx(anchored, this.bare ? styles.bare : styles.surface)}
           part="content"
         >
           <slot />

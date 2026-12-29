@@ -1,4 +1,4 @@
-import type { ListMode, ListWindow } from "../../helpers/list-window/model";
+import type { ListWindow } from "../../helpers/list-window/model";
 import type { ReactiveControllerHost } from "../reactive-controller";
 
 import { ListMetrics, scrollIndexIntoView } from "../../helpers/list-window/model";
@@ -11,16 +11,9 @@ interface ListWindowControllerOptions {
   getOverscan: () => number;
 }
 
-interface ListWindowOverrides {
-  mode?: ListMode;
-  reserveSize?: number;
-  /** Available height for overflow mode, or to override the measured viewport. */
-  viewportSize?: number;
-}
-
 /**
- * Owns list windowing: measured offsets, scroll offset, viewport, reveal, and
- * both virtualization and overflow window computation.
+ * Owns list virtualization: measured offsets, scroll offset, viewport, and
+ * reveal.
  */
 export class ListWindowController extends ReactiveControllerBase {
   private readonly options: ListWindowControllerOptions;
@@ -43,25 +36,11 @@ export class ListWindowController extends ReactiveControllerBase {
     });
   }
 
-  getList<TItem>(
-    items: readonly TItem[],
-    { mode = "virtualize", reserveSize = 0, viewportSize = 0 }: ListWindowOverrides = {},
-  ): ListWindow<TItem> {
+  getList<TItem>(items: readonly TItem[]): ListWindow<TItem> {
     this.metrics.setEstimate(this.options.getEstimateSize());
-    const measuredViewport = viewportSize > 0 ? viewportSize : this.viewportHeight;
-    if (mode === "overflow") {
-      return this.metrics.window({
-        mode: "overflow",
-        items,
-        viewportSize: measuredViewport,
-        fallbackViewportSize: this.options.fallbackViewportSize,
-        reserveSize,
-      });
-    }
     return this.metrics.window({
-      mode: "virtualize",
       items,
-      viewportSize: measuredViewport,
+      viewportSize: this.viewportHeight,
       fallbackViewportSize: this.options.fallbackViewportSize,
       scrollOffset: this.offset,
       overscan: this.options.getOverscan(),

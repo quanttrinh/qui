@@ -45,7 +45,7 @@ visibility. Inside `qui-field`, it inherits field ids and state.
 | `qui-input` | `keyboardHint`       | `keyboard-hint`       | `InputEnterKeyHint`      | `""`           | Native `enterkeyhint`                                    |
 | `qui-input` | `spellcheckHint`     | `spellcheck-hint`     | `boolean`                | —              | Native `spellcheck` hint for text/search                 |
 | `qui-input` | `inputModeHint`      | `input-mode-hint`     | `InputMode`              | —              | Native input-mode hint                                   |
-| `qui-input` | `numberLocale`       | `number-locale`       | `string`                 | browser locale | Locale used to parse number separators                   |
+| `qui-input` | `numberLocale`       | `number-locale`       | `string`                 | browser locale | Locale for number formatting and parsing                 |
 | `qui-input` | `maxLength`          | `max-length`          | `number`                 | —              | Maximum characters                                       |
 | `qui-input` | `minLength`          | `min-length`          | `number`                 | —              | Minimum characters                                       |
 | `qui-input` | `inputPattern`       | `input-pattern`       | `string`                 | —              | Native validation pattern                                |
@@ -155,16 +155,19 @@ casing, use CSS instead: `qui-input::part(input) { text-transform: uppercase; }`
 
 ### Number inputs
 
-`input-type="number"` renders a Maskito-managed text input with numeric or
-decimal keyboard hints. It accepts digits, an optional leading `-`, and one
-decimal separator; commas normalize to `.`, leading zeros are removed. Number
-inputs default to `inputmode="numeric"` but still accept decimals — set
-`input-mode-hint="numeric"` to reject decimal punctuation. `min`, `max`, and
-`step` drive stepping and constraint validation; `step="any"` allows arbitrary
-decimals (the stepper still moves by `1`). Parsing uses the browser locale by
-default; use `number-locale` to override. Grouping separators are stripped and
-the decimal separator normalizes to `.`, so `value`/`valuechange` always use a
-dot decimal.
+`input-type="number"` uses the [Maskito kit number mask](https://maskito.dev/kit/number).
+The display is formatted for the locale, with grouping (`1,234.5` in `en-US`,
+`1.234,5` in `de-DE`). It accepts digits, an optional leading `-` and the
+locale's decimal separator. Number inputs default to `inputmode="numeric"` but
+still accept decimals; set `input-mode-hint="numeric"` to allow integers only.
+`min`, `max` and `step` drive stepping and constraint validation, and
+`step="any"` allows any decimal (the stepper still moves by `1`). The locale
+comes from `number-locale`, then the document `lang`, then the browser.
+
+`value` and `getValue()` return the formatted display. `valuechange`'s
+`unmaskedValue` and the submitted form value are plain numbers with a `.`
+decimal and no grouping (`1234.5`). Programmatic plain numbers such as
+`value="1234.5"` are formatted for display.
 
 ### Native hints
 

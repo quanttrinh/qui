@@ -1,7 +1,15 @@
-import { describe, expect, getComponentSpies, h, it, render } from "@stencil/vitest";
+import { describe, expect, h, it, render } from "@stencil/vitest";
 
 import { queryPartIn, resolveHost } from "../../../tests/test-utils/component";
 import { settle } from "../../../tests/test-utils/dom-ready";
+
+function anchorIn(root: Element): HTMLButtonElement {
+  const anchor = root.querySelector("button");
+  if (!(anchor instanceof HTMLButtonElement)) {
+    throw new TypeError("Expected a button anchor");
+  }
+  return anchor;
+}
 
 describe("qui-popover", () => {
   it("shows next to its sibling anchor and dismisses on Escape", async () => {
@@ -20,8 +28,10 @@ describe("qui-popover", () => {
     await settle(30);
 
     expect(panel.matches(":popover-open")).toBe(true);
-    expect(panel.style.top).not.toBe("");
-    expect(panel.style.left).not.toBe("");
+    const anchorRect = anchorIn(root).getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    expect(Math.round(panelRect.top)).toBe(Math.round(anchorRect.bottom + 4));
+    expect(Math.round(panelRect.left)).toBe(Math.round(anchorRect.left));
 
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
@@ -57,8 +67,9 @@ describe("qui-popover", () => {
     await settle(30);
 
     expect(panel.matches(":popover-open")).toBe(true);
-    expect(panel.style.top).not.toBe("");
-    expect(panel.style.left).not.toBe("");
+    expect(Math.round(panel.getBoundingClientRect().top)).toBe(
+      Math.round(anchor.getBoundingClientRect().bottom + 4),
+    );
   });
 
   it("dismisses when the pointer goes outside", async () => {
@@ -80,32 +91,44 @@ describe("qui-popover", () => {
   });
 });
 
-describe("qui-popover render scoping", () => {
-  it("skips the root when a positioning prop changes", async () => {
+describe("qui-popover placement", () => {
+  it("honours placement, offset, and sameWidth", async () => {
     const { root, waitForChanges } = await render(
-      <div>
-        <button type="button">Anchor</button>
-        <qui-popover>Popover content</qui-popover>
+      <div style={{ paddingTop: "300px" }}>
+        <button type="button" style={{ width: "200px" }}>
+          Anchor
+        </button>
+        <qui-popover placement="top-start" offset={12} sameWidth open>
+          Popover content
+        </qui-popover>
       </div>,
-      {
-        spyOn: {
-          components: {
-            "qui-popover": { lifecycle: ["render"] },
-          },
-        },
-      },
     );
-    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
-    const renders = (): number =>
-      getComponentSpies(popover)?.lifecycle.render?.mock.calls.length ?? 0;
-    const baseline = renders();
-
-    popover.placement = "top-start";
-    popover.offset = 12;
-    popover.sameWidth = true;
     await waitForChanges();
+    await settle(30);
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    const anchor = anchorIn(root).getBoundingClientRect();
+    const panel = queryPartIn(popover, "content").getBoundingClientRect();
 
-    expect(renders()).toBe(baseline);
+    expect(Math.round(panel.bottom)).toBe(Math.round(anchor.top - 12));
+    expect(Math.round(panel.width)).toBe(Math.round(anchor.width));
+  });
+
+  it("flips to the other side when the preferred side is too small", async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ position: "fixed", bottom: "20px", left: "20px" }}>
+        <button type="button">Anchor</button>
+        <qui-popover open>
+          <div style={{ height: "120px" }}>Popover content</div>
+        </qui-popover>
+      </div>,
+    );
+    await waitForChanges();
+    await settle(30);
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    const anchor = anchorIn(root).getBoundingClientRect();
+    const panel = queryPartIn(popover, "content").getBoundingClientRect();
+
+    expect(panel.bottom).toBeLessThanOrEqual(anchor.top);
   });
 });
 

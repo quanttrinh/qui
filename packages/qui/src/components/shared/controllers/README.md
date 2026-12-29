@@ -52,7 +52,7 @@ Controllers can request work in two ways:
 | [`field-controller`](./field-controller/README.md)               | Provider side of `qui-field`                             |
 | [`field-part-controller`](./field-part-controller/README.md)     | Label/helper/error/required parts of a field             |
 | [`form-controller`](./form-controller/README.md)                 | Form value, validity, reset, restore, field integration  |
-| [`list-window-controller`](./list-window-controller/README.md)   | Virtualized/overflow list measurement and windows        |
+| [`list-window-controller`](./list-window-controller/README.md)   | Virtualized list measurement and windows                 |
 | [`option`](./option/README.md)                                   | Shared select/combobox selection, navigation, and source |
 
 ## Support utilities

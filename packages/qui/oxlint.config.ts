@@ -89,6 +89,9 @@ export default defineConfig({
           "50%",
           "calc(100% - 1.65rem)",
           "calc(100dvh - 2rem)",
+          // qui-popover anchor positioning, driven by its offset/padding props.
+          "calc(100% - var(--qui-popover-offset) - var(--qui-popover-padding))",
+          "calc(100vw - 2 * var(--qui-popover-padding))",
           "0 auto 0 0",
           "3px 0 0 3px",
         ],
@@ -106,7 +109,7 @@ export default defineConfig({
     // --- Stencil -------------------------------------------------------
     // Panda's `css()` and `token()` are pure build-time helpers, and the other
     // entries are pure factory/lookup helpers.
-    "stencil/ban-side-effects": ["error", ["css", "token", "createContext", "createGlobalHrefKey"]],
+    "stencil/ban-side-effects": ["error", ["css", "token", "positionTry", "createContext"]],
     "stencil/decorators-style": [
       "error",
       {

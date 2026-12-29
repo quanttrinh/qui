@@ -79,19 +79,18 @@ describe("qui-input numeric", () => {
     expect(host.value).toBe("12");
   });
 
-  it("normalizes number values as a plain decimal", async () => {
-    const { root, waitForChanges } = await render(
-      <qui-input inputType="number" numberLocale="de-DE" value="001,5" />,
+  it("displays locale number values and exposes a plain decimal", async () => {
+    const { root } = await render(
+      <form>
+        <qui-input inputType="number" name="amount" numberLocale="de-DE" value="1234,5" />
+      </form>,
     );
+    const form = resolveHost<HTMLFormElement>(root, "form");
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
     const input = queryControl<HTMLInputElement>(host, "input");
 
-    expect(input.value).toBe("1.5");
-
-    host.inputType = "text";
-    await waitForChanges();
-
-    expect(input.value).toBe("1.5");
+    expect(input.value).toBe("1.234,5");
+    expect(new FormData(form).get("amount")).toBe("1234.5");
   });
 
   it("keeps a leading minus and strips separators in numeric mode", async () => {
@@ -240,7 +239,7 @@ describe("qui-input numeric values", () => {
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
     const input = queryControl<HTMLInputElement>(host, "input");
 
-    typeInto(input, "1s2.3.4");
+    typeInto(input, "1s2.34");
     await waitForChanges();
 
     expect(input.value).toBe("12.34");

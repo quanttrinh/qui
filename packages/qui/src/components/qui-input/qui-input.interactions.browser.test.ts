@@ -90,10 +90,11 @@ describe("qui-input with Playwright", () => {
     expect(input.selectionStart).toBe(4);
   });
 
-  it("normalizes a leading comma decimal separator", async () => {
-    const { root, waitForChanges } = await render(
+  it("accepts a leading locale decimal separator", async () => {
+    const { root, spyOnEvent, waitForChanges } = await render(
       h("qui-input", { inputType: "number", numberLocale: "de-DE" }),
     );
+    const spy = spyOnEvent("valuechange");
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
     const input = queryControl<HTMLInputElement>(host, "input");
 
@@ -101,7 +102,8 @@ describe("qui-input with Playwright", () => {
     typeInto(input, ",5");
     await waitForChanges();
 
-    expect(input.value).toBe("0.5");
+    expect(input.value).toBe(",5");
+    expect(spy).toHaveReceivedEventDetail({ value: ",5", unmaskedValue: "0.5" });
   });
 
   it("emits valuechange once when Maskito corrects an input event", async () => {

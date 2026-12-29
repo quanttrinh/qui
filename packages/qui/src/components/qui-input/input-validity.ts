@@ -1,3 +1,5 @@
+import type { MaskitoNumberParams } from "@maskito/kit";
+
 import type { FormValidity } from "../shared/controllers";
 import type { NumberConstraints } from "./number-mask";
 
@@ -8,6 +10,8 @@ export interface InputValidityOptions {
   readonly invalid: boolean;
   readonly required: boolean;
   readonly numberConstraints?: NumberConstraints;
+  /** Maskito number parameters used to parse the masked value. */
+  readonly numberParams?: MaskitoNumberParams;
   /** Allows incomplete number values while the user is editing. */
   readonly allowPartialNumber?: boolean;
 }
@@ -99,6 +103,7 @@ export function resolveInputValidity({
   invalid,
   required,
   numberConstraints,
+  numberParams = {},
   allowPartialNumber = false,
 }: InputValidityOptions): FormValidity {
   if (element === undefined) {
@@ -118,7 +123,7 @@ export function resolveInputValidity({
   const number =
     numberConstraints === undefined
       ? undefined
-      : numberValidity(element.value, numberConstraints, {
+      : numberValidity(element.value, numberConstraints, numberParams, {
           allowPartial: allowPartialNumber,
         });
   const flags = mergeNumberFlags(element.validity, number);

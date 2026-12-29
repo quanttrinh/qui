@@ -1,12 +1,12 @@
 import type { MaskitoOptions, MaskitoPreprocessor } from "@maskito/core";
+import type { MaskitoNumberParams } from "@maskito/kit";
 
 import { maskitoChangeEventPlugin, maskitoInitialCalibrationPlugin } from "@maskito/core";
 
 import type { TextCase } from "./case";
-import type { NumberSeparators } from "./number-separators";
 
 import { compileMask, extractRawFromMasked } from "./mask";
-import { compileNumberMask } from "./number-mask";
+import { compileNumberMask, plainNumber } from "./number-mask";
 import { createNumericFilterPreprocessor, createTextCasePreprocessor } from "./preprocessors";
 
 /** Numeric filter modes that also drive Maskito preprocessing. */
@@ -31,8 +31,8 @@ export interface InputMaskSettings {
   readonly textCase: TextCase;
   readonly filterMode?: MaskFilterMode;
   readonly allowNegative: boolean;
-  readonly numberDecimal: boolean;
-  readonly numberSeparators: NumberSeparators;
+  /** Maskito number parameters; only used by number inputs. */
+  readonly numberParams: MaskitoNumberParams;
 }
 
 const PASS_THROUGH_MASK = /^[\s\S]*$/u;
@@ -54,18 +54,9 @@ function cacheKey(settings: InputMaskSettings): string {
     settings.textCase,
     settings.filterMode ?? "",
     settings.allowNegative ? "negative" : "positive",
-    settings.numberDecimal ? "decimal" : "integer",
-    settings.numberSeparators.decimal,
-    settings.numberSeparators.group,
+    settings.numberParams.locale ?? "",
+    String(settings.numberParams.maximumFractionDigits ?? ""),
   ].join("\u0000");
-}
-
-function createNumberMask(settings: InputMaskSettings): MaskitoOptions {
-  return compileNumberMask({
-    allowNegative: settings.allowNegative,
-    decimal: settings.numberDecimal,
-    separators: settings.numberSeparators,
-  });
 }
 
 function createTextMask(settings: InputMaskSettings): Omit<InputMaskConfig, "key"> {
@@ -109,7 +100,7 @@ function createTextMask(settings: InputMaskSettings): Omit<InputMaskConfig, "key
 
 /**
  * Reuses the previous configuration when its settings have not changed.
- * Number inputs get a Maskito number mask; everything else gets the text mask,
+ * Number inputs get Maskito's kit number mask; everything else gets the text mask,
  * case normalization, and optional numeric filtering.
  */
 export function resolveInputMaskConfig(
@@ -125,8 +116,8 @@ export function resolveInputMaskConfig(
     return {
       key,
       sourceMask: settings.maskExpression,
-      options: createNumberMask(settings),
-      rawFromMasked: identity,
+      options: compileNumberMask(settings.numberParams),
+      rawFromMasked: (value: string): string => plainNumber(value, settings.numberParams),
     };
   }
 
