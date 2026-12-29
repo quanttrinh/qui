@@ -55,6 +55,8 @@ export interface MaskedInputMixinInstance {
   readonly text: string;
   /** Applies a changed mask to the current value. */
   reformat(): void;
+  /** Renders only the native input. `inputProps` win over the defaults. */
+  renderInput(inputProps: Record<string, unknown>): VNode;
   /** Renders the `prefix` and `suffix` slots around the native input, then `trailing`. */
   renderField(inputProps: Record<string, unknown>, trailing?: VNode | VNode[]): VNode;
   connectedCallback(): void;
@@ -311,6 +313,22 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
       this.hasSuffix = slots.has("suffix");
     };
 
+    renderInput(inputProps: Record<string, unknown>): VNode {
+      return (
+        <input
+          {...this.form.controlProps}
+          readOnly={this.form.isReadOnly}
+          ref={this.setInputElement}
+          placeholder={this.placeholder}
+          autocomplete={this.autocomplete}
+          enterKeyHint={this.keyboardHint === "" ? undefined : this.keyboardHint}
+          class={styles.input}
+          part="input"
+          {...inputProps}
+        />
+      );
+    }
+
     renderField(inputProps: Record<string, unknown>, trailing?: VNode | VNode[]): VNode {
       const { form } = this;
       return (
@@ -327,17 +345,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
                 <slot name="prefix" onSlotchange={this.syncAffixes} />
               </span>
 
-              <input
-                {...form.controlProps}
-                readOnly={form.isReadOnly}
-                ref={this.setInputElement}
-                placeholder={this.placeholder}
-                {...inputProps}
-                autocomplete={this.autocomplete}
-                enterKeyHint={this.keyboardHint === "" ? undefined : this.keyboardHint}
-                class={styles.input}
-                part="input"
-              />
+              {this.renderInput(inputProps)}
 
               <span part="suffix" class={cx(styles.affix, this.hasSuffix && styles.affixEnd)}>
                 <slot name="suffix" onSlotchange={this.syncAffixes} />

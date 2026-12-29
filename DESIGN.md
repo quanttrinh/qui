@@ -248,6 +248,7 @@ A panel with one coloured plate in `primary` behind the selected label. There is
 - **Focus:** 2px `primary` edge; corners grow to 38% of a standard field's height (15px).
 - **Error:** 2px `error` edge plus a message below. While focused, the edge stays in `error` and grows to 3px so focus remains visible.
 - **Number:** decrease and increase sit inside the right edge, divided by 1px `outline-variant`.
+- **One-time code:** one 48px field divided into 44px cells by 1px `outline-variant`. Characters are 20px in the system monospace font, one in the middle of each cell. The whole field takes the focus and error treatment, and the native caret marks the next cell. Cells narrow together when space runs out.
 - **Date picker:** a text field with a calendar button at its end. The calendar is a floating panel of 36px cells (40px on touch) with control corners. The selected day fills with primary and becomes fully round, like a selected option; today has a 1px outline. Every month shows six rows, filled up with disabled days of the neighboring months, so the panel keeps its size between months.
 - **Open select:** uses the focus treatment. Its two-way arrow stays still.
 

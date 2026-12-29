@@ -20,6 +20,7 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-date-picker`](./qui-date-picker/README.md)   | `qui-date-picker`                                                           | Date input with a mask and a calendar            |
 | [`qui-number-input`](./qui-number-input/README.md) | `qui-number-input`                                                          | Number input with locale formatting and stepping |
 | [`qui-option`](./qui-option/README.md)             | `qui-option`                                                                | Option data for select/combobox                  |
+| [`qui-otp-input`](./qui-otp-input/README.md)       | `qui-otp-input`                                                             | One-time code input                              |
 | [`qui-popover`](./qui-popover/README.md)           | `qui-popover`                                                               | Controlled top-layer popover                     |
 | [`qui-radio`](./qui-radio/README.md)               | `qui-radio-group`, `qui-radio`                                              | Radio group                                      |
 | [`qui-select`](./qui-select/README.md)             | `qui-select`                                                                | Virtualized select                               |
@@ -64,7 +65,7 @@ There are three styling layers, from broadest to narrowest:
     `token("colors.primary")`.
 
     The field family shares `--qui-field-*` properties across `qui-input`,
-    `qui-number-input`, `qui-date-picker`, `qui-textarea`, `qui-select`, `qui-combobox`, and `qui-field`, so a form or
+    `qui-number-input`, `qui-date-picker`, `qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`, and `qui-field`, so a form or
     field wrapper can theme all of its controls at once.
 
 3. **CSS parts** — target an internal element directly with `::part(name)`.
@@ -101,7 +102,7 @@ update the prop in response. Form reset and restore only change internal state.
 - After `open` or `checked` is set, the state no longer changes on its own. Set
   the prop to `undefined` to hand it back.
 - **Text entry is the exception.** Like a native `<input>`, `qui-input`,
-  `qui-number-input`, `qui-date-picker` and `qui-textarea` accept typing while `value` is set. Setting a new `value`
+  `qui-number-input`, `qui-date-picker`, `qui-otp-input` and `qui-textarea` accept typing while `value` is set. Setting a new `value`
   replaces the text, and a form reset returns to `value`. To keep text and prop
   in step, copy `valuechange` back to `value`.
 - When a mask or filter changes a supplied `value`, the inputs show and emit the
@@ -129,17 +130,17 @@ const checkbox = document.querySelector("qui-checkbox");
 await checkbox.getChecked(); // true | false
 ```
 
-| Method         | Components                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `getValue()`   | `qui-input`, `qui-number-input`, `qui-date-picker`, `qui-textarea`, `qui-select`, `qui-combobox`, `qui-radio-group` |
-| `getChecked()` | `qui-checkbox`, `qui-switch`                                                                                        |
+| Method         | Components                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `getValue()`   | `qui-input`, `qui-number-input`, `qui-date-picker`, `qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`, `qui-radio-group` |
+| `getChecked()` | `qui-checkbox`, `qui-switch`                                                                                                         |
 
 Both read the live control state, including uncontrolled edits. `getValue()`
 returns the value used for form submission.
 
 ## Forms
 
-`qui-checkbox`, `qui-switch`, `qui-radio-group`, `qui-input`, `qui-number-input`, `qui-date-picker`, `qui-textarea`,
+`qui-checkbox`, `qui-switch`, `qui-radio-group`, `qui-input`, `qui-number-input`, `qui-date-picker`, `qui-otp-input`, `qui-textarea`,
 `qui-select`, and `qui-combobox` are form-associated custom elements. They
 support:
 

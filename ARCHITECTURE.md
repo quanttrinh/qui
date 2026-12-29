@@ -69,6 +69,7 @@ Sizes are gzip, measured in December 2026.
 - **`referenceTarget`:** only Chromium supported it. ARIA element reflection works in every current browser.
 - **Stencil's automatic JSX (`jsxImportSource`):** it only removes the `h` imports, and adds 0.1 kB to a button and 0.2 kB to the full library.
 - **`@stencil/unplugin` for tests:** it compiles components from source, so the tests would not cover the published files.
+- **Separate boxes for `qui-otp-input`:** several inputs break [message autofill](https://web.dev/articles/sms-otp-form), and boxes drawn over a hidden input need their own caret and selection, as in [`input-otp`](https://github.com/guilhermerodz/input-otp), which is only for React. `letter-spacing` on a monospace font puts one input's text in the cells with CSS alone. A screenshot test checks this, in case a browser changes how it places the spacing.
 - **TanStack `virtual-core`:** about 12.4 kB. The library's own `list-window` stays.
 - **A shared wrapper for `qui-input` and `qui-textarea`:** the form logic is already shared, and the remaining markup is too small to justify one.
 - **`aube-lock.yaml`:** Renovate could not update it, so aube uses `pnpm-lock.yaml`.

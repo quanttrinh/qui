@@ -93,7 +93,7 @@ use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it 
 | `--qui-field-error-color`         | `--md-sys-color-error`              | Invalid border         |
 
 These are shared by the field-surface family (`qui-input`, `qui-number-input`, `qui-date-picker`,
-`qui-textarea`, `qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
+`qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
 `qui-field` or a form section can theme all of its controls:
 
 ```css

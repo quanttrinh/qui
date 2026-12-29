@@ -54,6 +54,8 @@ export { QuiDatePicker } from "./components/qui-date-picker/qui-date-picker";
 
 export { QuiNumberInput } from "./components/qui-number-input/qui-number-input";
 
+export { QuiOtpInput } from "./components/qui-otp-input/qui-otp-input";
+
 export { QuiTextarea } from "./components/qui-textarea/qui-textarea";
 export type { TextareaResize, TextareaValueDetails } from "./components/qui-textarea/qui-textarea";
 
