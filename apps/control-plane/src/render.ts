@@ -1,12 +1,9 @@
 /**
  * SSR rendering service for the control plane.
  *
- * Skeleton: wraps the built @quanttrinh/qui hydrate module and adds the
- * per-page metadata the UI needs (rendered component tags + modulepreload
- * links). The v5 migration will swap the import to @quanttrinh/qui/ssr and
- * use streamToString/reuseWindow; the public shape stays the same.
+ * Wraps Stencil's SSR module and adds the per-page metadata the UI needs:
+ * rendered component tags and modulepreload links.
  */
-import { normalizeComponentTags } from "@quanttrinh/qui/internal";
 import { renderToString } from "@quanttrinh/qui/ssr";
 import { withShadowStylesheet } from "@quanttrinh/qui/ssr-styles";
 
@@ -47,9 +44,7 @@ async function render(
     ...(options.title ? { title: options.title } : {}),
   });
 
-  const components = normalizeComponentTags(
-    (rendered.components ?? []).map((component: { tag: string }) => component.tag),
-  );
+  const components = [...new Set(rendered.components.map((component) => component.tag))].toSorted();
   const base = options.moduleBase ?? DEFAULT_MODULE_BASE;
   const preloads = components.map((tag) => `<link rel="modulepreload" href="${base}${tag}.js">`);
 
@@ -57,8 +52,8 @@ async function render(
     html: rendered.html ?? "",
     components,
     preloads,
-    diagnostics: rendered.diagnostics ?? [],
-    hydratedCount: rendered.hydratedCount ?? 0,
+    diagnostics: rendered.diagnostics,
+    hydratedCount: rendered.hydratedCount,
   };
 }
 

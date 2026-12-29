@@ -52,8 +52,6 @@ jobs:
           filters: |
             code:
               - 'packages/qui/**'
-              - 'packages/server/**'
-              - 'packages/unplugin/**'
               - '*.ts'
               - 'package.json'
               - 'bun.lock'
@@ -67,10 +65,6 @@ jobs:
               - 'renovate.json'
             qui:
               - 'packages/qui/**'
-            server:
-              - 'packages/server/**'
-            unplugin:
-              - 'packages/unplugin/**'
             workspace:
               - '*.ts'
               - 'package.json'
@@ -171,13 +165,6 @@ jobs:
         if: steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true'
         run: bun run --cwd packages/qui test
 
-      - name: Test server
-        if: steps.filter.outputs.server == 'true' || steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true'
-        run: bun run --cwd packages/server test
-
-      - name: Test unplugin
-        if: steps.filter.outputs.unplugin == 'true' || steps.filter.outputs.qui == 'true' || steps.filter.outputs.workspace == 'true'
-        run: bun run --cwd packages/unplugin test
 
       - name: Format check
         if: steps.filter.outputs.code == 'true'

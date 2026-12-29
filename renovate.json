@@ -13,23 +13,7 @@
   "packageRules": [
     {
       "description": "Workspace packages are resolved from the local monorepo, not the registry",
-      "matchPackageNames": [
-        "@quanttrinh/qui",
-        "@quanttrinh/qui-server",
-        "@quanttrinh/qui-unplugin"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "Framework packages follow the major version pinned by consumers",
-      "matchPackageNames": [
-        "react",
-        "react-dom",
-        "@types/react",
-        "@types/react-dom",
-        "preact",
-        "solid-js"
-      ],
+      "matchPackageNames": ["@quanttrinh/qui"],
       "enabled": false
     },
     {

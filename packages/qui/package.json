@@ -34,14 +34,6 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/standalone/index.js"
     },
-    "./register": {
-      "types": "./dist/utilities/register/index.d.ts",
-      "default": "./dist/utilities/register/index.js"
-    },
-    "./internal": {
-      "types": "./dist/utilities/internal/index.d.ts",
-      "default": "./dist/utilities/internal/index.js"
-    },
     "./runtime": {
       "types": "./dist/utilities/styles/index.d.ts",
       "default": "./dist/utilities/styles/index.js"
@@ -88,15 +80,6 @@
     },
     "./types": {
       "types": "./styled-system/types/index.d.ts"
-    },
-    "./react": {
-      "types": "./dist/types/react.d.ts"
-    },
-    "./solid": {
-      "types": "./dist/types/solid.d.ts"
-    },
-    "./preact": {
-      "types": "./dist/types/preact.d.ts"
     },
     "./ssr-styles": {
       "types": "./dist/utilities/ssr/index.d.ts",
@@ -261,13 +244,12 @@
     "build:all": "bun run build && panda lib --files './**/*.{js,mjs}'",
     "postbuild": "publint",
     "codegen": "panda codegen",
-    "test": "bun tooling/scripts/stencil-test.ts && bun run test:framework-types",
+    "test": "bun tooling/scripts/stencil-test.ts",
     "test:unit": "bun tooling/scripts/stencil-test.ts --project unit",
     "test:integration": "bun tooling/scripts/stencil-test.ts --project integration",
     "test:browser": "bun tooling/scripts/stencil-test.ts --project browser",
     "test:smoke": "bun tooling/scripts/stencil-test.ts --project smoke",
     "test:watch": "bun tooling/scripts/stencil-test.ts --watch",
-    "test:framework-types": "tsc -p tests/fixtures/framework-types/react && tsc -p tests/fixtures/framework-types/solid && tsc -p tests/fixtures/framework-types/preact",
     "prepublishOnly": "bun run build:all"
   },
   "dependencies": {
@@ -284,39 +266,15 @@
     "@pandacss/preset-panda": "^2.6.0",
     "@pandacss/transformer": "2.6.0",
     "@stencil/eslint-plugin": "^1.4.1",
-    "@stencil/types-output-target": "^1.1.0",
     "@stencil/vitest": "^1.16.3",
     "@types/node": "^26.6.11",
-    "@types/react": "^19",
     "@vitest/browser-playwright": "^5.1.2",
     "jiti": "^2.7.0",
     "playwright": "^1.65.2",
     "postcss": "^8.5.34",
-    "preact": "^11",
     "rollup": "^4.69.1",
-    "solid-js": "^1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
-  },
-  "peerDependencies": {
-    "@pandacss/dev": "^2.6.0",
-    "@types/react": ">=19",
-    "preact": ">=10.28.0",
-    "solid-js": ">=1"
-  },
-  "peerDependenciesMeta": {
-    "@pandacss/dev": {
-      "optional": true
-    },
-    "@types/react": {
-      "optional": true
-    },
-    "preact": {
-      "optional": true
-    },
-    "solid-js": {
-      "optional": true
-    }
   },
   "engines": {
     "node": ">=22.12.0"

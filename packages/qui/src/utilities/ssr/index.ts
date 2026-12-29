@@ -7,15 +7,6 @@ import {
   resolveStylesheetNonce,
 } from "../styles/links";
 
-export { isStylesHrefValue, resolveStylesheetHrefs } from "../internal";
-export type {
-  QuiStylesBundleAsset,
-  QuiStylesHref,
-  QuiStylesHrefResolver,
-  QuiStylesHrefValue,
-  QuiStylesResolverContext,
-} from "../internal";
-
 export interface ShadowStylesheetOptions {
   /**
    * Component/app stylesheet URL used in each styled shadow root. This must not

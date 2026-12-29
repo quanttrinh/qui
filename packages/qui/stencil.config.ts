@@ -2,13 +2,11 @@
 import type { Config } from "@stencil/core";
 
 import { createNodeLogger } from "@stencil/core/sys/node";
-import { typesOutputTarget } from "@stencil/types-output-target";
 
 import { createConfig } from "./tooling/config";
 import { createPandaDriver } from "./tooling/panda/panda-driver";
 import { pandacssTransform } from "./tooling/plugins/rollup/pandacss";
 import { stylesPlugin } from "./tooling/plugins/stencil/styles";
-import { preactTypesOutputTarget } from "./tooling/stencil/preact-types";
 import { utilitiesOutputTarget } from "./tooling/stencil/utilities-output-target";
 
 /** Test, spec, and e2e source files are not part of the Stencil build. */
@@ -81,16 +79,6 @@ if (needsHydrate) {
 
 if (!isTest) {
   outputTargets.push(utilitiesOutputTarget(build, logger));
-}
-
-if (!isTest && !isDev) {
-  outputTargets.push(
-    typesOutputTarget({
-      reactTypesPath: "dist/types/react.d.ts",
-      solidTypesPath: "dist/types/solid.d.ts",
-    }),
-    preactTypesOutputTarget(build.output.types),
-  );
 }
 
 export const config: Config = {
