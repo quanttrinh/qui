@@ -13,7 +13,7 @@ actionlint = "1.7.12"
 committed = "1.1.12"
 zizmor = "1.33.1"
 # Only the AI workflows use it.
-opencode = { version = "2.4.5", lazy = true }
+opencode = { version = "v2.7.0", lazy = true }
 
 [tasks.setup]
 description = "Install dependencies and git hooks"
