@@ -180,7 +180,7 @@ Tests use `@stencil/vitest`:
 
 - `*.unit.test.ts` — Node, including SSR against the built `dist/ssr`
 - `*.integration.test.ts` — SSR and hydration in Chromium, Firefox and WebKit
-- `*.browser.test.ts(x)` — the Chromium suite
+- `*.browser.test.ts(x)` — Chromium, or all three browsers with `mise run test:browsers`
 - `tests/**/*.smoke.browser.test.ts` — cross-browser smoke tests
 
 The test scripts set `NODE_ENV=test`, which builds the test loader into `.stencil-test`.

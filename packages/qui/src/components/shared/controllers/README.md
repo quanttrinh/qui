@@ -42,15 +42,16 @@ Controllers can request work in two ways:
 
 ## Controllers
 
-| Folder                                                           | Responsibility                                           |
-| ---------------------------------------------------------------- | -------------------------------------------------------- |
-| [`reactive-controller`](./reactive-controller/README.md)         | Host contract, lifecycle hooks, base class               |
-| [`controlled-controller`](./controlled-controller/README.md)     | Controlled/uncontrolled value state                      |
-| [`checkable-controller`](./checkable-controller/README.md)       | Checked/indeterminate state for checkbox-like controls   |
-| [`context-part-controller`](./context-part-controller/README.md) | Discover a provider, subscribe, retry on late providers  |
-| [`form-controller`](./form-controller/README.md)                 | Form value, validity, reset, restore, field integration  |
-| [`list-window-controller`](./list-window-controller/README.md)   | Virtualized list measurement and windows                 |
-| [`option`](./option/README.md)                                   | Shared select/combobox selection, navigation, and source |
+| Folder                                                                  | Responsibility                                           |
+| ----------------------------------------------------------------------- | -------------------------------------------------------- |
+| [`reactive-controller`](./reactive-controller/README.md)                | Host contract, lifecycle hooks, base class               |
+| [`controlled-controller`](./controlled-controller/README.md)            | Controlled/uncontrolled value state                      |
+| [`checkable-controller`](./checkable-controller/README.md)              | Checked/indeterminate state for checkbox-like controls   |
+| [`context-part-controller`](./context-part-controller/README.md)        | Discover a provider, subscribe, retry on late providers  |
+| [`context-provider-controller`](./context-provider-controller/index.ts) | Publish a context value while the host is connected      |
+| [`form-controller`](./form-controller/README.md)                        | Form value, validity, reset, restore, field integration  |
+| [`list-window-controller`](./list-window-controller/README.md)          | Virtualized list measurement and windows                 |
+| [`option`](./option/README.md)                                          | Shared select/combobox selection, navigation, and source |
 
 ## Support utilities
 

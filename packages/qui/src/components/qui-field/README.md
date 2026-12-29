@@ -25,7 +25,8 @@ descendant controls read it through a DOM context.
 </qui-field>
 ```
 
-Use one field per control. Supported controls: `qui-input`, `qui-textarea`,
+Use one field per control. Supported controls: `qui-input`, `qui-number-input`,
+`qui-date-picker`, `qui-textarea`,
 `qui-checkbox`, `qui-switch`, `qui-radio-group`, `qui-select`, `qui-combobox`.
 
 ## Properties

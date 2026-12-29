@@ -237,7 +237,7 @@
     "dev": "stencil build --dev --watch --serve",
     "build": "stencil build",
     "build:all": "aube run build && panda lib --files './**/*.{js,mjs}'",
-    "postbuild": "publint",
+    "postbuild": "publint --pack npm",
     "codegen": "panda codegen",
     "test": "NODE_ENV=test stencil-test",
     "test:unit": "NODE_ENV=test STENCIL_TEST_PROJECT=unit stencil-test --project unit",

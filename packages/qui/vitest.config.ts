@@ -7,6 +7,10 @@ const testDefaults = {
   hookTimeout: 30_000,
 };
 
+const allBrowsers = ["chromium", "firefox", "webkit"] as const;
+const mainBrowsers =
+  process.env.TEST_ALL_BROWSERS === undefined ? (["chromium"] as const) : allBrowsers;
+
 export default defineVitestConfig({
   // Absolute, so tools that load this config from the repo root find it too.
   stencilConfig: fileURLToPath(new URL("stencil.config.ts", import.meta.url)),
@@ -42,7 +46,7 @@ export default defineVitestConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{ browser: "chromium" }],
+            instances: mainBrowsers.map((browser) => ({ browser })),
           },
         },
       },
@@ -56,7 +60,7 @@ export default defineVitestConfig({
             enabled: true,
             provider: playwright(),
             headless: true,
-            instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
+            instances: allBrowsers.map((browser) => ({ browser })),
           },
         },
       },

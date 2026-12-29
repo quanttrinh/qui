@@ -31,55 +31,36 @@ Public exports (package root):
 Internal exports (used by controllers and family modules): `requestContext`,
 `notifyContext`, and `clearContext`.
 
-Each family defines a key and thin wrappers in its own `context.ts`, e.g.
-`fieldContext` with `provideContext(host, fieldContext, field)` /
-`clearContext(host, fieldContext)`.
+Each family defines only its key and value type in its own `context.ts`, for
+example `fieldContext`.
 
 ## Protocol
 
 | Event              | Fired by | Fields                                              |
 | ------------------ | -------- | --------------------------------------------------- |
 | `context-request`  | Consumer | `context`, `callback`, `subscribe`, `contextTarget` |
-| `context-provider` | Provider | `context`, `contextTarget`, `available`             |
+| `context-provider` | Provider | `context`, `contextTarget`                          |
 
-Both events bubble and are composed. Matching is strict equality on the key.
-A provider calls `stopImmediatePropagation()` before invoking the callback so
-only the nearest ancestor answers. When `subscribe` is true the callback may be
-called again; the provider passes an `unsubscribe` function as the callback's
-second argument. A provider must not retain callbacks from one-shot requests.
-Subscription callbacks and consumer hosts are held through `WeakRef`s and
-pruned during notification, so a consumer that forgets to unsubscribe cannot
-keep the provider from collecting it.
+Both events bubble and are composed, and keys match by strict equality. The
+nearest provider answers. With `subscribe`, the callback runs again on each
+change and receives an `unsubscribe` function as its second argument.
 
-`context-provider` is a compatible extension used for late providers: a
-document-level coordinator caches requests with `WeakRef`s and re-dispatches
-them when a provider announces itself. A request is removed from that cache as
-soon as a provider answers it, so later announcements do not re-deliver it.
-`clearContext` also announces `available: false` and invokes callbacks with
-`undefined` to invalidate consumers.
+`ContextRoot` queues requests that no provider has answered. When a provider
+appears, it announces itself with `context-provider` and answers them.
 
-Repeated requests with the same callback (for example when a pending request is
-re-dispatched) reuse the existing subscription instead of replacing it, so an
-older `unsubscribe` cannot remove a newer subscription.
+`clearContext` calls each subscriber with `undefined`, then repeats its request so
+that a more distant provider can answer.
 
 ## Usage
 
 Provider root:
 
 ```ts
-private provider?: ContextProviderHandle<MyContext>;
-
-connectedCallback(): void {
-  this.provider = provideContext(this.host, myContext, this.context);
-}
+private readonly provider = new ContextProviderController(this, myContext, () => this.context);
 
 @Watch("value")
 private syncContext(): void {
-  this.provider?.notify();
-}
-
-disconnectedCallback(): void {
-  this.provider?.clear();
+  this.provider.notify();
 }
 ```
 
@@ -88,28 +69,26 @@ Part component:
 ```ts
 private readonly part = new ContextPartController(this, {
   context: myContext,
-  select: (ctx) => ctx.value(),
+  select: (context) => context?.value(),
 });
 
 render(): VNode {
-  return <div>{this.part.context?.value()}</div>;
+  return <div>{this.part.selected}</div>;
 }
 ```
 
 ## Lifecycle
 
-- Provider attaches its listener in `componentWillLoad` / `connectedCallback`
-  and removes it in `disconnectedCallback`.
-- Part dispatches its request in `hostWillLoad` (silent) or `hostConnected`;
-  `hostDisconnected` unsubscribes and runs the `setup` teardown.
+- `ContextProviderController` provides on `hostConnected` and again on
+  `hostWillLoad`, which answers parts that asked early. It clears the context on
+  `hostDisconnected`.
+- `ContextPartController` requests on `hostConnected` or `hostWillLoad`,
+  whichever runs first. `hostDisconnected` unsubscribes and runs the `setup`
+  teardown.
 - Requests are synchronous: a connected provider answers during `dispatchEvent`.
-- A late provider answers cached requests through the `context-provider` event;
-  no extra retry hook is needed on the part.
 
 ## Notes
 
-- The event constructor is resolved from the host's document, so the same code
-  works in browsers and in Stencil's hydrate DOM (mock-doc).
 - Stencil coalesces renders, so provider notifications do not need a custom
   microtask batch. Parts can further filter updates with `select`, compared with `shallowEqual`.
 - `ContextPartController.onNotify` forwards every notification, including ones

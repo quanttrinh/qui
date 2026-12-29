@@ -22,7 +22,6 @@ export default defineConfig({
   ignorePatterns: [
     "**/dist/",
     "**/.astro/",
-    "spikes/",
     "packages/qui/{styled-system,www,loader,docs,.stencil,.stencil-test}/",
   ],
   rules: {

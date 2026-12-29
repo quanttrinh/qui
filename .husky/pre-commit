@@ -1,2 +1,0 @@
-aube run fmt:check
-aube run lint

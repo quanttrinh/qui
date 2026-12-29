@@ -16,7 +16,7 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-dialog`](./qui-dialog/README.md)             | `qui-dialog`, `-trigger`, `-title`, `-description`, `-actions`, `-close`    | Native dialog composition                        |
 | [`qui-field`](./qui-field/README.md)               | `qui-field`, `-label`, `-helper-text`, `-error-text`, `-required-indicator` | Label/validation composition                     |
 | [`qui-icon`](./qui-icon/README.md)                 | `qui-icon`                                                                  | Inline SVG icon                                  |
-| [`qui-input`](./qui-input/README.md)               | `qui-input`                                                                 | Single-line input, masks, number stepping        |
+| [`qui-input`](./qui-input/README.md)               | `qui-input`                                                                 | Single-line text input with masks and filters    |
 | [`qui-date-picker`](./qui-date-picker/README.md)   | `qui-date-picker`                                                           | Date input with a mask and a calendar            |
 | [`qui-number-input`](./qui-number-input/README.md) | `qui-number-input`                                                          | Number input with locale formatting and stepping |
 | [`qui-option`](./qui-option/README.md)             | `qui-option`                                                                | Option data for select/combobox                  |
@@ -133,11 +133,11 @@ support:
 
 Register every tag used by the form. Composite components need all tags in their
 composition registered; a dialog page, for example, needs the root, trigger,
-content, title, description, actions, and close definitions.
+title, description, actions, and close definitions.
 
 ## Field composition
 
-`qui-field` owns ids, label wiring, validation, and disabled/read-only state.
+`qui-field` owns label wiring and the disabled, read-only, required and invalid state.
 Descendant controls consume the field through a DOM context:
 
 ```html
@@ -149,4 +149,4 @@ Descendant controls consume the field through a DOM context:
 ```
 
 Use one field per control. See [`qui-field`](./qui-field/README.md) for the part
-components and id overrides.
+components.

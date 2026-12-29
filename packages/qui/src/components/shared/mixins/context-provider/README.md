@@ -27,7 +27,7 @@ private renderRoot(): void {
 // Props that only feed controllers or child context.
 @Watch("value")
 private syncContext(): void {
-  this.provider?.notify();
+  this.provider.notify();
 }
 ```
 
@@ -48,7 +48,5 @@ leave attributes stale.
 
 - `ContextProviderMixin` requires `ControllerHostMixin` for `hostElement` and
   `requestUpdate`.
-- Do not override `componentShouldUpdate` with a narrower signature; the mixin
-  mirrors Stencil's three optional arguments.
 - Calling `provider.notify()` directly keeps the watcher contract explicit;
   `notifyUpdate()` through the mixin is equivalent.

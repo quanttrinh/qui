@@ -292,7 +292,7 @@ The user reviewed and rejected these during design:
 
 ### Unresolved
 
-Settle these during implementation, with the user where the look changes:
+Settle these with the user where the look changes:
 
 - **Font coverage:** Vietnamese is checked on macOS only. Check Windows and Linux. Android falls back to its system sans, usually Roboto.
 - **Compact size:** explored at 32px and deferred until a screen needs it.

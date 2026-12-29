@@ -2,66 +2,28 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "rangeStrategy": "bump",
-  "addLabels": ["skip-pr-title-check", "skip-pages-build"],
-  "vulnerabilityAlerts": {
-    "enabled": true
-  },
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
   "prConcurrentLimit": 2,
+  "platformAutomerge": false,
+  "automergeStrategy": "squash",
   "packageRules": [
     {
-      "description": "Workspace packages are resolved from the local monorepo, not the registry",
+      "description": "Resolved from the workspace, not the registry",
       "matchPackageNames": ["@quanttrinh/qui"],
       "enabled": false
     },
     {
-      "description": "Expose the update type as a label for the auto-approve workflow",
-      "matchUpdateTypes": ["major"],
-      "addLabels": ["update-type:major"]
+      "description": "Renovate merges these once every check passes, including the AI review",
+      "matchUpdateTypes": ["minor", "patch"],
+      "addLabels": ["ai-review"],
+      "automerge": true
     },
     {
-      "matchUpdateTypes": ["minor"],
-      "addLabels": ["update-type:minor", "ai-review"]
-    },
-    {
-      "matchUpdateTypes": ["patch"],
-      "addLabels": ["update-type:patch", "ai-review"]
-    },
-    {
-      "description": "Pins and digest-only updates are never auto-approved",
-      "matchUpdateTypes": ["pin", "digest"],
-      "addLabels": ["update-type:pin"]
-    },
-    {
-      "description": "aube is pinned in scripts/tools/aube.env and devEngines.packageManager; update both together",
-      "matchPackageNames": ["aubepkg/aube", "aube"],
-      "groupName": "aube"
-    }
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "aube release tag + checksum, kept in one match so the digest is updated with the version",
-      "managerFilePatterns": ["/^scripts\\/tools\\/aube\\.env$/"],
-      "matchStrings": [
-        "AUBE_TAG=(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\s+AUBE_SHA256=(?<currentDigest>[0-9a-f]{64})"
-      ],
-      "datasourceTemplate": "github-release-attachments",
-      "depNameTemplate": "aubepkg/aube",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "description": "OpenCode CLI version + npm SRI integrity, kept in one match so the digest is updated with the version",
-      "managerFilePatterns": ["/^scripts\\/tools\\/opencode\\.env$/"],
-      "matchStrings": [
-        "OPENCODE_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)\\s+OPENCODE_INTEGRITY=(?<currentDigest>sha512-[A-Za-z0-9+/=]+)"
-      ],
-      "datasourceTemplate": "npm",
-      "depNameTemplate": "@opencode/cli-linux-x64",
-      "versioningTemplate": "npm"
+      "description": "Workflow changes are merged by hand",
+      "matchManagers": ["github-actions"],
+      "automerge": false
     }
   ]
 }
