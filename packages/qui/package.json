@@ -20,7 +20,8 @@
   ],
   "type": "module",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/standalone/loader.js"
   ],
   "main": "./dist/standalone/index.js",
   "module": "./dist/standalone/index.js",
@@ -33,6 +34,9 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/standalone/index.js"
+    },
+    "./loader": {
+      "default": "./dist/standalone/loader.js"
     },
     "./runtime": {
       "types": "./dist/utilities/styles/index.d.ts",

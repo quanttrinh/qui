@@ -35,14 +35,14 @@ Serve `@quanttrinh/qui/theme.css` and `@quanttrinh/qui/styles.css` at those URLs
 Never mark `theme.css`: it is document-only, and its custom properties already
 inherit into shadow roots.
 
-Then either load the auto-loader, which defines components as they appear in the DOM:
+Then either import the auto-loader, which defines components as they appear in the DOM
+and loads only the ones a page uses:
 
-```html
-<script type="module" src="/standalone/loader.js"></script>
+```ts
+import "@quanttrinh/qui/loader";
 ```
 
-(copy `dist/standalone/` to your public directory, as `apps/ui` does), or import only
-the components a page uses:
+or import the components yourself:
 
 ```ts
 import { defineCustomElement as defineButton } from "@quanttrinh/qui/qui-button";
@@ -91,8 +91,7 @@ const { html, components, diagnostics } = await renderToString(
 );
 ```
 
-- `components` lists the rendered tags, for `modulepreload` links (see
-  `apps/control-plane/src/render.ts`).
+- `components` lists the rendered tags, for `modulepreload` links.
 - Links use the `nonce` option, or the document's `<meta name="csp-nonce">`.
 - Only declarative shadow DOM is supported, or `serializeShadowRoot: false` to render on
   the client.
@@ -154,6 +153,7 @@ clearColors();
 | `@quanttrinh/qui`            | All components and element types  |
 | `@quanttrinh/qui/<tag>`      | One component                     |
 | `@quanttrinh/qui/standalone` | Standalone build                  |
+| `@quanttrinh/qui/loader`     | Auto-loader                       |
 | `@quanttrinh/qui/ssr`        | Stencil SSR module                |
 | `@quanttrinh/qui/ssr-styles` | Stylesheet links for SSR          |
 | `@quanttrinh/qui/runtime`    | `setQuiStylesHref()`              |

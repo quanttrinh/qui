@@ -31,13 +31,9 @@ run = "aube -F @quanttrinh/qui exec playwright install --with-deps chromium fire
 description = "Start the component dev server"
 run = "aube -F @quanttrinh/qui run dev"
 
-[tasks."dev:control"]
-description = "Start the control plane"
-run = "aube -F @quanttrinh/qui-control-plane run dev"
-
-[tasks."dev:ui"]
-description = "Start the Astro site"
-run = "aube -F @quanttrinh/qui-ui run dev"
+[tasks."dev:site"]
+description = "Start the example site; needs a build of the library"
+run = "aube -F @quanttrinh/qui-site run dev"
 
 [tasks.build]
 description = "Build every package"
@@ -47,9 +43,9 @@ run = "aube -r run build"
 description = "Build the component library and its demo"
 run = "aube -F @quanttrinh/qui run build"
 
-[tasks."build:ui"]
-description = "Build the Astro site"
-run = "aube -F @quanttrinh/qui-ui run build"
+[tasks."build:site"]
+description = "Build the example site; needs a build of the library"
+run = "aube -F @quanttrinh/qui-site run build"
 
 [tasks.test]
 description = "Run the library tests; needs a build"

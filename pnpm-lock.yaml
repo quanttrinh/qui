@@ -45,30 +45,11 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
-  apps/control-plane:
+  apps/site:
     dependencies:
       '@quanttrinh/qui':
         specifier: workspace:*
         version: link:../../packages/qui
-      srvx:
-        specifier: ^1.0.11
-        version: 1.0.11
-    devDependencies:
-      '@types/node':
-        specifier: ^26.6.12
-        version: 26.6.12
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-
-  apps/ui:
-    dependencies:
-      '@quanttrinh/qui':
-        specifier: workspace:*
-        version: link:../../packages/qui
-      '@quanttrinh/qui-control-plane':
-        specifier: workspace:*
-        version: link:../control-plane
       astro:
         specifier: 7.5.3
         version: 7.5.3(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
@@ -3212,11 +3193,6 @@ packages:
 
   space-separated-tokens@2.0.2:
     resolution: {integrity: sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==}
-
-  srvx@1.0.11:
-    resolution: {integrity: sha512-EiQ9BorpHby+cp3qjYhQ/zIV4TYW7MrFqj20c64nkpScOpSC5Vx66kvmonm61q4oWm3dlk94KpWFntbo9sLVmg==}
-    engines: {node: '>=20.16.0'}
-    hasBin: true
 
   std-env@3.10.0:
     resolution: {integrity: sha512-5GS12FdOZNliM5mAOxFRg7Ir0pWz8MdpYm6AY6VPkGpbA7ZzmbzNcBJQ0GPvvyWgcY7QAhCgf9Uy89I03faLkg==}
@@ -6758,8 +6734,6 @@ snapshots:
   source-map@0.6.1: {}
 
   space-separated-tokens@2.0.2: {}
-
-  srvx@1.0.11: {}
 
   std-env@3.10.0: {}
 

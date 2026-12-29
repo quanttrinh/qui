@@ -1,0 +1,93 @@
+---
+import "@quanttrinh/qui/theme.css";
+import "../styles/site.css";
+import { route } from "../readme";
+
+interface Props {
+    title?: string;
+}
+
+const { title } = Astro.props;
+const { pathname } = Astro.url;
+const isCurrent = (path: string): boolean =>
+    path === ""
+        ? pathname === route("") || pathname.startsWith(route("components/"))
+        : pathname.startsWith(route(path));
+const links = [
+    ["", "Components"],
+    ["screens/mixer/", "Mixer"],
+    ["screens/event/", "Event form"],
+    ["guide/", "Guide"],
+] as const;
+const accents = [
+    ["", "Green"],
+    ["#2b5fa8", "Blue"],
+    ["#8a4a7d", "Plum"],
+    ["#a0522d", "Rust"],
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title === undefined ? "qui web components" : `${title} · qui`}</title>
+        <meta
+            name="description"
+            content="Material Design 3 web components, drawn as one fitted panel."
+        />
+        <link rel="icon" href="data:," />
+        <script is:inline>
+            {
+                const saved = JSON.parse(localStorage.getItem("theme") ?? "{}");
+                const dark = saved.dark ?? matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.classList.toggle("dark", dark);
+                document.documentElement.style.cssText = saved.css ?? "";
+            }
+        </script>
+    </head>
+    <body>
+        <a class="skip" href="#main">
+            Skip to content
+        </a>
+        <header class="top">
+            <a class="mark" href={route("")}>
+                qui
+            </a>
+            <nav aria-label="Site">
+                {links.map(([path, label]) => (
+                    <a href={route(path)} aria-current={isCurrent(path) ? "page" : undefined}>
+                        {label}
+                    </a>
+                ))}
+                <a href="https://github.com/quanttrinh/qui">GitHub</a>
+            </nav>
+            <div>
+                <qui-button id="theme-button" variant="outlined" size="sm">Theme</qui-button>
+                <qui-popover id="theme-popover" placement="bottom-end">
+                    <div class="theme-panel">
+                        <qui-field>
+                            <qui-field-label>Accent</qui-field-label>
+                            <qui-radio-group id="accent" default-value="">
+                                {accents.map(([value, label]) => (
+                                    <qui-radio value={value}>{label}</qui-radio>
+                                ))}
+                            </qui-radio-group>
+                        </qui-field>
+                        <qui-switch id="dark">Dark</qui-switch>
+                    </div>
+                </qui-popover>
+            </div>
+        </header>
+        <main id="main">
+            <slot />
+        </main>
+        <script>
+            import "@quanttrinh/qui/loader";
+            import { setUpThemePanel } from "../scripts/theme";
+
+            void setUpThemePanel();
+        </script>
+    </body>
+</html>

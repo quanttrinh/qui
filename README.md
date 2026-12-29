@@ -2,11 +2,10 @@
 
 Monorepo for the `qui` Material Design 3 web components.
 
-| Path                                         | Purpose                                      |
-| -------------------------------------------- | -------------------------------------------- |
-| [`packages/qui`](./packages/qui)             | `@quanttrinh/qui`: components, theme and CSS |
-| [`apps/control-plane`](./apps/control-plane) | SSR rendering service built on Stencil's SSR |
-| [`apps/ui`](./apps/ui)                       | Astro app that consumes the library          |
+| Path                             | Purpose                                         |
+| -------------------------------- | ----------------------------------------------- |
+| [`packages/qui`](./packages/qui) | `@quanttrinh/qui`: components, theme and CSS    |
+| [`apps/site`](./apps/site)       | Example site: components, docs and full screens |
 
 [`ARCHITECTURE.md`](./ARCHITECTURE.md) explains how the library is built and why,
 [`DESIGN.md`](./DESIGN.md) defines how it looks, and [`AGENTS.md`](./AGENTS.md)
@@ -58,6 +57,7 @@ Actions and the git hooks run the same tasks:
 ```sh
 mise tasks                  # list every task
 mise run dev                # component dev server on port 3333
+mise run dev:site           # example site on port 4321, needs a build
 mise run build
 mise run check              # formatting, lint, unused code and workflow files
 mise run setup:browsers     # once, before the first test run

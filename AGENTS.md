@@ -1,6 +1,6 @@
 # Agent guide
 
-`qui` is a Material Design 3 web component library on Stencil v5 and Panda CSS, with a small rendering service and an Astro site that use it. The owner is its only consumer, so a breaking change is fine once they approve it.
+`qui` is a Material Design 3 web component library on Stencil v5 and Panda CSS, with an Astro site that shows it in use. The owner is its only consumer, so a breaking change is fine once they approve it.
 
 Read before you start:
 
@@ -36,7 +36,7 @@ mise run build && mise run test:browsers            # everything, in all three b
 
 - Browser tests read the built stylesheet, so run `mise run build` after changing styles.
 - Tests must pass on Linux, where CI runs. Wait for a condition, never for a fixed time.
-- For a visual change, look at it in light and dark, with keyboard focus, disabled, in error and with reduced motion. `mise run dev` serves the demo on port 3333.
+- For a visual change, look at it in light and dark, with keyboard focus, disabled, in error and with reduced motion. `mise run dev` serves the test page on port 3333, and `mise run dev:site` the example site on port 4321.
 
 A change is finished when these pass, the component's README matches it, and any change a consumer can notice has a changeset in `.changeset/`.
 

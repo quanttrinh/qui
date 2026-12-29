@@ -264,6 +264,7 @@ A panel with one coloured plate in `primary` behind the selected label. There is
 ### Checkboxes, Radios and Switches
 
 - 20px boxes and circles with a 2px `outline` when empty; `primary` with an `on-primary` mark when set. An indeterminate checkbox shows a short bar and the checked shape.
+- A checkbox or radio row is 2.75rem tall (44px at the browser's default text size), and stacked rows touch, so the whole row is the target.
 - The switch is 46 × 27px. Its thumb slides and changes colour.
 
 ### Cards and Dialog

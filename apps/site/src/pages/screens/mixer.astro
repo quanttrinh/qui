@@ -1,0 +1,177 @@
+---
+import Layout from "../../layouts/Layout.astro";
+
+const channels = [
+    { id: "vocal", name: "Lead vocal", gain: 32, phantom: true, lowCut: true },
+    { id: "guitar", name: "Guitar", gain: 18, phantom: false, lowCut: true },
+    { id: "keys", name: "Keys", gain: 6, phantom: false, lowCut: false },
+    { id: "bluetooth", name: "Bluetooth", gain: 0, phantom: false, lowCut: false },
+];
+---
+
+<Layout title="Mixer">
+    <div id="mixer">
+        <div class="heading">
+            <div>
+                <h1>Mixer</h1>
+                <p id="status" class="status" role="status">
+                    Nothing to save
+                </p>
+            </div>
+            <div class="row">
+                <qui-button id="save" disabled>Save scene</qui-button>
+                <qui-dialog id="reset">
+                    <qui-dialog-trigger slot="trigger">Reset</qui-dialog-trigger>
+                    <qui-dialog-title>Reset every channel?</qui-dialog-title>
+                    <qui-dialog-description>
+                        Every control goes back to its starting value.
+                    </qui-dialog-description>
+                    <qui-dialog-actions>
+                        <qui-dialog-close>Keep changes</qui-dialog-close>
+                        <qui-button id="confirm-reset" variant="destructive">Reset</qui-button>
+                    </qui-dialog-actions>
+                </qui-dialog>
+            </div>
+        </div>
+
+        <form id="scene">
+            <qui-tabs default-value="channels">
+                <qui-tab-list>
+                    <qui-tab-trigger value="channels">Channels</qui-tab-trigger>
+                    <qui-tab-trigger value="outputs">Outputs</qui-tab-trigger>
+                    <qui-tab-trigger value="device">Device</qui-tab-trigger>
+                </qui-tab-list>
+
+                <qui-tab-panel value="channels">
+                    <qui-accordion id="channels" multiple>
+                        {channels.map((channel) => (
+                            <qui-accordion-item value={channel.id}>
+                                <qui-accordion-trigger>{channel.name}</qui-accordion-trigger>
+                                <qui-accordion-content>
+                                    <div class="stack">
+                                        <div class="columns fill">
+                                            <qui-field>
+                                                <qui-field-label>Name</qui-field-label>
+                                                <qui-input
+                                                    name={`${channel.id}-name`}
+                                                    default-value={channel.name}
+                                                    max-length="16"
+                                                />
+                                            </qui-field>
+                                            <qui-field>
+                                                <qui-field-label>Gain</qui-field-label>
+                                                <qui-number-input
+                                                    name={`${channel.id}-gain`}
+                                                    default-value={channel.gain}
+                                                    min="0"
+                                                    max="60"
+                                                >
+                                                    <span slot="suffix">dB</span>
+                                                </qui-number-input>
+                                            </qui-field>
+                                        </div>
+                                        <div class="row switches">
+                                            <qui-switch
+                                                name={`${channel.id}-phantom`}
+                                                default-checked={channel.phantom}
+                                            >
+                                                Phantom power
+                                            </qui-switch>
+                                            <qui-switch
+                                                name={`${channel.id}-low-cut`}
+                                                default-checked={channel.lowCut}
+                                            >
+                                                Low cut
+                                            </qui-switch>
+                                        </div>
+                                    </div>
+                                </qui-accordion-content>
+                            </qui-accordion-item>
+                        ))}
+                    </qui-accordion>
+                </qui-tab-panel>
+
+                <qui-tab-panel value="outputs">
+                    <div class="fitted">
+                        <div class="columns">
+                            <qui-field>
+                                <qui-field-label>Main level</qui-field-label>
+                                <qui-number-input name="main" default-value="-6" min="-60" max="6">
+                                    <span slot="suffix">dB</span>
+                                </qui-number-input>
+                            </qui-field>
+                            <qui-field>
+                                <qui-field-label>Monitor feed</qui-field-label>
+                                <qui-radio-group
+                                    name="monitor"
+                                    default-value="pre"
+                                    orientation="horizontal"
+                                >
+                                    <qui-radio value="pre">Pre-fader</qui-radio>
+                                    <qui-radio value="post">Post-fader</qui-radio>
+                                </qui-radio-group>
+                            </qui-field>
+                        </div>
+                        <div>
+                            <qui-checkbox name="mono">Sum the main output to mono</qui-checkbox>
+                        </div>
+                        <div>
+                            <qui-checkbox name="limiter" default-checked>Limit peaks at −1 dB</qui-checkbox>
+                        </div>
+                    </div>
+                </qui-tab-panel>
+
+                <qui-tab-panel value="device">
+                    <div class="fitted">
+                        <div class="columns">
+                            <qui-field>
+                                <qui-field-label>Device name</qui-field-label>
+                                <qui-input name="device" default-value="Front of house" />
+                            </qui-field>
+                            <qui-field>
+                                <qui-field-label>Sample rate</qui-field-label>
+                                <qui-select id="rate" name="rate">
+                                    <qui-option value="44100">44.1 kHz</qui-option>
+                                    <qui-option value="48000">48 kHz</qui-option>
+                                    <qui-option value="96000">96 kHz</qui-option>
+                                </qui-select>
+                            </qui-field>
+                        </div>
+                        <div>
+                            <qui-switch name="discoverable" default-checked>Visible to Bluetooth
+                                devices</qui-switch>
+                        </div>
+                        <div>
+                            <qui-switch name="dim">Dim the display after a minute</qui-switch>
+                        </div>
+                    </div>
+                </qui-tab-panel>
+            </qui-tabs>
+        </form>
+    </div>
+    <script>
+        import { setUpMixer } from "../../scripts/mixer";
+
+        setUpMixer();
+    </script>
+</Layout>
+
+<style>
+    .heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .status {
+        margin-top: 4px;
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .switches {
+        gap: 12px 24px;
+    }
+</style>

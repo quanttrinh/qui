@@ -192,6 +192,17 @@ describe("shadow DOM SSR", () => {
     }
   });
 
+  it("pads slotted affixes in the server output", async () => {
+    const { renderToString } = await loadHydrate();
+    const suffixClass = async (content: string): Promise<string | undefined> => {
+      const { html } = await renderToString(`<qui-number-input>${content}</qui-number-input>`);
+      return /<span part="suffix" class="([^"]*)"/u.exec(html ?? "")?.[1];
+    };
+
+    expect(await suffixClass('<span slot="suffix">dB</span>')).toContain("pe_3");
+    expect(await suffixClass("")).not.toContain("pe_3");
+  });
+
   it("buffers streamToString into a single chunk", async () => {
     const { streamToString } = await loadHydrate();
     const chunks: string[] = [];

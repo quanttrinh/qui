@@ -27,6 +27,7 @@ Why the library is built this way, and what was tried and rejected. Component us
 Stencil v5 is a release candidate, pinned to an exact version. Recheck these on each upgrade; all were seen in rc.27.
 
 - **Dropped constructor arguments:** a subclass without its own constructor gets an empty one in the lazy and test builds. Give it an explicit constructor, as `RovingFocusRegistry` does.
+- **Lost early properties:** a property set before its element is defined is dropped, because native class fields overwrite it, and `useDefineForClassFields: false` breaks the mixins. One set before the first client render leaves stale server-rendered attributes. Callers wait for `componentOnReady()`.
 - **No server-side `ReactiveControllerHost`:** `@stencil/core/runtime/server` does not export it, so the SSR build fails. It could replace most of `ControllerHostMixin` once it does.
 - **No re-render from signals:** reading a signal in `render()` does not subscribe the component.
 

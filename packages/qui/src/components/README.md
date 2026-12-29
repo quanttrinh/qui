@@ -98,6 +98,15 @@ update the prop in response. Form reset and restore only change internal state.
 - When a mask or filter changes a supplied `value`, the inputs show and emit the
   result but leave the prop as it was.
 
+Set properties from JavaScript after the element's first render. Values set
+earlier can be lost, or leave server-rendered markup out of date:
+
+```ts
+await customElements.whenDefined("qui-select");
+await select.componentOnReady();
+select.value = ["pro"];
+```
+
 ## Reading current values
 
 Controlled `value` / `checked` props stay unset for uncontrolled controls, so

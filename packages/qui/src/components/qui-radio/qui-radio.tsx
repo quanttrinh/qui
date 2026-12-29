@@ -19,6 +19,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: "2",
+    minH: "11",
     cursor: "pointer",
     userSelect: "none",
     "&[data-disabled]": { cursor: "not-allowed", opacity: 0.45 },

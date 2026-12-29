@@ -1,0 +1,15 @@
+---
+import { getEntry } from "astro:content";
+
+import Layout from "../layouts/Layout.astro";
+import { readmeParts } from "../readme";
+
+const entry = await getEntry("readmes", "guide");
+if (entry === undefined) {
+    throw new Error("packages/qui/src/components/README.md is missing.");
+}
+---
+
+<Layout title="Guide">
+    <article class="prose" set:html={readmeParts(entry).join("")} />
+</Layout>

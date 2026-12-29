@@ -141,6 +141,8 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
 
     componentWillLoad(): void {
       super.componentWillLoad();
+      // Server-rendered pages fire `slotchange` before hydration.
+      this.syncAffixes();
       this.initialValue = String(this.defaultValue ?? this.value ?? "");
       this.applyInitialValue();
     }
@@ -301,19 +303,12 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     };
 
     /** Slot contents are invisible to `:empty`, so track them for affix padding. */
-    private readonly handleSlotChange = (event: Event): void => {
-      const slot = event.target;
-      if (!(slot instanceof HTMLSlotElement)) {
-        return;
-      }
-      const filled = slot
-        .assignedNodes()
-        .some((node) => node.nodeType === 1 || (node.textContent ?? "").trim() !== "");
-      if (slot.name === "prefix") {
-        this.hasPrefix = filled;
-      } else if (slot.name === "suffix") {
-        this.hasSuffix = filled;
-      }
+    private readonly syncAffixes = (): void => {
+      const slots = new Set(
+        Array.from(this.hostElement.children, (child) => child.getAttribute("slot")),
+      );
+      this.hasPrefix = slots.has("prefix");
+      this.hasSuffix = slots.has("suffix");
     };
 
     renderField(inputProps: Record<string, unknown>, trailing?: VNode | VNode[]): VNode {
@@ -329,7 +324,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
               part="control"
             >
               <span part="prefix" class={cx(styles.affix, this.hasPrefix && styles.affixStart)}>
-                <slot name="prefix" onSlotchange={this.handleSlotChange} />
+                <slot name="prefix" onSlotchange={this.syncAffixes} />
               </span>
 
               <input
@@ -345,7 +340,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
               />
 
               <span part="suffix" class={cx(styles.affix, this.hasSuffix && styles.affixEnd)}>
-                <slot name="suffix" onSlotchange={this.handleSlotChange} />
+                <slot name="suffix" onSlotchange={this.syncAffixes} />
               </span>
 
               {trailing}

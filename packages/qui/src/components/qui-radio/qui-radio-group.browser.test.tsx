@@ -23,6 +23,26 @@ const inputOf = (item: HTMLElement): HTMLInputElement =>
   queryControl<HTMLInputElement>(item, "input");
 
 describe("qui-radio-group", () => {
+  it("stacks rows as tall as a checkbox, without gaps", async () => {
+    const { root } = await render(
+      <div>
+        <qui-checkbox>Mute</qui-checkbox>
+        <qui-radio-group>
+          <qui-radio value="pre">Pre-fader</qui-radio>
+          <qui-radio value="post">Post-fader</qui-radio>
+        </qui-radio-group>
+      </div>,
+    );
+    const checkbox = resolveHost<HTMLQuiCheckboxElement>(root, "qui-checkbox");
+    const [first, second] = radioItems(root);
+    await Promise.all([checkbox, first, second].map(waitForShadowStyles));
+
+    const { height } = checkbox.getBoundingClientRect();
+    expect(first.getBoundingClientRect().height).toBeCloseTo(height, 1);
+    expect(second.getBoundingClientRect().height).toBeCloseTo(height, 1);
+    expect(second.getBoundingClientRect().top).toBeCloseTo(first.getBoundingClientRect().bottom, 1);
+  });
+
   it("selects an uncontrolled item and submits it with the form", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
       <form>

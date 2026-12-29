@@ -32,8 +32,7 @@ const styles = {
     pos: "relative",
     display: "flex",
     flexDir: "column",
-    gap: "2",
-    "&[aria-orientation=horizontal]": { flexDir: "row" },
+    "&[aria-orientation=horizontal]": { flexDir: "row", gap: "2" },
   }),
 };
 
