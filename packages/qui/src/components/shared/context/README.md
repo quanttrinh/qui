@@ -2,6 +2,10 @@
 
 Event-based data passing from an ancestor to descendants, following the
 [Web Components CG context protocol](https://github.com/webcomponents-cg/community-protocols/blob/main/proposals/context.md).
+The protocol itself comes from [`@lit/context`](https://lit.dev/docs/data/context/):
+its `ContextProvider`, `ContextRoot` (late providers) and `ContextEvent`. `registry.ts`
+adds the two things it lacks: retiring a provider so its subscribers fall back to a
+more distant one, and letting late providers answer one-shot requests.
 
 ## Role
 
@@ -25,7 +29,7 @@ Public exports (package root):
 | `Context`, `ContextType`, `ContextCallback`, `ContextPartOptions` | Types for keys, callbacks, and parts                        |
 
 Internal exports (used by controllers and family modules): `requestContext`,
-`notifyContext`, `clearContext`, and the event factories.
+`notifyContext`, and `clearContext`.
 
 Each family defines a key and thin wrappers in its own `context.ts`, e.g.
 `fieldContext` with `provideField(host, field)` / `clearField(host)`.

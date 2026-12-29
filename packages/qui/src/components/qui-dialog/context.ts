@@ -35,10 +35,10 @@ export interface DialogContext extends DialogHostRegistration {
 export const dialogContext = createContext<DialogContext>();
 
 export const provideDialog = (
-  host: Element,
+  host: HTMLElement,
   context: DialogContext,
 ): ContextProviderHandle<DialogContext> => provideContext(host, dialogContext, context);
 
-export const clearDialog = (host: Element): void => {
+export const clearDialog = (host: HTMLElement): void => {
   clearContext(host, dialogContext);
 };

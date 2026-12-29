@@ -48,18 +48,18 @@ export const accordionContext = createContext<AccordionContext>();
 export const accordionItemContext = createContext<AccordionItemContext>();
 
 export const provideAccordion = (
-  host: Element,
+  host: HTMLElement,
   context: AccordionContext,
 ): ContextProviderHandle<AccordionContext> => provideContext(host, accordionContext, context);
-export const clearAccordion = (host: Element): void => {
+export const clearAccordion = (host: HTMLElement): void => {
   clearContext(host, accordionContext);
 };
 
 export const provideAccordionItem = (
-  host: Element,
+  host: HTMLElement,
   context: AccordionItemContext,
 ): ContextProviderHandle<AccordionItemContext> =>
   provideContext(host, accordionItemContext, context);
-export const clearAccordionItem = (host: Element): void => {
+export const clearAccordionItem = (host: HTMLElement): void => {
   clearContext(host, accordionItemContext);
 };

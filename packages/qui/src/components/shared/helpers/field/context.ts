@@ -81,9 +81,9 @@ export interface FieldApi {
 
 export const fieldContext = createContext<FieldApi>();
 
-export const provideField = (host: Element, field: FieldApi): ContextProviderHandle<FieldApi> =>
+export const provideField = (host: HTMLElement, field: FieldApi): ContextProviderHandle<FieldApi> =>
   provideContext(host, fieldContext, field);
 
-export const clearField = (host: Element): void => {
+export const clearField = (host: HTMLElement): void => {
   clearContext(host, fieldContext);
 };

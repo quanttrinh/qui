@@ -30,12 +30,6 @@
       </section>
     </main>
 
-    <script>
-      import { setQuiStylesHref } from "@quanttrinh/qui/runtime";
-      // The app owns one combined stylesheet; the runtime adopts it into every
-      // shadow root as a shared constructable sheet.
-      setQuiStylesHref("/styles.css");
-    </script>
     <!-- v5 standalone auto-loader: defines components as they appear in the DOM -->
     <script type="module" is:inline src="/standalone/loader.js"></script>
   </body>

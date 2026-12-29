@@ -1,11 +1,7 @@
 import type { SerializeDocumentOptions } from "@stencil/core/compiler";
 
-import { SHADOW_STYLES_HOST_SELECTOR, uniqueHrefs } from "../internal";
-import {
-  reconcileDocumentStylesheetLinks,
-  reconcileShadowStylesheetLinks,
-  resolveStylesheetNonce,
-} from "../styles/links";
+import { SHADOW_STYLES_HOST_SELECTOR, STYLESHEET_ATTRIBUTE, uniqueHrefs } from "../internal";
+import { createStylesheetLink, linkShadowStylesheets } from "../styles";
 
 export interface ShadowStylesheetOptions {
   /**
@@ -25,66 +21,50 @@ export interface SsrRenderOptions extends Omit<SerializeDocumentOptions, "serial
   serializeShadowRoot?: "declarative-shadow-dom" | false;
 }
 
-interface InjectionContext {
-  document: Document;
-  hrefs: string[];
-  nonce?: string;
+/** An explicit nonce, or the document's `<meta name="csp-nonce">`. */
+function resolveNonce(document: Document, nonce: string | undefined): string | undefined {
+  return (
+    nonce ?? document.querySelector('meta[name="csp-nonce"]')?.getAttribute("content") ?? undefined
+  );
 }
 
-function visitStylableRoots(context: InjectionContext, root: Document | ShadowRoot): void {
+function linkRoots(root: Document | ShadowRoot, hrefs: string[], nonce: string | undefined): void {
   for (const element of root.querySelectorAll(SHADOW_STYLES_HOST_SELECTOR)) {
     const { shadowRoot } = element;
-    if (shadowRoot) {
-      reconcileShadowStylesheetLinks(shadowRoot, context.hrefs, {
-        document: context.document,
-        nonce: context.nonce,
-      });
-      visitStylableRoots(context, shadowRoot);
+    if (shadowRoot !== null) {
+      linkShadowStylesheets(shadowRoot, hrefs, nonce);
+      linkRoots(shadowRoot, hrefs, nonce);
     }
   }
 }
 
 /**
- * Adds the document-level component/app stylesheet link. Existing matching
- * stylesheet links are marked with `data-qui-styles`, and managed links are
- * reconciled to the configured hrefs so the client runtime can discover the
- * same URL. Safe to call during SSR; it only touches the document it is given.
+ * Marks the document's matching stylesheet links, or adds them to `<head>`, so
+ * components rendered afterwards copy them into their shadow roots.
  */
 export function injectDocumentStylesheet(
   document: Document,
   options: ShadowStylesheetOptions,
 ): void {
-  const hrefs = uniqueHrefs(options.href);
-  if (hrefs.length === 0) {
-    return;
+  const nonce = resolveNonce(document, options.nonce);
+  for (const href of uniqueHrefs(options.href)) {
+    const existing = [...document.querySelectorAll("link")].find(
+      (link) => link.getAttribute("href") === href && link.getAttribute("rel") === "stylesheet",
+    );
+    if (existing === undefined) {
+      document.head.append(createStylesheetLink(document, href, nonce));
+    } else {
+      existing.setAttribute(STYLESHEET_ATTRIBUTE, "");
+    }
   }
-
-  reconcileDocumentStylesheetLinks(document, hrefs, {
-    create: true,
-    markExisting: true,
-    nonce: resolveStylesheetNonce(document, options.nonce),
-  });
 }
 
 /**
- * Adds external stylesheet links to every marked component shadow root in a
- * hydrated document. Components mark their host when they call
- * `ensureShadowStylesheet()` during SSR. Safe to call during SSR because it only
- * touches the document it is given and performs no work at module load.
- *
- * `withShadowStylesheet()` normally does not need this helper: adding the
- * document link before hydration lets components inject their own shadow links.
- * Call it directly when hydrating a document that is already hydrated or when
- * you manage the document lifecycle yourself.
+ * Adds the stylesheet links to every styled shadow root in an already rendered
+ * document. `withShadowStylesheet()` does not need this.
  */
 export function injectShadowStylesheet(document: Document, options: ShadowStylesheetOptions): void {
-  const hrefs = uniqueHrefs(options.href);
-  if (hrefs.length > 0) {
-    visitStylableRoots(
-      { document, hrefs, nonce: resolveStylesheetNonce(document, options.nonce) },
-      document,
-    );
-  }
+  linkRoots(document, uniqueHrefs(options.href), resolveNonce(document, options.nonce));
 }
 
 /**

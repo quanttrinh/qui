@@ -44,10 +44,10 @@ export interface RadioGroupContext {
 export const radioGroupContext = createContext<RadioGroupContext>();
 
 export const provideRadioGroup = (
-  host: Element,
+  host: HTMLElement,
   context: RadioGroupContext,
 ): ContextProviderHandle<RadioGroupContext> => provideContext(host, radioGroupContext, context);
 
-export const clearRadioGroup = (host: Element): void => {
+export const clearRadioGroup = (host: HTMLElement): void => {
   clearContext(host, radioGroupContext);
 };

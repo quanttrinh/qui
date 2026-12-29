@@ -46,10 +46,10 @@ export interface TabsContext {
 export const tabsContext = createContext<TabsContext>();
 
 export const provideTabs = (
-  host: Element,
+  host: HTMLElement,
   context: TabsContext,
 ): ContextProviderHandle<TabsContext> => provideContext(host, tabsContext, context);
 
-export const clearTabs = (host: Element): void => {
+export const clearTabs = (host: HTMLElement): void => {
   clearContext(host, tabsContext);
 };

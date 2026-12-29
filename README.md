@@ -2,11 +2,11 @@
 
 Monorepo for the `qui` Material Design 3 web components.
 
-| Package                                           | Purpose                                                   |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| [`@quanttrinh/qui`](./packages/qui)               | Web components, runtime, theme and component CSS          |
-| [`@quanttrinh/qui-server`](./packages/server)     | Server-first SSR/SSG rendering and streaming helpers      |
-| [`@quanttrinh/qui-unplugin`](./packages/unplugin) | Bundler plugin for auto-registration and stylesheet setup |
+| Path                                         | Purpose                                      |
+| -------------------------------------------- | -------------------------------------------- |
+| [`packages/qui`](./packages/qui)             | `@quanttrinh/qui`: components, theme and CSS |
+| [`apps/control-plane`](./apps/control-plane) | SSR rendering service built on Stencil's SSR |
+| [`apps/ui`](./apps/ui)                       | Astro app that consumes the library          |
 
 ## Commit messages
 
@@ -44,29 +44,21 @@ workflow generates a Conventional Commit title.
 bun install
 
 bun run build       # build all packages
-bun run test        # run all package tests
+bun run test        # run the library tests
 bun run lint
 bun run fmt:check
 ```
 
-`bun run lint` runs the package-level Oxlint configs in `packages/qui`,
-`packages/server`, and `packages/unplugin`. The Panda rules are loaded through
-`packages/qui/tooling/plugins/pandacss/oxlint.mjs`, which points them at the
-package's `panda.config.ts`, so they lint against its actual tokens and
-recipes.
-
-Package-specific commands:
+`bun run lint` runs Oxlint on `packages/qui/src`. The Panda rules are loaded through
+`packages/qui/tooling/plugins/pandacss/oxlint.mjs`, so they lint against the package's
+actual tokens and recipes.
 
 ```sh
 bun run --cwd packages/qui dev
-bun run --cwd packages/qui build
-bun run --cwd packages/server build
-bun run --cwd packages/unplugin build
+bun run build:ui
 ```
 
-Run `bun run build` before hydrate-based suites. Plugin tests do not require a prior build. Server package tests read the built `@quanttrinh/qui` hydrate output, and the framework type check reads the built declarations, so run `bun run build` before `bun run test` as well.
+The SSR tests read the built `dist/ssr`, so run `bun run build` before `bun run test`.
 
-See [`packages/qui/README.md`](./packages/qui/README.md) for installation,
-components, styling, and Panda integration, and
-[`packages/server/README.md`](./packages/server/README.md) for server rendering
-and streaming.
+See [`packages/qui/README.md`](./packages/qui/README.md) for installation, server
+rendering, styling and Panda integration.
