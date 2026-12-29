@@ -29,7 +29,7 @@ jobs:
         with:
           pr: ${{ env.PR }}
           prompts: describe
-          model: opencode-go/deepseek-v4-pro#high
+          model: opencode-go/deepseek-v4.1-flash#high
           api-key: ${{ secrets.OPENCODE_GO_API_KEY }}
 
       - name: Update the pull request
