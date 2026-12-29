@@ -66,11 +66,6 @@ const styles = {
   }),
 };
 
-/**
- * The trigger for a `qui-accordion-item`.
- *
- * @slot - Trigger label.
- */
 @Component({
   tag: "qui-accordion-trigger",
   encapsulation: { type: "shadow" },

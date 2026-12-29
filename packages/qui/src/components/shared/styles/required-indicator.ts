@@ -1,6 +1,5 @@
 import { css } from "#styled-system/css";
 
-/** Shared marker styling for required form controls. */
 export const requiredIndicatorStyle = css({
   color: "error",
   ps: "0.5",

@@ -8,10 +8,7 @@ import { appendNumericOrDecimal, filterNumericOrDecimalInput } from "./input-fil
 
 type ElementState = Parameters<MaskitoPreprocessor>[0]["elementState"];
 
-/**
- * Transforms the value and moves the selection with it. A transform can change
- * the length, so each offset is measured on its transformed prefix.
- */
+/** Transforms the value and moves the selection with it, as a transform can change the length. */
 function transformState(
   { value, selection: [from, to] }: ElementState,
   transform: (value: string) => string,
@@ -20,7 +17,6 @@ function transformState(
   return { value: transform(value), selection: [offset(from), offset(to)] };
 }
 
-/** Normalizes case before the mask sees the value. */
 export function createTextCasePreprocessor(textCase: TextCase): MaskitoPreprocessor {
   return ({ elementState, data }) => ({
     elementState: transformState(elementState, (value) => applyTextCase(value, textCase)),

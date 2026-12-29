@@ -37,11 +37,6 @@ const styles = {
   }),
 };
 
-/**
- * A single accordion item.
- *
- * @slot - An accordion trigger and content.
- */
 @Component({
   tag: "qui-accordion-item",
   encapsulation: { type: "shadow" },

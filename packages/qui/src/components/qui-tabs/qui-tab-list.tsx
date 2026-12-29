@@ -52,11 +52,6 @@ const styles = {
   }),
 };
 
-/**
- * The list container for `qui-tab-trigger` elements.
- *
- * @slot - Tab triggers.
- */
 @Component({
   tag: "qui-tab-list",
   encapsulation: { type: "shadow" },

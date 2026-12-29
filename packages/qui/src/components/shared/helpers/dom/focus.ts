@@ -1,9 +1,4 @@
-/**
- * Focuses an element once the current render has settled.
- *
- * The microtask wait lets a pending render attach the internal element before
- * focus is attempted. Disconnected or missing elements are ignored.
- */
+/** Waits a microtask, so a pending render can attach the element first. */
 export async function focusElement(
   element: HTMLElement | undefined,
   options?: FocusOptions,

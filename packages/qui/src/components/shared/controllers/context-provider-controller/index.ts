@@ -4,10 +4,7 @@ import type { ReactiveControllerHost } from "../reactive-controller";
 import { provideContext } from "../../context";
 import { ReactiveControllerBase } from "../reactive-controller";
 
-/**
- * Publishes a context value from the host while it is connected, and retires
- * it on disconnect so descendants fall back to a more distant provider.
- */
+/** Provides a context while the host is connected, then lets descendants find a more distant provider. */
 export class ContextProviderController<Value> extends ReactiveControllerBase {
   private readonly context: Context<unknown, Value>;
   private readonly value: () => Value;

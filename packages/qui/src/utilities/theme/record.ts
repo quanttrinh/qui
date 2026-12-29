@@ -1,4 +1,3 @@
-/** Builds a complete `Record` from a key tuple. */
 export function buildRecord<Keys extends readonly string[], Value>(
   keys: Keys,
   createValue: (key: Keys[number]) => Value,

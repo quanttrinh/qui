@@ -90,7 +90,7 @@ describe("qui-input", () => {
     const input = queryControl<HTMLInputElement>(host, "input");
 
     expect(input.type).toBe("url");
-    expect(input.enterKeyHint).toBe("go");
+    expect(input).toHaveAttribute("enterkeyhint", "go");
   });
 
   it("clears the keyboard hint when reset", async () => {

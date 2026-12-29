@@ -7,7 +7,6 @@ export interface AccordionItemContext {
   readonly accordion: AccordionController;
   value: () => string;
   isExpanded: () => boolean;
-  /** Whether this item or its accordion is disabled. */
   isDisabled: () => boolean;
 }
 

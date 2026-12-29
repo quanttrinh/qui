@@ -1,12 +1,3 @@
-/**
- * Control plane HTTP entry point (skeleton).
- *
- * Endpoints:
- *   GET  /health                      liveness
- *   GET  /api/components              component inventory
- *   POST /api/render                  { html, options } -> rendered HTML + preloads
- *   GET  /api/preloads?components=...  modulepreload tags for a component list
- */
 import { serve } from "srvx";
 
 import { findComponent, listComponents } from "./registry.ts";

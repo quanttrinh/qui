@@ -23,16 +23,11 @@ const styles = {
   }),
 };
 
-/** Emitted whenever the selected tab changes. */
 export interface TabsValueChangeDetails {
   value: string | undefined;
 }
 
-/**
- * Tabs. Compose with `qui-tab-list`, `qui-tab-trigger`, and `qui-tab-panel`.
- *
- * @slot - Tab list and panels.
- */
+/** Tabs. Compose with `qui-tab-list`, `qui-tab-trigger`, and `qui-tab-panel`. */
 @Component({
   tag: "qui-tabs",
   encapsulation: { type: "shadow" },

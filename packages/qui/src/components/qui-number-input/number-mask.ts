@@ -30,10 +30,7 @@ export interface NumberValidationOptions {
   readonly allowPartial?: boolean;
 }
 
-/**
- * Maskito number parameters: locale separators and grouping, ASCII minus, and
- * no fraction digits for integer inputs. Bounds are validated, not clamped.
- */
+/** Uses the locale's separators and an ASCII minus. Bounds are validated, not clamped. */
 export function numberParams({
   allowNegative,
   decimal,

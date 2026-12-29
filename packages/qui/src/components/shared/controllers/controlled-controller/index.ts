@@ -3,25 +3,16 @@ import type { ReactiveControllerHost } from "../reactive-controller";
 import { ReactiveControllerBase } from "../reactive-controller";
 
 export interface ControlledControllerOptions<TValue> {
-  /** The controlled value, or `undefined` when the state is uncontrolled. */
   getValue: () => TValue | undefined;
-  /** The initial value for an uncontrolled state. */
   getDefaultValue?: () => TValue | undefined;
   /** Used when neither a controlled nor a default value is available. */
   getFallback: () => TValue;
-  /** Called when `commit()` changes the value. */
   onChange: (value: TValue) => void;
   /** Clones a value before storing it, e.g. for arrays. */
   copy?: (value: TValue) => TValue;
 }
 
-/**
- * Base for controllers that own a controlled/uncontrolled value.
- *
- * The controller reads the controlled value first and falls back to internal
- * state. `reset()` and `restore()` are inherited so individual controllers do
- * not need forwarding wrappers.
- */
+/** Base for a value that is controlled by a prop, or kept internally while the prop is unset. */
 export abstract class ControlledControllerBase<TValue> extends ReactiveControllerBase {
   private readonly stateOptions: ControlledControllerOptions<TValue>;
   private current: TValue;
@@ -34,12 +25,10 @@ export abstract class ControlledControllerBase<TValue> extends ReactiveControlle
     this.initial = this.current;
   }
 
-  /** The controlled value when present, otherwise the internal state. */
   get value(): TValue {
     return this.stateOptions.getValue() ?? this.current;
   }
 
-  /** The value captured by `hostWillLoad()`. */
   get initialValue(): TValue {
     return this.initial;
   }
@@ -76,10 +65,7 @@ export abstract class ControlledControllerBase<TValue> extends ReactiveControlle
     this.onValueChanged(previous, this.current);
   }
 
-  /**
-   * Called after internal state changes. The default schedules a host render;
-   * context-only hosts override it to notify affected parts without rendering.
-   */
+  /** Renders the host by default. Context-only hosts override it to notify their parts instead. */
   protected onValueChanged(_previous: TValue, _next: TValue): void {
     this.requestUpdate();
   }

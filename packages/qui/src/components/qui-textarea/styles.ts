@@ -34,9 +34,7 @@ export const styles = {
     },
     "&:disabled": { cursor: "not-allowed" },
     "&[data-resize=auto], &[data-resize=none]": { resize: "none" },
-    // `field-sizing: content` ignores the `rows` attribute, so the limits are
-    // rows plus this element's block padding. Without `maxRows` the maximum is
-    // invalid and falls back to `none`; a smaller maximum loses to the minimum.
+    // `field-sizing: content` ignores `rows`, so the limits are rows plus block padding.
     "&[data-resize=auto]": {
       fieldSizing: "content",
       boxSizing: "border-box",

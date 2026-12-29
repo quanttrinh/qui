@@ -65,14 +65,7 @@ const styles = {
   }),
 };
 
-/**
- * Dialog backed by the native `<dialog>` element. Compose with
- * `qui-dialog-trigger`, `qui-dialog-title`, `qui-dialog-description`,
- * `qui-dialog-actions`, and `qui-dialog-close`.
- *
- * @slot trigger - Content that stays on the page, such as `qui-dialog-trigger`.
- * @slot - Dialog title, description, body, and actions.
- */
+/** Dialog on the native `<dialog>` element, composed with the other `qui-dialog-*` parts. */
 @Component({
   tag: "qui-dialog",
   encapsulation: { type: "shadow" },
@@ -258,11 +251,7 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     setAriaDescribedBy(dialogEl, description === undefined ? [] : [description]);
   }
 
-  /**
-   * Keeps Escape from closing the dialog. `closedby` cannot allow outside clicks
-   * alone, and both send the same `cancel` event. An Escape meant for another
-   * dialog, such as one opened on top, is left alone.
-   */
+  /** Escape and outside clicks send the same `cancel`, and `closedby` cannot allow only outside clicks. */
   @Listen("keydown", { target: "document" })
   blockEscape(event: KeyboardEvent): void {
     if (event.key !== "Escape" || this.closeOnEscape !== false || !this.isOpen) {
@@ -314,8 +303,7 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
           part="dialog"
           role={this.dialogRole}
           aria-label={this.dialogLabel === "" ? undefined : this.dialogLabel}
-          // Native light dismiss and Escape handling, for modal and non-modal
-          // dialogs. `blockEscape` covers outside clicks without Escape.
+          // Native light dismiss and Escape handling. `blockEscape` covers outside clicks without Escape.
           closedby={
             this.closeOnInteractOutside === false
               ? closesOnEscape

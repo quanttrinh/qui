@@ -53,16 +53,6 @@ describe("ControllerHostMixin", () => {
     expect(controller.events).toEqual(["connected", "didRender"]);
   });
 
-  it("disconnects a controller removed while connected", () => {
-    const component = new TestComponent();
-    const controller = new TestController(component);
-
-    component.connectedCallback();
-    component.removeController(controller);
-
-    expect(controller.events).toEqual(["connected", "disconnected"]);
-  });
-
   it("does not register the same controller twice", () => {
     const component = new TestComponent();
     const controller = new TestController(component);

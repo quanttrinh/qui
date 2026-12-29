@@ -52,7 +52,6 @@ string value still submits an empty entry.
 
 - Field discovery, late providers, and teardown come from an internal
   `ContextPartController` for `fieldContext`; attaching registers the control.
-- `hostDidLoad` — performs the first sync.
 - `hostDidRender` — re-syncs the current form value and validity.
 - `hostDisconnected` — unsubscribes and unregisters the control.
 

@@ -5,22 +5,7 @@ export interface ContextProviderMixinInstance {
   componentShouldUpdate?(changes?: Record<string, { newVal: unknown; oldVal: unknown }>): boolean;
 }
 
-/**
- * Mixin for provider roots whose props feed child context.
- *
- * Compose it with `ControllerHostMixin`, which provides `hostElement` and
- * `requestUpdate()`. Prop changes do not render a connected root by default:
- *
- * - Template-prop watchers call `requestUpdate()`.
- * - Context-only watchers notify the listener store directly.
- *
- * Every prop read by `render()` must be listed in a template-prop watcher.
- * Stencil v5 reflects `reflect: true` props immediately, so skipped renders do
- * not leave reflected attributes stale.
- *
- * Detached hosts use Stencil's normal update path so a template prop changed
- * while disconnected still renders when the host is updated again.
- */
+/** Prop changes skip the render, so every prop that `render()` reads needs a watcher that calls `requestUpdate()`. */
 const ContextProviderMixin = (Base: MixedInCtor): MixedInCtor<ContextProviderMixinInstance> =>
   class extends Base implements ContextProviderMixinInstance {
     declare readonly hostElement: HTMLElement;

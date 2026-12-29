@@ -7,9 +7,7 @@ import { ReactiveControllerBase } from "../../reactive-controller";
 
 /** DOM-specific half of an option source. Kept outside shared code. */
 export interface OptionSourceAdapter {
-  /** MutationObserver config for the host. */
   observerInit: MutationObserverInit;
-  /** Reads the current items from the host. */
   read: (host: HTMLElement) => OptionItem[];
 }
 
@@ -20,11 +18,7 @@ interface OptionSourceControllerOptions {
   onInvalidate?: () => void;
 }
 
-/**
- * Supplies options from the `items` property or from a DOM source, keeping the
- * source in sync with a MutationObserver. The adapter owns all knowledge of the
- * concrete option element.
- */
+/** Reads options from `items` or the DOM, and follows DOM changes with a MutationObserver. */
 export class OptionSourceController extends ReactiveControllerBase {
   private readonly options: OptionSourceControllerOptions;
   private dirty = true;

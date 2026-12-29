@@ -17,11 +17,6 @@ const styles = {
 const INTERACTIVE_DESCENDANT =
   'a[href], button, input, select, textarea, summary, [contenteditable="true"], [role="button"], [tabindex]:not([tabindex="-1"])';
 
-/**
- * The label part of a `qui-field`.
- *
- * @slot - Label content.
- */
 @Component({
   tag: "qui-field-label",
   encapsulation: { type: "shadow" },
@@ -59,8 +54,7 @@ export class QuiFieldLabel extends Mixin(ShadowStylesMixin, ControllerHostMixin)
   render(): VNode {
     return (
       <Host class={styles.host}>
-        {/* A label is interactive even though it has no widget role. Slot text is resolved at runtime. */}
-        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/label-has-associated-control */}
+        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/label-has-associated-control -- A label is interactive without a widget role, and its text is slotted. */}
         <label
           data-disabled={dataAttr(this.contextPart.selected)}
           class={fieldStyles.label}

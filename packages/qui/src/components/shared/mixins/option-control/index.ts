@@ -29,16 +29,7 @@ export interface OptionControlMixinInstance {
   getValue(): Promise<string[]>;
 }
 
-/**
- * Props, methods, and field ARIA shared by `qui-select` and `qui-combobox`. The
- * component creates the `OptionListController` and owns its trigger markup.
- *
- * List it before `ControllerHostMixin` so its `componentDidRender` runs after
- * the controllers.
- *
- * The decorated class is declared with a name because TypeScript does not
- * allow decorators on members of an anonymous class expression.
- */
+/** Shared by select and combobox. List it before `ControllerHostMixin`, so it renders after the controllers. */
 const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinInstance> => {
   // The component supplies the host members; `Mixin()` only passes a plain base.
   const ComponentBase = Base as MixedInCtor<ControllerHostMixinInstance>;
@@ -47,11 +38,7 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
 
     /** Options supplied as data. Property-only; overrides `qui-option` children. */
     @Prop({ attribute: null }) items?: OptionItem[];
-    /**
-     * Replaces the entire content of each option row, including the selected
-     * indicator. Property-only. State and selection styling remain on the row
-     * wrapper.
-     */
+    /** Replaces the content of each option row, including the selected indicator. Property-only. */
     @Prop({ attribute: null }) optionRender?: OptionRender;
     /** The controlled selected values. Property-only. */
     @Prop({ attribute: null }) value?: string[];
@@ -77,10 +64,7 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
     @Prop() defaultOpen = false;
     /** Extra rows rendered above and below the visible window. */
     @Prop() overscan = 6;
-    /**
-     * Initial row height estimate in pixels. Rendered rows are measured and
-     * override this value.
-     */
+    /** Row height in pixels until a row is measured. */
     @Prop() estimateSize = 38;
 
     componentDidRender(): void {

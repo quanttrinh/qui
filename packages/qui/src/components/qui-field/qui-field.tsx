@@ -10,14 +10,7 @@ import { createFieldApi, fieldContext } from "../shared/helpers/field";
 import { ContextProviderMixin, ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { fieldStyles } from "./styles";
 
-/**
- * Groups a control with its label, helper text, and error text.
- *
- * Descendant controls read the field state through a DOM context instead of
- * duplicating it.
- *
- * @slot - Field label, control, helper text, and error text.
- */
+/** Groups a control with its label and messages, and shares its state with them through context. */
 @Component({
   tag: "qui-field",
   encapsulation: { type: "shadow" },

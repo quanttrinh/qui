@@ -32,10 +32,7 @@ export type InputTextCase = TextCase;
 /** The native `autocapitalize` hints supported by the inner input. */
 export type InputAutocapitalize = "none" | "off" | "sentences" | "on" | "words" | "characters";
 
-/**
- * A single-line input with optional masks and a password visibility toggle.
- * When nested in `qui-field`, it inherits the field's state and label.
- */
+/** A single-line input with optional masks and a password visibility toggle. */
 @Component({
   tag: "qui-input",
   encapsulation: { type: "shadow" },
@@ -51,34 +48,19 @@ export class QuiInput extends Mixin(
 
   /** The input type to render. */
   @Prop() inputType: InputType = "text";
-  /**
-   * A compact mask for text-like inputs. Tokens: `#` digit, `A` letter, `W`
-   * word character, and `?` any character. `[a-z]` defines a character class,
-   * `{n}` repeats the previous token, and `\` displays the next character
-   * literally. Variable-width repeats (`*`, `+`, `{n,}`, and `{n,m}`) are not
-   * supported yet.
-   */
+  /** Mask tokens: `#` digit, `A` letter, `W` word character, `?` any, `[a-z]` class, `{n}` repeat, `\` literal. */
   @Prop() mask?: string;
-  /**
-   * A native Maskito mask for advanced JavaScript usage. Takes precedence over
-   * `mask`. This is property-only and is not exposed as an HTML attribute.
-   */
+  /** A native Maskito mask, which takes precedence over `mask`. Property-only. */
   @Prop({ attribute: null }) maskExpression?: MaskitoOptions["mask"];
   /** Normalizes the value's case before masking. */
   @Prop() textCase: InputTextCase = "none";
-  /**
-   * Native `autocapitalize` hint for the inner input. When omitted, derives
-   * from `textCase`: `characters` for uppercase and `none` for lowercase.
-   */
+  /** Native `autocapitalize` hint. Defaults to `characters` or `none` to match `textCase`. */
   @Prop() autocapitalizeHint?: InputAutocapitalize;
   /** Native `spellcheck` hint for text and search inputs. */
   @Prop() spellcheckHint?: boolean;
   /** Input mode hint. */
   @Prop() inputModeHint?: InputMode;
-  /**
-   * Lower bound that decides whether numeric and decimal input modes accept a
-   * leading minus: they drop it when `min` is zero or more.
-   */
+  /** Numeric and decimal input modes drop a leading minus when this is zero or more. */
   @Prop() min?: number;
   /** Maximum number of characters. */
   @Prop() maxLength?: number;

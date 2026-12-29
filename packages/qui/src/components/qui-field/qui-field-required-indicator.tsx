@@ -14,11 +14,6 @@ const styles = {
   host: css({ display: "inline" }),
 };
 
-/**
- * Required marker for a `qui-field`.
- *
- * @slot - Custom marker content. Defaults to `*`.
- */
 @Component({
   tag: "qui-field-required-indicator",
   encapsulation: { type: "shadow" },

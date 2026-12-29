@@ -1,9 +1,3 @@
-/**
- * Test-only helpers for resolving component hosts and their shadow-DOM controls.
- *
- * These utilities are intentionally not exported from a package entry point.
- */
-
 /* oxlint-disable typescript/no-unnecessary-type-parameters -- The public helpers mirror DOM query APIs so callers can provide the expected element type. */
 
 import { deepQuery, queryInside, queryPart } from "./shadow";
@@ -21,7 +15,6 @@ export function queryHost<TElement extends Element = HTMLElement>(
   return element;
 }
 
-/** Resolves the component host matching `tagName`, starting at `root`. */
 export function resolveHost<TElement extends Element = HTMLElement>(
   root: HTMLElement,
   tagName: string,
@@ -39,7 +32,6 @@ export function resolveHost<TElement extends Element = HTMLElement>(
   return host;
 }
 
-/** Returns the control matching `selector` inside `host`'s shadow root. */
 export function queryControl<TElement extends Element = Element>(
   host: Element,
   selector: string,

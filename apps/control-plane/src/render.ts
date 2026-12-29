@@ -1,9 +1,4 @@
-/**
- * SSR rendering service for the control plane.
- *
- * Wraps Stencil's SSR module and adds the per-page metadata the UI needs:
- * rendered component tags and modulepreload links.
- */
+/** Stencil SSR plus the page metadata the UI needs: component tags and modulepreload links. */
 import { renderToString } from "@quanttrinh/qui/ssr";
 import { withShadowStylesheet } from "@quanttrinh/qui/ssr-styles";
 

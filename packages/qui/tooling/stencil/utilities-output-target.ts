@@ -14,10 +14,7 @@ const EXCLUDED_SOURCE = /(?:\.test|\.spec|\.e2e)\.(?:[cm]?[jt]sx?)$/u;
 
 let lastSourceHash: string | undefined;
 
-/**
- * Adapts Stencil's logger to tsdown's logger contract so utility builds report
- * through the same output instead of a second console logger.
- */
+/** Reports tsdown's output through Stencil's logger. */
 function format(messages: unknown[]): string {
   return messages.filter((message) => message !== undefined && message !== false).join(" ");
 }

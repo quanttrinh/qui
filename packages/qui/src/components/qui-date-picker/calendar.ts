@@ -25,7 +25,6 @@ export function isRealDate(iso: string): boolean {
   return !Number.isNaN(date.getTime()) && toIso(date) === iso;
 }
 
-/** Today in the user's time zone. */
 export function today(): string {
   const now = new Date();
   return toIso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
@@ -71,15 +70,11 @@ export function overlaps(prefix: string, { max, min }: DateRange): boolean {
   return prefix >= min.slice(0, prefix.length) && prefix <= max.slice(0, prefix.length);
 }
 
-/** The days since the locale's first day of the week. */
 function weekOffset(iso: string, firstDay: number): number {
   return (toDate(iso).getUTCDay() - firstDay + DAYS_PER_WEEK) % DAYS_PER_WEEK;
 }
 
-/**
- * Six weeks that show the month, filled up with days of the neighboring months.
- * Days after the last supported year are left out.
- */
+/** Six weeks filled up with days of the neighboring months, without days after the last supported year. */
 export function monthWeeks(iso: string, firstDay: number): (string | undefined)[][] {
   const first = `${iso.slice(0, 7)}-01`;
   const offset = weekOffset(first, firstDay);
@@ -115,7 +110,7 @@ export interface CalendarFormat {
   readonly monthName: (iso: string) => string;
 }
 
-/** The locale's first day of the week, where Sunday is 0. */
+/** Sunday is 0. */
 function localeFirstDay(locale: string): number {
   return new Intl.Locale(locale).getWeekInfo().firstDay % DAYS_PER_WEEK;
 }

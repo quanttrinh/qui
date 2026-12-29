@@ -1,8 +1,4 @@
-/**
- * Copy the built component modules into public/standalone so the control
- * plane's modulepreload links resolve. The final v5 build will emit these
- * directly into the app's public directory instead.
- */
+/** Copies the component modules into `public/`, so modulepreload links resolve. */
 import { cp, mkdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";

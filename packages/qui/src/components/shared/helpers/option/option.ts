@@ -12,20 +12,13 @@ export interface OptionItem {
 export interface OptionRenderState {
   /** Zero-based index within the rendered list, after any filtering. */
   index: number;
-  /** Whether the option is selected. */
   selected: boolean;
-  /** Whether the option is currently highlighted for keyboard navigation. */
+  /** Highlighted by keyboard or pointer. */
   active: boolean;
-  /** Whether the option is disabled. */
   disabled: boolean;
 }
 
-/**
- * Renders the entire content of one option row, including any selected
- * indicator. When omitted, the row renders the label and a built-in indicator.
- * The row wrapper still owns the listbox semantics and virtualization. Keep the
- * content presentational; nested interactive controls break the listbox model.
- */
+/** Replaces a row's content, including the selected indicator. Keep it presentational. */
 export type OptionRender<TItem extends OptionItem = OptionItem> = (
   item: TItem,
   state: OptionRenderState,

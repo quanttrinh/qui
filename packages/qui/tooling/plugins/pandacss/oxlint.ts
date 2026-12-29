@@ -1,8 +1,6 @@
 import { createPandaPlugin } from "@pandacss/eslint-plugin";
 
-// The package's `@pandacss/eslint-plugin/oxlint` entry reads the Panda config
-// from the working directory. Lint runs from the repository root, so bind the
-// project to this package as the plugin README suggests for monorepos.
+// Binds the plugin to this package, because lint runs from the repository root.
 const root = new URL("../../..", import.meta.url).pathname;
 const { rules } = await createPandaPlugin({ cwd: root, configPath: `${root}panda.config.ts` });
 

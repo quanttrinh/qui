@@ -35,7 +35,6 @@ function add<TEntry>(entries: Set<TEntry>, entry: TEntry): () => void {
   };
 }
 
-/** Creates the API a field provides. `onChange` runs when its parts change. */
 export function createFieldApi(state: FieldState, onChange: () => void): FieldApi {
   const parts: Record<FieldPart, Set<HTMLElement>> = {
     label: new Set(),

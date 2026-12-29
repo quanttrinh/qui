@@ -69,13 +69,9 @@ export function clearContext<Value>(host: HTMLElement, context: Context<unknown,
   }
 }
 
-/** Provider-side handle for updating or retiring a context. */
 export interface ContextProviderHandle<Value> {
-  /** Publish a changed value. */
   readonly setValue: (value: Value) => void;
-  /** Notify subscribers of in-place state changes. */
   readonly notify: () => void;
-  /** Remove the context and invalidate subscribers. */
   readonly clear: () => void;
 }
 

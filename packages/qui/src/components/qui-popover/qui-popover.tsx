@@ -7,7 +7,6 @@ import { token } from "#styled-system/tokens";
 
 import { ShadowStylesMixin } from "../shared/mixins";
 
-/** Emitted when the popover asks its owner to close it. */
 export interface PopoverDismissEvent {
   reason: "outside" | "escape";
 }
@@ -27,10 +26,7 @@ const slide = positionTry({
   insetBlockEnd: "auto",
 });
 
-/**
- * Native CSS anchor positioning. The panel opens on the preferred side, flips
- * when it does not fit, and only shrinks when neither side fits.
- */
+/** The panel opens on the preferred side, flips when it does not fit, and shrinks as a last resort. */
 const anchored = css({
   display: "flex",
   flexDir: "column",
@@ -79,19 +75,9 @@ const styles = {
   }),
 };
 
-/** Preferred side and alignment of a popover relative to its anchor. */
 export type PopoverPlacement = "bottom-start" | "bottom-end" | "top-start" | "top-end";
 
-/**
- * Renders its children in the top layer with the native popover API and
- * positions them next to an anchor with native CSS anchor positioning. The
- * anchor is passed as the popover's `source`, so it works across shadow roots.
- *
- * The popover is controlled: it emits `dismiss` when the user clicks outside
- * or presses Escape, and the owner closes it by setting `open` to `false`.
- *
- * @slot - The popover content.
- */
+/** A controlled top-layer panel next to an anchor. It emits `dismiss`, and the owner sets `open` to `false`. */
 @Component({
   tag: "qui-popover",
   encapsulation: { type: "shadow" },
@@ -103,10 +89,7 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
 
   /** Whether the popover is visible. */
   @Prop() open = false;
-  /**
-   * The anchor element. Property-only. Defaults to the previous element
-   * sibling, so `<button>…</button><qui-popover>…</qui-popover>` just works.
-   */
+  /** The anchor element. Property-only. Defaults to the previous sibling. */
   @Prop({ attribute: null }) anchor?: HTMLElement;
   /** Preferred side and alignment relative to the anchor. */
   @Prop() placement: PopoverPlacement = "bottom-start";

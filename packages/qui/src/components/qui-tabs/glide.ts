@@ -5,12 +5,7 @@ const EASING = "cubic-bezier(0.2, 0, 0, 1)";
 const LEAD = 0.88;
 const TRAIL = 1.12;
 
-/**
- * Slides the plate from one tab to the next. CSS anchors the plate to the
- * selected tab, so each edge only animates a margin from the old tab's edge back
- * to zero. The edge facing the new tab arrives first, which stretches the plate
- * slightly. CSS alone is not enough: Firefox does not animate anchor changes.
- */
+/** Animates each edge from the old tab in JavaScript, because Firefox does not animate anchor changes. */
 export function glide(plate: HTMLElement, from: Element, to: Element): void {
   for (const animation of plate.getAnimations()) {
     if (animation.id === "glide") {
@@ -30,8 +25,7 @@ export function glide(plate: HTMLElement, from: Element, to: Element): void {
     marginBottom: end.bottom - start.bottom,
   };
   for (const [margin, offset] of Object.entries(edges)) {
-    // A margin is positive on the edge that moves toward the new tab, and negative on the
-    // one still stretched back to the old tab.
+    // The edge that moves toward the new tab has a positive margin.
     if (offset !== 0) {
       plate.animate(
         { [margin]: [`${offset}px`, "0px"] },

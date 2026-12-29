@@ -18,16 +18,11 @@ import { calendarFormat, clampDate, dateRange, moveCursor, today } from "./calen
 import { renderCalendar } from "./calendar-view";
 import { createDateMask } from "./date-mask";
 
-/** The date a calendar button stands for. */
 function pressedDate({ currentTarget }: MouseEvent): string {
   return currentTarget instanceof HTMLButtonElement ? currentTarget.value : "";
 }
 
-/**
- * A date input that can be typed, with a mask in the locale's order, or picked
- * from a calendar. When nested in `qui-field`, it inherits the field's state
- * and label.
- */
+/** A date input to type in, with a mask in the locale's order, or to pick from a calendar. */
 @Component({
   tag: "qui-date-picker",
   encapsulation: { type: "shadow" },

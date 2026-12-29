@@ -37,11 +37,6 @@ const styles = {
   }),
 };
 
-/**
- * Radio group. Compose with `qui-radio` children.
- *
- * @slot - `qui-radio` items.
- */
 @Component({
   tag: "qui-radio-group",
   encapsulation: { type: "shadow" },

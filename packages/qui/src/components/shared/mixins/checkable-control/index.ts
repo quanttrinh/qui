@@ -33,18 +33,7 @@ interface CheckableControlBase extends ControllerHostMixinInstance {
   internals: ElementInternals;
 }
 
-/**
- * Props, form integration, and field ARIA shared by `qui-checkbox` and
- * `qui-switch`. The component owns its `checked` props, change event,
- * `CheckableController`, and template.
- *
- * List it before `ControllerHostMixin`: its field initializers register a
- * controller, which needs the host's controller set to exist already.
- *
- * ```ts
- * class MyToggle extends Mixin(ShadowStylesMixin, CheckableControlMixin, ControllerHostMixin, FormControlMixin) {}
- * ```
- */
+/** Shared by checkbox and switch. List it before `ControllerHostMixin`, which it needs to register controllers. */
 const CheckableControlMixin = (Base: MixedInCtor): MixedInCtor<CheckableControlMixinInstance> => {
   // The component supplies these members; `Mixin()` only passes a plain base.
   const ComponentBase = Base as MixedInCtor<CheckableControlBase>;

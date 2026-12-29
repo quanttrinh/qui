@@ -1,4 +1,3 @@
-/** Component inventory for the control plane (skeleton). */
 export interface ComponentRecord {
   tag: string;
   module: string;

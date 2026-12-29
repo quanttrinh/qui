@@ -3,11 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { colorRoles } from "./color-roles";
 
-/**
- * Library roles qui does not expose: palette key colors are inputs rather
- * than surface roles, and the accent `*Dim` roles (`primaryDim`, ...) exist
- * only in the 2025 spec. `surfaceDim` and the `*FixedDim` roles are kept.
- */
+/** Library roles qui leaves out: palette key colors are inputs, and accent `*Dim` roles are 2025-only. */
 const EXCLUDED_ROLE = /PaletteKeyColor$|^(?:primary|secondary|tertiary|error)Dim$/u;
 
 describe("colorRoles", () => {

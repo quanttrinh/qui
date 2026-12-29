@@ -8,16 +8,7 @@ export interface FormControlMixinInstance {
   formStateRestoreCallback(state: string | File | FormData | null): void;
 }
 
-/**
- * Mixin that forwards the browser form-associated callbacks to a form control's
- * `FormController`.
- *
- * Compose it on either side of `ControllerHostMixin`:
- *
- * ```ts
- * class MyComponent extends Mixin(ControllerHostMixin, FormControlMixin) {}
- * ```
- */
+/** Forwards the browser's form callbacks to the component's `FormController`. */
 const FormControlMixin = (Base: MixedInCtor): MixedInCtor<FormControlMixinInstance> =>
   class extends Base {
     declare protected readonly form: FormController;

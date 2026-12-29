@@ -49,10 +49,7 @@ function modifiedTimes(files: string[]): string {
   return files.map((file) => `${file}:${statSync(file).mtimeMs}`).join("\n");
 }
 
-/**
- * Runs Panda codegen up front, then writes the shared and theme stylesheets at
- * the start of every build.
- */
+/** Runs codegen once, then writes the shared and theme stylesheets before every build. */
 export function stylesPlugin({ config, driver, logger }: StylesPluginOptions) {
   codegen(config);
   let configVersion: string | undefined;

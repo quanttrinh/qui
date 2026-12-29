@@ -8,11 +8,7 @@ const styles = {
   host: css({ display: "none" }),
 };
 
-/**
- * A data-only option used by `qui-select` and `qui-combobox`.
- *
- * @slot - The option label.
- */
+/** A data-only option for `qui-select` and `qui-combobox`. */
 @Component({
   tag: "qui-option",
   encapsulation: { type: "shadow" },

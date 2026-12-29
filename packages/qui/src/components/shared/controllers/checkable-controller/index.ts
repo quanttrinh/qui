@@ -2,13 +2,10 @@ import type { ReactiveControllerHost } from "../reactive-controller";
 
 import { ControlledControllerBase } from "../controlled-controller";
 
-/** The checked state shared by checkbox-like controls. */
 export type CheckedState = boolean | "indeterminate";
 
 interface CheckableControllerOptions {
-  /** The controlled value, normalized from attributes and properties. */
   getChecked: () => unknown;
-  /** The initial value, normalized from attributes and properties. */
   getDefaultChecked: () => unknown;
   /** A prop-level indeterminate override, used by the checkbox. */
   getIndeterminate?: () => boolean;
@@ -19,7 +16,6 @@ interface CheckableControllerOptions {
   onChange: (checked: CheckedState) => void;
 }
 
-/** Normalize a Stencil attribute/property value into a checked state. */
 function normalizeChecked(value: unknown, supportsIndeterminate = true): CheckedState | undefined {
   if (value === "indeterminate") {
     return supportsIndeterminate ? "indeterminate" : undefined;
@@ -33,13 +29,9 @@ function normalizeChecked(value: unknown, supportsIndeterminate = true): Checked
   return undefined;
 }
 
-/** The `data-state` value for a checkable control. */
 export type CheckableState = "checked" | "unchecked" | "indeterminate";
 
-/**
- * Checked state and native input synchronization shared by checkbox and
- * switch. The host owns the form and field integration.
- */
+/** Checked state and native input sync for checkbox and switch. */
 export class CheckableController extends ControlledControllerBase<CheckedState> {
   private readonly options: CheckableControllerOptions;
   private readonly supportsIndeterminate: boolean;
@@ -59,12 +51,10 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     this.supportsIndeterminate = supportsIndeterminate;
   }
 
-  /** Normalize a property, attribute, or form value into a checked state. */
   normalize(value: unknown): CheckedState | undefined {
     return normalizeChecked(value, this.supportsIndeterminate);
   }
 
-  /** The effective checked state, including controlled props and indeterminate. */
   get checked(): CheckedState {
     if (this.options.getIndeterminate?.()) {
       return "indeterminate";
@@ -91,7 +81,6 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     this.syncInput();
   }
 
-  /** Track the native input so the effective state can be pushed into it. */
   setInput(input: HTMLInputElement | undefined): void {
     this.input = input;
     this.syncInput();
@@ -110,7 +99,6 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     this.commit(checked);
   }
 
-  /** Push the effective state into the native input. */
   syncInput(): void {
     const { input } = this;
     if (input === undefined) {
@@ -121,7 +109,6 @@ export class CheckableController extends ControlledControllerBase<CheckedState> 
     input.indeterminate = checked === "indeterminate";
   }
 
-  /** Native `change` handler for the input. */
   readonly handleChange = (): void => {
     if (this.options.isDisabled() || this.options.isReadOnly()) {
       this.syncInput();

@@ -20,8 +20,7 @@ const styles = {
     outlineStyle: "none",
     fontSize: "sm",
     color: `var(--qui-tabs-panel-text-color, ${token("colors.onSurfaceVariant")})`,
-    // Defers layout/paint of off-screen panels. Inactive panels are also hidden,
-    // So this mainly helps long, active panels below the fold.
+    // Skips layout and paint for long panels below the fold.
     contentVisibility: "auto",
     containIntrinsicSize: "auto 100px",
     "&[data-orientation=vertical]": { py: "0", ps: "4" },
@@ -29,11 +28,6 @@ const styles = {
   }),
 };
 
-/**
- * A tab panel. Must be inside `qui-tabs`.
- *
- * @slot - Panel content.
- */
 @Component({
   tag: "qui-tab-panel",
   encapsulation: { type: "shadow" },

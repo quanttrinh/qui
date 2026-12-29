@@ -17,11 +17,7 @@ const styles = {
   }),
 };
 
-/**
- * The dialog description.
- *
- * @slot - Description text.
- */
+/** The dialog's accessible description. */
 @Component({
   tag: "qui-dialog-description",
   encapsulation: { type: "shadow" },

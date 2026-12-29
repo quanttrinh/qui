@@ -14,11 +14,8 @@ export interface ControllerHostMixinInstance extends ReactiveControllerHost {
   componentDidLoad(): void;
   componentWillRender(): void;
   componentDidRender(): void;
-  componentWillUpdate(): void;
-  componentDidUpdate(): void;
 }
 
-/** Hooks the wrapped class may already define. */
 interface ControllerHostBase {
   connectedCallback?(): void;
   disconnectedCallback?(): void;
@@ -26,22 +23,9 @@ interface ControllerHostBase {
   componentDidLoad?(): void;
   componentWillRender?(): void;
   componentDidRender?(): void;
-  componentWillUpdate?(): void;
-  componentDidUpdate?(): void;
 }
 
-/**
- * Mixin that forwards Stencil lifecycle hooks to registered controllers.
- *
- * Components can compose it with other behavior mixins:
- *
- * ```ts
- * class MyComponent extends Mixin(ControllerHostMixin, FormControlMixin) {}
- * ```
- *
- * Every hook calls the wrapped class first, so mixins that add their own hooks
- * work on either side of this one.
- */
+/** Forwards lifecycle hooks to controllers after the wrapped class, so mixin order does not matter. */
 const ControllerHostMixin = (
   Base: MixedInCtor<ControllerHostBase>,
 ): MixedInCtor<ControllerHostMixinInstance> =>
@@ -60,15 +44,6 @@ const ControllerHostMixin = (
       this.controllers.add(controller);
       if (this.connected) {
         controller.hostConnected?.();
-      }
-    }
-
-    removeController(controller: ReactiveController): void {
-      if (!this.controllers.delete(controller)) {
-        return;
-      }
-      if (this.connected) {
-        controller.hostDisconnected?.();
       }
     }
 
@@ -129,20 +104,6 @@ const ControllerHostMixin = (
       super.componentDidRender?.();
       for (const controller of this.controllers) {
         controller.hostDidRender?.();
-      }
-    }
-
-    componentWillUpdate(): void {
-      super.componentWillUpdate?.();
-      for (const controller of this.controllers) {
-        controller.hostWillUpdate?.();
-      }
-    }
-
-    componentDidUpdate(): void {
-      super.componentDidUpdate?.();
-      for (const controller of this.controllers) {
-        controller.hostDidUpdate?.();
       }
     }
   };

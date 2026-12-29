@@ -63,11 +63,6 @@ const styles = {
   input: css(focusableInputOverlay),
 };
 
-/**
- * A single radio option inside `qui-radio-group`.
- *
- * @slot - Label content. Falls back to the `label` prop.
- */
 @Component({
   tag: "qui-radio",
   encapsulation: { type: "shadow" },
@@ -142,8 +137,7 @@ export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
 
     return (
       <Host class={styles.host}>
-        {/* The label text is slotted, which the rule cannot see. */}
-        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control */}
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- The label is slotted. */}
         <label
           data-state={checked ? "checked" : "unchecked"}
           data-disabled={dataAttr(disabled)}

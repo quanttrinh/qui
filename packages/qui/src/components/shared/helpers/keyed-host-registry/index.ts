@@ -7,10 +7,7 @@ export class KeyedHostRegistry<TEntry> {
     this.onChange = onChange;
   }
 
-  /**
-   * Registers `entry` under `key`, replacing any previous one. The returned
-   * function removes this entry only, so a stale call cannot drop its successor.
-   */
+  /** The returned function removes only this entry, so a stale call cannot drop its successor. */
   register(key: string, entry: TEntry): () => void {
     this.entries.set(key, entry);
     this.onChange?.();

@@ -17,11 +17,7 @@ const styles = {
   }),
 };
 
-/**
- * A right-aligned row of dialog actions.
- *
- * @slot - Action buttons.
- */
+/** A right-aligned row of dialog actions. */
 @Component({
   tag: "qui-dialog-actions",
   encapsulation: { type: "shadow" },

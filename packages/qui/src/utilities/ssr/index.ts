@@ -4,15 +4,9 @@ import { SHADOW_STYLES_HOST_SELECTOR, uniqueHrefs } from "../internal";
 import { linkShadowStylesheets, markDocumentStylesheets } from "../styles";
 
 export interface ShadowStylesheetOptions {
-  /**
-   * Component/app stylesheet URL used in each styled shadow root. This must not
-   * point at `theme.css`, which is document-only.
-   */
+  /** Component stylesheet URL for each shadow root. Never `theme.css`, which is document-only. */
   href: string | string[];
-  /**
-   * CSP nonce for generated stylesheet links. Defaults to the document's
-   * `meta[name="csp-nonce"]` value when present.
-   */
+  /** CSP nonce for generated links. Defaults to the document's `meta[name="csp-nonce"]`. */
   nonce?: string;
 }
 
@@ -38,10 +32,7 @@ function linkRoots(root: Document | ShadowRoot, hrefs: string[], nonce: string |
   }
 }
 
-/**
- * Marks the document's matching stylesheet links, or adds them to `<head>`, so
- * components rendered afterwards copy them into their shadow roots.
- */
+/** Marks or adds the document's stylesheet links, which components copy into their shadow roots. */
 export function injectDocumentStylesheet(
   document: Document,
   options: ShadowStylesheetOptions,
@@ -49,22 +40,12 @@ export function injectDocumentStylesheet(
   markDocumentStylesheets(document, options.href, resolveNonce(document, options.nonce));
 }
 
-/**
- * Adds the stylesheet links to every styled shadow root in an already rendered
- * document. `withShadowStylesheet()` does not need this.
- */
+/** Adds the links to an already rendered document. `withShadowStylesheet()` does not need this. */
 export function injectShadowStylesheet(document: Document, options: ShadowStylesheetOptions): void {
   linkRoots(document, uniqueHrefs(options.href), resolveNonce(document, options.nonce));
 }
 
-/**
- * Returns Stencil hydrate options that make the document link discoverable
- * before hydration. Components then inject their own shadow stylesheet links
- * while they connect, so no second document traversal is required.
- *
- * For documents that are already hydrated, call `injectShadowStylesheet()`
- * directly instead.
- */
+/** Stencil hydrate options that add the links before render, without a second pass over the document. */
 export function withShadowStylesheet(
   options: ShadowStylesheetOptions,
   renderOptions: SsrRenderOptions = {},

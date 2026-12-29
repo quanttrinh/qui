@@ -164,11 +164,7 @@ export function extractRawFromMasked(value: string, mask: MaskitoOptions["mask"]
   return Array.isArray(expression) ? rawFromMasked(value, expression) : value;
 }
 
-/**
- * Compiles a Maskito-compatible mask expression with an ergonomic regex-like
- * syntax. Fixed-width tokens support `{n}`; variable-width quantifiers are
- * rejected until dynamic masks are implemented.
- */
+/** Compiles the compact mask syntax to a Maskito mask. Only fixed repeats (`{n}`) are supported. */
 export function compileMask(mask: string): CompiledMask {
   const expression = parse(mask);
   return {

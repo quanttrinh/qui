@@ -239,7 +239,7 @@ A panel with one coloured plate in `primary` behind the selected label. There is
 ### Option Lists (select, combobox, popover menus)
 
 - Floating panel, 13px corners, 4px padding, 2px between options. Options are 36px high with 9px corners.
-- The selected option fills with `primary`, becomes fully round and shows a tick. The highlight changes in place; the glide belongs to tabs.
+- The selected option fills with `primary`, becomes fully round and shows a tick. While it is also active, by pointer or arrow keys, the fill takes in 16% `on-primary`; single and multiple choice behave the same, with no inner ring. The highlight changes in place; the glide belongs to tabs.
 - Popover actions have hover only, with no selected state.
 
 ### Fields
@@ -250,7 +250,6 @@ A panel with one coloured plate in `primary` behind the selected label. There is
 - **Number:** decrease and increase sit inside the right edge, divided by 1px `outline-variant`.
 - **Date picker:** a text field with a calendar button at its end. The calendar is a floating panel of 36px cells (40px on touch) with control corners. The selected day fills with primary and becomes fully round, like a selected option; today has a 1px outline. Every month shows six rows, filled up with disabled days of the neighboring months, so the panel keeps its size between months.
 - **Open select:** uses the focus treatment. Its two-way arrow stays still.
-- **Multiple choice:** the active option gets a 2px inset `on-primary` ring when it is already selected. Single-choice lists have no ring.
 
 ### Accordion and Grouped Rows
 

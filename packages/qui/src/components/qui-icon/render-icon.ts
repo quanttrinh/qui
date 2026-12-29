@@ -8,7 +8,6 @@ export interface RenderIconOptions {
   class?: string;
 }
 
-/** Render a decorative inline SVG icon from its path data. */
 export function renderIconSvg({ path, viewBox, class: className }: RenderIconOptions): VNode {
   return h(
     "svg",

@@ -21,8 +21,7 @@ interface CalendarViewProps {
   readonly onKeyDown: (event: KeyboardEvent) => void;
   readonly onFocusOut: (event: FocusEvent) => void;
   readonly onToggleView: () => void;
-  // These read the date from the `value` of the pressed button, so that one
-  // listener serves every button and stays attached between renders.
+  // These read the date from the pressed button's `value`, so one stable listener serves every button.
   /** Shows another page without moving focus. */
   readonly onPage: (event: MouseEvent) => void;
   readonly onPickDay: (event: MouseEvent) => void;

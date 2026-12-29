@@ -28,8 +28,7 @@ const styles = {
   body: css({
     overflow: "hidden",
     minH: "0",
-    // Skips layout/paint for collapsed or off-screen bodies. The intrinsic size
-    // Reuses the last rendered height to keep the placeholder stable.
+    // Skips work for collapsed or off-screen bodies, and remembers their last height.
     contentVisibility: "auto",
     containIntrinsicSize: "auto 100px",
   }),
@@ -40,11 +39,7 @@ const styles = {
   }),
 };
 
-/**
- * The collapsible content for a `qui-accordion-item`.
- *
- * @slot - Accordion body content.
- */
+/** The collapsible content of a `qui-accordion-item`. */
 @Component({
   tag: "qui-accordion-content",
   encapsulation: { type: "shadow" },

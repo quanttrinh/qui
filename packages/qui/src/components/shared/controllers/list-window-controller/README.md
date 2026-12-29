@@ -31,15 +31,14 @@ Reactive controller. Extends `ReactiveControllerBase`.
 ## Lifecycle
 
 - `hostConnected` — restores the scroll offset and re-observes the viewport.
-- `hostDidRender` — reads viewport height and syncs measured rows; renders only
-  when the height or a row size changed.
-- `hostDisconnected` — disconnects the viewport and size observers.
+- `hostDidRender` — starts observing new rows.
+- `hostDisconnected` — disconnects the observer.
 
 ## Notes
 
 - `ListMetrics` keeps a measured prefix sum and binary search, so window
   computation does not scan all items.
-- A `ResizeObserver` tracks viewport height; `ListSizeObserver` tracks rendered
-  row sizes.
+- One `ResizeObserver` measures the viewport and every rendered row, so nothing
+  forces a layout. It renders only when a size changed.
 - `setViewport` is idempotent for the same element.
 - Sizing helpers live in `helpers/list-window/model.ts`.

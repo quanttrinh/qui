@@ -14,10 +14,7 @@ interface NumberInputValidityOptions {
   readonly allowPartial: boolean;
 }
 
-/**
- * Native validity first, then the number constraints. The control is a masked
- * text input, so the browser cannot check range or step itself.
- */
+/** Native validity first, then range and step, which the browser cannot check on a masked text input. */
 export function numberInputValidity(
   element: HTMLInputElement | undefined,
   { allowPartial, constraints, invalid, params }: NumberInputValidityOptions,

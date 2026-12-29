@@ -1,9 +1,5 @@
 import { renderPage } from "@quanttrinh/qui-control-plane/render";
-/**
- * Build-time SSR bridge: Astro prerenders the page, then the control plane
- * renders the qui components in the finished HTML. Verified pattern from
- * spikes/astro-stencil.
- */
+/** Build-time SSR: Astro prerenders the page, then the control plane renders its qui components. */
 import { defineMiddleware } from "astro:middleware";
 
 export const onRequest = defineMiddleware(async (_context, next) => {

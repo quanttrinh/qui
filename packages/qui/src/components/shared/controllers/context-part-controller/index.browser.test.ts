@@ -47,7 +47,6 @@ function createPart<TContext, TSelection = unknown>(
   const host: ReactiveControllerHost = {
     hostElement,
     addController: (): void => undefined,
-    removeController: (): void => undefined,
     requestUpdate: (): void => undefined,
   };
   return new ContextPartController(host, options);

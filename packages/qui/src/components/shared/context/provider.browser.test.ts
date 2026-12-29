@@ -41,7 +41,6 @@ function createPart<TContext>(
     {
       hostElement,
       addController: (): void => undefined,
-      removeController: (): void => undefined,
       requestUpdate: (): void => undefined,
     },
     options,

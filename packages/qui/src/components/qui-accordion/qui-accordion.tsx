@@ -14,17 +14,11 @@ const styles = {
   root: css({ display: "flex", flexDir: "column", gap: "2px", w: "full" }),
 };
 
-/** Emitted whenever the expanded values change. */
 export interface AccordionValueChangeDetails {
   value: string[];
 }
 
-/**
- * Accordion. Compose with `qui-accordion-item`, `qui-accordion-trigger`, and
- * `qui-accordion-content`.
- *
- * @slot - Accordion items.
- */
+/** Accordion of `qui-accordion-item`s, each with a `qui-accordion-trigger` and `qui-accordion-content`. */
 @Component({
   tag: "qui-accordion",
   encapsulation: { type: "shadow" },

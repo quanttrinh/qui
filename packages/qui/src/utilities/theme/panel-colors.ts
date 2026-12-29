@@ -26,10 +26,7 @@ interface RoleTone {
   readonly against?: readonly [role: ColorRole, ratio: number];
 }
 
-/**
- * The Fitted Panel surfaces (see DESIGN.md). In both schemes the page is darker
- * than the panels on it, so every variant uses these tones instead of MD3's.
- */
+/** The Fitted Panel surfaces from DESIGN.md. Every variant uses these tones instead of MD3's. */
 const surfaceTones: Partial<Record<ColorRole, RoleTone>> = {
   background: { palette: "neutralPalette", light: 92.5, dark: 11.5 },
   surface: { palette: "neutralPalette", light: 92.5, dark: 11.5 },

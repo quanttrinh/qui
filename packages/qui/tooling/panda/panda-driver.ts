@@ -14,16 +14,10 @@ export interface PandaDriver {
   ensureMain: () => Promise<void>;
   /** Regenerates the main stylesheet and returns it with Panda's layer order. */
   generateStyles: () => Promise<SplitLayerOrder>;
-  /** Reloads the driver after a config change. */
   reload: () => Promise<void>;
 }
 
-/**
- * Creates the shared Panda driver.
- *
- * The initial `panda codegen` bootstrap must stay synchronous because Stencil
- * needs `styled-system/css` before it reads the components. The drivers below handle CSS generation and transform work.
- */
+/** `panda codegen` runs first and synchronously, because Stencil needs `styled-system/css` to read components. */
 export function createPandaDriver(config: Config): PandaDriver {
   let mainDriver: NodeDriver | undefined;
   let mainPromise: Promise<NodeDriver> | undefined;

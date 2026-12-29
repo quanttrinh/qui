@@ -9,10 +9,8 @@ import { pandacssTransform } from "./tooling/plugins/rolldown/pandacss";
 import { stylesPlugin } from "./tooling/plugins/stencil/styles";
 import { utilitiesOutputTarget } from "./tooling/stencil/utilities-output-target";
 
-/** Test, spec, and e2e source files are not part of the Stencil build. */
 const testSourceFilePattern = /\.(?:test|spec|e2e)\.(?:ts|tsx)$/;
 
-/** Test support files are not part of the Stencil build. */
 const testSupportPathPattern = /(?:^|\/)(?:test-utils|vitest\.(?:config|setup)\.ts)(?:\/|$)/;
 
 const build = createConfig(__dirname);

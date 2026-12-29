@@ -78,7 +78,6 @@ function formatChange(
   return `- \`${path}\`: \`${dependency}\`: \`${previous}\` -> \`${next}\``;
 }
 
-/** Collects release notes for one publishable manifest. */
 export function collectManifestRelease({
   path,
   base,
@@ -119,7 +118,6 @@ export function collectManifestRelease({
   return bump === undefined || summary.length === 0 ? undefined : { name, bump, summary };
 }
 
-/** Aggregates dependency changes by package name. */
 export function collectReleaseChanges(inputs: readonly ManifestInput[]): ReleaseChange[] {
   const byName = new Map<string, { bump: BumpType; summary: string[] }>();
 
@@ -146,7 +144,6 @@ export function collectReleaseChanges(inputs: readonly ManifestInput[]): Release
     .toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Renders a Changesets fragment for dependency updates. */
 export function renderChangeset(changes: readonly ReleaseChange[]): string {
   const summary = changes.flatMap((change) => change.summary);
   const lines = ["---"];

@@ -14,10 +14,7 @@ export interface ComboboxInputOptions {
   onQueryApplied: () => void;
 }
 
-/**
- * Combobox text/query state: controlled input value, debounced filtering, and
- * the filtered-item cache. Unique to combobox; select has no query.
- */
+/** Combobox text and query: controlled input value, debounced filtering, and the filtered items. */
 export class ComboboxInputController extends ReactiveControllerBase {
   private readonly options: ComboboxInputOptions;
   private text = "";
@@ -86,12 +83,8 @@ export class ComboboxInputController extends ReactiveControllerBase {
     this.optionFilter.invalidate();
   }
 
-  dispose(): void {
-    this.clearTimer();
-  }
-
   hostDisconnected(): void {
-    this.dispose();
+    this.clearTimer();
   }
 
   private updateQuery(value: string): void {

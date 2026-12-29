@@ -13,17 +13,7 @@ interface ShadowStylesBase {
   connectedCallback?(): void;
 }
 
-/**
- * Mixin that links the shared stylesheet into the component's shadow root when
- * it connects.
- *
- * Compose it only for components that render styled content inside their
- * shadow root; host-only or data-only components simply leave it out.
- *
- * ```ts
- * class Styled extends Mixin(ShadowStylesMixin, ControllerHostMixin) {}
- * ```
- */
+/** Links the shared stylesheet into the shadow root. Only styled components need it. */
 const ShadowStylesMixin = (
   Base: MixedInCtor<ShadowStylesBase>,
 ): MixedInCtor<ShadowStylesMixinInstance> =>

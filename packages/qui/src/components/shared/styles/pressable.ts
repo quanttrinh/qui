@@ -1,10 +1,6 @@
 import type { SystemStyleObject } from "../../../../styled-system/types";
 
-/**
- * The button shape: a soft square that rounds on hover and becomes a pill while
- * pressed. Set `--pressable-height` to the control height; an exact half-height
- * radius animates smoothly, while a "full" radius would jump.
- */
+/** Needs `--pressable-height`: an exact half-height radius animates smoothly, a "full" one jumps. */
 export const pressable: SystemStyleObject = {
   rounded: "control",
   transitionProperty: "border-radius, background-color",

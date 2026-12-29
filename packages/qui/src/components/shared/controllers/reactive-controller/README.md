@@ -15,18 +15,17 @@ None.
 
 ## API
 
-| Member                                                | Description                                                  |
-| ----------------------------------------------------- | ------------------------------------------------------------ |
-| `ReactiveControllerHost.hostElement`                  | The custom element that owns the controllers                 |
-| `ReactiveControllerHost.addController(controller)`    | Registers a controller; connects it if the host is connected |
-| `ReactiveControllerHost.removeController(controller)` | Unregisters a controller; disconnects it if connected        |
-| `ReactiveControllerHost.requestUpdate()`              | Schedules a host render                                      |
-| `ReactiveControllerHost.notifyUpdate?()`              | Notifies context subscribers without rendering               |
-| `ReactiveController`                                  | Optional host lifecycle hooks                                |
-| `host` (protected)                                    | The host instance                                            |
-| `hostElement` (protected getter)                      | `host.hostElement`                                           |
-| `requestUpdate()` (protected)                         | Delegates to `host.requestUpdate`                            |
-| `requestNotify()` (protected)                         | Uses `host.notifyUpdate`, falling back to `requestUpdate`    |
+| Member                                             | Description                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------ |
+| `ReactiveControllerHost.hostElement`               | The custom element that owns the controllers                 |
+| `ReactiveControllerHost.addController(controller)` | Registers a controller; connects it if the host is connected |
+| `ReactiveControllerHost.requestUpdate()`           | Schedules a host render                                      |
+| `ReactiveControllerHost.notifyUpdate?()`           | Notifies context subscribers without rendering               |
+| `ReactiveController`                               | Optional host lifecycle hooks                                |
+| `host` (protected)                                 | The host instance                                            |
+| `hostElement` (protected getter)                   | `host.hostElement`                                           |
+| `requestUpdate()` (protected)                      | Delegates to `host.requestUpdate`                            |
+| `requestNotify()` (protected)                      | Uses `host.notifyUpdate`, falling back to `requestUpdate`    |
 
 ## Lifecycle
 
@@ -36,8 +35,6 @@ None.
 - `hostDidLoad` — host's `componentDidLoad`.
 - `hostWillRender` — host's `componentWillRender`.
 - `hostDidRender` — host's `componentDidRender`.
-- `hostWillUpdate` — host's `componentWillUpdate`.
-- `hostDidUpdate` — host's `componentDidUpdate`.
 
 ## Notes
 

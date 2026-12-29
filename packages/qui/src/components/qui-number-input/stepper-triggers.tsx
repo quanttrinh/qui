@@ -50,7 +50,6 @@ function renderStepperTrigger(props: StepperTriggerProps): VNode {
   );
 }
 
-/** Renders the increment/decrement buttons for number inputs. */
 export function renderNumberStepper(props: NumberStepperViewProps): VNode {
   return (
     <div part="number-triggers" class={styles.numberTriggers}>

@@ -17,11 +17,9 @@ export interface AccordionHost extends ReactiveControllerHost {
 /** Expanded state and keyboard navigation for `qui-accordion`; doubles as its context. */
 export class AccordionController extends ControlledControllerBase<string[]> {
   readonly props: AccordionHost;
-  /** Content hosts by item value. */
   readonly contents = new KeyedHostRegistry<HTMLElement>(() => {
     this.requestNotify();
   });
-  /** Triggers by item value. */
   readonly triggers = new RovingFocusRegistry(() => {
     this.requestNotify();
   });

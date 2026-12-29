@@ -8,16 +8,13 @@ interface OptionListNavigationControllerOptions<TItem extends OptionItem> {
   getItems: () => readonly TItem[];
   /** Selected values; the first enabled one is active when the list opens. */
   getSelected: () => readonly string[];
-  /** The controlled open state. */
   getOpen?: () => boolean | undefined;
-  /** The initial open state for an uncontrolled list. */
   getDefaultOpen?: () => boolean;
   isDisabled: () => boolean;
   isReadOnly: () => boolean;
   isLooping: () => boolean;
   /** Reports a user's request to open or close, or a change of the open prop. */
   onOpenChange?: (open: boolean, reason: string) => void;
-  /** Called once the list is no longer open. */
   onHide?: () => void;
   /** Called when the active item changes, with its index in `getItems()`. */
   onReveal: (index: number) => void;
@@ -27,7 +24,7 @@ interface ListCommandOptions {
   event: KeyboardEvent;
 }
 
-/** Open state, active item, and keyboard navigation for a OptionList. */
+/** Open state, active item, and keyboard navigation for an option list. */
 export class OptionListNavigationController<
   TItem extends OptionItem,
 > extends ReactiveControllerBase {

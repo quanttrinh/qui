@@ -16,19 +16,13 @@ export interface FormValidity {
   element?: HTMLElement;
 }
 
-/** Props every native form control inside a component receives. */
 interface NativeControlProps {
   disabled: boolean;
   required: boolean;
   "aria-invalid"?: "true";
 }
 
-/**
- * Validity for a component backed by a native control. An author-set
- * `invalid` wins; otherwise the control's own constraint validation (with the
- * browser's localized message) applies, so `required`, `minLength`,
- * `pattern`, and `type` checks need no reimplementation.
- */
+/** An author-set `invalid` wins. Otherwise the native control's validity and localized message apply. */
 export function nativeControlValidity(
   element: HTMLInputElement | HTMLTextAreaElement | undefined,
   invalid: boolean,
@@ -72,13 +66,10 @@ export interface FormControlHost extends ReactiveControllerHost {
 export interface FormControllerOptions {
   /** The internal focusable control that field labels focus or click. */
   control?: FieldControlHandle;
-  /** Current value and validation anchor. */
   state: () => FormState;
   /** Resolved field flags for custom validity builders. */
   validity?: (state: ResolvedFormState, form: FormState) => FormValidity;
-  /** Resets the component-owned value state. */
   onReset: () => void;
-  /** Applies values restored from form state. */
   onRestore: (values: readonly string[]) => void;
   /** Called when field/disabled state changes, e.g. to notify child context. */
   onChange?: () => void;
@@ -128,13 +119,7 @@ function defaultValidity(state: ResolvedFormState, form: FormState): FormValidit
   return { flags: {} };
 }
 
-/**
- * Form/field behaviour shared by every form-associated control: `qui-field`
- * integration, form value, validity, reset, and state restoration.
- *
- * The field subscription reuses `ContextPartController`; the host's own props
- * apply whenever no field is attached.
- */
+/** `qui-field` integration, form value, validity, reset, and restore for every form control. */
 export class FormController extends ReactiveControllerBase<FormControlHost> {
   private readonly options: FormControllerOptions;
   private readonly fieldPart: ContextPartController<FieldApi>;
@@ -153,8 +138,7 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
         return () => {
           this.unregisterControl?.();
           this.unregisterControl = undefined;
-          // A field that goes away while the control stays mounted hands
-          // state back to the host props.
+          // The control outlived its field, so its own props apply again.
           if (this.hostElement.isConnected) {
             this.changed();
           }
@@ -186,10 +170,7 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
     return this.fieldApi?.state.invalid ?? this.host.invalid;
   }
 
-  /**
-   * Shared native control props. `readOnly` is left to text controls; HTML
-   * does not allow it on checkboxes.
-   */
+  /** `readOnly` is left to text controls, because HTML does not allow it on checkboxes. */
   get controlProps(): NativeControlProps {
     return {
       disabled: this.isDisabled,
@@ -234,22 +215,16 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
 
     if (!shallowEqual(this.appliedValueKey, valueKey)) {
       const value = disabled ? null : resolveFormValue(name, form);
-      // Restore state is JSON so empty and missing values stay distinct.
-      // This matters for empty inputs and unchecked checkboxes.
+      // JSON keeps empty and missing values distinct, e.g. for unchecked checkboxes.
       internals.setFormValue(value, JSON.stringify(form.values));
       this.appliedValueKey = valueKey;
     }
 
-    // Validity writes are cheap and idempotent, so apply them on every sync.
-    // This keeps late validation anchors and native validity current.
+    // Applied on every sync, so late anchors and native validity stay current.
     const validity = disabled
       ? { flags: {} }
       : (this.options.validity?.(resolved, form) ?? defaultValidity(resolved, form));
     internals.setValidity(validity.flags, validity.message, validity.element);
-  }
-
-  hostDidLoad(): void {
-    this.sync();
   }
 
   hostDidRender(): void {

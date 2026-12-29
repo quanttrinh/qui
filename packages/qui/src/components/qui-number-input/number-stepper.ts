@@ -12,7 +12,6 @@ export interface NumberStepperOptions {
   getInput: () => HTMLInputElement | undefined;
   getConstraints: () => NumberConstraints;
   getParams: () => MaskitoNumberParams;
-  /** Whether the control is editable. */
   isEnabled: () => boolean;
 }
 
@@ -58,7 +57,6 @@ export class NumberStepper {
     this.repeat(direction, HOLD_DELAY_MS);
   }
 
-  /** Stops any pending or repeating step. */
   stop(): void {
     clearTimeout(this.timer);
     this.timer = undefined;

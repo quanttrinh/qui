@@ -52,7 +52,6 @@ export interface MaskedInputMixinInstance {
   inputEl?: HTMLInputElement;
   /** Whether the user can edit the value right now. */
   readonly isEditable: boolean;
-  /** The displayed text. */
   readonly text: string;
   /** Applies a changed mask to the current value. */
   reformat(): void;
@@ -71,23 +70,13 @@ interface MaskedInputBase extends ControllerHostMixinInstance {
   getInputMask(): InputMask;
   /** Replaces the native input's own validity. */
   inputValidity?(invalid: boolean): FormValidity;
-  /** Called whenever the displayed text changes. */
   textChanged?(): void;
 }
 
 /** Props applied to the native input directly; the template does not read them. */
 const IMPERATIVE_PROPS = new Set(["value"]);
 
-/**
- * Text state, masking, form integration, and field markup shared by `qui-input`,
- * `qui-number-input` and `qui-date-picker`. The component supplies the mask and its own controls.
- *
- * The native input owns the text: `value` replaces it when set, and typing only
- * emits. List it before `ControllerHostMixin`, like `CheckableControlMixin`.
- *
- * Import it from this file, not the mixins index, so that only masked inputs
- * depend on Maskito.
- */
+/** Shared by masked inputs. The native input owns the text. List it before `ControllerHostMixin`. */
 const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstance> => {
   // The component supplies these members; `Mixin()` only passes a plain base.
   const ComponentBase = Base as MixedInCtor<MaskedInputBase>;
@@ -163,7 +152,6 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
       if (this.value !== undefined) {
         this.reportNormalizedValue(String(this.value));
       }
-      this.form.sync();
     }
 
     componentDidRender(): void {

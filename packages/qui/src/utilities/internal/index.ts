@@ -1,10 +1,5 @@
-/**
- * Stylesheet helpers shared by the client runtime and the SSR helper.
- */
-
 /** Attribute that marks a document or shadow-root stylesheet managed by qui. */
 export const STYLESHEET_ATTRIBUTE = "data-qui-styles";
-/** Selector for stylesheet links managed by qui. */
 export const STYLESHEET_SELECTOR = `link[${STYLESHEET_ATTRIBUTE}]`;
 /** Set by components that call `ensureShadowStylesheet`. */
 export const SHADOW_STYLES_MARKER = "data-qui-shadow-styles";

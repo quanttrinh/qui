@@ -33,8 +33,6 @@ to every registered controller:
 | `hostDidLoad`      | `componentDidLoad`     |
 | `hostWillRender`   | `componentWillRender`  |
 | `hostDidRender`    | `componentDidRender`   |
-| `hostWillUpdate`   | `componentWillUpdate`  |
-| `hostDidUpdate`    | `componentDidUpdate`   |
 
 Controllers can request work in two ways:
 

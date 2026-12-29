@@ -16,14 +16,7 @@ interface ThemeModule {
   schemeToColors: typeof schemeToColors;
 }
 
-/**
- * Loads the runtime theme module through jiti so the build can use the same
- * Material dynamic-color code without shipping a second implementation.
- *
- * The Material package uses extensionless ESM imports that Node's native
- * loader rejects. jiti resolves them the same way Panda's config loader does.
- * `moduleCache` stays disabled so watch rebuilds see theme changes.
- */
+/** jiti resolves the Material package's extensionless imports. Without `moduleCache`, watch builds see changes. */
 async function loadThemeModule(config: Config): Promise<ThemeModule> {
   const jiti = createJiti(config.file.themeEntry, {
     interopDefault: true,
@@ -53,16 +46,7 @@ function registrations(
     .join("");
 }
 
-/**
- * Generates the document-only theme stylesheet.
- *
- * Both Panda and the runtime consume these tokens, but the theme itself is just
- * custom properties and `@property` registrations. Generating it directly keeps
- * the `:host` fallback out of the file. Individual declarations preserve layer
- * order (`layerOrder`, taken from Panda's stylesheet) without triggering Panda's
- * full-order expansion, and values stay in the
- * base layer so app token layers override them.
- */
+/** Generates the document-only theme stylesheet directly, which keeps Panda's `:host` fallback out of it. */
 export async function generateThemeCss(config: Config, layerOrder: string): Promise<string> {
   const theme = await loadThemeModule(config);
   const light = theme.schemeToColors(theme.createScheme({ dark: false }));

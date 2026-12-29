@@ -14,11 +14,7 @@ const styles = {
   host: css({ display: "block" }),
 };
 
-/**
- * Error text for a `qui-field`. Only visible while the field is invalid.
- *
- * @slot - Error text content.
- */
+/** Error text for a `qui-field`. Only visible while the field is invalid. */
 @Component({
   tag: "qui-field-error-text",
   encapsulation: { type: "shadow" },

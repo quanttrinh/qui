@@ -85,11 +85,6 @@ const styles = {
   input: css(focusableInputOverlay),
 };
 
-/**
- * Switch.
- *
- * @slot - Label content. Falls back to the `label` prop.
- */
 @Component({
   tag: "qui-switch",
   encapsulation: { type: "shadow" },

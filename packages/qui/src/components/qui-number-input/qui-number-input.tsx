@@ -20,11 +20,7 @@ interface NumberMask extends InputMask {
   readonly params: MaskitoNumberParams;
 }
 
-/**
- * A number input with locale formatting, increment and decrement buttons, and
- * range and step validation. When nested in `qui-field`, it inherits the
- * field's state and label.
- */
+/** A number input with locale formatting, step buttons, and range and step validation. */
 @Component({
   tag: "qui-number-input",
   encapsulation: { type: "shadow" },
@@ -38,10 +34,7 @@ export class QuiNumberInput extends Mixin(
   @Element() host!: HTMLQuiNumberInputElement;
   @AttachInternals() internals!: ElementInternals;
 
-  /**
-   * On-screen keyboard. `numeric` also restricts the value to integers; without
-   * a hint, the numeric keyboard is shown and decimals are accepted.
-   */
+  /** On-screen keyboard. `numeric` also allows only integers. */
   @Prop() inputModeHint?: "numeric" | "decimal";
   /** Locale used to format and parse. Defaults to the document or browser locale. */
   @Prop() numberLocale?: string;

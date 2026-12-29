@@ -58,19 +58,15 @@ export const DEFAULT_VARIANT: SchemeVariant = "muted";
 export const DEFAULT_CONTRAST = 0;
 
 export interface ThemeOptions {
-  /** Seed color as a hex string. */
   source?: string;
-  /** Palette style. */
   variant?: SchemeVariant;
   /** Contrast level from `-1` (minimum) to `1` (maximum). */
   contrast?: number;
-  /** Whether to build the dark scheme. */
   dark?: boolean;
 }
 
 const materialColors = new MaterialDynamicColors();
 
-/** Build the MD3 dynamic scheme for the given options. */
 export function createScheme(options: ThemeOptions = {}): DynamicScheme {
   const {
     source = DEFAULT_SOURCE,
@@ -82,7 +78,6 @@ export function createScheme(options: ThemeOptions = {}): DynamicScheme {
   return new SchemeClass(Hct.fromInt(argbFromHex(source)), dark, contrast);
 }
 
-/** Resolve every role in a scheme to a hex color. */
 export function schemeToColors(scheme: DynamicScheme): Record<ColorRole, string> {
   return buildRecord(colorRoles, (role) =>
     hexFromArgb(panelColor(role, scheme) ?? materialColors[role]().getArgb(scheme)),

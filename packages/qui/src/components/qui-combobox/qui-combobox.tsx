@@ -25,19 +25,16 @@ import { OptionControlMixin } from "../shared/mixins/option-control";
 import { ComboboxInputController } from "./input-controller";
 import { comboboxStyles as styles } from "./styles";
 
-/** Emitted whenever the selected values change. */
 export interface ComboboxValueChangeDetails {
   value: string[];
   items: ComboboxOption[];
 }
 
-/** Emitted whenever the input value changes. */
 export interface ComboboxInputDetails {
   inputValue: string;
   reason: string;
 }
 
-/** Emitted whenever the list opens or closes. */
 export interface ComboboxOpenChangeDetails {
   open: boolean;
   reason: string;
@@ -55,13 +52,7 @@ function displayValueFor(
   return value === undefined ? "" : labelForValue(items, value);
 }
 
-/**
- * Combobox built on the native popover API. Provide options with
- * `qui-option` children or an `items` property.
- *
- * The list renders in the top layer with `popover="manual"` and is positioned
- * with JavaScript, so it does not depend on CSS anchor positioning.
- */
+/** A filterable select. Provide options with `qui-option` children or `items`. */
 @Component({
   tag: "qui-combobox",
   encapsulation: { type: "shadow" },
@@ -91,15 +82,9 @@ export class QuiCombobox extends Mixin(
   @Prop() allowCustomValue = false;
   /** Whether keyboard navigation wraps around. Defaults to `true`. */
   @Prop() loopFocus?: boolean;
-  /**
-   * Custom matcher for the visible options. Property-only. Receives each item
-   * and the trimmed input value, and returns whether the item should be shown.
-   */
+  /** Custom matcher for the visible options. Property-only. Receives each item and the trimmed input value. */
   @Prop({ attribute: null }) filter?: ComboboxFilter;
-  /**
-   * Built-in matching strategy used when `filter` is not set. Set to `none`
-   * when `items` is already filtered (for example by a server).
-   */
+  /** Built-in matching used without `filter`. Set to `none` when `items` is already filtered, e.g. by a server. */
   @Prop() filterMode: ComboboxFilterMode = "contains";
   /** Milliseconds to debounce query changes before filtering. */
   @Prop() filterDebounce = 0;
@@ -124,6 +109,9 @@ export class QuiCombobox extends Mixin(
     getRoot: () => this.rootEl,
     getControl: () => this.inputEl,
     filter: (items) => this.input.filter(items),
+    onSelect: (value) => {
+      this.handleSelect(value);
+    },
     onInvalidate: () => {
       this.invalidateFilter();
     },
@@ -153,8 +141,7 @@ export class QuiCombobox extends Mixin(
   });
 
   componentWillLoad(): void {
-    // Seed the query before controllers initialize.
-    // A default-open list resolves its active item against the filtered set.
+    // Seed the query first: a default-open list picks its active item from the filtered options.
     this.input.initialize(this.defaultInputValue);
     super.componentWillLoad();
   }
@@ -162,7 +149,6 @@ export class QuiCombobox extends Mixin(
   componentDidLoad(): void {
     super.componentDidLoad();
     this.syncInitialInput();
-    this.form.sync();
   }
 
   @Watch("value")
@@ -193,7 +179,6 @@ export class QuiCombobox extends Mixin(
     return this.input.value;
   }
 
-  /** The input text for the current selection. */
   private get selectionText(): string {
     return displayValueFor(this.list.source.items, this.list.selection.selected, this.multiple);
   }
@@ -244,8 +229,7 @@ export class QuiCombobox extends Mixin(
 
   private readonly handleFocusOut = (event: FocusEvent): void => {
     const next = event.relatedTarget;
-    // Focus moves within the combobox (input → trigger or listbox) are internal.
-    // Check the shadow root: host.contains() cannot see internal elements.
+    // Focus can move within the combobox. `host.contains()` cannot see into the shadow root.
     if (
       next instanceof Node &&
       (this.host.contains(next) || (this.rootEl?.contains(next) ?? false))
@@ -326,7 +310,7 @@ export class QuiCombobox extends Mixin(
     this.input.resetQuery();
   }
 
-  private readonly handleSelect = (value: string): void => {
+  private handleSelect(value: string): void {
     const item = this.list.selection.select(value);
     if (item === undefined) {
       return;
@@ -341,7 +325,7 @@ export class QuiCombobox extends Mixin(
         this.closeMenu("select", false);
       }
     }
-  };
+  }
 
   private commitCustomValue(): void {
     const text = this.inputText.trim();
@@ -445,7 +429,6 @@ export class QuiCombobox extends Mixin(
             status: this.statusText(visibleItems.length),
             loading: this.loading,
             onDismiss: this.handleDismiss,
-            onSelect: this.handleSelect,
           })}
         </div>
       </Host>

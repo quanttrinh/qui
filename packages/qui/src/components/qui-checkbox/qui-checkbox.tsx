@@ -91,11 +91,6 @@ const styles = {
   input: css(focusableInputOverlay),
 };
 
-/**
- * Checkbox.
- *
- * @slot - Label content. Falls back to the `label` prop.
- */
 @Component({
   tag: "qui-checkbox",
   encapsulation: { type: "shadow" },

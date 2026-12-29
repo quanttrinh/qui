@@ -14,11 +14,7 @@ const styles = {
   button: css({ ...dialogButtonBase }),
 };
 
-/**
- * A button that closes the surrounding `qui-dialog`.
- *
- * @slot - Close button label.
- */
+/** A button that closes the surrounding `qui-dialog`. */
 @Component({
   tag: "qui-dialog-close",
   encapsulation: { type: "shadow" },
@@ -29,8 +25,7 @@ export class QuiDialogClose extends Mixin(ShadowStylesMixin) {
   render(): VNode {
     return (
       <Host class={styles.host}>
-        {/* The label is provided by the slotted button content. */}
-        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The label is slotted. */}
         <button
           class={styles.button}
           part="close"

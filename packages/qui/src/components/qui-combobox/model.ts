@@ -2,13 +2,11 @@ import type { OptionItem } from "../shared/helpers/option";
 
 const WHITESPACE = /\s+/u;
 
-/** An option rendered by the combobox. */
 export type ComboboxOption = OptionItem;
 
 /** Custom matcher. Receives the trimmed, unfiltered input value. */
 export type ComboboxFilter = (item: ComboboxOption, query: string) => boolean;
 
-/** Built-in matching strategy. */
 export type ComboboxFilterMode = "contains" | "startsWith" | "words" | "none";
 
 export interface FilterOptions {

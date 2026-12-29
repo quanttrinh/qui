@@ -12,16 +12,13 @@ import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../sha
 import { OptionControlMixin } from "../shared/mixins/option-control";
 import { selectStyles as styles } from "./styles";
 
-/** A select option. */
 export type SelectOption = OptionItem;
 
-/** Emitted whenever the selected values change. */
 export interface SelectValueChangeDetails {
   value: string[];
   items: SelectOption[];
 }
 
-/** Emitted whenever the list opens or closes. */
 export interface SelectOpenChangeDetails {
   open: boolean;
   reason: string;
@@ -35,10 +32,7 @@ function labelsForValues(
   return values.map((value) => labelForValue(items, value)).join(separator);
 }
 
-/**
- * Select. Provide options with `qui-option` children or an `items`
- * property. The list and popover are shared with `qui-combobox`.
- */
+/** Select. Provide options with `qui-option` children or `items`. */
 @Component({
   tag: "qui-select",
   encapsulation: { type: "shadow" },
@@ -76,6 +70,9 @@ export class QuiSelect extends Mixin(
   protected readonly list = new OptionListController(this, {
     getRoot: () => this.rootEl,
     getControl: () => this.triggerEl,
+    onSelect: (value) => {
+      this.handleSelect(value);
+    },
   });
   protected readonly form = this.list.form;
 
@@ -166,12 +163,12 @@ export class QuiSelect extends Mixin(
     }
   }
 
-  private readonly handleSelect = (value: string): void => {
+  private handleSelect(value: string): void {
     const item = this.list.selection.select(value);
     if (item !== undefined && !this.multiple && this.closeOnSelect !== false) {
       this.list.navigation.closeMenu("select");
     }
-  };
+  }
 
   render(): VNode {
     const { navigation, selection, visibleItems } = this.list;
@@ -221,7 +218,6 @@ export class QuiSelect extends Mixin(
           {this.list.render({
             status,
             onDismiss: this.handleDismiss,
-            onSelect: this.handleSelect,
           })}
         </div>
       </Host>

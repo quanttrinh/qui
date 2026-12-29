@@ -69,11 +69,6 @@ const styles = {
   }),
 };
 
-/**
- * A single tab trigger. Must be inside `qui-tab-list`.
- *
- * @slot - Tab label or icon.
- */
 @Component({
   tag: "qui-tab-trigger",
   encapsulation: { type: "shadow" },
@@ -124,8 +119,7 @@ export class QuiTabTrigger extends Mixin(ShadowStylesMixin, ControllerHostMixin)
 
     return (
       <Host class={styles.host} data-selected={dataAttr(selected)} data-orientation={orientation}>
-        {/* The label is slotted, which the rule cannot see. */}
-        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The label is slotted. */}
         <button
           ref={(el) => {
             this.triggerEl = el;

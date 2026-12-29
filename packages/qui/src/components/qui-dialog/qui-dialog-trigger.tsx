@@ -17,11 +17,7 @@ const styles = {
   }),
 };
 
-/**
- * Opens a `qui-dialog`. Place it in the dialog's `trigger` slot.
- *
- * @slot - Trigger label.
- */
+/** Opens a `qui-dialog`. Place it in the dialog's `trigger` slot. */
 @Component({
   tag: "qui-dialog-trigger",
   encapsulation: { type: "shadow" },
@@ -40,8 +36,7 @@ export class QuiDialogTrigger extends Mixin(ShadowStylesMixin, ControllerHostMix
   render(): VNode {
     return (
       <Host class={styles.host}>
-        {/* The label is provided by the slotted button content. */}
-        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
+        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The label is slotted. */}
         <button
           class={styles.button}
           part="trigger"

@@ -16,7 +16,6 @@ export interface RadioGroupHost extends ReactiveControllerHost {
 /** Selection and keyboard navigation for `qui-radio-group`; doubles as its context. */
 export class RadioGroupController extends ControlledControllerBase<string | undefined> {
   private readonly getForm: () => RadioGroupForm;
-  /** Radio inputs by value. */
   readonly inputs = new RovingFocusRegistry(() => {
     this.requestNotify();
   });
@@ -55,10 +54,7 @@ export class RadioGroupController extends ControlledControllerBase<string | unde
     return this.inputs.tabStop(this.value)?.control;
   }
 
-  /**
-   * Moves focus and selection from the radio for `value`. Native grouping
-   * does not cross shadow roots, so the group provides it.
-   */
+  /** Moves focus and selection, because native radio groups do not cross shadow roots. */
   handleKeyDown(event: KeyboardEvent, value: string): void {
     const next = this.inputs.fromKey(event, value, { loop: true });
     if (next !== undefined) {

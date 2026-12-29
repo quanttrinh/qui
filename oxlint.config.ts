@@ -1,9 +1,7 @@
 import stencil from "@stencil/eslint-plugin";
 import { defineConfig } from "oxlint";
 
-// Oxlint's high-signal categories plus the typescript-eslint
-// `recommended-type-checked` rules that Oxlint files under `pedantic`.
-// Formatting and import order belong to oxfmt.
+// Adds the typescript-eslint `recommended-type-checked` rules that Oxlint files under `pedantic`.
 export default defineConfig({
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "jsx-a11y", "vitest"],
   categories: {
@@ -38,8 +36,7 @@ export default defineConfig({
     "typescript/no-unsafe-member-access": "error",
     "typescript/no-unsafe-return": "error",
     "typescript/restrict-template-expressions": "error",
-    // Not in typescript-eslint's recommended set; JSON and DOM query
-    // boundaries need plain assertions.
+    // JSON and DOM query boundaries need plain assertions.
     "typescript/no-unsafe-type-assertion": "off",
     // Vitest accepts a failure message as the second argument.
     "vitest/valid-expect": ["error", { maxArgs: 2 }],
@@ -54,6 +51,8 @@ export default defineConfig({
       ],
       rules: {
         ...stencil.configs.oxlint,
+        // Every component's README documents its slots.
+        "stencil/enforce-slot-jsdoc": "off",
         // `css()`, `token()` and the context factory are pure helpers.
         "stencil/ban-side-effects": [
           "error",
@@ -72,14 +71,12 @@ export default defineConfig({
         "@pandacss/prefer-token": ["error", { categories: ["colors"] }],
         "@pandacss/no-physical-properties": "error",
 
-        // Custom elements implement APG widgets (listbox, combobox, tabs) on
-        // generic elements because native controls cannot be styled to MD3.
+        // APG widgets need generic elements, because native controls cannot be styled to match.
         "jsx-a11y/prefer-tag-over-role": "off",
       },
     },
     {
-      // These watches target props supplied by `OptionControlMixin`, which the
-      // Stencil plugin cannot associate with the component class.
+      // These watch props from `OptionControlMixin`, which the Stencil plugin cannot see.
       files: [
         "packages/qui/src/components/qui-select/qui-select.tsx",
         "packages/qui/src/components/qui-combobox/qui-combobox.tsx",

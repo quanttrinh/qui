@@ -11,7 +11,6 @@ interface PasswordToggleProps {
   readonly onToggle: () => void;
 }
 
-/** Renders the show/hide password button. */
 export function renderPasswordToggle({ visible, disabled, onToggle }: PasswordToggleProps): VNode {
   return (
     <button

@@ -1,6 +1,5 @@
 import { join } from "node:path";
 
-/** Absolute paths used by the package build. */
 export interface Config {
   root: string;
   source: { utilities: string; theme: string };
@@ -14,7 +13,6 @@ export interface Config {
   };
   /** Files that invalidate the generated stylesheet. */
   configInputs: string[];
-  /** The package's `panda` CLI. */
   pandaBin: string;
 }
 

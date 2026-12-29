@@ -13,12 +13,7 @@ const styles = {
   host: css({ display: "block" }),
 };
 
-/**
- * Helper text for a `qui-field`. Registers itself so the control receives an
- * `aria-describedby` pointing at this element.
- *
- * @slot - Helper text content.
- */
+/** Helper text for a `qui-field`, which also describes the control. */
 @Component({
   tag: "qui-field-helper-text",
   encapsulation: { type: "shadow" },

@@ -20,10 +20,7 @@ interface KeyOptions {
   loop?: boolean;
 }
 
-/**
- * The next index in a list of `length` entries, or `undefined` when the move is
- * blocked at an edge. A missing current index (`-1`) selects the nearest edge.
- */
+/** `undefined` when the move is blocked at an edge. A current index of `-1` starts from the nearest edge. */
 export function moveIndex(
   length: number,
   current: number,
@@ -60,9 +57,7 @@ const FOLLOWING = 4;
 
 /** Focusable controls of a composite widget, navigated in document order. */
 export class RovingFocusRegistry extends KeyedHostRegistry<RovingEntry> {
-  // Stencil v5.0.0-rc.27's lazy build gives a subclass without a constructor an
-  // empty one, which drops the arguments. Remove this once that is fixed.
-  // oxlint-disable-next-line no-useless-constructor
+  // oxlint-disable-next-line no-useless-constructor -- Stencil 5.0.0-rc.27's lazy build otherwise drops the arguments.
   constructor(onChange?: () => void) {
     super(onChange);
   }
@@ -86,10 +81,7 @@ export class RovingFocusRegistry extends KeyedHostRegistry<RovingEntry> {
     return entries.find(({ value }) => value === selected) ?? entries[0];
   }
 
-  /**
-   * The entry an Arrow, Home, or End key moves to from `value`. Claims the
-   * event for every navigation key, even when the move is blocked at an edge.
-   */
+  /** The entry a navigation key moves to. Claims the event even when blocked at an edge. */
   fromKey(
     event: KeyboardEvent,
     value: string,

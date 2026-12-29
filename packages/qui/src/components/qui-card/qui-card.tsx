@@ -54,14 +54,6 @@ const styles = {
   }),
 };
 
-/**
- * Card container.
- *
- * @slot title - Optional card title.
- * @slot description - Optional supporting text.
- * @slot actions - Optional action row.
- * @slot - Default card content.
- */
 @Component({
   tag: "qui-card",
   encapsulation: { type: "shadow" },

@@ -7,10 +7,7 @@ interface Ordered {
   readonly order: number;
 }
 
-/**
- * A fake trigger button that doubles as its own host. `order` stands in for
- * document position so registries can sort without a DOM.
- */
+/** A fake trigger and its own host. `order` stands in for the document position. */
 export function fakeTrigger(order: number, extra: Record<string, unknown> = {}) {
   return {
     order,

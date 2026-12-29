@@ -8,15 +8,7 @@ export interface SplitLayerOrder {
   layerOrder: string;
 }
 
-/**
- * Splits Panda's root layer order statement into individual declarations.
- *
- * A consumer's Panda PostCSS plugin replaces any statement it recognises as
- * its own (`isPandaLayerStatement`, backed by Panda's compiler) with that
- * consumer's stylesheet. Individual `@layer reset;` statements establish the
- * same order without matching. Nested recipe declarations are left intact so
- * their sublayer precedence is preserved.
- */
+/** Consumers' Panda plugins replace a combined `@layer` statement with their own CSS, so split it. */
 export function splitLayerOrder(
   css: string,
   isPandaLayerStatement: (statement: string) => boolean,

@@ -1,4 +1,3 @@
-/** Options shared by the numeric and decimal input filters. */
 export interface NumericOrDecimalFilterOptions {
   readonly allowNegative: boolean;
   readonly mode: "numeric" | "decimal";

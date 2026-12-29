@@ -6,10 +6,7 @@ import { userEvent } from "vitest/browser";
 import { queryControl, resolveHost } from "../../../tests/test-utils/component";
 import { typeInto } from "../../../tests/test-utils/interactions";
 
-/**
- * One rule for `value`, `checked`, and `open`: a prop that is set wins, user
- * actions emit, and form reset or restore only changes internal state.
- */
+/** A prop that is set wins, user actions emit, and form reset or restore only changes internal state. */
 
 interface FormCallbacks {
   formStateRestoreCallback: (state: string) => void;

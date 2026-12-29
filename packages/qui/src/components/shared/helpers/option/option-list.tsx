@@ -19,7 +19,6 @@ export function optionId(index: number): string | undefined {
   return index === -1 ? undefined : `${LIST_ID}-${index}`;
 }
 
-/** Maximum height of the list panel. */
 export const PANEL_MAX_HEIGHT = 320;
 
 const listStyles = {
@@ -78,6 +77,11 @@ const listStyles = {
     cursor: "pointer",
     "&[data-highlighted]": {
       bgColor: `var(--qui-option-list-option-hover-color, ${token("colors.surfaceContainerHighest")})`,
+      // Forced colors replace every background, and show this instead.
+      outlineStyle: "solid",
+      ringWidth: "2px",
+      ringColor: "transparent",
+      ringOffset: "-3px",
     },
     "&[data-state=checked]": {
       bgColor: `var(--qui-option-list-option-selected-color, ${token("colors.primary")})`,
@@ -85,14 +89,10 @@ const listStyles = {
       fontWeight: "medium",
       rounded: "plate",
     },
-    // Several options can be selected here, so the fill alone cannot show the active one.
-    "[aria-multiselectable=true] &": {
-      "&[data-state=checked][data-highlighted]": {
-        outlineStyle: "solid",
-        ringWidth: "2px",
-        ringColor: "currentColor",
-        ringOffset: "-5px",
-      },
+    // The same fill, one shade lighter or darker, so a selected option also shows it is active.
+    "&[data-state=checked][data-highlighted]": {
+      bgColor:
+        "color-mix(in srgb, var(--qui-option-list-option-selected-color, {colors.primary}), currentColor 16%)",
     },
     "&[data-disabled]": { opacity: 0.45, cursor: "not-allowed" },
   }),
@@ -126,17 +126,23 @@ interface OptionListProps<TItem extends OptionItem> {
   viewportRef: (element?: HTMLDivElement) => void;
   onDismiss: (event: CustomEvent<PopoverDismissEvent>) => void;
   onScroll: (event: Event) => void;
-  onSelect: (value: string) => void;
-  onHighlight: (value: string) => void;
+  // One stable listener serves every row and reads the row's data from `currentTarget`.
+  onRowClick: (event: MouseEvent) => void;
+  onRowPointerMove: (event: PointerEvent) => void;
 }
 
 interface OptionRowProps<TItem extends OptionItem> extends Pick<
   OptionListProps<TItem>,
-  "activeValue" | "optionRender" | "onSelect" | "onHighlight"
+  "activeValue" | "optionRender" | "onRowClick" | "onRowPointerMove"
 > {
   entry: ListEntry<TItem>;
   total: number;
   selected: boolean;
+}
+
+/** Pressing a row leaves focus on the control. */
+function keepFocus(event: MouseEvent): void {
+  event.preventDefault();
 }
 
 /** Shared popover + listbox markup used by select and combobox. */
@@ -152,8 +158,8 @@ export function renderOptionList<TItem extends OptionItem>({
   viewportRef,
   onDismiss,
   onScroll,
-  onSelect,
-  onHighlight,
+  onRowClick,
+  onRowPointerMove,
 }: OptionListProps<TItem>): VNode {
   const selectedValues = new Set(selected);
   return (
@@ -184,8 +190,8 @@ export function renderOptionList<TItem extends OptionItem>({
                   activeValue,
                   selected: selectedValues.has(entry.item.value),
                   optionRender,
-                  onSelect,
-                  onHighlight,
+                  onRowClick,
+                  onRowPointerMove,
                 }),
               )}
             </div>
@@ -210,8 +216,8 @@ function renderOptionRow<TItem extends OptionItem>({
   activeValue,
   selected,
   optionRender,
-  onSelect,
-  onHighlight,
+  onRowClick,
+  onRowPointerMove,
 }: OptionRowProps<TItem>): VNode {
   const { item } = entry;
   const state: OptionRenderState = {
@@ -221,9 +227,7 @@ function renderOptionRow<TItem extends OptionItem>({
     disabled: item.disabled,
   };
   return (
-    // Options stay out of the tab order; the trigger owns focus and keyboard
-    // input through `aria-activedescendant` (APG listbox pattern).
-    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- The control keeps focus and handles keys through `aria-activedescendant`.
     <div
       key={entry.index}
       id={optionId(entry.index)}
@@ -239,17 +243,9 @@ function renderOptionRow<TItem extends OptionItem>({
       aria-disabled={item.disabled ? "true" : undefined}
       aria-posinset={entry.index + 1}
       aria-setsize={total}
-      onMouseDown={(event) => {
-        event.preventDefault();
-      }}
-      onPointerMove={() => {
-        if (!item.disabled) {
-          onHighlight(item.value);
-        }
-      }}
-      onClick={() => {
-        onSelect(item.value);
-      }}
+      onMouseDown={keepFocus}
+      onPointerMove={onRowPointerMove}
+      onClick={onRowClick}
     >
       {optionRender === undefined
         ? [

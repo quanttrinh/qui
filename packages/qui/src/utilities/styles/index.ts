@@ -1,12 +1,4 @@
-/**
- * Links qui's stylesheet into component shadow roots.
- *
- * Shadow roots do not inherit document styles, so every styled component gets
- * copies of the document's `<link data-qui-styles>` stylesheet links.
- * `setQuiStylesHref()` only adds or marks such a link. Browsers fetch and parse
- * each URL once. Server-rendered roots already contain the links and are left
- * alone.
- */
+/** Shadow roots do not inherit document styles, so components copy the `<link data-qui-styles>` links. */
 import {
   SHADOW_STYLES_MARKER,
   STYLESHEET_ATTRIBUTE,
@@ -29,7 +21,6 @@ function documentHrefs(document: Document): string[] {
   );
 }
 
-/** Creates a marked stylesheet link. */
 export function createStylesheetLink(
   document: Document,
   href: string,
@@ -67,17 +58,12 @@ export function ensureShadowStylesheet(host: HTMLElement): void {
   }
   const document = host.ownerDocument;
   const marked = document.querySelector<HTMLLinkElement>(STYLESHEET_SELECTOR);
-  // Browsers hide the nonce attribute after load and keep it on the property;
-  // Stencil's server DOM only has the attribute.
+  // Browsers move the nonce to a property after load. Stencil's server DOM only has the attribute.
   const nonce = marked?.nonce || marked?.getAttribute("nonce") || undefined;
   linkShadowStylesheets(root, documentHrefs(document), nonce);
 }
 
-/**
- * Marks the document's stylesheet links for `hrefs`, adding any that are
- * missing to `<head>`. Components copy every marked link into their shadow
- * roots, so this is the only stylesheet configuration.
- */
+/** Marks the document's links for `hrefs`, and adds missing ones to `<head>`. */
 export function markDocumentStylesheets(
   document: Document,
   href: string | string[],
@@ -95,11 +81,7 @@ export function markDocumentStylesheets(
   }
 }
 
-/**
- * Uses `href` for components that render after this call, for stylesheets the
- * page cannot mark itself, such as a hashed bundler URL. Never pass
- * `theme.css`, which is document-only.
- */
+/** For stylesheets the page cannot mark itself, e.g. hashed URLs. Never `theme.css`, which is document-only. */
 export function setQuiStylesHref(href: string | string[]): void {
   markDocumentStylesheets(document, href);
 }

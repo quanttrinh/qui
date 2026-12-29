@@ -13,18 +13,13 @@ export function setColors(colors: Readonly<Record<ColorRole, string>>, target?: 
     return;
   }
 
-  // CSSOM property assignment stays allowed under strict style-src policies.
-  // Avoid cssText or a style attribute, which CSP treats as inline style.
+  // CSP allows setting CSSOM properties, but not `cssText` or a style attribute.
   for (const role of colorRoles) {
     element.style.setProperty(cssVariableNames[role], colors[role]);
   }
 }
 
-/**
- * Builds the requested Material scheme and writes its colors onto an element.
- * Returns the resolved colors so callers can reuse them without recomputing.
- * Outside a DOM environment the colors are returned without being applied.
- */
+/** Applies the scheme's colors to an element, if there is a DOM, and returns them. */
 export function applyTheme(
   options: ThemeOptions = {},
   target?: HTMLElement,
@@ -34,7 +29,7 @@ export function applyTheme(
   return colors;
 }
 
-/** Remove every role variable from an element, falling back to the stylesheet. */
+/** Falls back to the stylesheet's colors. */
 export function clearColors(target?: HTMLElement): void {
   const element = target ?? defaultTarget();
   if (!element) {

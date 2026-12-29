@@ -1,6 +1,6 @@
 import { css, cx } from "#styled-system/css";
 
-import { focusRingInset, pressable } from "../shared/styles";
+import { focusRing, focusRingInset, pressable } from "../shared/styles";
 
 const button = css({
   ...pressable,
@@ -31,7 +31,8 @@ const cell = css({
     fontWeight: "medium",
     rounded: "calc(var(--pressable-height) / 2)",
     boxShadow: "none",
-    "&:focus-visible": { ringColor: "onPrimary", ringOffset: "-4px" },
+    "&:hover": { bgColor: "color-mix(in srgb, {colors.primary}, currentColor 16%)" },
+    "&:focus-visible": focusRing,
   },
 });
 

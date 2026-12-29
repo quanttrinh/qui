@@ -1,6 +1,4 @@
-// Loads Stencil's global HTML element declarations for package consumers.
-// Re-export the full generated surface for the framework JSX declarations.
-// This includes Components, prop unions, and custom event types.
+// The generated types, including the global HTML element and framework JSX declarations.
 export type * from "./components.js";
 
 export { consumeOnce, createContext, provideContext } from "./components/shared/context";

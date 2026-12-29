@@ -23,7 +23,6 @@ export interface OptionListHost extends FormControlHost {
   readonly deselectable?: boolean;
   readonly open?: boolean;
   readonly defaultOpen: boolean;
-  /** Wraps keyboard navigation unless `false`. */
   readonly loopFocus?: boolean;
   readonly overscan: number;
   readonly estimateSize: number;
@@ -38,6 +37,7 @@ interface OptionListControllerOptions {
   getControl: () => HTMLElement | undefined;
   /** Narrows the options, e.g. to those matching a query. Defaults to all. */
   filter?: (items: readonly OptionItem[]) => readonly OptionItem[];
+  onSelect: (value: string) => void;
   /** Called when `qui-option` children change. */
   onInvalidate?: () => void;
   /** Called after a form reset or restore replaced the selection. */
@@ -51,14 +51,9 @@ interface OptionListRenderProps {
   status: string;
   loading?: boolean;
   onDismiss: (event: CustomEvent<PopoverDismissEvent>) => void;
-  onSelect: (value: string) => void;
 }
 
-/**
- * Wires the parts of an option list together for `qui-select` and
- * `qui-combobox`: form state, option source, selection, virtualization, and
- * open state with keyboard navigation. Components use the parts directly.
- */
+/** Wires form state, options, selection, virtualization, and navigation for select and combobox. */
 export class OptionListController {
   private readonly host: OptionListHost;
   private readonly options: OptionListControllerOptions;
@@ -143,11 +138,15 @@ export class OptionListController {
     return this.options.filter?.(this.source.items) ?? this.source.items;
   }
 
-  /** Renders the popover and its visible rows. */
-  render({ loading, onDismiss, onSelect, status }: OptionListRenderProps): VNode {
+  /** Renders the popover and its visible rows. A closed list has no rows. */
+  render({ loading, onDismiss, status }: OptionListRenderProps): VNode {
+    const { open } = this.navigation;
+    const { visibleItems } = this;
     return renderOptionList({
-      list: this.window.getList(this.visibleItems),
-      open: this.navigation.open,
+      list: open
+        ? this.window.getList(visibleItems)
+        : { total: visibleItems.length, entries: [], offset: 0, totalSize: 0 },
+      open,
       multiple: this.host.multiple,
       status,
       loading,
@@ -157,8 +156,8 @@ export class OptionListController {
       viewportRef: this.setViewport,
       onDismiss,
       onScroll: this.handleScroll,
-      onSelect,
-      onHighlight: this.handleHighlight,
+      onRowClick: this.handleRowClick,
+      onRowPointerMove: this.handleRowPointerMove,
     });
   }
 
@@ -170,7 +169,15 @@ export class OptionListController {
     this.window.handleScroll();
   };
 
-  private readonly handleHighlight = (value: string): void => {
-    this.navigation.setActive(value);
+  private readonly handleRowClick = ({ currentTarget }: MouseEvent): void => {
+    if (currentTarget instanceof HTMLElement && currentTarget.dataset.value !== undefined) {
+      this.options.onSelect(currentTarget.dataset.value);
+    }
+  };
+
+  private readonly handleRowPointerMove = ({ currentTarget }: PointerEvent): void => {
+    if (currentTarget instanceof HTMLElement && currentTarget.dataset.disabled === undefined) {
+      this.navigation.setActive(currentTarget.dataset.value);
+    }
   };
 }

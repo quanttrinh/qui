@@ -19,11 +19,7 @@ const styles = {
   }),
 };
 
-/**
- * The dialog title. Wires the dialog's accessible name automatically.
- *
- * @slot - Title text.
- */
+/** The dialog's title and accessible name. */
 @Component({
   tag: "qui-dialog-title",
   encapsulation: { type: "shadow" },

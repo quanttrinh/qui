@@ -1,9 +1,3 @@
-/**
- * Test-only helpers for waiting on styles, frames, and timers.
- *
- * These utilities are intentionally not exported from a package entry point.
- */
-
 import { STYLESHEET_SELECTOR } from "../../src/utilities/styles";
 import { shadowOf } from "./shadow";
 
@@ -33,7 +27,6 @@ async function waitForLink(link: HTMLLinkElement): Promise<void> {
   });
 }
 
-/** Resolves after the browser has rendered the next animation frame. */
 export async function nextFrame(): Promise<void> {
   await new Promise<void>((resolve) => {
     requestAnimationFrame(() => {
@@ -42,7 +35,6 @@ export async function nextFrame(): Promise<void> {
   });
 }
 
-/** Resolves after `ms` milliseconds have elapsed. */
 export async function settle(ms: number): Promise<void> {
   await new Promise<void>((resolve) => {
     setTimeout(() => {

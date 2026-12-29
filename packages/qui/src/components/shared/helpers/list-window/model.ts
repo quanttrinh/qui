@@ -4,11 +4,8 @@ export interface ListEntry<TItem> {
   item: TItem;
 }
 
-/** The rendered slice of a virtualized list. */
 export interface ListWindow<TItem> {
-  /** Total number of source items. */
   total: number;
-  /** Items inside the window. */
   entries: readonly ListEntry<TItem>[];
   /** Pixels to translate the rendered entries block. */
   offset: number;
@@ -18,22 +15,17 @@ export interface ListWindow<TItem> {
 
 interface ListWindowOptions<TItem> {
   items: readonly TItem[];
-  /** Measured size of the scroll viewport. */
   viewportSize: number;
   /** Size used before the viewport has been measured. */
   fallbackViewportSize?: number;
-  /** Current scroll offset. */
   scrollOffset?: number;
   /** Extra items rendered on each side. */
   overscan?: number;
 }
 
 interface ListRevealOptions {
-  /** Index of the item to reveal. */
   index: number;
-  /** Current scroll offset. */
   scrollOffset: number;
-  /** Measured viewport size. */
   viewportSize: number;
 }
 
@@ -58,11 +50,7 @@ function normalizeEstimate(estimate: number): number {
   return Number.isFinite(estimate) ? Math.max(1, estimate) : 1;
 }
 
-/**
- * The sizing engine for virtualized lists. It keeps measured row sizes in a
- * prefix sum, rebuilt on the first read after a change, and turns them into a
- * `ListWindow`.
- */
+/** Row sizes and offsets for virtualized lists, kept in a prefix sum. */
 export class ListMetrics {
   private count = 0;
   private estimate: number;
@@ -75,7 +63,6 @@ export class ListMetrics {
     this.estimate = normalizeEstimate(estimate);
   }
 
-  /** Updates the fallback size for unmeasured rows. */
   setEstimate(estimate: number): void {
     const next = normalizeEstimate(estimate);
     if (next !== this.estimate) {
@@ -84,10 +71,7 @@ export class ListMetrics {
     }
   }
 
-  /**
-   * Records a measured item size, e.g. from `ListSizeObserver`. Returns whether
-   * any offset changed, so callers can avoid unnecessary renders.
-   */
+  /** Returns whether any offset changed, so callers can skip a render. */
   setSize(index: number, size: number): boolean {
     if (index < 0 || index >= this.count || !Number.isFinite(size)) {
       return false;
@@ -115,10 +99,7 @@ export class ListMetrics {
     return bottom > scrollOffset + viewportSize ? Math.max(0, bottom - viewportSize) : undefined;
   }
 
-  /**
-   * Computes the rows to render. Updates the item count from `options.items`,
-   * so callers do not need to synchronise it separately.
-   */
+  /** Computes the rows to render, and takes the item count from `items`. */
   window<TItem>({
     items,
     viewportSize,
@@ -208,10 +189,7 @@ interface ScrollIndexOptions {
   onScrollTo: (top: number) => void;
 }
 
-/**
- * Scrolls the item at `index` into view. When the row is outside the rendered
- * window its measured offset is used to move the viewport instead.
- */
+/** Rows outside the rendered window are revealed by their measured offset. */
 export function scrollIndexIntoView({
   viewport,
   index,

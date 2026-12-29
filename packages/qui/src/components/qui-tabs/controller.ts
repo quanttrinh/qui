@@ -19,11 +19,9 @@ export interface TabsHost extends ReactiveControllerHost {
 export class TabsController extends ControlledControllerBase<string | undefined> {
   /** The `qui-tabs` props, for parts that style themselves from them. */
   readonly props: TabsHost;
-  /** Panel hosts by tab value. */
   readonly panels = new KeyedHostRegistry<HTMLElement>(() => {
     this.requestNotify();
   });
-  /** Triggers by tab value. */
   readonly triggers = new RovingFocusRegistry(() => {
     this.requestNotify();
   });

@@ -21,22 +21,16 @@ import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { styles } from "./styles";
 
-/** How the native textarea can be resized. */
 export type TextareaResize = "none" | "vertical" | "auto";
 
-/** The value handed to `valuechange` after every edit. */
 export interface TextareaValueDetails {
-  /** The current textarea value. */
   value: string;
 }
 
 /** Props applied imperatively or through form association; the template does not read them. */
 const IMPERATIVE_PROPS = new Set(["value"]);
 
-/**
- * A multi-line text input with optional auto-growth and a character counter.
- * When nested in `qui-field`, it inherits the field's state and label.
- */
+/** A multi-line text input with optional auto-growth and a character counter. */
 @Component({
   tag: "qui-textarea",
   encapsulation: { type: "shadow" },
@@ -115,7 +109,6 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   componentDidLoad(): void {
     super.componentDidLoad();
     this.syncInitialValue();
-    this.form.sync();
   }
 
   componentDidRender(): void {

@@ -27,18 +27,7 @@ const styles = {
   }),
 };
 
-/**
- * An inline SVG icon. Pass an SVG path and its viewBox. The icon inherits
- * `font-size` and `color`.
- *
- * ```html
- * <qui-icon
- *   label="Add"
- *   view-box="0 0 24 24"
- *   path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"
- * ></qui-icon>
- * ```
- */
+/** An inline SVG icon that inherits `font-size` and `color`. */
 @Component({
   tag: "qui-icon",
   encapsulation: { type: "shadow" },

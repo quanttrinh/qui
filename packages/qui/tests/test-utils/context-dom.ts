@@ -1,4 +1,3 @@
-/** DOM helpers for the context protocol tests. */
 export const contextDocument: Document = document;
 
 export function createElement(tagName = "div"): HTMLElement {

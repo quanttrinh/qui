@@ -108,16 +108,10 @@ const button = cva({
 const styles = {
   host: css({ display: "inline-block" }),
   // Anchors do not inherit the host font or drop the default underline.
-  // Keeping these separate avoids multiple typography properties per object.
   linkFont: css({ fontFamily: "inherit" }),
   linkDecoration: css({ textDecoration: "none" }),
 };
 
-/**
- * Button.
- *
- * @slot - Button label or icon content.
- */
 @Component({
   tag: "qui-button",
   encapsulation: { type: "shadow" },

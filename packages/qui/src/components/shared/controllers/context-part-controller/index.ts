@@ -6,7 +6,6 @@ import { shallowEqual } from "../../helpers/equality";
 import { ReactiveControllerBase } from "../reactive-controller";
 
 export interface ContextPartOptions<TContext, TSelection = unknown> {
-  /** The context key to request. */
   context: Context<unknown, TContext>;
   /** Side effect on attach; returns a teardown. */
   setup?: (context: TContext) => (() => void) | undefined;
@@ -14,10 +13,7 @@ export interface ContextPartOptions<TContext, TSelection = unknown> {
   update?: (context: TContext) => void;
   /** Whether to receive value updates. Defaults to `true`. */
   subscribe?: boolean;
-  /**
-   * The state this part renders, read back through `selected`. The host only
-   * updates when an entry changes. Runs without a context before one attaches.
-   */
+  /** The state this part renders, read through `selected`. The host updates only when an entry changes. */
   select?: (context: TContext | undefined) => TSelection;
   /** Runs on every provider notification, even if the selector filtered a render. */
   onNotify?: (context: TContext) => void;
@@ -39,7 +35,6 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
     this.options = options;
   }
 
-  /** The nearest ancestor context, or `undefined` while waiting for a provider. */
   get context(): TContext | undefined {
     return this.attached;
   }
@@ -49,10 +44,7 @@ class ContextPartController<TContext, TSelection = unknown> extends ReactiveCont
     return this.options.select?.(this.attached) as TSelection;
   }
 
-  /**
-   * Registers with the context once per set of `inputs`. Call it after each
-   * render; the registration is undone when an input or the context changes.
-   */
+  /** Registers once per set of `inputs`. Call it after each render. */
   register(inputs: readonly unknown[], register: (context: TContext) => () => void): void {
     if (
       this.attached === undefined ||

@@ -6,13 +6,9 @@ import type { PandaDriver } from "../../panda/panda-driver";
 
 type RolldownPlugin = NonNullable<NonNullable<Config["rolldownPlugins"]>["before"]>[number];
 
-/**
- * Runs only Panda's source transformer. `stylesPlugin` owns codegen and CSS
- * generation; both use the same shared compiler driver.
- */
+/** Runs only Panda's source transformer. `stylesPlugin` owns codegen and CSS. */
 export function pandacssTransform(driver: PandaDriver): RolldownPlugin[] {
-  // The transformer's declarations import `rolldown`, which it doesn't depend
-  // on, so its return type doesn't resolve here.
+  // The return type needs `rolldown`, which the transformer does not depend on.
   const transformer: unknown = pandaRolldown({ getCompiler: () => driver.getCompiler() });
   return [
     {

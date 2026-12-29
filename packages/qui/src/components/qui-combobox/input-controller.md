@@ -32,11 +32,10 @@ Component controller. Extends `ReactiveControllerBase`; lives beside
 | `syncControlled(value)`   | Updates the query for a controlled value              |
 | `resetQuery()`            | Clears the timer and applies an empty query           |
 | `invalidate()`            | Bumps the revision and clears the filter cache        |
-| `dispose()`               | Clears pending timers                                 |
 
 ## Lifecycle
 
-- `hostDisconnected` — calls `dispose()`.
+- `hostDisconnected` — clears pending timers.
 
 ## Notes
 
