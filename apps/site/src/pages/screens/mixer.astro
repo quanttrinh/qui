@@ -43,7 +43,7 @@ const channels = [
                 </qui-tab-list>
 
                 <qui-tab-panel value="channels">
-                    <qui-accordion id="channels" heading-level="2" multiple>
+                    <qui-accordion default-value="vocal" heading-level="2" multiple>
                         {channels.map((channel) => (
                             <qui-accordion-item value={channel.id}>
                                 <qui-accordion-trigger>{channel.name}</qui-accordion-trigger>
@@ -130,7 +130,7 @@ const channels = [
                             </qui-field>
                             <qui-field>
                                 <qui-field-label>Sample rate</qui-field-label>
-                                <qui-select id="rate" name="rate">
+                                <qui-select default-value="48000" name="rate">
                                     <qui-option value="44100">44.1 kHz</qui-option>
                                     <qui-option value="48000">48 kHz</qui-option>
                                     <qui-option value="96000">96 kHz</qui-option>

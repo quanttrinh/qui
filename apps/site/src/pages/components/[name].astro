@@ -17,8 +17,6 @@ const entry = await getEntry("readmes", name);
 if (entry === undefined) {
     throw new Error(`packages/qui/src/components/qui-${name}/README.md is missing.`);
 }
-const title = (id: string): string =>
-    (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll("-", " ");
 const [intro, reference] = readmeParts(entry);
 ---
 
@@ -32,7 +30,7 @@ const [intro, reference] = readmeParts(entry);
                         href={route(`components/${example.name}/`)}
                         aria-current={example.name === name ? "page" : undefined}
                     >
-                        {title(example.name)}
+                        {example.title}
                     </a>
                 ))}
             </qui-nav>
@@ -47,7 +45,10 @@ const [intro, reference] = readmeParts(entry);
                 <Code
                     code={code}
                     lang="astro"
-                    themes={{ light: "github-light", dark: "github-dark" }}
+                    themes={{
+                        light: "github-light-high-contrast",
+                        dark: "github-dark-high-contrast",
+                    }}
                 />
             </div>
             <div class="prose" set:html={reference} />

@@ -4,10 +4,10 @@ import { route } from "../readme";
 ---
 
 <div class="gallery">
-    {examples.map(({ name, Live }) => (
+    {examples.map(({ name, title, Live }) => (
         <section aria-labelledby={`${name}-title`}>
             <h2 id={`${name}-title`}>
-                <a href={route(`components/${name}/`)}>{name.replaceAll("-", " ")}</a>
+                <a href={route(`components/${name}/`)}>{title}</a>
             </h2>
             <div>
                 <Live />
@@ -40,9 +40,5 @@ import { route } from "../readme";
     h2 a:hover {
         color: var(--md-sys-color-primary);
         text-decoration: underline;
-    }
-
-    h2 a::first-letter {
-        text-transform: uppercase;
     }
 </style>

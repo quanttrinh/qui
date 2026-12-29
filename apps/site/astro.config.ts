@@ -5,6 +5,8 @@ export default defineConfig({
   site: "https://quanttrinh.github.io",
   trailingSlash: "always",
   markdown: {
-    shikiConfig: { themes: { light: "github-light", dark: "github-dark" } },
+    shikiConfig: {
+      themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+    },
   },
 });

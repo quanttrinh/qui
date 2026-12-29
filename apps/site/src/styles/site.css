@@ -227,6 +227,10 @@ pre.astro-code {
     margin-top: 14px;
 }
 
+.prose > pre.astro-code {
+    margin-top: 14px;
+}
+
 .prose > h2 {
     margin-top: 40px;
 }
@@ -247,11 +251,13 @@ pre.astro-code {
     margin-top: 6px;
 }
 
-.prose table {
-    display: block;
+.prose .table {
     overflow-x: auto;
-    border-spacing: 0;
     scrollbar-width: thin;
+}
+
+.prose table {
+    border-spacing: 0;
 }
 
 .prose :is(th, td) {
@@ -267,6 +273,15 @@ pre.astro-code {
     color: var(--md-sys-color-on-surface-variant);
 }
 
-.prose td code {
+.prose td:last-child {
+    min-width: 22ch;
+}
+
+.prose :is(p, li, td) a {
+    text-decoration: underline;
+}
+
+/* Types are long, so they wrap. Names do not. */
+.prose td:nth-child(-n + 3) code {
     white-space: nowrap;
 }

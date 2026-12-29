@@ -24,10 +24,14 @@ function siteHref(href: string, folder: string): string {
 /** Splits a rendered README into its introduction and reference, with links pointing at this site. */
 export function readmeParts(entry: CollectionEntry<"readmes">): [intro: string, reference: string] {
   const folder = entry.id === "guide" ? "" : `qui-${entry.id}/`;
-  const html = (entry.rendered?.html ?? "").replaceAll(
+  let html = (entry.rendered?.html ?? "").replaceAll(
     /(<a [^>]*href=")([^"#][^"]*)"/gu,
     (_match, start: string, href: string) => `${start}${siteHref(href, folder)}"`,
   );
+  // The table scrolls in a wrapper, because `display: block` would drop its semantics.
+  html = html
+    .replaceAll("<table>", '<div class="table"><table>')
+    .replaceAll("</table>", "</table></div>");
   const split = html.indexOf("<h2");
   return split === -1 ? [html, ""] : [html.slice(0, split), html.slice(split)];
 }
