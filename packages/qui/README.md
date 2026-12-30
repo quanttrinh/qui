@@ -21,6 +21,12 @@ The package is published to GitHub Packages. Add an `.npmrc`:
 aube add @quanttrinh/qui
 ```
 
+## Browser support
+
+Tested in current Chrome, Firefox and WebKit. Popups, tabs and colors were also checked by hand in
+Chrome 130, and in the WebKit versions behind Safari 18.2 and 26.0. The colors need at least
+Chrome 123, Safari 18 or Firefox 128.
+
 ## Quick start
 
 Mark the stylesheet with `data-qui-styles`. It holds the theme and the component styles. Each

@@ -80,6 +80,8 @@ Sizes are gzip, measured in December 2026.
 - **Separate boxes for `qui-otp-input`:** several inputs break [message autofill](https://web.dev/articles/sms-otp-form), and boxes drawn over a hidden input need their own caret and selection, as in [`input-otp`](https://github.com/guilhermerodz/input-otp), which is only for React. `letter-spacing` on a monospace font puts one input's text in the cells with CSS alone. A screenshot test checks this, in case a browser changes how it places the spacing.
 - **Built-in words with a registry or attributes for translation:** a registry is global state that the server must also share, and attributes repeat on every component. qui has no words instead: slots, the field's label and `Intl` cover them.
 - **`-webkit-text-security` to show a password:** browsers ignore `none` on `type="password"`, and `disc` on a text input gives screen readers the password.
+- **[nanopop](https://github.com/simonwep/nanopop) for popups in older browsers:** 0.7 kB instead of Floating UI's 6.5 kB, but it cannot slide or shrink a panel or follow scrolling, which small screens need. Only older browsers download Floating UI.
+- **[`@oddbird/css-anchor-positioning`](https://github.com/oddbird/css-anchor-positioning):** a polyfill of the whole standard, 35.5 kB.
 - **TanStack `virtual-core`:** about 12.4 kB. The library's own `list-window` stays.
 - **A shared wrapper for `qui-input` and `qui-textarea`:** the form logic is already shared, and the remaining markup is too small to justify one.
 - **`aube-lock.yaml`:** Renovate could not update it, so aube uses `pnpm-lock.yaml`.

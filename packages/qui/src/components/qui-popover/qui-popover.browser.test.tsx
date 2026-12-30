@@ -219,6 +219,56 @@ describe("qui-popover focus", () => {
   });
 });
 
+describe("qui-popover that starts open", () => {
+  // The browser itself focuses the first `autofocus` element of a page, so render twice.
+  it.each(["first", "second"])("focuses autofocus content on the %s render", async () => {
+    const { root } = await render(
+      <div>
+        <button type="button">Anchor</button>
+        <qui-popover open>
+          <button type="button" autofocus>
+            Inside
+          </button>
+        </qui-popover>
+      </div>,
+    );
+
+    await expect.poll(() => document.activeElement).toBe(root.querySelector("[autofocus]"));
+  });
+
+  it.each(["qui-card", "qui-field"])("focuses autofocus content inside a %s", async (tag) => {
+    const { root } = await render(
+      h(
+        tag,
+        {},
+        <button type="button">Anchor</button>,
+        <qui-popover open>
+          <button type="button" autofocus>
+            Inside
+          </button>
+        </qui-popover>,
+      ),
+    );
+
+    await expect.poll(() => document.activeElement).toBe(root.querySelector("[autofocus]"));
+  });
+
+  it("leaves focus alone without autofocus content", async () => {
+    const { root } = await render(
+      <div>
+        <button type="button">Anchor</button>
+        <qui-popover open>
+          <button type="button">Inside</button>
+        </qui-popover>
+      </div>,
+    );
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    await expect.poll(() => queryPartIn(popover, "content").matches(":popover-open")).toBe(true);
+
+    expect(popover.contains(document.activeElement)).toBe(false);
+  });
+});
+
 describe("qui-popover colors", () => {
   it("applies surface and border color custom properties", async () => {
     const { root } = await render(
