@@ -264,7 +264,11 @@
       "import": "./dist/ssr/ssr-prop.js"
     },
     "./assets/*": "./dist/assets/*",
-    "./panda/*": "./dist/panda/*"
+    "./panda/*": "./dist/panda/*",
+    "./qui-time-picker": {
+      "types": "./dist/standalone/qui-time-picker.d.ts",
+      "import": "./dist/standalone/qui-time-picker.js"
+    }
   },
   "publishConfig": {
     "access": "public",

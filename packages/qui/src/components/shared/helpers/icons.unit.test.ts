@@ -8,6 +8,7 @@ import {
   ChevronRightIcon,
   ExpandMoreIcon,
   RemoveIcon,
+  ScheduleIcon,
   UnfoldMoreIcon,
 } from "./icons";
 
@@ -21,6 +22,7 @@ const icons = {
   ChevronRightIcon,
   ExpandMoreIcon,
   RemoveIcon,
+  ScheduleIcon,
   UnfoldMoreIcon,
 };
 
