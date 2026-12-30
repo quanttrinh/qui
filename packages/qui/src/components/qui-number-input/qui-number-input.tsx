@@ -7,12 +7,13 @@ import type { FormValidity } from "../shared/controllers";
 import type { InputMask } from "../shared/mixins/masked-input";
 import type { NumberConstraints } from "./number-mask";
 
+import { nativeControlValidity } from "../shared/controllers";
 import { hostLocale } from "../shared/helpers/locale";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { createNumberMask, numberParams } from "./number-mask";
 import { NumberStepper } from "./number-stepper";
-import { numberInputValidity } from "./number-validity";
+import { plainNumberValidity } from "./number-validity";
 import { renderNumberStepper } from "./stepper-triggers";
 
 interface NumberMask extends InputMask {
@@ -36,6 +37,8 @@ export class QuiNumberInput extends Mixin(
 
   /** Allows only whole numbers. */
   @Prop() integer = false;
+  /** Shows the number without thousands separators, for years and codes. */
+  @Prop() noGrouping = false;
   /** Locale used to format and parse. Defaults to the document or browser locale. */
   @Prop() numberLocale?: string;
   /** Amount the buttons add or remove, or `any` for arbitrary values. Defaults to `1`. */
@@ -49,6 +52,8 @@ export class QuiNumberInput extends Mixin(
   @State() private canDecrement = true;
 
   private numberMask?: NumberMask;
+  /** Never shown: the browser checks the number with it, and words the message. */
+  private plainInput?: HTMLInputElement;
   private inputFocused = false;
   private readonly stepper = new NumberStepper({
     getInput: () => this.inputEl,
@@ -64,6 +69,7 @@ export class QuiNumberInput extends Mixin(
 
   @Watch("numberLocale")
   @Watch("integer")
+  @Watch("noGrouping")
   @Watch("min")
   syncMask(): void {
     this.reformat();
@@ -81,21 +87,27 @@ export class QuiNumberInput extends Mixin(
     const locale = hostLocale(this.host, this.numberLocale);
     const allowNegative = this.min == null || this.min < 0;
     const decimal = !this.integer;
-    const key = JSON.stringify([locale, allowNegative, decimal]);
+    const grouping = !this.noGrouping;
+    const key = JSON.stringify([locale, allowNegative, decimal, grouping]);
     if (this.numberMask?.key !== key) {
-      const params = numberParams({ allowNegative, decimal, locale });
+      const params = numberParams({ allowNegative, decimal, grouping, locale });
       this.numberMask = { key, params, ...createNumberMask(params) };
     }
     return this.numberMask;
   }
 
   protected inputValidity(invalid: boolean): FormValidity {
-    return numberInputValidity(this.inputEl, {
-      invalid,
-      constraints: this.constraints,
-      params: this.getInputMask().params,
-      allowPartial: this.inputFocused,
-    });
+    const { inputEl, text } = this;
+    if (inputEl === undefined || invalid || !inputEl.validity.valid || text === "") {
+      return nativeControlValidity(inputEl, invalid);
+    }
+    const value = this.getInputMask().unmask(text);
+    if (value === "" && this.inputFocused) {
+      return { flags: {} };
+    }
+    this.plainInput ??= this.host.ownerDocument.createElement("input");
+    const { constraints } = this;
+    return { ...plainNumberValidity(this.plainInput, { constraints, value }), element: inputEl };
   }
 
   protected textChanged(): void {

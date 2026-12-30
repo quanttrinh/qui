@@ -34,6 +34,7 @@ field's state and label.
 | `qui-number-input` | `autocomplete` | `autocomplete`  | `string`            | —              | Autocomplete hint                                         |
 | `qui-number-input` | `keyboardHint` | `keyboard-hint` | `InputEnterKeyHint` | `""`           | Native `enterkeyhint`                                     |
 | `qui-number-input` | `integer`      | `integer`       | `boolean`           | `false`        | Allow only whole numbers                                  |
+| `qui-number-input` | `noGrouping`   | `no-grouping`   | `boolean`           | `false`        | Leave out thousands separators, for years and codes       |
 | `qui-number-input` | `numberLocale` | `number-locale` | `string`            | browser locale | Locale for number formatting and parsing                  |
 | `qui-number-input` | `invalid`      | `invalid`       | `boolean`           | `false`        | Marks invalid; ignored inside a field                     |
 | `qui-number-input` | `disabled`     | `disabled`      | `boolean`           | `false`        | Disables; ignored inside a field                          |
@@ -105,10 +106,12 @@ These are shared by the field-surface family (`qui-input`, `qui-number-input`, `
 - Formatting uses the [Maskito kit number mask](https://maskito.dev/kit/number)
   with locale grouping (`1,234.5` in `en-US`, `1.234,5` in `de-DE`). The locale
   comes from `number-locale`, then the document `lang`, then the browser.
+- Set `no-grouping` for a year or a code, so `2027` is not shown as `2,027`.
 - The input accepts digits, the locale's decimal separator, and a leading `-`
   unless `min` is zero or more. Set `integer` for whole numbers.
 - `min`, `max` and `step` drive the buttons and constraint validation. Typed
-  values outside the range are reported, not changed.
+  values outside the range are reported, not changed. The browser words the
+  message, in the user's language.
 - `getValue()` and `valuechange`'s `value` are the formatted text.
   `unmaskedValue` and the submitted form value are plain numbers (`1234.5`).
 - Set `value` to a plain number; it is formatted for display.

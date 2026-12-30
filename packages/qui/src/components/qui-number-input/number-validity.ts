@@ -1,27 +1,25 @@
-import type { MaskitoNumberParams } from "@maskito/kit";
-
 import type { FormValidity } from "../shared/controllers";
 import type { NumberConstraints } from "./number-mask";
 
 import { nativeControlValidity } from "../shared/controllers";
-import { numberValidity } from "./number-mask";
 
-interface NumberInputValidityOptions {
-  readonly invalid: boolean;
+interface PlainNumber {
   readonly constraints: NumberConstraints;
-  readonly params: MaskitoNumberParams;
-  /** Allows incomplete values such as "-" while the user is editing. */
-  readonly allowPartial: boolean;
+  /** The plain number, or an empty string while it is incomplete, such as "-". */
+  readonly value: string;
 }
 
-/** Native validity first, then range and step, which the browser cannot check on a masked text input. */
-export function numberInputValidity(
-  element: HTMLInputElement | undefined,
-  { allowPartial, constraints, invalid, params }: NumberInputValidityOptions,
+/** Checks a number with an unseen native number input, so the browser words the message. */
+export function plainNumberValidity(
+  input: HTMLInputElement,
+  { constraints: { max, min, step }, value }: PlainNumber,
 ): FormValidity {
-  if (element === undefined || invalid || !element.validity.valid) {
-    return nativeControlValidity(element, invalid);
-  }
-  const { flags, message } = numberValidity(element.value, constraints, params, { allowPartial });
-  return Object.values(flags).includes(true) ? { flags, message, element } : { flags: {} };
+  input.type = "number";
+  input.min = String(min ?? "");
+  input.max = String(max ?? "");
+  input.step = String(step ?? "any");
+  input.required = true;
+  input.value = value;
+  const validity = nativeControlValidity(input, false);
+  return value === "" ? { ...validity, flags: { badInput: true } } : validity;
 }
