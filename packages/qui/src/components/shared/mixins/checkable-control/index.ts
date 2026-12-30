@@ -50,8 +50,6 @@ const CheckableControlMixin = (Base: MixedInCtor): MixedInCtor<CheckableControlM
     @Prop({ reflect: true }) name?: string;
     /** The form field value. */
     @Prop() value?: string;
-    /** Plain-text label fallback when no slot content is supplied. */
-    @Prop() label?: string;
 
     declare protected readonly checkable: CheckableController;
     inputEl?: HTMLInputElement;

@@ -50,12 +50,8 @@ export class QuiSelect extends Mixin(
   @Element() host!: HTMLQuiSelectElement;
   @AttachInternals() internals!: ElementInternals;
 
-  /** Trigger text when no value is selected. */
-  @Prop() placeholder?: string;
   /** Whether selecting the current value clears it. */
   @Prop() deselectable = false;
-  /** Message shown when there are no options. */
-  @Prop() emptyText?: string;
 
   /** Emitted whenever the selected values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<SelectValueChangeDetails>;
@@ -80,13 +76,6 @@ export class QuiSelect extends Mixin(
       clearTimeout(this.typeaheadTimer);
       this.typeaheadTimer = undefined;
     }
-  }
-
-  private get valueText(): string {
-    const values = this.list.selection.selected;
-    return values.length === 0
-      ? (this.placeholder ?? messagesOf(this.host).selectOption)
-      : labelsForValues(this.list.source.items, values);
   }
 
   private readonly handleTriggerClick = (): void => {
@@ -175,8 +164,9 @@ export class QuiSelect extends Mixin(
     const { activeIndex, open } = navigation;
     const total = visibleItems.length;
     const text = messagesOf(this.host);
-    const status = total === 0 ? (this.emptyText ?? text.noOptions) : text.options(total);
-    const placeholderShown = selection.selected.length === 0;
+    const status = total === 0 ? text.noOptions : text.options(total);
+    const { selected } = selection;
+    const placeholderShown = selected.length === 0;
 
     return (
       <Host class={styles.host}>
@@ -202,7 +192,11 @@ export class QuiSelect extends Mixin(
               onKeyDown={this.handleKeyDown}
             >
               <span class={styles.valueText} part="value-text">
-                {this.valueText}
+                {placeholderShown ? (
+                  <slot name="placeholder">{text.selectOption}</slot>
+                ) : (
+                  labelsForValues(this.list.source.items, selected)
+                )}
               </span>
               <span class={styles.indicator} part="indicator">
                 <UnfoldMoreIcon />

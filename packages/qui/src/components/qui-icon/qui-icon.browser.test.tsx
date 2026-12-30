@@ -35,7 +35,7 @@ describe("qui-icon", () => {
   });
 
   it("exposes an accessible name on the icon box when labelled", async () => {
-    const { root } = await render(<qui-icon label="Add" path={ADD_PATH} />);
+    const { root } = await render(<qui-icon accessibleLabel="Add" path={ADD_PATH} />);
     const icon = queryPartIn(root, "icon");
 
     expect(icon).toHaveAttribute("role", "img");

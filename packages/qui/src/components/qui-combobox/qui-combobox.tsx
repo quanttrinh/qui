@@ -87,10 +87,6 @@ export class QuiCombobox extends Mixin(
   @Prop() filterDebounce = 0;
   /** Marks the option list as loading, e.g. while a remote query resolves. */
   @Prop() loading = false;
-  /** Message shown when no option matches the current query. */
-  @Prop() emptyText?: string;
-  /** Message shown while `loading` is set. */
-  @Prop() loadingText?: string;
   /** Emitted whenever the selected values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<ComboboxValueChangeDetails>;
 
@@ -354,9 +350,9 @@ export class QuiCombobox extends Mixin(
   private statusText(total: number): string {
     const text = messagesOf(this.host);
     if (this.loading) {
-      return this.loadingText ?? text.loading;
+      return text.loading;
     }
-    return total === 0 ? (this.emptyText ?? text.noResults) : text.results(total);
+    return total === 0 ? text.noResults : text.results(total);
   }
 
   render(): VNode {

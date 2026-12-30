@@ -153,7 +153,7 @@ export class QuiCheckbox extends Mixin(
             class={styles.label}
             part="label"
           >
-            <slot>{this.label}</slot>
+            <slot />
             <span
               aria-hidden="true"
               data-required={dataAttr(this.form.isRequired)}

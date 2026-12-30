@@ -74,8 +74,8 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Prop() closedby: DialogClosedBy = "any";
   /** The dialog ARIA role. */
   @Prop() dialogRole: DialogRole = "dialog";
-  /** Accessible label when no title is rendered. */
-  @Prop() dialogLabel?: string;
+  /** Accessible name when no title is rendered. */
+  @Prop() accessibleLabel?: string;
 
   /** Emitted whenever the open state changes. */
   @Event({ eventName: "openchange" }) openChange!: EventEmitter<{
@@ -274,7 +274,7 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
           class={styles.dialog}
           part="dialog"
           role={this.dialogRole}
-          aria-label={this.dialogLabel === "" ? undefined : this.dialogLabel}
+          aria-label={this.accessibleLabel === "" ? undefined : this.accessibleLabel}
           closedby={this.closedby}
           onClose={this.handleClose}
           onCancel={this.handleCancel}

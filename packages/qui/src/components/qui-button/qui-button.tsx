@@ -126,7 +126,7 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
   /** Renders a square button sized for a single icon. */
   @Prop() iconOnly = false;
   /** Accessible name, primarily for icon-only buttons. */
-  @Prop() label?: string;
+  @Prop() accessibleLabel?: string;
   /** Disables the control. */
   @Prop() disabled = false;
   /** When provided, renders an anchor instead of a button. */
@@ -205,7 +205,7 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
             rel={this.rel}
             download={this.download}
             tabIndex={this.disabled ? -1 : undefined}
-            aria-label={this.label === "" ? undefined : this.label}
+            aria-label={this.accessibleLabel === "" ? undefined : this.accessibleLabel}
             aria-disabled={this.disabled ? "true" : undefined}
             onClick={(event) => {
               if (this.disabled) {
@@ -221,7 +221,7 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
             class={this.buttonClass}
             type={this.type}
             disabled={this.disabled}
-            aria-label={this.label === "" ? undefined : this.label}
+            aria-label={this.accessibleLabel === "" ? undefined : this.accessibleLabel}
             aria-haspopup={this.haspopup}
             aria-expanded={this.expanded}
             onClick={this.handleNativeClick}

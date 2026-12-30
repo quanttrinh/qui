@@ -1,7 +1,8 @@
 <div class="columns">
     <qui-field>
         <qui-field-label>Sample rate</qui-field-label>
-        <qui-select name="rate" placeholder="Choose a rate">
+        <qui-select name="rate">
+            <span slot="placeholder">Choose a rate</span>
             <qui-option value="44100">44.1 kHz</qui-option>
             <qui-option value="48000">48 kHz</qui-option>
             <qui-option value="96000">96 kHz</qui-option>
@@ -9,7 +10,8 @@
     </qui-field>
     <qui-field>
         <qui-field-label>Outputs</qui-field-label>
-        <qui-select name="outputs" placeholder="Choose any" multiple>
+        <qui-select name="outputs" multiple>
+            <span slot="placeholder">Choose any</span>
             <qui-option value="main">Main</qui-option>
             <qui-option value="monitor">Monitor</qui-option>
             <qui-option value="headphones">Headphones</qui-option>
@@ -18,7 +20,8 @@
     </qui-field>
     <qui-field>
         <qui-field-label>Country</qui-field-label>
-        <qui-select id="country" name="country" placeholder="Choose a country">
+        <qui-select id="country" name="country">
+            <span slot="placeholder">Choose a country</span>
             <qui-option value="be">Belgium</qui-option>
             <qui-option value="fr">France</qui-option>
             <qui-option value="ie">Ireland</qui-option>

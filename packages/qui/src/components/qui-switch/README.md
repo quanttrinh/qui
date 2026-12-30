@@ -11,7 +11,7 @@ Switch. Form-associated; checked state is boolean (no indeterminate).
 ## Usage
 
 ```html
-<qui-switch label="Wi-Fi"></qui-switch>
+<qui-switch>Wi-Fi</qui-switch>
 
 <form>
     <qui-switch name="notifications" value="enabled">Notifications</qui-switch>
@@ -30,7 +30,6 @@ Switch. Form-associated; checked state is boolean (no indeterminate).
 | `qui-switch` | `readOnly`       | `read-only`       | `boolean` | `false` | Makes the control read-only                    |
 | `qui-switch` | `name`           | `name`            | `string`  | —       | Form field name                                |
 | `qui-switch` | `value`          | `value`           | `string`  | `"on"`  | Form field value when checked                  |
-| `qui-switch` | `label`          | `label`           | `string`  | —       | Plain-text label fallback                      |
 
 ## Events
 
@@ -47,9 +46,9 @@ Switch. Form-associated; checked state is boolean (no indeterminate).
 
 ## Slots
 
-| Tag          | Slot        | Description                          |
-| ------------ | ----------- | ------------------------------------ |
-| `qui-switch` | _(default)_ | Label content; falls back to `label` |
+| Tag          | Slot        | Description   |
+| ------------ | ----------- | ------------- |
+| `qui-switch` | _(default)_ | Label content |
 
 ## CSS parts
 

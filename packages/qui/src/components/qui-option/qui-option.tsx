@@ -20,7 +20,7 @@ export class QuiOption {
   @Prop({ reflect: true }) value!: string;
   /** Disables the option. */
   @Prop({ reflect: true }) disabled = false;
-  /** Explicit label. Defaults to the slotted text. */
+  /** Plain text for search and the selected value. Defaults to the slotted text. */
   @Prop({ reflect: true }) label?: string;
   /** Extra text matched by the combobox filter, e.g. synonyms or aliases. */
   @Prop({ reflect: true }) keywords?: string;

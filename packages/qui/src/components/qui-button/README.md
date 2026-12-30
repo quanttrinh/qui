@@ -14,28 +14,28 @@ anchor when `href` is set; otherwise a native `<button>`.
 ```html
 <qui-button variant="filled">Save</qui-button>
 <qui-button variant="outlined" href="/docs" target="_blank">Docs</qui-button>
-<qui-button icon-only label="Add">
+<qui-button icon-only accessible-label="Add">
     <qui-icon path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon>
 </qui-button>
 ```
 
 ## Properties
 
-| Tag          | Property   | Attribute   | Type                                        | Default    | Description                                                                    |
-| ------------ | ---------- | ----------- | ------------------------------------------- | ---------- | ------------------------------------------------------------------------------ |
-| `qui-button` | `variant`  | `variant`   | `ButtonVariant`                             | `"filled"` | Visual style: `filled`, `tonal`, `elevated`, `outlined`, `text`, `destructive` |
-| `qui-button` | `size`     | `size`      | `ButtonSize`                                | `"md"`     | Control size: `sm`, `md`, `lg`                                                 |
-| `qui-button` | `iconOnly` | `icon-only` | `boolean`                                   | `false`    | Renders a square button sized for a single icon                                |
-| `qui-button` | `label`    | `label`     | `string`                                    | —          | Accessible name, primarily for icon-only buttons                               |
-| `qui-button` | `disabled` | `disabled`  | `boolean`                                   | `false`    | Disables the control                                                           |
-| `qui-button` | `href`     | `href`      | `string`                                    | —          | Renders an anchor instead of a button                                          |
-| `qui-button` | `target`   | `target`    | `string`                                    | —          | Anchor target                                                                  |
-| `qui-button` | `rel`      | `rel`       | `string`                                    | —          | Anchor relationship                                                            |
-| `qui-button` | `download` | `download`  | `string`                                    | —          | Anchor download hint                                                           |
-| `qui-button` | `type`     | `type`      | `"button" \| "submit" \| "reset"`           | `"button"` | Native button type                                                             |
-| `qui-button` | `form`     | `form`      | `string`                                    | —          | Associates the button with a form by id, like a native button                  |
-| `qui-button` | `haspopup` | `haspopup`  | `"menu" \| "dialog" \| "listbox" \| "true"` | —          | What the button opens, as in `aria-haspopup`                                   |
-| `qui-button` | `expanded` | `expanded`  | `"true" \| "false"`                         | —          | Whether what it controls is open, as in `aria-expanded`                        |
+| Tag          | Property          | Attribute          | Type                                        | Default    | Description                                                                    |
+| ------------ | ----------------- | ------------------ | ------------------------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| `qui-button` | `variant`         | `variant`          | `ButtonVariant`                             | `"filled"` | Visual style: `filled`, `tonal`, `elevated`, `outlined`, `text`, `destructive` |
+| `qui-button` | `size`            | `size`             | `ButtonSize`                                | `"md"`     | Control size: `sm`, `md`, `lg`                                                 |
+| `qui-button` | `iconOnly`        | `icon-only`        | `boolean`                                   | `false`    | Renders a square button sized for a single icon                                |
+| `qui-button` | `accessibleLabel` | `accessible-label` | `string`                                    | —          | Accessible name, primarily for icon-only buttons                               |
+| `qui-button` | `disabled`        | `disabled`         | `boolean`                                   | `false`    | Disables the control                                                           |
+| `qui-button` | `href`            | `href`             | `string`                                    | —          | Renders an anchor instead of a button                                          |
+| `qui-button` | `target`          | `target`           | `string`                                    | —          | Anchor target                                                                  |
+| `qui-button` | `rel`             | `rel`              | `string`                                    | —          | Anchor relationship                                                            |
+| `qui-button` | `download`        | `download`         | `string`                                    | —          | Anchor download hint                                                           |
+| `qui-button` | `type`            | `type`             | `"button" \| "submit" \| "reset"`           | `"button"` | Native button type                                                             |
+| `qui-button` | `form`            | `form`             | `string`                                    | —          | Associates the button with a form by id, like a native button                  |
+| `qui-button` | `haspopup`        | `haspopup`         | `"menu" \| "dialog" \| "listbox" \| "true"` | —          | What the button opens, as in `aria-haspopup`                                   |
+| `qui-button` | `expanded`        | `expanded`         | `"true" \| "false"`                         | —          | Whether what it controls is open, as in `aria-expanded`                        |
 
 ## Events
 
@@ -131,7 +131,7 @@ after `::part()` (e.g. `::part(button)[data-variant="tonal"]`) are not matched.
 
 ## Behavior
 
-- Use `icon-only` with `label` for accessible icon buttons.
+- Use `icon-only` with `accessible-label` for accessible icon buttons.
 - Anchor mode keeps button styling but drops the default underline and inherits
   the host font.
 - Disabled anchors get `aria-disabled` and are not activatable.

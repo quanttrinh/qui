@@ -3,7 +3,7 @@ import { afterEach, beforeAll } from "vitest";
 
 import type { Messages } from "../../utilities/messages";
 
-import { queryHost, queryPartIn } from "../../../tests/test-utils/component";
+import { queryControl, queryHost, queryPartIn } from "../../../tests/test-utils/component";
 import { registerMessages } from "../../utilities/messages";
 
 const VIETNAMESE: Messages = {
@@ -29,6 +29,14 @@ const VIETNAMESE: Messages = {
 function messageOf(root: HTMLElement, tag: string): string {
   const host = root.localName === tag ? root : queryHost(root, tag);
   return (Reflect.get(host, "internals") as ElementInternals).validationMessage;
+}
+
+/** The text an app put in a slot. */
+function shown(root: HTMLElement, name: string): string {
+  return queryControl<HTMLSlotElement>(root, `slot[name="${name}"]`)
+    .assignedElements()
+    .map((element) => element.textContent)
+    .join("");
 }
 
 describe("registered messages", () => {
@@ -65,7 +73,7 @@ describe("registered messages", () => {
     expect(queryPartIn(other, part)).toHaveAttribute("aria-label", english);
   });
 
-  it("words the state of a list, and lets an attribute win", async () => {
+  it("words the state of a list", async () => {
     document.documentElement.lang = "vi";
     const { root, setProps } = await render(
       <qui-select open items={[{ disabled: false, label: "Táo", value: "a" }]} />,
@@ -77,10 +85,27 @@ describe("registered messages", () => {
 
     await setProps({ items: [] });
     expect(status()).toBe("Không có mục nào");
+  });
 
-    await setProps({ emptyText: "Hết chỗ", placeholder: "Chọn phòng" });
-    expect(status()).toBe("Hết chỗ");
-    expect(queryPartIn(root, "value-text").textContent).toBe("Chọn phòng");
+  it("lets slots replace the words of a list", async () => {
+    const { root: select } = await render(
+      <qui-select open items={[]}>
+        <b slot="placeholder">Choose a room</b>
+        <b slot="empty">No rooms left</b>
+      </qui-select>,
+    );
+    expect(shown(select, "placeholder")).toBe("Choose a room");
+    expect(shown(select, "empty")).toBe("No rooms left");
+
+    const { root: combobox, setProps } = await render(
+      <qui-combobox open loading items={[]}>
+        <b slot="loading">Finding rooms</b>
+        <b slot="empty">No rooms left</b>
+      </qui-combobox>,
+    );
+    expect(shown(combobox, "loading")).toBe("Finding rooms");
+    await setProps({ loading: false });
+    expect(shown(combobox, "empty")).toBe("No rooms left");
   });
 
   it.each([

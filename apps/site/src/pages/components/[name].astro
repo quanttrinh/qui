@@ -24,7 +24,7 @@ const [intro, reference] = readmeParts(entry);
     <div class="page">
         {/* A column beside the article, or a row above it on a phone. Only one is displayed. */}
         {(["vertical", "horizontal"] as const).map((orientation) => (
-            <qui-nav label="Components" orientation={orientation} class={orientation}>
+            <qui-nav accessible-label="Components" orientation={orientation} class={orientation}>
                 {examples.map((example) => (
                     <a
                         href={route(`components/${example.name}/`)}

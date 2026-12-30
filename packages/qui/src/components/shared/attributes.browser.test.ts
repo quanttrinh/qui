@@ -37,9 +37,7 @@ describe("attributes in HTML", () => {
   });
 
   it.each(["qui-select", "qui-combobox"])("%s takes one value", async (tag) => {
-    const host = await parse<HTMLQuiSelectElement>(
-      `<${tag} value="pro" placeholder="Pick">${options}</${tag}>`,
-    );
+    const host = await parse<HTMLQuiSelectElement>(`<${tag} value="pro">${options}</${tag}>`);
     await expect(host.getValue()).resolves.toEqual(["pro"]);
 
     host.setAttribute("value", "");

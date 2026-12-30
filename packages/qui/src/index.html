@@ -305,9 +305,10 @@
 
             <section>
                 <h2>Navigation</h2>
-                <qui-nav label="Example">
+                <qui-nav accessible-label="Example">
                     <a href="#overview" aria-current="page">Overview</a>
-                    <qui-nav-group label="Forms">
+                    <qui-nav-group>
+                        <span slot="label">Forms</span>
                         <a href="#input">Input</a>
                         <a href="#select">Select</a>
                     </qui-nav-group>
@@ -332,7 +333,8 @@
                 <div class="grid">
                     <qui-field id="field-select">
                         <qui-field-label>Fruit</qui-field-label>
-                        <qui-select placeholder="Pick a fruit" name="fruit">
+                        <qui-select name="fruit">
+                            <span slot="placeholder">Pick a fruit</span>
                             <qui-option value="apple">Apple</qui-option>
                             <qui-option value="banana">Banana</qui-option>
                             <qui-option value="cherry">Cherry</qui-option>
@@ -343,7 +345,8 @@
 
                     <qui-field id="field-select-multiple">
                         <qui-field-label>Fruits</qui-field-label>
-                        <qui-select id="multiple-select" placeholder="Pick a few" multiple>
+                        <qui-select id="multiple-select" multiple>
+                            <span slot="placeholder">Pick a few</span>
                             <qui-option value="apple">Apple</qui-option>
                             <qui-option value="banana">Banana</qui-option>
                             <qui-option value="cherry">Cherry</qui-option>
@@ -371,11 +374,9 @@
                 <div class="grid">
                     <qui-field id="field-select-virtualized">
                         <qui-field-label>Account</qui-field-label>
-                        <qui-select
-                            id="virtual-select"
-                            name="virtual-account"
-                            placeholder="Pick from 1,000 accounts"
-                        ></qui-select>
+                        <qui-select id="virtual-select" name="virtual-account">
+                            <span slot="placeholder">Pick from 1,000 accounts</span>
+                        </qui-select>
                         <qui-field-helper-text>
                             1,000 options. Only the visible window is rendered.
                         </qui-field-helper-text>

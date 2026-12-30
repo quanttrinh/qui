@@ -44,6 +44,7 @@ const listStyles = {
   canvas: css({ pos: "relative" }),
   block: css({ pos: "absolute", insetX: "0", insetBlockStart: "0" }),
   empty: css({
+    display: "block",
     px: "3",
     py: "2",
     fontSize: "sm",
@@ -117,7 +118,7 @@ interface OptionListProps<TItem extends OptionItem> {
   list: ListWindow<TItem>;
   open: boolean;
   multiple: boolean;
-  /** Announced to assistive technology, and shown when the list is empty. */
+  /** Announced to assistive technology, and shown when the list is empty. The `empty` and `loading` slots replace it. */
   status: string;
   loading?: boolean;
   activeValue?: string;
@@ -165,6 +166,8 @@ export function renderOptionList<TItem extends OptionItem>({
   onRowPointerMove,
 }: OptionListProps<TItem>): VNode {
   const selectedValues = new Set(selected);
+  const empty = list.total === 0 ? "empty" : undefined;
+  const message = loading ? "loading" : empty;
   return (
     <qui-popover
       open={open}
@@ -197,13 +200,12 @@ export function renderOptionList<TItem extends OptionItem>({
               )}
             </div>
           </div>
-          {list.total === 0 ? (
-            <div class={listStyles.empty} part={loading ? "loading" : "empty"}>
-              {status}
-            </div>
-          ) : undefined}
-          <output class={listStyles.srOnly} aria-live="polite">
-            {status}
+          <output
+            class={list.total === 0 ? listStyles.empty : listStyles.srOnly}
+            part={list.total === 0 ? message : undefined}
+            aria-live="polite"
+          >
+            {message === undefined ? status : <slot name={message}>{status}</slot>}
           </output>
         </div>
       </div>

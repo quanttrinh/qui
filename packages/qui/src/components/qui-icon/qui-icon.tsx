@@ -39,18 +39,18 @@ export class QuiIcon extends Mixin(ShadowStylesMixin) {
   @Prop() path!: string;
   /** The SVG viewBox. */
   @Prop() viewBox = "0 0 24 24";
-  /** Accessible label. Omit for a decorative icon. */
-  @Prop() label?: string;
+  /** Accessible name. Omit for a decorative icon. */
+  @Prop() accessibleLabel?: string;
 
   render(): VNode {
-    const labelled = Boolean(this.label);
+    const labelled = Boolean(this.accessibleLabel);
     return (
       <Host class={styles.host} aria-hidden={labelled ? undefined : "true"}>
         <span
           class={styles.root}
           part="icon"
           role={labelled ? "img" : undefined}
-          aria-label={labelled ? this.label : undefined}
+          aria-label={labelled ? this.accessibleLabel : undefined}
         >
           {renderIconSvg({ path: this.path, viewBox: this.viewBox, class: styles.svg })}
         </span>

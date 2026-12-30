@@ -12,7 +12,8 @@ Options come from `qui-option` children or the `items` property.
 ## Usage
 
 ```html
-<qui-select placeholder="Choose a plan">
+<qui-select>
+    <span slot="placeholder">Choose a plan</span>
     <qui-option value="free">Free</qui-option>
     <qui-option value="pro">Pro</qui-option>
     <qui-option value="business">Business</qui-option>
@@ -57,25 +58,23 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 
 ## Properties
 
-| Tag          | Property       | Attribute         | Type                 | Default              | Description                                                  |
-| ------------ | -------------- | ----------------- | -------------------- | -------------------- | ------------------------------------------------------------ |
-| `qui-select` | `items`        | _(property only)_ | `OptionItem[]`       | —                    | Options as data; overrides `qui-option` children             |
-| `qui-select` | `value`        | `value`           | `string \| string[]` | —                    | Controlled selection; `""` selects nothing                   |
-| `qui-select` | `defaultValue` | `default-value`   | `string \| string[]` | —                    | Initial selection                                            |
-| `qui-select` | `name`         | `name`            | `string`             | —                    | Form field name                                              |
-| `qui-select` | `disabled`     | `disabled`        | `boolean`            | `false`              | Disables the control                                         |
-| `qui-select` | `invalid`      | `invalid`         | `boolean`            | `false`              | Marks invalid                                                |
-| `qui-select` | `readOnly`     | `read-only`       | `boolean`            | `false`              | Makes read-only                                              |
-| `qui-select` | `required`     | `required`        | `boolean`            | `false`              | Marks required                                               |
-| `qui-select` | `multiple`     | `multiple`        | `boolean`            | `false`              | Allows multiple selected values                              |
-| `qui-select` | `keepOpen`     | `keep-open`       | `boolean`            | `false`              | Keep the list open after a selection; `multiple` always does |
-| `qui-select` | `open`         | `open`            | `boolean`            | —                    | Controlled open state                                        |
-| `qui-select` | `defaultOpen`  | `default-open`    | `boolean`            | `false`              | Initial open state                                           |
-| `qui-select` | `overscan`     | `overscan`        | `number`             | `6`                  | Extra rows above/below the window                            |
-| `qui-select` | `estimateSize` | `estimate-size`   | `number`             | `38`                 | Initial row-height estimate                                  |
-| `qui-select` | `placeholder`  | `placeholder`     | `string`             | `"Select an option"` | Trigger text when empty                                      |
-| `qui-select` | `deselectable` | `deselectable`    | `boolean`            | `false`              | Selecting the current value clears it                        |
-| `qui-select` | `emptyText`    | `empty-text`      | `string`             | `"No options"`       | Message when there are no options                            |
+| Tag          | Property       | Attribute         | Type                 | Default | Description                                                  |
+| ------------ | -------------- | ----------------- | -------------------- | ------- | ------------------------------------------------------------ |
+| `qui-select` | `items`        | _(property only)_ | `OptionItem[]`       | —       | Options as data; overrides `qui-option` children             |
+| `qui-select` | `value`        | `value`           | `string \| string[]` | —       | Controlled selection; `""` selects nothing                   |
+| `qui-select` | `defaultValue` | `default-value`   | `string \| string[]` | —       | Initial selection                                            |
+| `qui-select` | `name`         | `name`            | `string`             | —       | Form field name                                              |
+| `qui-select` | `disabled`     | `disabled`        | `boolean`            | `false` | Disables the control                                         |
+| `qui-select` | `invalid`      | `invalid`         | `boolean`            | `false` | Marks invalid                                                |
+| `qui-select` | `readOnly`     | `read-only`       | `boolean`            | `false` | Makes read-only                                              |
+| `qui-select` | `required`     | `required`        | `boolean`            | `false` | Marks required                                               |
+| `qui-select` | `multiple`     | `multiple`        | `boolean`            | `false` | Allows multiple selected values                              |
+| `qui-select` | `keepOpen`     | `keep-open`       | `boolean`            | `false` | Keep the list open after a selection; `multiple` always does |
+| `qui-select` | `open`         | `open`            | `boolean`            | —       | Controlled open state                                        |
+| `qui-select` | `defaultOpen`  | `default-open`    | `boolean`            | `false` | Initial open state                                           |
+| `qui-select` | `overscan`     | `overscan`        | `number`             | `6`     | Extra rows above/below the window                            |
+| `qui-select` | `estimateSize` | `estimate-size`   | `number`             | `38`    | Initial row-height estimate                                  |
+| `qui-select` | `deselectable` | `deselectable`    | `boolean`            | `false` | Selecting the current value clears it                        |
 
 ## Events
 
@@ -94,10 +93,12 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 
 ## Slots
 
-| Tag          | Slot             | Description                                      |
-| ------------ | ---------------- | ------------------------------------------------ |
-| `qui-select` | _(default)_      | `qui-option` children                            |
-| `qui-select` | `option:<value>` | Replaces the label of the option with that value |
+| Tag          | Slot             | Description                                           |
+| ------------ | ---------------- | ----------------------------------------------------- |
+| `qui-select` | _(default)_      | `qui-option` children                                 |
+| `qui-select` | `option:<value>` | Replaces the label of the option with that value      |
+| `qui-select` | `placeholder`    | Shown without a value; defaults to "Select an option" |
+| `qui-select` | `empty`          | Shown without options; defaults to "No options"       |
 
 ## CSS parts
 

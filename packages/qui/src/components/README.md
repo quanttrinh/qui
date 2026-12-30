@@ -84,6 +84,15 @@ Panda’s internal `--colors-*` aliases are implementation details. Set the
 Material tokens for app theming and the documented component properties for
 per-instance colors.
 
+## Text
+
+- **Visible text is a slot**, so it can also hold an icon or other markup. The `placeholder` of a
+  text input is an attribute, because the native one only takes text.
+- **`accessible-label` is only for screen readers.** It names a button, icon, navigation or dialog
+  that has no visible name.
+- **`label` on an option is its plain text**, for search and the selected value. It defaults to the
+  text inside `qui-option`.
+
 ## Boolean props
 
 A boolean attribute works as in native HTML: present is on, absent is off, and its

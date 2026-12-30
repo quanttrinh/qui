@@ -44,14 +44,14 @@ const ALL_COMPONENTS = `
     <qui-field-helper-text>Help</qui-field-helper-text>
     <qui-field-error-text>Error</qui-field-error-text>
   </qui-field>
-  <qui-icon label="Add" path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon>
+  <qui-icon accessible-label="Add" path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon>
   <qui-menu>
     <qui-button slot="trigger">Menu</qui-button>
     <qui-menu-item>Rename</qui-menu-item>
   </qui-menu>
   <qui-nav>
     <a href="/">Home</a>
-    <qui-nav-group label="More"><div><qui-nav-item><a href="/a">A</a></qui-nav-item></div></qui-nav-group>
+    <qui-nav-group><span slot="label">More</span><div><qui-nav-item><a href="/a">A</a></qui-nav-item></div></qui-nav-group>
   </qui-nav>
   <qui-popover>Popover</qui-popover>
   <qui-radio-group>

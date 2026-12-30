@@ -55,7 +55,7 @@ describe("qui-button", () => {
 
   it("labels an icon-only button through the internal control", async () => {
     const { root } = await render(
-      <qui-button iconOnly label="Add">
+      <qui-button iconOnly accessibleLabel="Add">
         +
       </qui-button>,
     );

@@ -279,11 +279,11 @@ beforeAll(async () => {
         withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
       ),
       renderToString(
-        '<qui-icon label="Add" path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon>',
+        '<qui-icon accessible-label="Add" path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon>',
         withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
       ),
       renderToString(
-        '<qui-button icon-only label="Add"><qui-icon path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon></qui-button>',
+        '<qui-button icon-only accessible-label="Add"><qui-icon path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon></qui-button>',
         withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
       ),
       renderToString(

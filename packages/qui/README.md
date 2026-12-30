@@ -152,7 +152,7 @@ registerMessages("fr", {
 
 - Register before the components render: import the file before the loader. When rendering on a
   server, register there and in the browser, and render with `withShadowStylesheet()`.
-- An attribute such as `placeholder` or `empty-text` wins for one component.
+- A slot such as `empty`, or the `placeholder` of an input, wins for one component.
 - The browser words validation messages, in its own language rather than the page's. To use the
   page's language, register messages named after the
   [`ValidityState`](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState) flags. A function

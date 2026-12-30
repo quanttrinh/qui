@@ -71,8 +71,6 @@ const styles = {
 export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiNavGroupElement;
 
-  /** The group's name. Use the `label` slot for more than text. */
-  @Prop() label?: string;
   /** Opens a section at first. A section with the current link always starts open. */
   @Prop() defaultOpen = false;
 
@@ -150,7 +148,7 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   private renderLabel(): VNode[] {
     return [
       <span class={styles.label}>
-        <slot name="label">{this.label}</slot>
+        <slot name="label" />
       </span>,
       <span aria-hidden="true" class={styles.indicator} part="indicator">
         <ExpandMoreIcon />

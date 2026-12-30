@@ -34,15 +34,15 @@ stays hidden until it opens. Leave the trigger out to open the dialog with
 
 ## Properties
 
-| Tag                  | Property      | Attribute      | Type                                | Default    | Description                                                      |
-| -------------------- | ------------- | -------------- | ----------------------------------- | ---------- | ---------------------------------------------------------------- |
-| `qui-dialog`         | `open`        | `open`         | `boolean`                           | —          | Controlled open state                                            |
-| `qui-dialog`         | `defaultOpen` | `default-open` | `boolean`                           | `false`    | Initial open state                                               |
-| `qui-dialog`         | `nonModal`    | `non-modal`    | `boolean`                           | `false`    | Use `show()` instead of `showModal()`, so the page stays usable  |
-| `qui-dialog`         | `closedby`    | `closedby`     | `"any" \| "closerequest" \| "none"` | `"any"`    | What closes it: anything, only Escape or back, or only your code |
-| `qui-dialog`         | `dialogRole`  | `dialog-role`  | `"dialog" \| "alertdialog"`         | `"dialog"` | ARIA role                                                        |
-| `qui-dialog`         | `dialogLabel` | `dialog-label` | `string`                            | —          | Accessible label when no title is rendered                       |
-| `qui-dialog-trigger` | `disabled`    | `disabled`     | `boolean`                           | `false`    | Disables the trigger                                             |
+| Tag                  | Property          | Attribute          | Type                                | Default    | Description                                                      |
+| -------------------- | ----------------- | ------------------ | ----------------------------------- | ---------- | ---------------------------------------------------------------- |
+| `qui-dialog`         | `open`            | `open`             | `boolean`                           | —          | Controlled open state                                            |
+| `qui-dialog`         | `defaultOpen`     | `default-open`     | `boolean`                           | `false`    | Initial open state                                               |
+| `qui-dialog`         | `nonModal`        | `non-modal`        | `boolean`                           | `false`    | Use `show()` instead of `showModal()`, so the page stays usable  |
+| `qui-dialog`         | `closedby`        | `closedby`         | `"any" \| "closerequest" \| "none"` | `"any"`    | What closes it: anything, only Escape or back, or only your code |
+| `qui-dialog`         | `dialogRole`      | `dialog-role`      | `"dialog" \| "alertdialog"`         | `"dialog"` | ARIA role                                                        |
+| `qui-dialog`         | `accessibleLabel` | `accessible-label` | `string`                            | —          | Accessible name when no title is rendered                        |
+| `qui-dialog-trigger` | `disabled`        | `disabled`         | `boolean`                           | `false`    | Disables the trigger                                             |
 
 ## Events
 

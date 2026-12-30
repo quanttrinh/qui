@@ -149,7 +149,7 @@ export class QuiSwitch extends Mixin(
             class={styles.label}
             part="label"
           >
-            <slot>{this.label}</slot>
+            <slot />
           </span>
         </label>
       </Host>
