@@ -39,7 +39,7 @@ export class QuiNav extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiNavElement;
 
   /** Accessible name, which tells several navigations on a page apart. */
-  @Prop() label?: string;
+  @Prop() accessibleLabel?: string;
   /** Lays the links out in a column, or in a row that scrolls. */
   @Prop() orientation: "vertical" | "horizontal" = "vertical";
 
@@ -56,7 +56,7 @@ export class QuiNav extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     return (
       <Host class={styles.host}>
         <nav
-          aria-label={this.label === "" ? undefined : this.label}
+          aria-label={this.accessibleLabel === "" ? undefined : this.accessibleLabel}
           data-orientation={this.orientation}
           class={styles.nav}
           part="nav"

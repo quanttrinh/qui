@@ -84,7 +84,8 @@ and also apply to descendants of this field.
 - The label, helper text, and error text are linked to the control with ARIA
   element reflection, which works across shadow roots and needs no ids.
 - Clicking the label focuses the control, and toggles a checkbox or switch.
-- Error text is only visible while the field is invalid.
+- Error text is only visible while the field is invalid. `invalid` does not block
+  the form; see [errors](../README.md#errors).
 
 ## Related
 

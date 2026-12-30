@@ -53,10 +53,8 @@ export class QuiRadioGroup extends Mixin(
   @Prop() value?: string;
   /** The initial selected value for an uncontrolled group. */
   @Prop() defaultValue?: string;
-  /** The form field name for the group. */
-  @Prop({ reflect: true }) name?: string;
   /** Disables the whole group. */
-  @Prop() disabled = false;
+  @Prop({ reflect: true }) disabled = false;
   /** Marks the whole group invalid. */
   @Prop() invalid = false;
   /** Marks the whole group required. */
@@ -84,6 +82,7 @@ export class QuiRadioGroup extends Mixin(
     () => this.controller,
   );
   protected readonly form: FormController = new FormController(this, {
+    native: "radio",
     control: {
       focus: (options): void => {
         this.controller.tabStop()?.focus(options);
@@ -141,9 +140,7 @@ export class QuiRadioGroup extends Mixin(
     this.requestUpdate();
   }
 
-  // `name` reflects through `@Prop({ reflect: true })`, which v5 writes immediately.
   @Watch("value")
-  @Watch("name")
   syncContext(): void {
     this.form.sync();
     this.provider.notify();

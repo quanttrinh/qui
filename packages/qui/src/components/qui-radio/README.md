@@ -34,7 +34,6 @@ Radio group composed from a group root and `qui-radio` items.
 | `qui-radio`       | `value`        | `value`         | `string`                     | —            | Submitted value (required)           |
 | `qui-radio`       | `disabled`     | `disabled`      | `boolean`                    | `false`      | Disables this option                 |
 | `qui-radio`       | `invalid`      | `invalid`       | `boolean`                    | `false`      | Marks this option invalid            |
-| `qui-radio`       | `label`        | `label`         | `string`                     | —            | Plain-text label fallback            |
 
 ## Events
 
@@ -52,10 +51,10 @@ Radio group composed from a group root and `qui-radio` items.
 
 ## Slots
 
-| Tag               | Slot        | Description                          |
-| ----------------- | ----------- | ------------------------------------ |
-| `qui-radio-group` | _(default)_ | `qui-radio` items                    |
-| `qui-radio`       | _(default)_ | Label content; falls back to `label` |
+| Tag               | Slot        | Description       |
+| ----------------- | ----------- | ----------------- |
+| `qui-radio-group` | _(default)_ | `qui-radio` items |
+| `qui-radio`       | _(default)_ | Label content     |
 
 ## CSS parts
 

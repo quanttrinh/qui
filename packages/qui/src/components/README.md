@@ -15,7 +15,6 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-combobox`](./qui-combobox/README.md)         | `qui-combobox`                                                              | Filterable, virtualized option list              |
 | [`qui-dialog`](./qui-dialog/README.md)             | `qui-dialog`, `-trigger`, `-title`, `-description`, `-actions`, `-close`    | Native dialog composition                        |
 | [`qui-field`](./qui-field/README.md)               | `qui-field`, `-label`, `-helper-text`, `-error-text`, `-required-indicator` | Label/validation composition                     |
-| [`qui-icon`](./qui-icon/README.md)                 | `qui-icon`                                                                  | Inline SVG icon                                  |
 | [`qui-input`](./qui-input/README.md)               | `qui-input`                                                                 | Single-line text input with masks and filters    |
 | [`qui-date-picker`](./qui-date-picker/README.md)   | `qui-date-picker`                                                           | Date input with a mask and a calendar            |
 | [`qui-menu`](./qui-menu/README.md)                 | `qui-menu`, `-item`                                                         | Menu of actions                                  |
@@ -84,12 +83,47 @@ Panda’s internal `--colors-*` aliases are implementation details. Set the
 Material tokens for app theming and the documented component properties for
 per-instance colors.
 
+## Text
+
+qui has no words of its own, so there is nothing to translate in it.
+
+- **Visible text is a slot**, so it can also hold an icon or other markup. The `placeholder` of a
+  text input is an attribute, because the native one only takes text.
+- **`accessible-label` is only for screen readers.** It names a button, navigation or dialog
+  that has no visible name.
+- **`label` on an option is its plain text**, for search and the selected value. It defaults to the
+  text inside `qui-option`.
+
+## Icons
+
+Use a plain `<svg>`, from any icon package. This one follows the size and color of the text around it:
+
+```html
+<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+    <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z" />
+</svg>
+```
+
+`aria-hidden` suits an icon next to text or in a button with an `accessible-label`. An icon on its own
+needs a name instead: `role="img" aria-label="Add"`.
+
 ## Boolean props
 
 A boolean attribute works as in native HTML: present is on, absent is off, and its
 text does not matter, so `disabled="false"` is still disabled. Every boolean prop
 therefore defaults to off and is named for the less common case, such as
 `non-modal` or `keep-open`. `open` and `checked` have a third state; see below.
+
+## Events
+
+`valuechange`, `inputvaluechange` and `checkedchange` bubble, like the native `input` event, so a form
+can listen for all of its controls. Every other event stays on the component that sent it.
+
+## Submitting with Enter
+
+Enter in a text input, checkbox, switch or radio submits the form, as with native controls: it clicks
+the first submit button, and does nothing if that button is disabled. Without one, it submits a form
+that has a single field. Call `preventDefault()` on `keydown` to stop it.
 
 ## State props
 
@@ -106,7 +140,7 @@ update the prop in response. Form reset and restore only change internal state.
 - **Text entry is the exception.** Like a native `<input>`, `qui-input`,
   `qui-number-input`, `qui-date-picker`, `qui-otp-input` and `qui-textarea` accept typing while `value` is set. Setting a new `value`
   replaces the text, and a form reset returns to `value`. To keep text and prop
-  in step, copy `valuechange` back to `value`.
+  in step, copy `value` from `valuechange` back to `value`.
 - When a mask or filter changes a supplied `value`, the inputs show and emit the
   result but leave the prop as it was.
 
@@ -126,7 +160,7 @@ read the live value with component methods instead of reaching into shadow DOM:
 
 ```ts
 const input = document.querySelector("qui-input");
-await input.getValue(); // current native input value
+await input.getValue(); // what the form submits
 
 const checkbox = document.querySelector("qui-checkbox");
 await checkbox.getChecked(); // true | false
@@ -150,11 +184,35 @@ support:
 - `required`, `invalid`, `disabled`, and `readOnly`
 - `qui-field` inheritance
 - state restoration
-- native form validation hooks
+- native form validation
 
 Register every tag used by the form. Composite components need all tags in their
 composition registered; a dialog page, for example, needs the root, trigger,
 title, description, actions, and close definitions.
+
+## Errors
+
+Every form control has the native `validity` and `validationMessage`, and fires the native `invalid`
+event. Use them to show errors in your own words:
+
+```js
+form.addEventListener(
+    "invalid",
+    (event) => {
+        event.preventDefault(); // Hides the browser's own message.
+        const { name, validity } = event.target;
+        showError(name, validity.valueMissing ? "Fill in this field." : "Check this field.");
+    },
+    { capture: true }, // `invalid` does not bubble.
+);
+```
+
+- Show the text in `qui-field-error-text` and set `invalid` on the `qui-field`.
+- `invalid` only shows an error, and does not change `validity` or block the form. Clear it when the
+  value changes.
+- Hiding the browser's message also stops it from focusing the first control with an error. Call
+  `focusControl()` on it.
+- Without a listener, the browser shows `validationMessage` in its own language.
 
 ## Field composition
 

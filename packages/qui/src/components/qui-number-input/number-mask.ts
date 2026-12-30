@@ -15,6 +15,8 @@ import { validLocale } from "../shared/helpers/locale";
 export interface NumberMaskOptions {
   readonly allowNegative: boolean;
   readonly decimal: boolean;
+  /** Separate thousands, as in `1,234`. Defaults to `true`. */
+  readonly grouping?: boolean;
   /** BCP 47 locale for the decimal and grouping separators. */
   readonly locale?: string;
 }
@@ -25,20 +27,11 @@ export interface NumberConstraints {
   step?: number;
 }
 
-export interface NumberValidation {
-  flags: ValidityStateFlags;
-  message?: string;
-}
-
-export interface NumberValidationOptions {
-  /** Treat incomplete values such as "-" as valid while editing. */
-  readonly allowPartial?: boolean;
-}
-
 /** Uses the locale's separators and an ASCII minus. Bounds are validated, not clamped. */
 export function numberParams({
   allowNegative,
   decimal,
+  grouping = true,
   locale,
 }: NumberMaskOptions): MaskitoNumberParams {
   const params = maskitoWithNumberDefaults({
@@ -48,7 +41,7 @@ export function numberParams({
     maximumFractionDigits: decimal ? Number.POSITIVE_INFINITY : 0,
   });
   // The separators are known now. With a locale, Maskito looks them up again for every parse.
-  return { ...params, locale: "" };
+  return { ...params, locale: "", ...(grouping ? {} : { thousandSeparator: "" }) };
 }
 
 /** Maskito's number mask plus the native `change` event plugin. */
@@ -59,7 +52,7 @@ export function createNumberMask(params: MaskitoNumberParams): InputMask {
   return {
     options,
     format: (value) => {
-      // Supplied numbers are plain (`1234.5`); show them grouped.
+      // Supplied numbers are plain (`1234.5`); show them in the locale's format.
       const plain = Number(value);
       const masked =
         value.trim() !== "" && Number.isFinite(plain)
@@ -86,52 +79,6 @@ export function formatNumber(value: number, params: MaskitoNumberParams): string
 export function plainNumber(value: string, params: MaskitoNumberParams): string {
   const parsed = parseNumber(value, params);
   return Number.isNaN(parsed) ? "" : String(parsed);
-}
-
-function stepMismatchMessage(parsed: number, constraints: NumberConstraints): string | undefined {
-  const { step } = constraints;
-  if (step === undefined || step <= 0) {
-    return undefined;
-  }
-  const base = constraints.min ?? 0;
-  const steps = (parsed - base) / step;
-  if (Math.abs(steps - Math.round(steps)) <= 1e-9) {
-    return undefined;
-  }
-  return base === 0
-    ? `Value must be a multiple of ${String(step)}.`
-    : `Value must be ${String(base)} plus a multiple of ${String(step)}.`;
-}
-
-/** Validates a numeric mask value against the same bounds used by the stepper. */
-export function numberValidity(
-  value: string,
-  constraints: NumberConstraints,
-  params: MaskitoNumberParams,
-  options: NumberValidationOptions = {},
-): NumberValidation {
-  const parsed = parseNumber(value, params);
-  if (Number.isNaN(parsed)) {
-    return value === "" || options.allowPartial === true
-      ? { flags: {} }
-      : { flags: { badInput: true }, message: "Please enter a valid number." };
-  }
-
-  const { max, min } = constraints;
-  const flags: ValidityStateFlags = {};
-  let message = stepMismatchMessage(parsed, constraints);
-  if (message !== undefined) {
-    flags.stepMismatch = true;
-  }
-  if (max !== undefined && parsed > max) {
-    flags.rangeOverflow = true;
-    message = `Value must be less than or equal to ${String(max)}.`;
-  }
-  if (min !== undefined && parsed < min) {
-    flags.rangeUnderflow = true;
-    message = `Value must be greater than or equal to ${String(min)}.`;
-  }
-  return { flags, message };
 }
 
 export interface StepAvailability {

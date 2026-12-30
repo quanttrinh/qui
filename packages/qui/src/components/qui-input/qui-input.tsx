@@ -1,7 +1,7 @@
 import type { MaskitoOptions } from "@maskito/core";
-import type { VNode } from "@stencil/core";
+import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, AttachInternals, Component, Element, Prop, State, Watch } from "@stencil/core";
+import { Mixin, AttachInternals, Component, Element, Event, Prop, Watch } from "@stencil/core";
 
 import type { InputMask } from "../shared/mixins/masked-input";
 import type { TextCase } from "./case";
@@ -10,7 +10,6 @@ import type { TextMask } from "./mask-config";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { resolveTextMask } from "./mask-config";
-import { renderPasswordToggle } from "./password-toggle";
 
 /** The input types `qui-input` can render. Use `qui-number-input` for numbers. */
 export type InputType = "text" | "tel" | "search" | "password" | "url";
@@ -35,7 +34,15 @@ export type InputTextCase = TextCase;
 /** The native `autocapitalize` hints supported by the inner input. */
 export type InputAutocapitalize = "none" | "off" | "sentences" | "on" | "words" | "characters";
 
-/** A single-line input with optional masks and a password visibility toggle. */
+/** The values handed to `valuechange` after every edit. */
+export interface InputValueDetails {
+  /** The text shown in the input, which the form also submits. */
+  value: string;
+  /** The value without the literals of a mask. */
+  unmaskedValue: string;
+}
+
+/** A single-line input with optional masks. */
 @Component({
   tag: "qui-input",
   encapsulation: { type: "shadow" },
@@ -68,7 +75,8 @@ export class QuiInput extends Mixin(
   /** Native validation pattern. */
   @Prop() inputPattern?: string;
 
-  @State() private passwordVisible = false;
+  /** Emitted after every edit. */
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<InputValueDetails>;
 
   private textMask?: TextMask;
 
@@ -83,6 +91,10 @@ export class QuiInput extends Mixin(
     return this.textMask;
   }
 
+  protected emitValue(value: string, unmaskedValue: string): void {
+    this.valueChange.emit({ value, unmaskedValue });
+  }
+
   private get resolvedAutocapitalize(): InputAutocapitalize | undefined {
     if (this.autocapitalizeHint !== undefined) {
       return this.autocapitalizeHint;
@@ -93,30 +105,15 @@ export class QuiInput extends Mixin(
     return this.textCase === "lowercase" ? "none" : undefined;
   }
 
-  private readonly handleTogglePassword = (): void => {
-    this.passwordVisible = !this.passwordVisible;
-  };
-
   render(): VNode {
-    const { inputType, passwordVisible } = this;
-    const isPassword = inputType === "password";
-    return this.renderField(
-      {
-        type: isPassword && passwordVisible ? "text" : inputType,
-        spellcheck: this.noSpellcheck ? false : undefined,
-        autocapitalize: this.resolvedAutocapitalize,
-        inputMode: this.inputModeHint,
-        maxLength: this.maxLength,
-        minLength: this.minLength,
-        pattern: this.inputPattern,
-      },
-      isPassword
-        ? renderPasswordToggle({
-            visible: passwordVisible,
-            disabled: !this.isEditable,
-            onToggle: this.handleTogglePassword,
-          })
-        : undefined,
-    );
+    return this.renderField({
+      type: this.inputType,
+      spellcheck: this.noSpellcheck ? false : undefined,
+      autocapitalize: this.resolvedAutocapitalize,
+      inputMode: this.inputModeHint,
+      maxLength: this.maxLength,
+      minLength: this.minLength,
+      pattern: this.inputPattern,
+    });
   }
 }

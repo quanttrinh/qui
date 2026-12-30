@@ -4,6 +4,11 @@ import { userEvent } from "vitest/browser";
 import { queryControl, resolveHost } from "../../../tests/test-utils/component";
 import { typeInto } from "../../../tests/test-utils/interactions";
 
+/** A form reports these, but does not expose them. */
+function internalsOf(host: HTMLQuiNumberInputElement): ElementInternals {
+  return Reflect.get(host, "internals") as ElementInternals;
+}
+
 describe("qui-number-input values", () => {
   it("resets to its default and submits a plain number", async () => {
     const { root } = await render(
@@ -47,6 +52,22 @@ describe("qui-number-input values", () => {
     expect(input.value).toBe("-1.5");
   });
 
+  it("shows and submits a year without grouping", async () => {
+    const { root, setProps, waitForChanges } = await render(
+      <qui-number-input numberLocale="en-US" noGrouping value={2027} />,
+    );
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+
+    expect(input.value).toBe("2027");
+    expect(await host.getValue()).toBe("2027");
+
+    await setProps({ noGrouping: false });
+    await waitForChanges();
+
+    expect(input.value).toBe("2,027");
+  });
+
   it("filters invalid text from number inputs", async () => {
     const { root, setProps, waitForChanges } = await render(<qui-number-input value={3} />);
     const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
@@ -77,6 +98,28 @@ describe("qui-number-input values", () => {
 });
 
 describe("qui-number-input constraints", () => {
+  it.each([
+    { value: 5, flag: "rangeOverflow" },
+    { value: 0, flag: "rangeUnderflow" },
+    { value: 1.5, flag: "stepMismatch" },
+  ] as const)("reports $flag in the browser's words", async ({ flag, value }) => {
+    const { root } = await render(<qui-number-input value={value} min={1} max={3} step={1} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const native = document.createElement("input");
+    Object.assign(native, { type: "number", min: "1", max: "3", step: "1", value: String(value) });
+
+    expect(internalsOf(host).validity[flag]).toBe(true);
+    expect(native.validationMessage).not.toBe("");
+    expect(internalsOf(host).validationMessage).toBe(native.validationMessage);
+  });
+
+  it("accepts any decimal without a step", async () => {
+    const { root } = await render(<qui-number-input value={1.25} />);
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+
+    expect(internalsOf(host).validity.valid).toBe(true);
+  });
+
   it("shows a keyboard with a decimal separator", async () => {
     const { root } = await render(<qui-number-input />);
     const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
@@ -344,7 +387,7 @@ describe("qui-number-input typing", () => {
     await waitForChanges();
 
     expect(input.value).toBe(",5");
-    expect(spy).toHaveReceivedEventDetail({ value: ",5", unmaskedValue: "0.5" });
+    expect(spy).toHaveReceivedEventDetail({ value: "0.5", formattedValue: ",5" });
   });
 
   it("allows a partial negative number while editing", async () => {
@@ -369,6 +412,8 @@ describe("qui-number-input typing", () => {
     await waitForChanges();
 
     expect(form.checkValidity()).toBe(false);
+    expect(internalsOf(host).validity.badInput).toBe(true);
+    expect(internalsOf(host).validationMessage).not.toBe("");
   });
 
   it("accepts decimal input through the keyboard", async () => {
@@ -380,5 +425,58 @@ describe("qui-number-input typing", () => {
     await waitForChanges();
 
     expect(input.value).toBe("12.5");
+  });
+});
+
+describe("qui-number-input keyboard", () => {
+  it("steps with the arrow keys within its limits, and reports each edit", async () => {
+    const { root, spyOnEvent } = await render(<qui-number-input value={2} max={3} />);
+    const spy = spyOnEvent("valuechange");
+    const input = queryControl<HTMLInputElement>(
+      resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input"),
+      "input",
+    );
+    input.focus();
+
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    expect(input.value).toBe("3");
+    expect(spy.events).toHaveLength(1);
+
+    await userEvent.keyboard("{ArrowDown}");
+    expect(input.value).toBe("2");
+  });
+
+  it("does not step a read-only number", async () => {
+    const { root } = await render(<qui-number-input value={2} readOnly />);
+    const input = queryControl<HTMLInputElement>(
+      resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input"),
+      "input",
+    );
+    input.focus();
+
+    await userEvent.keyboard("{ArrowUp}");
+
+    expect(input.value).toBe("2");
+  });
+
+  it("tells screen readers the number and its limits", async () => {
+    const { root } = await render(
+      <qui-number-input value={1234.5} min={0} max={2000} numberLocale="de-DE" />,
+    );
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "[role=spinbutton]");
+
+    expect(input).toHaveAttribute("aria-valuemin", "0");
+    expect(input).toHaveAttribute("aria-valuemax", "2000");
+    expect(input).toHaveAttribute("aria-valuenow", "1234.5");
+    expect(input).toHaveAttribute("aria-valuetext", "1.234,5");
+
+    typeInto(input, "");
+    expect(input).not.toHaveAttribute("aria-valuenow");
+    expect(input).not.toHaveAttribute("aria-valuetext");
+    for (const button of host.shadowRoot?.querySelectorAll("button") ?? []) {
+      expect(button).toHaveAttribute("aria-hidden", "true");
+      expect(button.tabIndex).toBe(-1);
+    }
   });
 });

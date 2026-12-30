@@ -55,7 +55,7 @@ describe("qui-date-picker typing", () => {
     await userEvent.type(text, "31122026");
 
     expect(text.value).toBe("31/12/2026");
-    expect(spy.lastEvent?.detail).toEqual({ value: "31/12/2026", unmaskedValue: "2026-12-31" });
+    expect(spy.lastEvent?.detail).toEqual({ value: "2026-12-31", formattedValue: "31/12/2026" });
     expect(new FormData(resolveHost<HTMLFormElement>(root, "form")).get("start")).toBe(
       "2026-12-31",
     );
@@ -136,7 +136,7 @@ describe("qui-date-picker calendar", () => {
 
     expect(elements.text.value).toBe("04/12/2026");
     expect(spy).toHaveReceivedEventTimes(1);
-    expect(spy.lastEvent?.detail).toEqual({ value: "04/12/2026", unmaskedValue: "2026-12-04" });
+    expect(spy.lastEvent?.detail).toEqual({ value: "2026-12-04", formattedValue: "04/12/2026" });
     await expect.poll(() => isOpen(elements)).toBe(false);
     expectFocusedDeep(elements.trigger);
   });
@@ -325,5 +325,30 @@ describe("qui-date-picker validity", () => {
 
     await setProps({ required: true });
     expect(host.matches(":invalid")).toBe(true);
+  });
+});
+
+describe("qui-date-picker names", () => {
+  it("names the button and the calendar after the field", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-field>
+        <qui-field-label>Event date</qui-field-label>
+        <qui-date-picker />
+      </qui-field>,
+    );
+    const host = queryHost(root, "qui-date-picker");
+    const trigger = queryPartIn(host, "picker-trigger");
+    trigger.click();
+    await waitForChanges();
+
+    const label = queryHost(root, "qui-field-label");
+    expect(trigger.ariaLabelledByElements).toEqual([label]);
+    expect(queryPartIn(host, "calendar").ariaLabelledByElements).toEqual([label]);
+  });
+
+  it("uses the browser's word for a day without a field", async () => {
+    const { root } = await render(<qui-date-picker dateLocale="vi" />);
+
+    expect(queryPartIn(root, "picker-trigger")).toHaveAttribute("aria-label", "Ngày");
   });
 });

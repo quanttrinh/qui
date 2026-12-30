@@ -218,14 +218,14 @@ describe("FormController sync", () => {
     expect(setValidity.mock.calls.at(-1)?.[2] === element).toBe(true);
   });
 
-  it("prefers invalid over required in default validity", () => {
+  it("keeps the reason of an invalid control", () => {
     const { controller, setInvalid, setRequired, setValidity } = createSyncController();
 
     setRequired(true);
     setInvalid(true);
     controller.sync();
 
-    expect(setValidity.mock.calls.at(-1)?.[0]).toEqual({ customError: true });
+    expect(setValidity.mock.calls.at(-1)?.[0]).toMatchObject({ valueMissing: true });
   });
 
   it("does not rewrite an unchanged value after reset or restore", () => {

@@ -103,7 +103,7 @@ describe("qui-otp-input values", () => {
     await userEvent.type(input, "123");
 
     expect(spy).toHaveReceivedEventTimes(2);
-    expect(spy).toHaveReceivedEventDetail({ value: "12", unmaskedValue: "12" });
+    expect(spy).toHaveReceivedEventDetail({ value: "12" });
   });
 
   it("returns to its default on reset", async () => {

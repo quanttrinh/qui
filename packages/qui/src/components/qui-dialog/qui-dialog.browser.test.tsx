@@ -344,7 +344,7 @@ describe("qui-dialog native element", () => {
     const triggerRenders = (): number => spies?.lifecycle.render?.mock.calls.length ?? 0;
     const baseline = triggerRenders();
 
-    await setProps({ dialogRole: "alertdialog", dialogLabel: "Confirm" });
+    await setProps({ dialogRole: "alertdialog", accessibleLabel: "Confirm" });
 
     expect(queryDialog(root)).toHaveAttribute("role", "alertdialog");
     expect(queryDialog(root)).toHaveAttribute("aria-label", "Confirm");

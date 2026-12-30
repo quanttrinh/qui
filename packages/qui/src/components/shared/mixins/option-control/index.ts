@@ -9,12 +9,18 @@ import type { ControllerHostMixinInstance } from "../controller-host";
 import { focusElement } from "../../helpers/dom/focus";
 import { applyFieldAria } from "../../helpers/field";
 
+/** The values handed to `openchange` by select and combobox. */
+export interface ListOpenChangeDetails {
+  open: boolean;
+  reason: string;
+}
+
 export interface OptionControlMixinInstance {
   items?: OptionItem[];
   optionRows: EventEmitter<OptionRow[]>;
+  openChange: EventEmitter<ListOpenChangeDetails>;
   value?: string | string[];
   defaultValue?: string | string[];
-  name?: string;
   disabled: boolean;
   invalid: boolean;
   readOnly: boolean;
@@ -23,8 +29,6 @@ export interface OptionControlMixinInstance {
   keepOpen: boolean;
   open?: boolean;
   defaultOpen: boolean;
-  overscan: number;
-  estimateSize: number;
   focusControl(options?: FocusOptions): Promise<void>;
   getValue(): Promise<string[]>;
 }
@@ -42,10 +46,8 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
     @Prop() value?: string | string[];
     /** The initial selection: one value, or an array. */
     @Prop() defaultValue?: string | string[];
-    /** The form field name. */
-    @Prop({ reflect: true }) name?: string;
     /** Disables the control. */
-    @Prop() disabled = false;
+    @Prop({ reflect: true }) disabled = false;
     /** Marks the control invalid. */
     @Prop() invalid = false;
     /** Makes the control read-only. */
@@ -60,14 +62,14 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
     @Prop() open?: boolean;
     /** The initial open state. */
     @Prop() defaultOpen = false;
-    /** Extra rows rendered above and below the visible window. */
-    @Prop() overscan = 6;
-    /** Row height in pixels until a row is measured. */
-    @Prop() estimateSize = 38;
 
     /** Emitted when the rendered options change. Fill each row's `slot` to replace its label. */
     @Event({ eventName: "optionrows", bubbles: false, composed: false })
     optionRows!: EventEmitter<OptionRow[]>;
+
+    /** Emitted whenever the list opens or closes. */
+    @Event({ eventName: "openchange", bubbles: false })
+    openChange!: EventEmitter<ListOpenChangeDetails>;
 
     componentDidRender(): void {
       super.componentDidRender();
@@ -76,7 +78,6 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
     }
 
     @Watch("value")
-    @Watch("name")
     syncForm(): void {
       this.list.form.sync();
     }

@@ -7,17 +7,19 @@ import { isDeepActiveElement } from "../../../tests/test-utils/shadow";
 async function mount() {
   const { root } = await render(
     <div>
-      <qui-nav label="Pages">
+      <qui-nav accessibleLabel="Pages">
         <a href="#home" aria-current="page">
           Home
         </a>
         <a href="#guide" aria-current="false">
           Guide
         </a>
-        <qui-nav-group id="closed" label="More">
+        <qui-nav-group id="closed">
+          <span slot="label">More</span>
           <a href="#more">More link</a>
         </qui-nav-group>
-        <qui-nav-group id="current" label="Forms">
+        <qui-nav-group id="current">
+          <span slot="label">Forms</span>
           <a href="#input" aria-current="page">
             Input
           </a>
@@ -99,7 +101,7 @@ describe("qui-nav", () => {
 async function mountRow() {
   const { root } = await render(
     <div>
-      <qui-nav label="Site" orientation="horizontal">
+      <qui-nav accessibleLabel="Site" orientation="horizontal">
         <a href="#home">Home</a>
         <qui-nav-group id="products">
           <span slot="label">Products</span>
@@ -110,12 +112,14 @@ async function mountRow() {
               </a>
             </qui-nav-item>
             <input aria-label="Search" />
-            <qui-nav-group id="nested" label="More" defaultOpen>
+            <qui-nav-group id="nested" defaultOpen>
+              <span slot="label">More</span>
               <a href="#deep">Deep</a>
             </qui-nav-group>
           </div>
         </qui-nav-group>
-        <qui-nav-group id="empty" label="Other">
+        <qui-nav-group id="empty">
+          <span slot="label">Other</span>
           <a href="#other">Other</a>
         </qui-nav-group>
       </qui-nav>

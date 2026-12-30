@@ -77,8 +77,6 @@ export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Prop() disabled = false;
   /** Marks this option invalid. */
   @Prop() invalid = false;
-  /** Plain-text label fallback when no slot content is supplied. */
-  @Prop() label?: string;
 
   private inputEl?: HTMLInputElement;
 
@@ -148,7 +146,7 @@ export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
         >
           <span aria-hidden="true" class={styles.control} part="control" />
           <span class={styles.label} part="label">
-            <slot>{this.label}</slot>
+            <slot />
           </span>
           <input
             ref={(el) => {

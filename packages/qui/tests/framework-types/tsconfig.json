@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxFactory": null,
+    "jsxFragmentFactory": null,
+    "noEmit": true,
+    "rootDir": "../.."
+  },
+  "include": ["."]
+}

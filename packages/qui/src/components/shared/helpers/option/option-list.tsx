@@ -9,7 +9,7 @@ import type { PopoverDismissEvent } from "../../../qui-popover/qui-popover";
 import type { ListEntry, ListWindow } from "../list-window/model";
 import type { OptionItem } from "./option";
 
-import { CheckIcon } from "../../../qui-icon/icons";
+import { CheckIcon } from "../icons";
 
 /** Listbox id. It is unique enough: ids are scoped to each shadow root. */
 export const LIST_ID = "listbox";
@@ -23,6 +23,7 @@ export const PANEL_MAX_HEIGHT = 320;
 
 const listStyles = {
   listbox: css({
+    "&[hidden]": { display: "none" },
     display: "flex",
     flexDir: "column",
     boxSizing: "border-box",
@@ -44,6 +45,7 @@ const listStyles = {
   canvas: css({ pos: "relative" }),
   block: css({ pos: "absolute", insetX: "0", insetBlockStart: "0" }),
   empty: css({
+    display: "block",
     px: "3",
     py: "2",
     fontSize: "sm",
@@ -113,13 +115,17 @@ const listStyles = {
   }),
 };
 
+/** The slot that says why a list has no options. */
+export type ListMessage = "empty" | "loading";
+
 interface OptionListProps<TItem extends OptionItem> {
   list: ListWindow<TItem>;
   open: boolean;
   multiple: boolean;
-  /** Announced to assistive technology, and shown when the list is empty. */
-  status: string;
-  loading?: boolean;
+  /** The slot shown instead of options. */
+  message?: ListMessage;
+  /** Hides a list with neither options nor a message. */
+  hidden: boolean;
   activeValue?: string;
   selected: readonly string[];
   viewportRef: (element?: HTMLDivElement) => void;
@@ -154,8 +160,8 @@ export function renderOptionList<TItem extends OptionItem>({
   list,
   open,
   multiple,
-  status,
-  loading = false,
+  message,
+  hidden,
   activeValue,
   selected,
   viewportRef,
@@ -177,6 +183,7 @@ export function renderOptionList<TItem extends OptionItem>({
       <div
         id={LIST_ID}
         role="listbox"
+        hidden={hidden}
         class={listStyles.listbox}
         part="listbox"
         aria-multiselectable={multiple ? "true" : undefined}
@@ -197,13 +204,12 @@ export function renderOptionList<TItem extends OptionItem>({
               )}
             </div>
           </div>
-          {list.total === 0 ? (
-            <div class={listStyles.empty} part={loading ? "loading" : "empty"}>
-              {status}
-            </div>
-          ) : undefined}
-          <output class={listStyles.srOnly} aria-live="polite">
-            {status}
+          <output
+            class={message === undefined || list.total > 0 ? listStyles.srOnly : listStyles.empty}
+            part={message}
+            aria-live="polite"
+          >
+            {message !== undefined && <slot name={message} />}
           </output>
         </div>
       </div>

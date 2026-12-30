@@ -42,7 +42,7 @@ counter. Inside `qui-field`, it inherits the field's state and label.
 | `qui-textarea` | `autocomplete` | `autocomplete`  | `string`         | —            | Autocomplete hint                                         |
 | `qui-textarea` | `noSpellcheck` | `no-spellcheck` | `boolean`        | `false`      | Turn off the browser's spellcheck                         |
 | `qui-textarea` | `invalid`      | `invalid`       | `boolean`        | `false`      | Marks invalid; ignored inside a field                     |
-| `qui-textarea` | `disabled`     | `disabled`      | `boolean`        | `false`      | Disables; ignored inside a field                          |
+| `qui-textarea` | `disabled`     | `disabled`      | `boolean`        | `false`      | Disables the control                                      |
 | `qui-textarea` | `readOnly`     | `read-only`     | `boolean`        | `false`      | Read-only; ignored inside a field                         |
 | `qui-textarea` | `required`     | `required`      | `boolean`        | `false`      | Required; ignored inside a field                          |
 

@@ -15,7 +15,7 @@ export interface NumberStepperOptions {
   isEnabled: () => boolean;
 }
 
-/** Pointer-driven stepping with press-and-hold repeat. */
+/** Steps the number, and repeats while a button is held. */
 export class NumberStepper {
   private timer?: ReturnType<typeof setTimeout>;
   private readonly options: NumberStepperOptions;

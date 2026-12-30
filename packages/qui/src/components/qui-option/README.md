@@ -21,12 +21,12 @@ light DOM and provides the value, disabled state, and filter keywords.
 
 ## Properties
 
-| Tag          | Property   | Attribute  | Type      | Default      | Description                               |
-| ------------ | ---------- | ---------- | --------- | ------------ | ----------------------------------------- |
-| `qui-option` | `value`    | `value`    | `string`  | —            | Submitted value (required)                |
-| `qui-option` | `disabled` | `disabled` | `boolean` | `false`      | Disables the option                       |
-| `qui-option` | `label`    | `label`    | `string`  | slotted text | Explicit label fallback                   |
-| `qui-option` | `keywords` | `keywords` | `string`  | —            | Extra text matched by the combobox filter |
+| Tag          | Property   | Attribute  | Type      | Default      | Description                                  |
+| ------------ | ---------- | ---------- | --------- | ------------ | -------------------------------------------- |
+| `qui-option` | `value`    | `value`    | `string`  | —            | Submitted value (required)                   |
+| `qui-option` | `disabled` | `disabled` | `boolean` | `false`      | Disables the option                          |
+| `qui-option` | `label`    | `label`    | `string`  | slotted text | Plain text for search and the selected value |
+| `qui-option` | `keywords` | `keywords` | `string`  | —            | Extra text matched by the combobox filter    |
 
 ## Events
 

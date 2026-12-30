@@ -5,9 +5,9 @@ import { Mixin, Component, Element, h, Host } from "@stencil/core";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { ExpandMoreIcon } from "../qui-icon/icons";
 import { ContextPartController } from "../shared/controllers";
 import { setAriaControls } from "../shared/helpers/aria/aria";
+import { ExpandMoreIcon } from "../shared/helpers/icons";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
 import { accordionItemContext } from "./accordion-context";

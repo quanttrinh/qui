@@ -32,7 +32,10 @@ export default defineConfig({
     "typescript/no-unsafe-return": "error",
     "typescript/restrict-template-expressions": "error",
     // These are loaded for their side effects.
-    "import/no-unassigned-import": ["error", { allow: ["**/*.css", "@quanttrinh/qui/loader"] }],
+    "import/no-unassigned-import": [
+      "error",
+      { allow: ["**/*.css", "@quanttrinh/qui/loader", "@quanttrinh/qui/types/*"] },
+    ],
     // JSON and DOM query boundaries need plain assertions.
     "typescript/no-unsafe-type-assertion": "off",
     // Vitest accepts a failure message as the second argument.

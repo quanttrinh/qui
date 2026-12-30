@@ -54,7 +54,7 @@ const accents = [
             <a class="mark" href={route("")}>
                 qui
             </a>
-            <qui-nav label="Site" orientation="horizontal">
+            <qui-nav accessible-label="Site" orientation="horizontal">
                 {links.map(([path, label]) => (
                     <a href={route(path)} aria-current={isCurrent(path) ? "page" : undefined}>
                         {label}

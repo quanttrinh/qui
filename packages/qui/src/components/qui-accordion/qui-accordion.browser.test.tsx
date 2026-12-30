@@ -76,7 +76,7 @@ describe("qui-accordion", () => {
         </qui-accordion-item>
       </qui-accordion>,
     );
-    const spy = spyOnEvent("valuechange");
+    const spy = spyOnEvent("accordionchange");
     const parts = items(root);
 
     parts[1].trigger.click();
@@ -168,7 +168,7 @@ describe("qui-accordion", () => {
         </qui-accordion-item>
       </qui-accordion>,
     );
-    const spy = spyOnEvent("valuechange");
+    const spy = spyOnEvent("accordionchange");
     const parts = items(root);
 
     await waitForChanges();

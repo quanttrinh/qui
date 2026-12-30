@@ -49,21 +49,6 @@ describe("ListMetrics", () => {
     expect(window.entries.map((entry) => entry.index)).toEqual([0, 1, 2, 3]);
   });
 
-  it("updates the estimate and rebuilds offsets", () => {
-    const metrics = new ListMetrics({ estimate: 10 });
-    metrics.window({ items, viewportSize: 40 });
-    metrics.setEstimate(20);
-    const window = metrics.window({
-      items,
-      viewportSize: 40,
-      scrollOffset: 0,
-      overscan: 0,
-    });
-
-    expect(window.totalSize).toBe(2000);
-    expect(window.entries.map((entry) => entry.index)).toEqual([0, 1]);
-  });
-
   it("reveals rows above and below the viewport", () => {
     const metrics = new ListMetrics({ estimate: 10 });
     metrics.window({ items, viewportSize: 10 });

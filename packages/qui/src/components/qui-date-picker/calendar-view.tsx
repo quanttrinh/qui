@@ -4,13 +4,15 @@ import { h } from "@stencil/core";
 
 import type { CalendarFormat, CalendarView, DateRange } from "./calendar";
 
-import { ChevronLeftIcon, ChevronRightIcon, ExpandMoreIcon } from "../qui-icon/icons";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { ChevronLeftIcon, ChevronRightIcon, ExpandMoreIcon } from "../shared/helpers/icons";
 import { addMonths, monthWeeks, overlaps, yearMonths } from "./calendar";
 import { styles } from "./styles";
 
 interface CalendarViewProps {
+  /** Names the calendar when it is not in a field. */
   readonly label: string;
+  readonly calendarRef: (element?: HTMLElement) => void;
   readonly view: CalendarView;
   /** The date that has keyboard focus and decides which page is shown. */
   readonly cursor: string;
@@ -113,6 +115,7 @@ function renderMonths(props: CalendarViewProps): VNode[] {
 /** Renders the calendar: a page of days, or the months of a year to jump between. */
 export function renderCalendar(props: CalendarViewProps): VNode {
   const {
+    calendarRef,
     cursor,
     format,
     label,
@@ -127,6 +130,7 @@ export function renderCalendar(props: CalendarViewProps): VNode {
   const months = view === "months";
   return (
     <div
+      ref={calendarRef}
       role="dialog"
       aria-label={label}
       part="calendar"

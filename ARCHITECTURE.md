@@ -8,7 +8,7 @@ Why the library is built this way, and what was tried and rejected. Component us
 - **Context:** [`@lit/context`](https://lit.dev/docs/data/context/) finds the provider. `ContextProviderController` publishes a value and `ContextPartController` reads it. The accordion, radio and tabs controllers are themselves the context value. Parts render from `contextPart.selected` and register with `contextPart.register(inputs, ...)`.
 - **State props:** a `value`, `checked` or `open` that is set always wins, and components never write to it. The full rule is in [the components README](packages/qui/src/components/README.md#state-props), tested in `shared/controlled-state.browser.test.tsx`.
 - **Keyboard:** `RovingFocusRegistry` owns tab stops, arrow, Home and End keys, and reads direction from `:dir(rtl)`. It sorts once after each change, and a group's parts share one notification when they register together. Without both, 400 radios took 27 seconds to appear instead of 0.12.
-- **Forms:** `FormController` owns the form value, validity, reset, restore and field state. `nativeControlValidity()` reuses the inner native control's validity and the browser's own localized message.
+- **Forms:** `FormController` owns the form value, validity, reset, restore and field state. `nativeControlValidity()` reuses the inner native control's validity and the browser's own localized message. A control without one borrows the message of a detached native control.
 - **Option lists:** `OptionListController` wires the form, source, selection, window and navigation for select and combobox. Rows share one listener per event and read their data from `currentTarget`. A closed list renders no rows.
 - **Custom option content:** the `optionrows` event lists the visible rows, and the app fills a slot for each. Any framework can render it, and page styles apply.
 - **Imports that cost size:** import `OptionListController`, `OptionControlMixin` and `MaskedInputMixin` from their own files. Through the shared indexes they add about 1 kB to unrelated components.
@@ -17,6 +17,10 @@ Why the library is built this way, and what was tried and rejected. Component us
 - **Navigation:** the links stay in the page and are styled with `::slotted()`. Page styles win over that, so the properties a CSS reset touches are `!important`. A group finds the current link with a `MutationObserver`, because Chromium does not support `:host(:has())`.
 - **Popover:** keep `position-try-fallbacks` at five entries, because Chromium ignores the rest.
 - **Tab panel:** `qui-tab-panel` observes every attribute on purpose. `href`, `contenteditable` and others decide whether its content can take focus. It has no `content-visibility`, whose placeholder height moved the page when the panel first appeared.
+
+## Framework types
+
+`src/framework-types` maps Stencil's generated `components.d.ts` to each framework's names, so new components and props need no work. Tests cover the mapped names, required props and events.
 
 ## Styles
 
@@ -71,8 +75,11 @@ Sizes are gzip, measured in December 2026.
 - **`focusgroup` for arrow keys:** [only Chromium has it](https://web-platform-dx.github.io/web-features-explorer/features/focusgroup/), so `RovingFocusRegistry` stays.
 - **`referenceTarget`:** only Chromium supported it. ARIA element reflection works in every current browser.
 - **Stencil's automatic JSX (`jsxImportSource`):** it only removes the `h` imports, and adds 0.1 kB to a button and 0.2 kB to the full library.
+- **`@stencil/types-output-target`:** version 1.1.0 does not report missing required props, and its types do not work in Preact 11 or Solid 2. Recheck when both are fixed.
 - **`@stencil/unplugin` for tests:** it compiles components from source, so the tests would not cover the published files.
 - **Separate boxes for `qui-otp-input`:** several inputs break [message autofill](https://web.dev/articles/sms-otp-form), and boxes drawn over a hidden input need their own caret and selection, as in [`input-otp`](https://github.com/guilhermerodz/input-otp), which is only for React. `letter-spacing` on a monospace font puts one input's text in the cells with CSS alone. A screenshot test checks this, in case a browser changes how it places the spacing.
+- **Built-in words with a registry or attributes for translation:** a registry is global state that the server must also share, and attributes repeat on every component. qui has no words instead: slots, the field's label and `Intl` cover them.
+- **`-webkit-text-security` to show a password:** browsers ignore `none` on `type="password"`, and `disc` on a text input gives screen readers the password.
 - **TanStack `virtual-core`:** about 12.4 kB. The library's own `list-window` stays.
 - **A shared wrapper for `qui-input` and `qui-textarea`:** the form logic is already shared, and the remaining markup is too small to justify one.
 - **`aube-lock.yaml`:** Renovate could not update it, so aube uses `pnpm-lock.yaml`.

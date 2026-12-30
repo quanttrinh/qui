@@ -21,8 +21,6 @@ export {
 export { QuiButton } from "./components/qui-button/qui-button";
 export type { ButtonSize, ButtonVariant } from "./components/qui-button/qui-button";
 
-export { QuiIcon } from "./components/qui-icon/qui-icon";
-
 export { QuiCard } from "./components/qui-card/qui-card";
 export type { CardVariant } from "./components/qui-card/qui-card";
 
@@ -47,8 +45,12 @@ export type {
   InputMode,
   InputTextCase,
   InputType,
+  InputValueDetails,
 } from "./components/qui-input/qui-input";
-export type { InputEnterKeyHint, InputValueDetails } from "./components/shared/mixins/masked-input";
+export type {
+  FormattedValueDetails,
+  InputEnterKeyHint,
+} from "./components/shared/mixins/masked-input";
 
 export { QuiDatePicker } from "./components/qui-date-picker/qui-date-picker";
 
@@ -63,13 +65,12 @@ export { QuiAccordion } from "./components/qui-accordion/qui-accordion";
 export { QuiAccordionItem } from "./components/qui-accordion/qui-accordion-item";
 export { QuiAccordionTrigger } from "./components/qui-accordion/qui-accordion-trigger";
 export { QuiAccordionContent } from "./components/qui-accordion/qui-accordion-content";
-export type { AccordionValueChangeDetails } from "./components/qui-accordion/qui-accordion";
 
 export { QuiTabs } from "./components/qui-tabs/qui-tabs";
 export { QuiTabList } from "./components/qui-tabs/qui-tab-list";
 export { QuiTabTrigger } from "./components/qui-tabs/qui-tab-trigger";
 export { QuiTabPanel } from "./components/qui-tabs/qui-tab-panel";
-export type { TabsValueChangeDetails } from "./components/qui-tabs/qui-tabs";
+export type { TabChangeDetails } from "./components/qui-tabs/qui-tabs";
 
 export { QuiDialog } from "./components/qui-dialog/qui-dialog";
 export { QuiDialogTrigger } from "./components/qui-dialog/qui-dialog-trigger";
@@ -90,16 +91,12 @@ export type { OptionItem, OptionRow } from "./components/shared/helpers/option";
 export { QuiPopover } from "./components/qui-popover/qui-popover";
 export type { PopoverDismissEvent } from "./components/qui-popover/qui-popover";
 export type { PopoverPlacement } from "./components/shared/styles/anchored";
+export type { ListOpenChangeDetails } from "./components/shared/mixins/option-control";
 export { QuiSelect } from "./components/qui-select/qui-select";
-export type {
-  SelectOpenChangeDetails,
-  SelectOption,
-  SelectValueChangeDetails,
-} from "./components/qui-select/qui-select";
+export type { SelectOption, SelectValueChangeDetails } from "./components/qui-select/qui-select";
 export { QuiCombobox } from "./components/qui-combobox/qui-combobox";
 export type {
   ComboboxInputDetails,
-  ComboboxOpenChangeDetails,
   ComboboxValueChangeDetails,
 } from "./components/qui-combobox/qui-combobox";
 export type {

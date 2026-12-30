@@ -14,15 +14,16 @@ Styles a list of links between pages. For actions, use
 ## Usage
 
 ```html
-<qui-nav label="Components">
+<qui-nav accessible-label="Components">
     <a href="/" aria-current="page">Overview</a>
-    <qui-nav-group label="Form controls">
+    <qui-nav-group>
+        <span slot="label">Form controls</span>
         <a href="/input">Input</a>
         <a href="/select">Select</a>
     </qui-nav-group>
 </qui-nav>
 
-<qui-nav label="Site" orientation="horizontal">
+<qui-nav accessible-label="Site" orientation="horizontal">
     <a href="/" aria-current="page">Home</a>
     <a href="/guide">Guide</a>
 </qui-nav>
@@ -34,7 +35,7 @@ Any element can go in a nav or a group, and the page styles it. Wrap a link in `
 when it is not a direct child of either.
 
 ```html
-<qui-nav label="Site" orientation="horizontal">
+<qui-nav accessible-label="Site" orientation="horizontal">
     <a href="/" aria-current="page">Home</a>
     <qui-nav-group>
         <span slot="label">Products <b>New</b></span>
@@ -50,12 +51,11 @@ when it is not a direct child of either.
 
 ## Properties
 
-| Tag             | Property      | Attribute      | Type                         | Default      | Description                                   |
-| --------------- | ------------- | -------------- | ---------------------------- | ------------ | --------------------------------------------- |
-| `qui-nav`       | `label`       | `label`        | `string`                     | —            | Accessible name of the landmark               |
-| `qui-nav`       | `orientation` | `orientation`  | `"vertical" \| "horizontal"` | `"vertical"` | A column, or a row that scrolls               |
-| `qui-nav-group` | `label`       | `label`        | `string`                     | —            | Name of the group                             |
-| `qui-nav-group` | `defaultOpen` | `default-open` | `boolean`                    | `false`      | Opens a section at first; panels start closed |
+| Tag             | Property          | Attribute          | Type                         | Default      | Description                                   |
+| --------------- | ----------------- | ------------------ | ---------------------------- | ------------ | --------------------------------------------- |
+| `qui-nav`       | `accessibleLabel` | `accessible-label` | `string`                     | —            | Accessible name of the landmark               |
+| `qui-nav`       | `orientation`     | `orientation`      | `"vertical" \| "horizontal"` | `"vertical"` | A column, or a row that scrolls               |
+| `qui-nav-group` | `defaultOpen`     | `default-open`     | `boolean`                    | `false`      | Opens a section at first; panels start closed |
 
 ## Events
 
@@ -67,12 +67,12 @@ None.
 
 ## Slots
 
-| Tag             | Slot        | Description                                          |
-| --------------- | ----------- | ---------------------------------------------------- |
-| `qui-nav`       | _(default)_ | Links, groups and any other element                  |
-| `qui-nav-group` | _(default)_ | Links, groups and any other element                  |
-| `qui-nav-group` | `label`     | Name with more than text, such as an icon or a badge |
-| `qui-nav-item`  | _(default)_ | One `<a>`                                            |
+| Tag             | Slot        | Description                         |
+| --------------- | ----------- | ----------------------------------- |
+| `qui-nav`       | _(default)_ | Links, groups and any other element |
+| `qui-nav-group` | _(default)_ | Links, groups and any other element |
+| `qui-nav-group` | `label`     | Name of the group                   |
+| `qui-nav-item`  | _(default)_ | One `<a>`                           |
 
 ## CSS parts
 

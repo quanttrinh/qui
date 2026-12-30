@@ -55,13 +55,38 @@ describe("qui-button", () => {
 
   it("labels an icon-only button through the internal control", async () => {
     const { root } = await render(
-      <qui-button iconOnly label="Add">
+      <qui-button iconOnly accessibleLabel="Add">
         +
       </qui-button>,
     );
     const button = queryPartIn<HTMLButtonElement>(root, "button");
 
     expect(button).toHaveAttribute("aria-label", "Add");
+  });
+
+  it("sizes, colors and centers a plain svg like its text", async () => {
+    const { root } = await render(
+      <qui-button iconOnly accessibleLabel="Add">
+        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+          <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z" />
+        </svg>
+      </qui-button>,
+    );
+    await waitForShadowStyles(root);
+    const button = queryPartIn<HTMLButtonElement>(root, "button");
+    const svg = root.querySelector("svg");
+    if (svg === null) {
+      throw new Error("Expected an svg.");
+    }
+    const icon = svg.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    const { color, fontSize } = getComputedStyle(button);
+
+    expect(icon.width).toBeCloseTo(Number.parseFloat(fontSize), 1);
+    expect(icon.height).toBeCloseTo(icon.width, 1);
+    expect(icon.x + icon.width / 2).toBeCloseTo(box.x + box.width / 2, 0);
+    expect(icon.y + icon.height / 2).toBeCloseTo(box.y + box.height / 2, 0);
+    expect(getComputedStyle(svg).fill).toBe(color);
   });
 
   it("disables the native button", async () => {

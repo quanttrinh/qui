@@ -1,6 +1,16 @@
-import type { VNode } from "@stencil/core";
+import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, AttachInternals, Component, Element, h, Host, Prop, Watch } from "@stencil/core";
+import {
+  Mixin,
+  AttachInternals,
+  Component,
+  Element,
+  Event,
+  h,
+  Host,
+  Prop,
+  Watch,
+} from "@stencil/core";
 
 import type { TextCase } from "../qui-input/case";
 import type { TextMask } from "../qui-input/mask-config";
@@ -35,6 +45,9 @@ export class QuiOtpInput extends Mixin(
   /** Normalizes the case of letters. */
   @Prop() textCase: TextCase = "none";
 
+  /** Emitted after every edit. */
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<{ value: string }>;
+
   private textMask?: TextMask;
   private otpMask?: InputMask;
 
@@ -54,6 +67,10 @@ export class QuiOtpInput extends Mixin(
       this.otpMask = { ...textMask, options: { ...textMask.options, overwriteMode: "replace" } };
     }
     return this.otpMask;
+  }
+
+  protected emitValue(value: string): void {
+    this.valueChange.emit({ value });
   }
 
   private get cells(): number {

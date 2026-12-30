@@ -12,7 +12,7 @@ disabled, read-only, required, and invalid states.
 ## Usage
 
 ```html
-<qui-checkbox label="Accept terms"></qui-checkbox>
+<qui-checkbox>Accept terms</qui-checkbox>
 <qui-checkbox indeterminate>Partially selected</qui-checkbox>
 
 <form>
@@ -33,7 +33,6 @@ disabled, read-only, required, and invalid states.
 | `qui-checkbox` | `readOnly`       | `read-only`       | `boolean` | `false` | Makes the control read-only                    |
 | `qui-checkbox` | `name`           | `name`            | `string`  | —       | Form field name                                |
 | `qui-checkbox` | `value`          | `value`           | `string`  | `"on"`  | Form field value when checked                  |
-| `qui-checkbox` | `label`          | `label`           | `string`  | —       | Plain-text label fallback                      |
 
 ## Events
 
@@ -50,9 +49,9 @@ disabled, read-only, required, and invalid states.
 
 ## Slots
 
-| Tag            | Slot        | Description                          |
-| -------------- | ----------- | ------------------------------------ |
-| `qui-checkbox` | _(default)_ | Label content; falls back to `label` |
+| Tag            | Slot        | Description   |
+| -------------- | ----------- | ------------- |
+| `qui-checkbox` | _(default)_ | Label content |
 
 ## CSS parts
 

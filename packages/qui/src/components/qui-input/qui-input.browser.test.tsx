@@ -9,10 +9,6 @@ import {
 import { nextFrame, waitForShadowStyles } from "../../../tests/test-utils/dom-ready";
 import { expectFocusedDeep, typeInto } from "../../../tests/test-utils/interactions";
 
-function queryVisibilityTrigger(host: Element): HTMLButtonElement {
-  return queryControl<HTMLButtonElement>(host, "[part=visibility-trigger]");
-}
-
 describe("qui-input", () => {
   it("applies a mask and emits both masked and unmasked values", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(<qui-input mask="###-###" />);
@@ -121,31 +117,18 @@ describe("qui-input", () => {
     expect(input.spellcheck).toBe(false);
   });
 
-  it("toggles password visibility", async () => {
-    const { root, waitForChanges } = await render(
-      <qui-input inputType="password" value="secret" />,
-    );
-    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
-    const input = queryControl<HTMLInputElement>(host, "input");
-    const trigger = queryVisibilityTrigger(host);
+  it("keeps the text when an app shows a password", async () => {
+    const { root, setProps } = await render(<qui-input inputType="password" />);
+    const input = queryControl<HTMLInputElement>(resolveHost(root, "qui-input"), "input");
+    typeInto(input, "secret");
 
-    expect(input.type).toBe("password");
-    const svg = trigger.querySelector("svg");
-    const hiddenPath = svg?.querySelector("path")?.getAttribute("d");
-    expect(svg?.getAttribute("viewBox")).toBe("0 -960 960 960");
-    expect(svg).toHaveAttribute("aria-hidden", "true");
-    expect(svg).toHaveAttribute("focusable", "false");
-
-    trigger.click();
-    await waitForChanges();
+    await setProps({ inputType: "text" });
     expect(input.type).toBe("text");
-    const visiblePath = svg?.querySelector("path")?.getAttribute("d");
-    expect(visiblePath).not.toBe(hiddenPath);
+    expect(input.value).toBe("secret");
 
-    trigger.click();
-    await waitForChanges();
+    await setProps({ inputType: "password" });
     expect(input.type).toBe("password");
-    expect(svg?.querySelector("path")?.getAttribute("d")).toBe(hiddenPath);
+    expect(input.value).toBe("secret");
   });
 
   it("does not reserve affix padding when the slots are empty", async () => {

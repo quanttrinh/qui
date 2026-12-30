@@ -5,9 +5,9 @@ import { Mixin, AttachInternals, Component, Element, Event, h, Host, Prop } from
 import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { OptionItem } from "../shared/helpers/option";
 
-import { UnfoldMoreIcon } from "../qui-icon/icons";
 import { OptionListController } from "../shared/controllers/option";
-import { dataAttr } from "../shared/helpers/aria/attr";
+import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
+import { UnfoldMoreIcon } from "../shared/helpers/icons";
 import { LIST_ID, labelForValue, optionId } from "../shared/helpers/option";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { OptionControlMixin } from "../shared/mixins/option-control";
@@ -18,11 +18,6 @@ export type SelectOption = OptionItem;
 export interface SelectValueChangeDetails {
   value: string[];
   items: SelectOption[];
-}
-
-export interface SelectOpenChangeDetails {
-  open: boolean;
-  reason: string;
 }
 
 function labelsForValues(
@@ -49,18 +44,11 @@ export class QuiSelect extends Mixin(
   @Element() host!: HTMLQuiSelectElement;
   @AttachInternals() internals!: ElementInternals;
 
-  /** Trigger text when no value is selected. */
-  @Prop() placeholder = "Select an option";
   /** Whether selecting the current value clears it. */
   @Prop() deselectable = false;
-  /** Message shown when there are no options. */
-  @Prop() emptyText = "No options";
 
   /** Emitted whenever the selected values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<SelectValueChangeDetails>;
-
-  /** Emitted whenever the list opens or closes. */
-  @Event({ eventName: "openchange" }) openChange!: EventEmitter<SelectOpenChangeDetails>;
 
   private triggerEl?: HTMLButtonElement;
   private typeahead = "";
@@ -79,11 +67,6 @@ export class QuiSelect extends Mixin(
       clearTimeout(this.typeaheadTimer);
       this.typeaheadTimer = undefined;
     }
-  }
-
-  private get valueText(): string {
-    const values = this.list.selection.selected;
-    return values.length === 0 ? this.placeholder : labelsForValues(this.list.source.items, values);
   }
 
   private readonly handleTriggerClick = (): void => {
@@ -168,11 +151,9 @@ export class QuiSelect extends Mixin(
   }
 
   render(): VNode {
-    const { navigation, selection, visibleItems } = this.list;
-    const { activeIndex, open } = navigation;
-    const total = visibleItems.length;
-    const status = total === 0 ? this.emptyText : `${total} ${total === 1 ? "option" : "options"}`;
-    const placeholderShown = selection.selected.length === 0;
+    const { navigation, selection } = this.list;
+    const { selected } = selection;
+    const placeholderShown = selected.length === 0;
 
     return (
       <Host class={styles.host}>
@@ -188,8 +169,10 @@ export class QuiSelect extends Mixin(
               role="combobox"
               aria-haspopup="listbox"
               aria-controls={LIST_ID}
-              aria-expanded={open ? "true" : "false"}
-              aria-activedescendant={optionId(activeIndex)}
+              aria-expanded={this.list.isShown() ? "true" : "false"}
+              aria-activedescendant={optionId(navigation.activeIndex)}
+              aria-invalid={ariaAttr(this.form.isInvalid)}
+              aria-required={ariaAttr(this.form.isRequired)}
               data-placeholder-shown={dataAttr(placeholderShown)}
               data-invalid={dataAttr(this.form.isInvalid)}
               data-disabled={dataAttr(this.form.isDisabled)}
@@ -198,7 +181,11 @@ export class QuiSelect extends Mixin(
               onKeyDown={this.handleKeyDown}
             >
               <span class={styles.valueText} part="value-text">
-                {this.valueText}
+                {placeholderShown ? (
+                  <slot name="placeholder" />
+                ) : (
+                  labelsForValues(this.list.source.items, selected)
+                )}
               </span>
               <span class={styles.indicator} part="indicator">
                 <UnfoldMoreIcon />
@@ -207,7 +194,6 @@ export class QuiSelect extends Mixin(
           </div>
 
           {this.list.render({
-            status,
             onDismiss: this.handleDismiss,
           })}
         </div>

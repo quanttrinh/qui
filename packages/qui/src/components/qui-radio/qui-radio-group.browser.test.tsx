@@ -207,24 +207,6 @@ describe("qui-radio-group focus and validation", () => {
     expectFocusedDeep(input);
   });
 
-  it("focuses the selected radio from constraint validation", async () => {
-    const { root, waitForChanges } = await render(
-      <form>
-        <qui-radio-group name="plan" value="pro" invalid>
-          <qui-radio value="free">Free</qui-radio>
-          <qui-radio value="pro">Pro</qui-radio>
-        </qui-radio-group>
-      </form>,
-    );
-    await waitForChanges();
-
-    const form = resolveForm(root);
-    const input = queryControl<HTMLInputElement>(radioItems(root)[1], "input");
-
-    expect(form.reportValidity()).toBe(false);
-    expectFocusedDeep(input);
-  });
-
   it("skips a disabled first radio during constraint validation", async () => {
     const { root, waitForChanges } = await render(
       <form>

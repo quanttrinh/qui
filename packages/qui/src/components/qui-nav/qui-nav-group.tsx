@@ -5,10 +5,10 @@ import { Mixin, Build, Component, Element, h, Host, Prop, State } from "@stencil
 import { css, cx } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { ExpandMoreIcon } from "../qui-icon/icons";
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { hasFocusInside } from "../shared/helpers/dom/focus";
+import { ExpandMoreIcon } from "../shared/helpers/icons";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
 import { anchored } from "../shared/styles/anchored";
@@ -71,8 +71,6 @@ const styles = {
 export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiNavGroupElement;
 
-  /** The group's name. Use the `label` slot for more than text. */
-  @Prop() label?: string;
   /** Opens a section at first. A section with the current link always starts open. */
   @Prop() defaultOpen = false;
 
@@ -150,7 +148,7 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   private renderLabel(): VNode[] {
     return [
       <span class={styles.label}>
-        <slot name="label">{this.label}</slot>
+        <slot name="label" />
       </span>,
       <span aria-hidden="true" class={styles.indicator} part="indicator">
         <ExpandMoreIcon />

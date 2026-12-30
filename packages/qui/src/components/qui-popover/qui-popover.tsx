@@ -64,7 +64,7 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   @Prop() bare = false;
 
   /** Emitted when the popover asks its owner to close it. */
-  @Event({ eventName: "dismiss" }) dismiss!: EventEmitter<PopoverDismissEvent>;
+  @Event({ eventName: "dismiss", bubbles: false }) dismiss!: EventEmitter<PopoverDismissEvent>;
 
   private panelEl?: HTMLDivElement;
   /** The anchor the panel is currently shown against. */

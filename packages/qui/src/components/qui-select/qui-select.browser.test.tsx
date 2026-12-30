@@ -16,7 +16,9 @@ const accounts: OptionItem[] = Array.from({ length: 1000 }, (_entry, index) => (
 describe("qui-select", () => {
   it("opens a virtualized list and selects an option", async () => {
     const { root, spyOnEvent, waitForChanges } = await render(
-      <qui-select items={accounts} placeholder="Pick an account" />,
+      <qui-select items={accounts}>
+        <span slot="placeholder">Pick an account</span>
+      </qui-select>,
     );
     const spy = spyOnEvent("valuechange");
     const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
@@ -216,7 +218,9 @@ describe("qui-select", () => {
 
   it("closes when the open trigger is clicked again", async () => {
     const { root, waitForChanges } = await render(
-      <qui-select items={accounts} placeholder="Pick an account" />,
+      <qui-select items={accounts}>
+        <span slot="placeholder">Pick an account</span>
+      </qui-select>,
     );
     const trigger = queryPartIn<HTMLButtonElement>(root, "trigger");
 
@@ -271,7 +275,11 @@ describe("qui-select field colors", () => {
   });
 
   it("applies the placeholder color when empty", async () => {
-    const { root } = await render(<qui-select items={accounts} placeholder="Pick" />);
+    const { root } = await render(
+      <qui-select items={accounts}>
+        <span slot="placeholder">Pick</span>
+      </qui-select>,
+    );
     const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
     const trigger = queryPartIn<HTMLButtonElement>(host, "trigger");
 

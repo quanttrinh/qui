@@ -101,6 +101,8 @@ export function yearMonths(cursor: string): string[][] {
 export interface CalendarFormat {
   /** The first day of the week, where Sunday is 0. */
   readonly firstDay: number;
+  /** The word for a day, such as "Day". */
+  readonly dayName: string;
   /** The word for today, such as "Today". */
   readonly today: string;
   /** Column headings, starting at `firstDay`. */
@@ -127,10 +129,12 @@ export function calendarFormat(locale: string, preferredFirstDay?: number): Cale
     preferredFirstDay !== undefined && [0, 1, 2, 3, 4, 5, 6].includes(preferredFirstDay)
       ? preferredFirstDay
       : localeFirstDay(locale);
-  const word = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "day");
+  const capitalize = (word: string): string =>
+    word.charAt(0).toLocaleUpperCase(locale) + word.slice(1);
   return {
     firstDay,
-    today: word.charAt(0).toLocaleUpperCase(locale) + word.slice(1),
+    dayName: capitalize(new Intl.DisplayNames(locale, { type: "dateTimeField" }).of("day") ?? ""),
+    today: capitalize(new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "day")),
     weekdays: Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
       // 1 January 2023 was a Sunday.
       const day = addDays("2023-01-01", firstDay + index);

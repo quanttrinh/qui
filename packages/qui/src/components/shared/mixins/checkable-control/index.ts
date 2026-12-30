@@ -15,7 +15,6 @@ export interface CheckableControlMixinInstance {
   invalid: boolean;
   required: boolean;
   readOnly: boolean;
-  name?: string;
   value?: string;
   label?: string;
   readonly form: FormController;
@@ -39,19 +38,15 @@ const CheckableControlMixin = (Base: MixedInCtor): MixedInCtor<CheckableControlM
   const ComponentBase = Base as MixedInCtor<CheckableControlBase>;
   class CheckableControl extends ComponentBase {
     /** Disables the control. */
-    @Prop() disabled = false;
+    @Prop({ reflect: true }) disabled = false;
     /** Marks the control invalid. */
     @Prop() invalid = false;
     /** Marks the control required. */
     @Prop() required = false;
     /** Makes the control read-only. */
     @Prop() readOnly = false;
-    /** The form field name. */
-    @Prop({ reflect: true }) name?: string;
     /** The form field value. */
     @Prop() value?: string;
-    /** Plain-text label fallback when no slot content is supplied. */
-    @Prop() label?: string;
 
     declare protected readonly checkable: CheckableController;
     inputEl?: HTMLInputElement;
@@ -63,7 +58,7 @@ const CheckableControlMixin = (Base: MixedInCtor): MixedInCtor<CheckableControlM
         values: this.checkable.isChecked ? [this.submitValue] : [],
         validationElement: this.inputEl,
       }),
-      validity: ({ invalid }) => nativeControlValidity(this.inputEl, invalid),
+      validity: () => nativeControlValidity(this.inputEl),
       onReset: (): void => {
         this.checkable.reset();
       },
@@ -88,10 +83,8 @@ const CheckableControlMixin = (Base: MixedInCtor): MixedInCtor<CheckableControlM
 
     @Watch("checked")
     @Watch("disabled")
-    @Watch("invalid")
     @Watch("required")
     @Watch("readOnly")
-    @Watch("name")
     @Watch("value")
     syncForm(): void {
       this.form.sync();

@@ -1,8 +1,8 @@
 import type { MaskitoOptions } from "@maskito/core";
-import type { EventEmitter, MixedInCtor, VNode } from "@stencil/core";
+import type { MixedInCtor, VNode } from "@stencil/core";
 
 import { Maskito } from "@maskito/core";
-import { Build, Event as StencilEvent, h, Host, Method, Prop, State, Watch } from "@stencil/core";
+import { Build, h, Host, Method, Prop, State, Watch } from "@stencil/core";
 
 import { cx } from "#styled-system/css";
 
@@ -18,12 +18,12 @@ import { styles } from "./styles";
 /** The native `enterkeyhint` hints supported by the inner input. */
 export type InputEnterKeyHint = "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
 
-/** The values handed to `valuechange` after every edit. */
-export interface InputValueDetails {
-  /** The value shown in the input, including mask literals. */
+/** The values handed to `valuechange` by inputs that submit a plain value. */
+export interface FormattedValueDetails {
+  /** The value as the form submits it. */
   value: string;
-  /** The value with every mask literal removed. */
-  unmaskedValue: string;
+  /** The text shown in the input. */
+  formattedValue: string;
 }
 
 /** How a component turns supplied and typed text into its displayed value. */
@@ -40,7 +40,6 @@ export interface InputMask {
 export interface MaskedInputMixinInstance {
   value?: string | number;
   defaultValue?: string | number;
-  name?: string;
   placeholder?: string;
   autocomplete?: string;
   keyboardHint: InputEnterKeyHint | "";
@@ -71,8 +70,10 @@ interface MaskedInputBase extends ControllerHostMixinInstance {
   /** The current mask. Return the same object until a setting changes. */
   getInputMask(): InputMask;
   /** Replaces the native input's own validity. */
-  inputValidity?(invalid: boolean): FormValidity;
+  inputValidity?(): FormValidity;
   textChanged?(): void;
+  /** Emits `valuechange` for the text shown and what is left of it without the mask. */
+  emitValue(text: string, unmasked: string): void;
 }
 
 /** Props applied to the native input directly; the template does not read them. */
@@ -87,8 +88,6 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     @Prop() value?: string | number;
     /** The initial value for an uncontrolled input. */
     @Prop() defaultValue?: string | number;
-    /** The form field name. */
-    @Prop({ reflect: true }) name?: string;
     /** Placeholder text. */
     @Prop() placeholder?: string;
     /** Autocomplete hint. */
@@ -97,16 +96,12 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     @Prop() keyboardHint: InputEnterKeyHint | "" = "";
     /** Marks the input invalid. Ignored while nested in a `qui-field`. */
     @Prop() invalid = false;
-    /** Disables the input. Ignored while nested in a `qui-field`. */
-    @Prop() disabled = false;
+    /** Disables the input. */
+    @Prop({ reflect: true }) disabled = false;
     /** Makes the input read-only. Ignored while nested in a `qui-field`. */
     @Prop() readOnly = false;
     /** Marks the input required. Ignored while nested in a `qui-field`. */
     @Prop() required = false;
-
-    /** Emitted after every edit with the masked and unmasked values. */
-    @StencilEvent({ eventName: "valuechange", bubbles: true, composed: true })
-    valueChange!: EventEmitter<InputValueDetails>;
 
     @State() hasPrefix = false;
     @State() hasSuffix = false;
@@ -115,19 +110,18 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     private maskito?: { instance: Maskito; element: HTMLInputElement; options: MaskitoOptions };
     private initialValue = "";
     private canonicalValue = "";
-    private lastEmittedValue?: InputValueDetails;
+    private lastEmitted?: { text: string; unmasked: string };
 
     readonly form = new FormController(this, {
       control: createFieldControl(() => this.inputEl),
       state: () => {
         const value = this.inputEl?.value;
         return {
-          values: value === undefined ? [] : [this.getInputMask().submit(value)],
+          values: value === undefined ? [] : [this.submittedValue(value)],
           validationElement: this.inputEl,
         };
       },
-      validity: ({ invalid }) =>
-        this.inputValidity?.(invalid) ?? nativeControlValidity(this.inputEl, invalid),
+      validity: () => this.inputValidity?.() ?? nativeControlValidity(this.inputEl),
       onReset: (): void => {
         this.applyValue(String(this.value ?? this.initialValue));
       },
@@ -178,15 +172,15 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
       await focusElement(this.inputEl, options);
     }
 
-    /** Returns the current native input value, including uncontrolled edits. */
+    /** Returns the value as the form submits it, including uncontrolled edits. */
     @Method()
     async getValue(): Promise<string> {
-      return this.inputEl?.value ?? "";
+      return this.submittedValue(this.inputEl?.value ?? "");
     }
 
     @Watch("value")
     syncSuppliedValue(): void {
-      if (this.value === undefined) {
+      if (this.value === undefined || this.isEcho(String(this.value))) {
         return;
       }
       this.applyValue(String(this.value));
@@ -194,7 +188,6 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     }
 
     @Watch("required")
-    @Watch("invalid")
     syncFormValidity(): void {
       this.form.sync();
     }
@@ -262,15 +255,26 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
         this.inputEl.value = masked;
       }
       // A later edit back to the last emitted text is a change again.
-      this.lastEmittedValue = undefined;
+      this.lastEmitted = undefined;
       this.textChanged?.();
       this.form.sync();
+    }
+
+    private submittedValue(text: string): string {
+      return this.getInputMask().submit(text);
+    }
+
+    /** Whether the owner only handed back the last edit. Applying it could drop unfinished text, such as `12.`. */
+    private isEcho(supplied: string): boolean {
+      return (
+        this.lastEmitted !== undefined && this.submittedValue(this.lastEmitted.text) === supplied
+      );
     }
 
     /** Tells the owner when a mask or filter changed the value it supplied. */
     private reportNormalizedValue(supplied: string): void {
       if (supplied !== this.canonicalValue) {
-        this.emitValue(this.text, this.canonicalValue);
+        this.reportValue(this.text);
       }
     }
 
@@ -281,19 +285,17 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
       }
       this.canonicalValue = this.getInputMask().unmask(element.value);
       this.textChanged?.();
-      this.emitValue(element.value, this.canonicalValue);
+      this.reportValue(element.value);
       this.form.sync();
     };
 
-    private emitValue(value: string, unmaskedValue: string): void {
-      if (
-        this.lastEmittedValue?.value === value &&
-        this.lastEmittedValue.unmaskedValue === unmaskedValue
-      ) {
+    private reportValue(text: string): void {
+      const unmasked = this.canonicalValue;
+      if (this.lastEmitted?.text === text && this.lastEmitted.unmasked === unmasked) {
         return;
       }
-      this.lastEmittedValue = { value, unmaskedValue };
-      this.valueChange.emit({ value, unmaskedValue });
+      this.lastEmitted = { text, unmasked };
+      this.emitValue(text, unmasked);
     }
 
     private readonly setInputElement = (element?: HTMLInputElement): void => {

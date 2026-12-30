@@ -5,7 +5,6 @@ import {
   createNumberMask,
   formatNumber,
   numberParams,
-  numberValidity,
   parseNumber,
   plainNumber,
   stepAvailability,
@@ -31,6 +30,16 @@ describe("createNumberMask", () => {
     expect(maskitoTransform("1234,5", createNumberMask(german).options)).toBe("1.234,5");
   });
 
+  it("leaves out the thousands separators without grouping", () => {
+    const options = { allowNegative: true, decimal: true, grouping: false };
+    const plainEnglish = createNumberMask(numberParams({ ...options, locale: "en-US" }));
+    const plainGerman = createNumberMask(numberParams({ ...options, locale: "de-DE" }));
+
+    expect(plainEnglish.format("2027")).toEqual({ masked: "2027", canonical: "2027" });
+    expect(plainGerman.format("1234.5")).toEqual({ masked: "1234,5", canonical: "1234.5" });
+    expect(maskitoTransform("2027", plainEnglish.options)).toBe("2027");
+  });
+
   it("rejects the minus sign and decimals when they are not allowed", () => {
     expect(maskitoTransform("-12", createNumberMask(integer).options)).toBe("12");
     expect(maskitoTransform("1.5", createNumberMask(integer).options)).toBe("1");
@@ -52,21 +61,6 @@ describe("number helpers", () => {
     expect(formatNumber(1234.5, german)).toBe("1.234,5");
     expect(plainNumber("1.234,5", german)).toBe("1234.5");
     expect(plainNumber("-", german)).toBe("");
-  });
-
-  it("reports range, step, and bad input validity", () => {
-    expect(numberValidity("5", { min: 1, max: 3 }, english).flags.rangeOverflow).toBe(true);
-    expect(numberValidity("0", { min: 1, max: 3 }, english).flags.rangeUnderflow).toBe(true);
-    expect(numberValidity("1.5", { step: 1 }, english).flags.stepMismatch).toBe(true);
-    expect(numberValidity("0", { min: 1, step: 1 }, english).message).toContain(
-      "greater than or equal",
-    );
-    expect(numberValidity("-", {}, english).flags.badInput).toBe(true);
-    expect(numberValidity("2", { min: 1, max: 3, step: 1 }, english).flags).toEqual({});
-  });
-
-  it("allows partial numbers while editing", () => {
-    expect(numberValidity("-", {}, english, { allowPartial: true }).flags).toEqual({});
   });
 
   it("steps within bounds and respects step any", () => {

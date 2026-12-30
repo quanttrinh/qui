@@ -16,9 +16,9 @@ import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { OptionItem } from "../shared/helpers/option";
 import type { ComboboxFilter, ComboboxFilterMode, ComboboxOpenOn, ComboboxOption } from "./model";
 
-import { UnfoldMoreIcon } from "../qui-icon/icons";
 import { OptionListController } from "../shared/controllers/option";
 import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
+import { UnfoldMoreIcon } from "../shared/helpers/icons";
 import { LIST_ID, labelForValue, optionId } from "../shared/helpers/option";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { OptionControlMixin } from "../shared/mixins/option-control";
@@ -32,11 +32,6 @@ export interface ComboboxValueChangeDetails {
 
 export interface ComboboxInputDetails {
   inputValue: string;
-  reason: string;
-}
-
-export interface ComboboxOpenChangeDetails {
-  open: boolean;
   reason: string;
 }
 
@@ -86,18 +81,11 @@ export class QuiCombobox extends Mixin(
   @Prop() filterDebounce = 0;
   /** Marks the option list as loading, e.g. while a remote query resolves. */
   @Prop() loading = false;
-  /** Message shown when no option matches the current query. */
-  @Prop() emptyText = "No results";
-  /** Message shown while `loading` is set. */
-  @Prop() loadingText = "Loading…";
   /** Emitted whenever the selected values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<ComboboxValueChangeDetails>;
 
   /** Emitted whenever the input value changes. */
   @Event({ eventName: "inputvaluechange" }) inputValueChange!: EventEmitter<ComboboxInputDetails>;
-
-  /** Emitted whenever the list opens or closes. */
-  @Event({ eventName: "openchange" }) openChange!: EventEmitter<ComboboxOpenChangeDetails>;
 
   private rootEl?: HTMLDivElement;
   private inputEl?: HTMLInputElement;
@@ -350,19 +338,8 @@ export class QuiCombobox extends Mixin(
     this.closeMenu(event.detail.reason, event.detail.reason === "escape");
   };
 
-  private statusText(total: number): string {
-    if (this.loading) {
-      return this.loadingText;
-    }
-    if (total === 0) {
-      return this.emptyText;
-    }
-    return `${total} ${total === 1 ? "result" : "results"}`;
-  }
-
   render(): VNode {
-    const { navigation, visibleItems } = this.list;
-    const { activeIndex, open: isOpen } = navigation;
+    const { activeIndex } = this.list.navigation;
     const { isDisabled, isReadOnly, isInvalid, isRequired } = this.form;
 
     return (
@@ -398,7 +375,7 @@ export class QuiCombobox extends Mixin(
               aria-autocomplete="list"
               aria-haspopup="listbox"
               aria-controls={LIST_ID}
-              aria-expanded={isOpen ? "true" : "false"}
+              aria-expanded={this.list.isShown(this.loading) ? "true" : "false"}
               aria-activedescendant={optionId(activeIndex)}
               aria-invalid={ariaAttr(isInvalid)}
               aria-required={ariaAttr(isRequired)}
@@ -411,10 +388,7 @@ export class QuiCombobox extends Mixin(
               part="trigger"
               type="button"
               tabIndex={-1}
-              aria-label="Toggle options"
-              aria-haspopup="listbox"
-              aria-expanded={isOpen ? "true" : "false"}
-              aria-controls={LIST_ID}
+              aria-hidden="true"
               disabled={isDisabled || isReadOnly}
               onClick={this.handleTriggerClick}
             >
@@ -423,7 +397,6 @@ export class QuiCombobox extends Mixin(
           </div>
 
           {this.list.render({
-            status: this.statusText(visibleItems.length),
             loading: this.loading,
             onDismiss: this.handleDismiss,
           })}

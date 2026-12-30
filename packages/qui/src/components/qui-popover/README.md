@@ -35,9 +35,9 @@ element.
 
 ## Events
 
-| Tag           | Event     | Detail                              | Description                               |
-| ------------- | --------- | ----------------------------------- | ----------------------------------------- |
-| `qui-popover` | `dismiss` | `{ reason: "outside" \| "escape" }` | Requests that the owner close the popover |
+| Tag           | Event     | Detail                              | Description                                                   |
+| ------------- | --------- | ----------------------------------- | ------------------------------------------------------------- |
+| `qui-popover` | `dismiss` | `{ reason: "outside" \| "escape" }` | Requests that the owner close the popover. It does not bubble |
 
 ## Slots
 

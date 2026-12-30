@@ -1,7 +1,7 @@
 # `qui-input`
 
 Single-line, form-associated input with text/tel/search/password/url types,
-masks, text casing, prefix/suffix slots, and password visibility. For numbers,
+masks, text casing, and prefix/suffix slots. For numbers,
 use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it inherits the field's state and label.
 
 ## Tags
@@ -27,6 +27,25 @@ use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it 
 </qui-input>
 ```
 
+To let people see a password, put a button in the `suffix` slot and switch `input-type` between
+`password` and `text`. The text stays. The `-webkit-text-security` property cannot do this: browsers
+ignore `none` on a password, and `disc` on plain text still lets screen readers read it.
+
+```tsx
+<qui-input inputType={visible ? "text" : "password"}>
+    <qui-button
+        slot="suffix"
+        variant="text"
+        size="sm"
+        iconOnly
+        accessibleLabel={visible ? "Hide password" : "Show password"}
+        onClick={() => setVisible(!visible)}
+    >
+        {visible ? <EyeOffIcon /> : <EyeIcon />}
+    </qui-button>
+</qui-input>
+```
+
 ## Properties
 
 | Tag         | Property             | Attribute             | Type                  | Default  | Description                                                   |
@@ -47,15 +66,15 @@ use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it 
 | `qui-input` | `minLength`          | `min-length`          | `number`              | —        | Minimum characters                                            |
 | `qui-input` | `inputPattern`       | `input-pattern`       | `string`              | —        | Native validation pattern                                     |
 | `qui-input` | `invalid`            | `invalid`             | `boolean`             | `false`  | Marks invalid; ignored inside a field                         |
-| `qui-input` | `disabled`           | `disabled`            | `boolean`             | `false`  | Disables; ignored inside a field                              |
+| `qui-input` | `disabled`           | `disabled`            | `boolean`             | `false`  | Disables the control                                          |
 | `qui-input` | `readOnly`           | `read-only`           | `boolean`             | `false`  | Read-only; ignored inside a field                             |
 | `qui-input` | `required`           | `required`            | `boolean`             | `false`  | Required; ignored inside a field                              |
 
 ## Events
 
-| Tag         | Event         | Detail                                     | Description              |
-| ----------- | ------------- | ------------------------------------------ | ------------------------ |
-| `qui-input` | `valuechange` | `{ value: string; unmaskedValue: string }` | Emitted after every edit |
+| Tag         | Event         | Detail                                     | Description                                                                                                |
+| ----------- | ------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `qui-input` | `valuechange` | `{ value: string; unmaskedValue: string }` | Emitted after every edit. `value` is the text shown, and `unmaskedValue` leaves out the literals of a mask |
 
 ## Methods
 

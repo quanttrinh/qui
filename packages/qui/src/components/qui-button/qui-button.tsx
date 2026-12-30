@@ -1,6 +1,6 @@
 import type { VNode } from "@stencil/core";
 
-import { Mixin, Component, Element, h, Host, Prop } from "@stencil/core";
+import { Mixin, AttachInternals, Component, Element, h, Host, Prop, State } from "@stencil/core";
 
 import { css, cva } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
@@ -118,6 +118,7 @@ const styles = {
 })
 export class QuiButton extends Mixin(ShadowStylesMixin) {
   @Element() host!: HTMLQuiButtonElement;
+  @AttachInternals() internals!: ElementInternals;
 
   /** The visual style. */
   @Prop() variant: ButtonVariant = "filled";
@@ -126,9 +127,9 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
   /** Renders a square button sized for a single icon. */
   @Prop() iconOnly = false;
   /** Accessible name, primarily for icon-only buttons. */
-  @Prop() label?: string;
+  @Prop() accessibleLabel?: string;
   /** Disables the control. */
-  @Prop() disabled = false;
+  @Prop({ reflect: true }) disabled = false;
   /** When provided, renders an anchor instead of a button. */
   @Prop() href?: string;
   /** Anchor target. */
@@ -140,51 +141,38 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
   /** Native button type. */
   @Prop() type: "button" | "submit" | "reset" = "button";
   /** Associates the button with a form by id; takes precedence over an ancestor form. */
-  @Prop() form?: string;
+  @Prop({ reflect: true }) form?: string;
   /** What the button opens, as in `aria-haspopup`. */
   @Prop() haspopup?: "menu" | "dialog" | "listbox" | "true";
   /** Whether what the button controls is open, as in `aria-expanded`. */
   @Prop() expanded?: "true" | "false";
 
-  private formOwner(): HTMLFormElement | null {
-    if (this.form !== undefined) {
-      if (this.form.length === 0) {
-        return null;
-      }
+  @State() private formDisabled = false;
 
-      const root = this.host.getRootNode();
-
-      if (!(root instanceof Document || root instanceof ShadowRoot)) {
-        return null;
-      }
-
-      const owner = root.querySelector(`#${CSS.escape(this.form)}`);
-
-      return owner instanceof HTMLFormElement ? owner : null;
-    }
-
-    return this.host.closest("form");
+  /** Follows a disabled `<fieldset>`, like a native button. */
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
   }
 
-  private readonly handleNativeClick = (event: MouseEvent): void => {
-    // Wait for light-DOM click handlers so their preventDefault() can cancel the implicit submit/reset.
-    queueMicrotask(() => {
-      const { type } = this;
+  private get isDisabled(): boolean {
+    return this.disabled || this.formDisabled;
+  }
 
-      if (event.defaultPrevented || (type !== "submit" && type !== "reset")) {
+  /** Listens on the host, so `click()` on the element submits too. */
+  private readonly handleClick = (event: MouseEvent): void => {
+    if (this.href || this.type === "button" || this.isDisabled) {
+      return;
+    }
+    // Every click handler has to run first, because any of them can call `preventDefault()`.
+    setTimeout(() => {
+      const { form } = this.internals;
+      if (event.defaultPrevented) {
         return;
       }
-
-      const form = this.formOwner();
-
-      if (form === null) {
-        return;
-      }
-
-      if (type === "submit") {
-        form.requestSubmit();
+      if (this.type === "submit") {
+        form?.requestSubmit();
       } else {
-        form.reset();
+        form?.reset();
       }
     });
   };
@@ -195,20 +183,20 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
 
   render(): VNode {
     return (
-      <Host class={styles.host}>
+      <Host class={styles.host} onClick={this.handleClick}>
         {this.href ? (
           <a
             part="button"
             class={`${this.buttonClass} ${styles.linkFont} ${styles.linkDecoration}`}
-            href={this.disabled ? undefined : this.href}
+            href={this.isDisabled ? undefined : this.href}
             target={this.target}
             rel={this.rel}
             download={this.download}
-            tabIndex={this.disabled ? -1 : undefined}
-            aria-label={this.label === "" ? undefined : this.label}
-            aria-disabled={this.disabled ? "true" : undefined}
+            tabIndex={this.isDisabled ? -1 : undefined}
+            aria-label={this.accessibleLabel === "" ? undefined : this.accessibleLabel}
+            aria-disabled={this.isDisabled ? "true" : undefined}
             onClick={(event) => {
-              if (this.disabled) {
+              if (this.isDisabled) {
                 event.preventDefault();
               }
             }}
@@ -220,11 +208,10 @@ export class QuiButton extends Mixin(ShadowStylesMixin) {
             part="button"
             class={this.buttonClass}
             type={this.type}
-            disabled={this.disabled}
-            aria-label={this.label === "" ? undefined : this.label}
+            disabled={this.isDisabled}
+            aria-label={this.accessibleLabel === "" ? undefined : this.accessibleLabel}
             aria-haspopup={this.haspopup}
             aria-expanded={this.expanded}
-            onClick={this.handleNativeClick}
           >
             <slot />
           </button>

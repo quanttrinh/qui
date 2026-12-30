@@ -46,29 +46,17 @@ interface RangeOptions {
   overscan: number;
 }
 
-function normalizeEstimate(estimate: number): number {
-  return Number.isFinite(estimate) ? Math.max(1, estimate) : 1;
-}
-
 /** Row sizes and offsets for virtualized lists, kept in a prefix sum. */
 export class ListMetrics {
   private count = 0;
-  private estimate: number;
+  private readonly estimate: number;
   /** Measured sizes by row index; unmeasured rows are `undefined`. */
   private readonly measured: (number | undefined)[] = [];
   /** Start offset of each row plus the total size; unset when out of date. */
   private cachedOffsets?: readonly number[];
 
   constructor({ estimate }: ListMetricsOptions) {
-    this.estimate = normalizeEstimate(estimate);
-  }
-
-  setEstimate(estimate: number): void {
-    const next = normalizeEstimate(estimate);
-    if (next !== this.estimate) {
-      this.estimate = next;
-      this.cachedOffsets = undefined;
-    }
+    this.estimate = estimate;
   }
 
   /** Returns whether any offset changed, so callers can skip a render. */

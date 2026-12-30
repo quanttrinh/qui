@@ -1,19 +1,21 @@
 <div class="columns">
-    <qui-nav label="Mixer">
+    <qui-nav accessible-label="Mixer">
         <a href="#overview" aria-current="page">
             Overview
         </a>
         <a href="#scenes">Scenes</a>
-        <qui-nav-group label="Channels" default-open>
+        <qui-nav-group default-open>
+            <span slot="label">Channels</span>
             <a href="#inputs">Inputs</a>
             <a href="#outputs">Outputs</a>
         </qui-nav-group>
-        <qui-nav-group label="System">
+        <qui-nav-group>
+            <span slot="label">System</span>
             <a href="#network">Network</a>
             <a href="#updates">Updates</a>
         </qui-nav-group>
     </qui-nav>
-    <qui-nav label="Mixer pages" orientation="horizontal">
+    <qui-nav accessible-label="Mixer pages" orientation="horizontal">
         <a href="#live" aria-current="page">
             Live
         </a>
