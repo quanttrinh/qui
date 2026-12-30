@@ -1,7 +1,7 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
+import { vi } from "vitest";
 
 import { queryPartIn, resolveHost } from "../../../tests/test-utils/component";
-import { settle } from "../../../tests/test-utils/dom-ready";
 
 function anchorIn(root: Element): HTMLButtonElement {
   const anchor = root.querySelector("button");
@@ -25,13 +25,13 @@ describe("qui-popover", () => {
 
     popover.open = true;
     await waitForChanges();
-    await settle(30);
-
-    expect(panel.matches(":popover-open")).toBe(true);
-    const anchorRect = anchorIn(root).getBoundingClientRect();
-    const panelRect = panel.getBoundingClientRect();
-    expect(Math.round(panelRect.top)).toBe(Math.round(anchorRect.bottom + 4));
-    expect(Math.round(panelRect.left)).toBe(Math.round(anchorRect.left));
+    await vi.waitFor(() => {
+      expect(panel.matches(":popover-open")).toBe(true);
+      const anchorRect = anchorIn(root).getBoundingClientRect();
+      const panelRect = panel.getBoundingClientRect();
+      expect(Math.round(panelRect.top)).toBe(Math.round(anchorRect.bottom + 4));
+      expect(Math.round(panelRect.left)).toBe(Math.round(anchorRect.left));
+    });
 
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
@@ -64,12 +64,12 @@ describe("qui-popover", () => {
     popover.anchor = anchor;
     popover.open = true;
     await waitForChanges();
-    await settle(30);
-
-    expect(panel.matches(":popover-open")).toBe(true);
-    expect(Math.round(panel.getBoundingClientRect().top)).toBe(
-      Math.round(anchor.getBoundingClientRect().bottom + 4),
-    );
+    await vi.waitFor(() => {
+      expect(panel.matches(":popover-open")).toBe(true);
+      expect(Math.round(panel.getBoundingClientRect().top)).toBe(
+        Math.round(anchor.getBoundingClientRect().bottom + 4),
+      );
+    });
   });
 
   it("dismisses when the pointer goes outside", async () => {
@@ -104,13 +104,13 @@ describe("qui-popover placement", () => {
       </div>,
     );
     await waitForChanges();
-    await settle(30);
-    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
-    const anchor = anchorIn(root).getBoundingClientRect();
-    const panel = queryPartIn(popover, "content").getBoundingClientRect();
-
-    expect(Math.round(panel.bottom)).toBe(Math.round(anchor.top - 12));
-    expect(Math.round(panel.width)).toBe(Math.round(anchor.width));
+    await vi.waitFor(() => {
+      const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+      const anchor = anchorIn(root).getBoundingClientRect();
+      const panel = queryPartIn(popover, "content").getBoundingClientRect();
+      expect(Math.round(panel.bottom)).toBe(Math.round(anchor.top - 12));
+      expect(Math.round(panel.width)).toBe(Math.round(anchor.width));
+    });
   });
 
   it("flips to the other side when the preferred side is too small", async () => {
@@ -123,12 +123,12 @@ describe("qui-popover placement", () => {
       </div>,
     );
     await waitForChanges();
-    await settle(30);
-    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
-    const anchor = anchorIn(root).getBoundingClientRect();
-    const panel = queryPartIn(popover, "content").getBoundingClientRect();
-
-    expect(panel.bottom).toBeLessThanOrEqual(anchor.top);
+    await vi.waitFor(() => {
+      const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+      const anchor = anchorIn(root).getBoundingClientRect();
+      const panel = queryPartIn(popover, "content").getBoundingClientRect();
+      expect(panel.bottom).toBeLessThanOrEqual(anchor.top);
+    });
   });
 
   it("flips and slides into view when it is too wide for either edge", async () => {
@@ -142,13 +142,13 @@ describe("qui-popover placement", () => {
       </div>,
     );
     await waitForChanges();
-    await settle(30);
-    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
-    const panel = queryPartIn(popover, "content").getBoundingClientRect();
-
-    expect(panel.bottom).toBeLessThanOrEqual(anchorIn(root).getBoundingClientRect().top);
-    expect(panel.left).toBeGreaterThanOrEqual(0);
-    expect(panel.right).toBeLessThanOrEqual(window.innerWidth);
+    await vi.waitFor(() => {
+      const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+      const panel = queryPartIn(popover, "content").getBoundingClientRect();
+      expect(panel.bottom).toBeLessThanOrEqual(anchorIn(root).getBoundingClientRect().top);
+      expect(panel.left).toBeGreaterThanOrEqual(0);
+      expect(panel.right).toBeLessThanOrEqual(window.innerWidth);
+    });
   });
 
   // Firefox 162 mirrors the alignment when the section and page directions differ.
@@ -164,11 +164,13 @@ describe("qui-popover placement", () => {
         </div>,
       );
       await waitForChanges();
-      await settle(30);
-      const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
-      const panel = queryPartIn(popover, "content").getBoundingClientRect();
-
-      expect(Math.round(panel.left)).toBe(Math.round(anchorIn(root).getBoundingClientRect().left));
+      await vi.waitFor(() => {
+        const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+        const panel = queryPartIn(popover, "content").getBoundingClientRect();
+        expect(Math.round(panel.left)).toBe(
+          Math.round(anchorIn(root).getBoundingClientRect().left),
+        );
+      });
     },
   );
 

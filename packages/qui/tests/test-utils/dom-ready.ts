@@ -35,14 +35,6 @@ export async function nextFrame(): Promise<void> {
   });
 }
 
-export async function settle(ms: number): Promise<void> {
-  await new Promise<void>((resolve) => {
-    setTimeout(() => {
-      resolve();
-    }, ms);
-  });
-}
-
 /** Waits until every injected stylesheet in `host`'s shadow root has loaded. */
 export async function waitForShadowStyles(host: Element): Promise<void> {
   const links = [...shadowOf(host).querySelectorAll<HTMLLinkElement>(SHADOW_STYLES_SELECTOR)];

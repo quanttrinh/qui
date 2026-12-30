@@ -3,7 +3,7 @@ import { describe, expect, h, it, render } from "@stencil/vitest";
 import type { OptionItem } from "../shared/helpers/option";
 
 import { queryPartIn, resolveForm, resolveHost } from "../../../tests/test-utils/component";
-import { settle } from "../../../tests/test-utils/dom-ready";
+import { nextFrame } from "../../../tests/test-utils/dom-ready";
 import { expectFocusedDeep, pointerDown, typeInto } from "../../../tests/test-utils/interactions";
 import { queryParts } from "../../../tests/test-utils/shadow";
 
@@ -141,7 +141,9 @@ describe("qui-combobox", () => {
     trigger.focus();
     trigger.click();
     await waitForChanges();
-    await settle(30);
+    // A wrong close would come from the popup's queued toggle event, which runs before the next frames.
+    await nextFrame();
+    await nextFrame();
 
     expect(input).toHaveAttribute("aria-expanded", "true");
   });
@@ -155,15 +157,15 @@ describe("qui-combobox", () => {
 
     trigger.click();
     await waitForChanges();
-    await settle(30);
+    await nextFrame();
+    await nextFrame();
     expect(input).toHaveAttribute("aria-expanded", "true");
 
     pointerDown(trigger);
     trigger.click();
     await waitForChanges();
-    await settle(30);
 
-    expect(input).toHaveAttribute("aria-expanded", "false");
+    await expect.poll(() => input.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("opens with its trigger and closes on Escape", async () => {
@@ -175,8 +177,7 @@ describe("qui-combobox", () => {
 
     trigger.click();
     await waitForChanges();
-    await settle(30);
-    expect(input).toHaveAttribute("aria-expanded", "true");
+    await expect.poll(() => input.getAttribute("aria-expanded")).toBe("true");
 
     input.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),

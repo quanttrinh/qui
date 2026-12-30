@@ -15,6 +15,8 @@ export default defineVitestConfig({
     include: ["@stencil/vitest"],
   },
   test: {
+    // Firefox handles every page's mouse events in turn: https://github.com/Comcast/react-data-grid/pull/4233
+    maxWorkers: "50%",
     projects: [
       {
         test: {
