@@ -1,5 +1,48 @@
 # @quanttrinh/qui
 
+## 1.0.0-rc.1
+
+### Minor Changes
+
+- 3b79348: Add element types for Astro, Preact, React, Svelte and Vue at `@quanttrinh/qui/types/<framework>`.
+- 3b79348: Remove `qui-icon`. Use a plain `<svg>` with `width="1em"`, `height="1em"` and `fill="currentColor"`, which looks the same and can hold any shape.
+- 3b79348: qui no longer has words of its own, so apps have nothing to translate:
+  
+  - Form controls have the native `validity` and `validationMessage`, so an `invalid` listener can show its own errors.
+  - `invalid` only shows an error. It no longer blocks the form or replaces the reason in `validity`.
+  - `qui-input`: the button that shows a password is gone. Put your own in the `suffix` slot.
+  - `qui-select` and `qui-combobox`: no default placeholder, empty or loading text. A list with nothing to show stays hidden.
+  - `qui-date-picker`: `picker-label` is gone. The field's label names the button and the calendar.
+  - `qui-number-input`: the up and down arrow keys step the number, and screen readers get a native-like spin button.
+- 3b79348: Add `no-grouping` to `qui-number-input`, so a year shows as `2027` instead of `2,027`.
+- 0c93049: Place popups correctly in browsers without the final version of CSS anchor positioning. They download Floating UI when a popup first opens; other browsers never do. The selected tab is readable in Safari before version 26.
+- 3b79348: Use slots for visible text, and one name for screen reader labels:
+  
+  - `qui-checkbox`, `qui-switch` and `qui-radio`: put the text inside the element instead of in `label`.
+  - `qui-nav-group`: use the `label` slot instead of the `label` attribute.
+  - `qui-select`: use the `placeholder` and `empty` slots instead of `placeholder` and `empty-text`.
+  - `qui-combobox`: use the `empty` and `loading` slots instead of `empty-text` and `loading-text`.
+  - `label` on `qui-button` and `qui-nav`, and `dialog-label` on `qui-dialog`, are now `accessible-label`.
+- 7c9698c: Add `qui-time-picker`, a time input to type in or pick from columns of hours and minutes. It shows a 12-hour or 24-hour clock to match the locale, and submits `HH:mm`.
+- 3b79348: Controls work like native ones in forms, and events only reach the component that sent them:
+  
+  - `qui-number-input` and `qui-date-picker`: `value` in `valuechange` and `getValue()` are what the form submits, such as `1234.5` or `2026-03-04`, so they can go back into `value`. The text shown is `formattedValue`, which replaces `unmaskedValue`.
+  - `qui-otp-input`: `valuechange` only has `value`.
+  - Enter in a control submits the form, through its first submit button.
+  - `qui-button` is a form control: a disabled `<fieldset>` disables it, `click()` on the element submits, and `preventDefault()` on a click stops the submit.
+  - Setting `disabled` to `false` enables a control that has a `disabled` attribute.
+  - `openchange`, `dismiss` and `dialogcancel` no longer bubble.
+  - `qui-tabs` emits `tabchange` and `qui-accordion` emits `accordionchange` instead of `valuechange`. Neither bubbles.
+  - `qui-select` and `qui-combobox`: `overscan` and `estimate-size` are gone.
+
+### Patch Changes
+
+- a392ad2: Load `qui-date-picker`, `qui-time-picker` and `qui-number-input` faster on pages with many of them.
+- 3b79348: Selects, comboboxes, radio groups and incomplete dates use the browser's own message and language.
+- 3b79348: Support Node 22.12 and newer again. 1.0.0-rc.0 required 26.15.1 by mistake.
+- 3b79348: `qui-number-input` reports range, step and incomplete numbers in the browser's own words and language, instead of in English.
+- 0c93049: Focus the `autofocus` content of a `qui-popover` that is open from the start.
+
 ## 1.0.0-rc.0
 
 ### Major Changes
