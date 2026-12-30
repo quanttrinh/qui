@@ -20,7 +20,7 @@ import { CalendarIcon } from "../shared/helpers/icons";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { PickerInputMixin } from "../shared/mixins/picker-input";
-import { calendarFormat, clampDate, dateRange, moveCursor, today } from "./calendar";
+import { calendarFormat, clampDate, dateRange, dayName, moveCursor, today } from "./calendar";
 import { renderCalendar } from "./calendar-view";
 import { createDateMask } from "./date-mask";
 
@@ -61,7 +61,6 @@ export class QuiDatePicker extends Mixin(
 
   protected readonly pickerType = "date";
   private dateMask?: PickerMask;
-  private format?: CalendarFormat & { locale: string; preferred?: number };
   private focusCursor = false;
 
   componentDidRender(): void {
@@ -90,12 +89,7 @@ export class QuiDatePicker extends Mixin(
   }
 
   private get calendarFormat(): CalendarFormat {
-    const { locale } = this.getInputMask();
-    const preferred = this.firstDayOfWeek;
-    if (this.format?.locale !== locale || this.format.preferred !== preferred) {
-      this.format = { locale, preferred, ...calendarFormat(locale, preferred) };
-    }
-    return this.format;
+    return calendarFormat(this.getInputMask().locale, this.firstDayOfWeek);
   }
 
   protected emitValue(formattedValue: string, value: string): void {
@@ -146,7 +140,7 @@ export class QuiDatePicker extends Mixin(
   };
 
   render(): VNode {
-    const label = this.calendarFormat.dayName;
+    const label = dayName(this.getInputMask().locale);
     return this.renderPicker({
       label,
       icon: CalendarIcon,

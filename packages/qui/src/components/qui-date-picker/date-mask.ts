@@ -5,15 +5,20 @@ import { maskitoDate, maskitoWithDateDefaults } from "@maskito/kit";
 
 import type { PickerMask } from "../shared/mixins/picker-input";
 
+import { perLocale } from "../shared/helpers/locale";
 import { isRealDate } from "./calendar";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const DIGITS = /\d+/gu;
 
+const dateDefaults = new Map<string, ReturnType<typeof maskitoWithDateDefaults>>();
+
 /** Maskito's date mask in the locale's order, with ISO dates as the plain value. */
 export function createDateMask(locale: string): PickerMask {
   // `step` lets the arrow keys change the part under the caret, like a native date input.
-  const { mode, separator } = maskitoWithDateDefaults({ locale });
+  const { mode, separator } = perLocale(dateDefaults, locale, () =>
+    maskitoWithDateDefaults({ locale }),
+  );
   const params = { mode, separator, step: 1 };
   const order = mode.split("/");
 

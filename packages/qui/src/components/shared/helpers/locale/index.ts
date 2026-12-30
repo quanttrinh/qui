@@ -19,3 +19,14 @@ export function hostLocale(host: HTMLElement, preferred?: string): string | unde
     typeof navigator === "undefined" ? undefined : navigator.language,
   ].find(Boolean);
 }
+
+/** Creates a value once per locale. `Intl` lookups are slow, and every input on a page repeats them. */
+export function perLocale<Value extends object | string>(
+  values: Map<string, Value>,
+  locale: string,
+  create: (locale: string) => Value,
+): Value {
+  const value = values.get(locale) ?? create(locale);
+  values.set(locale, value);
+  return value;
+}

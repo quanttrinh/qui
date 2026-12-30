@@ -10,7 +10,7 @@ import {
 
 import type { InputMask } from "../shared/mixins/masked-input";
 
-import { validLocale } from "../shared/helpers/locale";
+import { perLocale, validLocale } from "../shared/helpers/locale";
 
 export interface NumberMaskOptions {
   readonly allowNegative: boolean;
@@ -27,6 +27,8 @@ export interface NumberConstraints {
   step?: number;
 }
 
+const numberDefaults = new Map<string, ReturnType<typeof maskitoWithNumberDefaults>>();
+
 /** Uses the locale's separators and an ASCII minus. Bounds are validated, not clamped. */
 export function numberParams({
   allowNegative,
@@ -34,14 +36,16 @@ export function numberParams({
   grouping = true,
   locale,
 }: NumberMaskOptions): MaskitoNumberParams {
-  const params = maskitoWithNumberDefaults({
-    locale: validLocale(locale),
-    minusSign: "-",
+  return {
+    ...perLocale(numberDefaults, locale ?? "", () =>
+      maskitoWithNumberDefaults({ locale: validLocale(locale), minusSign: "-" }),
+    ),
     min: allowNegative ? Number.NEGATIVE_INFINITY : 0,
     maximumFractionDigits: decimal ? Number.POSITIVE_INFINITY : 0,
-  });
-  // The separators are known now. With a locale, Maskito looks them up again for every parse.
-  return { ...params, locale: "", ...(grouping ? {} : { thousandSeparator: "" }) };
+    // The separators are known now. With a locale, Maskito looks them up again for every parse.
+    locale: "",
+    ...(grouping ? {} : { thousandSeparator: "" }),
+  };
 }
 
 /** Maskito's number mask plus the native `change` event plugin. */
