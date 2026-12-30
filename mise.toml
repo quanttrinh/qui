@@ -11,6 +11,8 @@ node = "26.15.1"
 aube = "2.14.0"
 arbitre = "3.2.0"
 committed = "1.1.12"
+# arbitre uses it to lint the shell scripts in workflows.
+shellcheck = "0.12.0"
 zizmor = "1.34.0"
 # Only the AI workflows use it.
 opencode = { version = "v2.7.0", lazy = true }
