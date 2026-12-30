@@ -73,8 +73,20 @@
     "./types": {
       "types": "./styled-system/types/index.d.ts"
     },
+    "./types/astro": {
+      "types": "./dist/types/framework-types/astro.d.ts"
+    },
     "./types/preact": {
-      "types": "./dist/types/preact.d.ts"
+      "types": "./dist/types/framework-types/preact.d.ts"
+    },
+    "./types/react": {
+      "types": "./dist/types/framework-types/react.d.ts"
+    },
+    "./types/svelte": {
+      "types": "./dist/types/framework-types/svelte.d.ts"
+    },
+    "./types/vue": {
+      "types": "./dist/types/framework-types/vue.d.ts"
     },
     "./ssr-styles": {
       "types": "./dist/types/utilities/ssr/index.d.ts",
@@ -289,18 +301,33 @@
     "@pandacss/transformer": "2.8.0",
     "@stencil/vitest": "^1.16.3",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@vitest/browser-playwright": "^5.1.2",
     "playwright": "^1.66.1",
     "preact": "^11.2.0",
     "publint": "^0.3.25",
+    "svelte": "^5.63.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   },
   "peerDependencies": {
-    "preact": ">=10.28.0"
+    "@types/react": ">=19.0.0",
+    "preact": ">=10.28.0",
+    "svelte": ">=5.0.0",
+    "vue": ">=3.5.0"
   },
   "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    },
     "preact": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
       "optional": true
     }
   },

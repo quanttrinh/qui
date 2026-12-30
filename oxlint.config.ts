@@ -34,7 +34,7 @@ export default defineConfig({
     // These are loaded for their side effects.
     "import/no-unassigned-import": [
       "error",
-      { allow: ["**/*.css", "@quanttrinh/qui/loader", "@quanttrinh/qui/types/preact"] },
+      { allow: ["**/*.css", "@quanttrinh/qui/loader", "@quanttrinh/qui/types/*"] },
     ],
     // JSON and DOM query boundaries need plain assertions.
     "typescript/no-unsafe-type-assertion": "off",

@@ -69,14 +69,26 @@ const button = document.querySelector("qui-button") as HTMLQuiButtonElement;
 const props: Components.QuiButton = button;
 ```
 
-### Preact
+### Frameworks
 
-Preact needs its own types for the elements and their lowercase events, such as `onvaluechange`.
-Load them once, in a `.d.ts` file or through `compilerOptions.types`:
+The elements work in these frameworks without wrappers, but their templates need types for the
+props and events. Load the matching file once, in a `.d.ts` file or through
+`compilerOptions.types`:
 
 ```ts
-import "@quanttrinh/qui/types/preact";
+import "@quanttrinh/qui/types/react";
 ```
+
+| Framework     | Entry          | A `valuechange` handler              |
+| ------------- | -------------- | ------------------------------------ |
+| Astro 7       | `types/astro`  | `addEventListener()` in a `<script>` |
+| Preact 10.28+ | `types/preact` | `onvaluechange`                      |
+| React 19+     | `types/react`  | `onvaluechange`                      |
+| Svelte 5+     | `types/svelte` | `onvaluechange`                      |
+| Vue 3.5+      | `types/vue`    | `@valuechange`                       |
+
+Astro templates use attribute names, such as `heading-level`. Vue only reports unknown props with
+`strictTemplates` in `vueCompilerOptions`.
 
 ## Components
 
@@ -162,17 +174,17 @@ sets the scheme:
 
 ## Entry points
 
-| Entry                          | Purpose                           |
-| ------------------------------ | --------------------------------- |
-| `@quanttrinh/qui`              | All components and element types  |
-| `@quanttrinh/qui/<tag>`        | One component                     |
-| `@quanttrinh/qui/loader`       | Auto-loader                       |
-| `@quanttrinh/qui/ssr`          | Stencil SSR module                |
-| `@quanttrinh/qui/ssr-styles`   | Stylesheet links for SSR          |
-| `@quanttrinh/qui/runtime`      | `setQuiStylesHref()`              |
-| `@quanttrinh/qui/types/preact` | Preact element types              |
-| `@quanttrinh/qui/styles.css`   | Theme and component CSS           |
-| `@quanttrinh/qui/css`, …       | Generated Panda helpers and types |
+| Entry                               | Purpose                           |
+| ----------------------------------- | --------------------------------- |
+| `@quanttrinh/qui`                   | All components and element types  |
+| `@quanttrinh/qui/<tag>`             | One component                     |
+| `@quanttrinh/qui/loader`            | Auto-loader                       |
+| `@quanttrinh/qui/ssr`               | Stencil SSR module                |
+| `@quanttrinh/qui/ssr-styles`        | Stylesheet links for SSR          |
+| `@quanttrinh/qui/runtime`           | `setQuiStylesHref()`              |
+| `@quanttrinh/qui/types/<framework>` | Element types for a framework     |
+| `@quanttrinh/qui/styles.css`        | Theme and component CSS           |
+| `@quanttrinh/qui/css`, …            | Generated Panda helpers and types |
 
 Stencil and Panda generate the other entries in `package.json`, and Panda apps that use
 `designSystem` import several of them. Do not remove one because it looks unused.

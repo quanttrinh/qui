@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "types": ["astro/client", "node", "@quanttrinh/qui"]
+    "types": ["astro/client", "node", "@quanttrinh/qui", "@quanttrinh/qui/types/astro"]
   },
   "include": [".astro/types.d.ts", "src", "astro.config.ts"],
   "exclude": ["dist"]

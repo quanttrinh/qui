@@ -18,6 +18,10 @@ Why the library is built this way, and what was tried and rejected. Component us
 - **Popover:** keep `position-try-fallbacks` at five entries, because Chromium ignores the rest.
 - **Tab panel:** `qui-tab-panel` observes every attribute on purpose. `href`, `contenteditable` and others decide whether its content can take focus. It has no `content-visibility`, whose placeholder height moved the page when the panel first appeared.
 
+## Framework types
+
+`src/framework-types` maps Stencil's generated `components.d.ts` to each framework's names, so new components and props need no work. Tests cover the mapped names, required props and events.
+
 ## Styles
 
 - The document's `<link data-qui-styles>` is the only stylesheet setting. Each component links the same file in its shadow root, so server-rendered pages are styled without JavaScript.
@@ -71,6 +75,7 @@ Sizes are gzip, measured in December 2026.
 - **`focusgroup` for arrow keys:** [only Chromium has it](https://web-platform-dx.github.io/web-features-explorer/features/focusgroup/), so `RovingFocusRegistry` stays.
 - **`referenceTarget`:** only Chromium supported it. ARIA element reflection works in every current browser.
 - **Stencil's automatic JSX (`jsxImportSource`):** it only removes the `h` imports, and adds 0.1 kB to a button and 0.2 kB to the full library.
+- **`@stencil/types-output-target`:** version 1.1.0 does not report missing required props, and its types do not work in Preact 11 or Solid 2. Recheck when both are fixed.
 - **`@stencil/unplugin` for tests:** it compiles components from source, so the tests would not cover the published files.
 - **Separate boxes for `qui-otp-input`:** several inputs break [message autofill](https://web.dev/articles/sms-otp-form), and boxes drawn over a hidden input need their own caret and selection, as in [`input-otp`](https://github.com/guilhermerodz/input-otp), which is only for React. `letter-spacing` on a monospace font puts one input's text in the cells with CSS alone. A screenshot test checks this, in case a browser changes how it places the spacing.
 - **TanStack `virtual-core`:** about 12.4 kB. The library's own `list-window` stays.
