@@ -79,7 +79,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   @State() private counterValue = "";
 
   private textareaEl?: HTMLTextAreaElement;
-  private counterEl?: HTMLElement;
+  private counterEl?: HTMLElement | null;
   private initialValue = "";
   protected readonly form = new FormController(this, {
     control: createFieldControl(() => this.textareaEl),
@@ -114,7 +114,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   componentDidRender(): void {
     super.componentDidRender();
     applyFieldAria(this.textareaEl, this.form.fieldApi, {
-      describedBy: this.counterEl === undefined ? [] : [this.counterEl],
+      describedBy: this.counterEl ? [this.counterEl] : [],
     });
   }
 

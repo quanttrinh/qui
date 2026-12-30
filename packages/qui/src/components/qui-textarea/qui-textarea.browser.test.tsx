@@ -1,4 +1,5 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
+import { onTestFinished, vi } from "vitest";
 
 import { expectAriaElements } from "../../../tests/test-utils/aria";
 import {
@@ -141,6 +142,11 @@ describe("qui-textarea", () => {
 
     expect(Reflect.get(textarea, "ariaDescribedByElements")).toEqual([counter]);
 
+    // Stencil logs a render error instead of throwing it.
+    const errors = vi.spyOn(console, "error");
+    onTestFinished(() => {
+      errors.mockRestore();
+    });
     await setProps({ showCount: false });
     await waitForChanges();
     expect(Reflect.get(textarea, "ariaDescribedByElements")).toEqual([]);
@@ -148,6 +154,7 @@ describe("qui-textarea", () => {
     await setProps({ showCount: true });
     await waitForChanges();
     expect(Reflect.get(textarea, "ariaDescribedByElements")).toEqual([queryCounter(root)]);
+    expect(errors).not.toHaveBeenCalled();
   });
 
   it("omits the counter by default", async () => {
