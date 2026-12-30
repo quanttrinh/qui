@@ -122,44 +122,6 @@ The generated stylesheet hides popover, select, combobox, dialog body, tab panel
 accordion body content until their elements are defined. Server-rendered hosts carry
 Stencil's `hydrated` class and stay visible.
 
-## Languages
-
-qui adds a few words of its own, such as the names of its buttons, in English. Register them once
-for each other language. The page's `<html lang>` decides which are used, and `fr-CA` also finds
-`fr`:
-
-```ts
-import { registerMessages } from "@quanttrinh/qui/messages";
-
-registerMessages("fr", {
-    increment: "Augmenter",
-    decrement: "Diminuer",
-    showPassword: "Afficher le mot de passe",
-    toggleOptions: "Afficher les options",
-    chooseDate: "Choisir une date",
-    selectOption: "Choisir une option",
-    noOptions: "Aucune option",
-    noResults: "Aucun résultat",
-    loading: "Chargement…",
-    options: (count) => `${count} ${count < 2 ? "option" : "options"}`,
-    results: (count) => `${count} ${count < 2 ? "résultat" : "résultats"}`,
-    invalid: "Valeur incorrecte",
-    // Optional
-    valueMissing: "Remplissez ce champ.",
-    rangeUnderflow: ({ min }) => `La valeur minimale est ${min}.`,
-});
-```
-
-- Register before the components render: import the file before the loader. When rendering on a
-  server, register there and in the browser, and render with `withShadowStylesheet()`.
-- A slot such as `empty`, or the `placeholder` of an input, wins for one component.
-- The browser words validation messages, in its own language rather than the page's. To use the
-  page's language, register messages named after the
-  [`ValidityState`](https://developer.mozilla.org/en-US/docs/Web/API/ValidityState) flags. A function
-  gets the native `type`, the limits and the `length` of the text. Any you leave out stay the
-  browser's.
-- A control marked `invalid` uses its field's error text first.
-
 ## Styling
 
 Host elements only take layout from the document; visuals live on the internal root.
@@ -219,7 +181,6 @@ sets the scheme:
 | `@quanttrinh/qui/loader`            | Auto-loader                       |
 | `@quanttrinh/qui/ssr`               | Stencil SSR module                |
 | `@quanttrinh/qui/ssr-styles`        | Stylesheet links for SSR          |
-| `@quanttrinh/qui/messages`          | `registerMessages()`              |
 | `@quanttrinh/qui/runtime`           | `setQuiStylesHref()`              |
 | `@quanttrinh/qui/types/<framework>` | Element types for a framework     |
 | `@quanttrinh/qui/styles.css`        | Theme and component CSS           |

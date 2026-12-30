@@ -23,6 +23,7 @@ export const PANEL_MAX_HEIGHT = 320;
 
 const listStyles = {
   listbox: css({
+    "&[hidden]": { display: "none" },
     display: "flex",
     flexDir: "column",
     boxSizing: "border-box",
@@ -114,13 +115,17 @@ const listStyles = {
   }),
 };
 
+/** The slot that says why a list has no options. */
+export type ListMessage = "empty" | "loading";
+
 interface OptionListProps<TItem extends OptionItem> {
   list: ListWindow<TItem>;
   open: boolean;
   multiple: boolean;
-  /** Announced to assistive technology, and shown when the list is empty. The `empty` and `loading` slots replace it. */
-  status: string;
-  loading?: boolean;
+  /** The slot shown instead of options. */
+  message?: ListMessage;
+  /** Hides a list with neither options nor a message. */
+  hidden: boolean;
   activeValue?: string;
   selected: readonly string[];
   viewportRef: (element?: HTMLDivElement) => void;
@@ -155,8 +160,8 @@ export function renderOptionList<TItem extends OptionItem>({
   list,
   open,
   multiple,
-  status,
-  loading = false,
+  message,
+  hidden,
   activeValue,
   selected,
   viewportRef,
@@ -166,8 +171,6 @@ export function renderOptionList<TItem extends OptionItem>({
   onRowPointerMove,
 }: OptionListProps<TItem>): VNode {
   const selectedValues = new Set(selected);
-  const empty = list.total === 0 ? "empty" : undefined;
-  const message = loading ? "loading" : empty;
   return (
     <qui-popover
       open={open}
@@ -180,6 +183,7 @@ export function renderOptionList<TItem extends OptionItem>({
       <div
         id={LIST_ID}
         role="listbox"
+        hidden={hidden}
         class={listStyles.listbox}
         part="listbox"
         aria-multiselectable={multiple ? "true" : undefined}
@@ -201,11 +205,11 @@ export function renderOptionList<TItem extends OptionItem>({
             </div>
           </div>
           <output
-            class={list.total === 0 ? listStyles.empty : listStyles.srOnly}
-            part={list.total === 0 ? message : undefined}
+            class={message === undefined || list.total > 0 ? listStyles.srOnly : listStyles.empty}
+            part={message}
             aria-live="polite"
           >
-            {message === undefined ? status : <slot name={message}>{status}</slot>}
+            {message !== undefined && <slot name={message} />}
           </output>
         </div>
       </div>

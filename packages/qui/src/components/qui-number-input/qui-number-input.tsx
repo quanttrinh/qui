@@ -9,7 +9,6 @@ import type { NumberConstraints } from "./number-mask";
 
 import { nativeControlValidity } from "../shared/controllers";
 import { hostLocale } from "../shared/helpers/locale";
-import { messagesOf } from "../shared/helpers/messages";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { createNumberMask, numberParams } from "./number-mask";
@@ -42,7 +41,7 @@ export class QuiNumberInput extends Mixin(
   @Prop() noGrouping = false;
   /** Locale used to format and parse. Defaults to the document or browser locale. */
   @Prop() numberLocale?: string;
-  /** Amount the buttons add or remove, or `any` for arbitrary values. Defaults to `1`. */
+  /** Amount the buttons and arrow keys add or remove, or `any` for arbitrary values. Defaults to `1`. */
   @Prop() step?: number | "any";
   /** Lower bound for stepping and validation. Zero or more disallows a minus. */
   @Prop() min?: number;
@@ -97,10 +96,10 @@ export class QuiNumberInput extends Mixin(
     return this.numberMask;
   }
 
-  protected inputValidity(invalid: boolean): FormValidity {
+  protected inputValidity(): FormValidity {
     const { inputEl, text } = this;
-    if (inputEl === undefined || invalid || !inputEl.validity.valid || text === "") {
-      return nativeControlValidity(inputEl, invalid);
+    if (inputEl === undefined || !inputEl.validity.valid || text === "") {
+      return nativeControlValidity(inputEl);
     }
     const value = this.getInputMask().unmask(text);
     if (value === "" && this.inputFocused) {
@@ -115,6 +114,17 @@ export class QuiNumberInput extends Mixin(
     const { canDecrement, canIncrement } = this.stepper.getAvailability(this.text);
     this.canIncrement = canIncrement;
     this.canDecrement = canDecrement;
+    this.describeValue();
+  }
+
+  /** Tells screen readers the number, as a native number input does. Typing does not render. */
+  private describeValue(): void {
+    const { inputEl, text } = this;
+    if (inputEl !== undefined) {
+      const value = this.getInputMask().unmask(text);
+      inputEl.ariaValueNow = value === "" ? null : value;
+      inputEl.ariaValueText = value === "" ? null : text;
+    }
   }
 
   private get constraints(): NumberConstraints {
@@ -130,6 +140,17 @@ export class QuiNumberInput extends Mixin(
   private readonly handleFocusChange = (event: FocusEvent): void => {
     this.inputFocused = event.type === "focus";
     this.form.sync();
+  };
+
+  private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    const { altKey, ctrlKey, key, metaKey, shiftKey } = event;
+    if (altKey || ctrlKey || metaKey || shiftKey || !this.isEditable) {
+      return;
+    }
+    if (key === "ArrowUp" || key === "ArrowDown") {
+      event.preventDefault();
+      this.stepper.stepOnce(key === "ArrowUp" ? 1 : -1);
+    }
   };
 
   private readonly handleStartHold = (direction: 1 | -1): void => {
@@ -148,15 +169,17 @@ export class QuiNumberInput extends Mixin(
     return this.renderField(
       {
         type: "text",
+        role: "spinbutton",
+        "aria-valuemin": this.min,
+        "aria-valuemax": this.max,
         inputMode: this.integer ? "numeric" : "decimal",
         onFocus: this.handleFocusChange,
         onBlur: this.handleFocusChange,
+        onKeyDown: this.handleKeyDown,
       },
       renderNumberStepper({
         canIncrement: this.isEditable && this.canIncrement,
         canDecrement: this.isEditable && this.canDecrement,
-        incrementLabel: messagesOf(this.host).increment,
-        decrementLabel: messagesOf(this.host).decrement,
         onStartHold: this.handleStartHold,
         onStopHold: this.handleStopHold,
         onStep: this.handleStep,

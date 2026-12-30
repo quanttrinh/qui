@@ -111,8 +111,10 @@ These are shared by the field-surface family (`qui-input`, `qui-number-input`, `
 - Pasted and autofilled `yyyy-mm-dd` dates are converted to the shown format.
 - The up and down arrow keys change the part under the caret.
 - Dates that do not exist, such as 31 February, and dates outside `min` and
-  `max` are reported, not changed. The browser words
-  the message, unless you [register your own](../../../README.md#languages).
+  `max` are reported, not changed. See
+  [errors](../README.md#errors).
+- The field's label also names the button and the calendar. Without a field, they
+  use the browser's word for a day.
 - Month and day names, "Today" and the first day of the week come from the
   browser's `Intl` data for the same locale as the mask. `first-day-of-week`
   overrides only the week. The calendar is

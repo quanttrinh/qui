@@ -138,13 +138,13 @@ describe("qui-field", () => {
     await waitForChanges();
     const label = queryPartIn<HTMLLabelElement>(queryHost(root, "qui-field-label"), "label");
     const selectTrigger = queryPartIn<HTMLButtonElement>(queryHost(root, "qui-select"), "trigger");
-    const comboTrigger = queryPartIn<HTMLButtonElement>(queryHost(root, "qui-combobox"), "trigger");
+    const comboInput = queryPartIn<HTMLInputElement>(queryHost(root, "qui-combobox"), "input");
 
     label.click();
     await waitForChanges();
 
     expect(selectTrigger).toHaveAttribute("aria-expanded", "false");
-    expect(comboTrigger).toHaveAttribute("aria-expanded", "false");
+    expect(comboInput).toHaveAttribute("aria-expanded", "false");
   });
 });
 

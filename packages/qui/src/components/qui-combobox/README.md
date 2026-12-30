@@ -102,12 +102,12 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 
 ## Slots
 
-| Tag            | Slot             | Description                                            |
-| -------------- | ---------------- | ------------------------------------------------------ |
-| `qui-combobox` | _(default)_      | `qui-option` children                                  |
-| `qui-combobox` | `option:<value>` | Replaces the label of the option with that value       |
-| `qui-combobox` | `empty`          | Shown when no option matches; defaults to "No results" |
-| `qui-combobox` | `loading`        | Shown while loading; defaults to "Loading…"            |
+| Tag            | Slot             | Description                                              |
+| -------------- | ---------------- | -------------------------------------------------------- |
+| `qui-combobox` | _(default)_      | `qui-option` children                                    |
+| `qui-combobox` | `option:<value>` | Replaces the label of the option with that value         |
+| `qui-combobox` | `empty`          | Shown when no option matches; without it, the list hides |
+| `qui-combobox` | `loading`        | Shown while loading                                      |
 
 ## CSS parts
 

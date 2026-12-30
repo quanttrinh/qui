@@ -327,3 +327,28 @@ describe("qui-date-picker validity", () => {
     expect(host.matches(":invalid")).toBe(true);
   });
 });
+
+describe("qui-date-picker names", () => {
+  it("names the button and the calendar after the field", async () => {
+    const { root, waitForChanges } = await render(
+      <qui-field>
+        <qui-field-label>Event date</qui-field-label>
+        <qui-date-picker />
+      </qui-field>,
+    );
+    const host = queryHost(root, "qui-date-picker");
+    const trigger = queryPartIn(host, "picker-trigger");
+    trigger.click();
+    await waitForChanges();
+
+    const label = queryHost(root, "qui-field-label");
+    expect(trigger.ariaLabelledByElements).toEqual([label]);
+    expect(queryPartIn(host, "calendar").ariaLabelledByElements).toEqual([label]);
+  });
+
+  it("uses the browser's word for a day without a field", async () => {
+    const { root } = await render(<qui-date-picker dateLocale="vi" />);
+
+    expect(queryPartIn(root, "picker-trigger")).toHaveAttribute("aria-label", "Ngày");
+  });
+});

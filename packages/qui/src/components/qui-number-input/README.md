@@ -25,24 +25,24 @@ field's state and label.
 
 ## Properties
 
-| Tag                | Property       | Attribute       | Type                | Default        | Description                                               |
-| ------------------ | -------------- | --------------- | ------------------- | -------------- | --------------------------------------------------------- |
-| `qui-number-input` | `value`        | `value`         | `string \| number`  | —              | Text to show; see [state props](../README.md#state-props) |
-| `qui-number-input` | `defaultValue` | `default-value` | `string \| number`  | —              | Initial value for uncontrolled use                        |
-| `qui-number-input` | `name`         | `name`          | `string`            | —              | Form field name                                           |
-| `qui-number-input` | `placeholder`  | `placeholder`   | `string`            | —              | Placeholder text                                          |
-| `qui-number-input` | `autocomplete` | `autocomplete`  | `string`            | —              | Autocomplete hint                                         |
-| `qui-number-input` | `keyboardHint` | `keyboard-hint` | `InputEnterKeyHint` | `""`           | Native `enterkeyhint`                                     |
-| `qui-number-input` | `integer`      | `integer`       | `boolean`           | `false`        | Allow only whole numbers                                  |
-| `qui-number-input` | `noGrouping`   | `no-grouping`   | `boolean`           | `false`        | Leave out thousands separators, for years and codes       |
-| `qui-number-input` | `numberLocale` | `number-locale` | `string`            | browser locale | Locale for number formatting and parsing                  |
-| `qui-number-input` | `invalid`      | `invalid`       | `boolean`           | `false`        | Marks invalid; ignored inside a field                     |
-| `qui-number-input` | `disabled`     | `disabled`      | `boolean`           | `false`        | Disables; ignored inside a field                          |
-| `qui-number-input` | `readOnly`     | `read-only`     | `boolean`           | `false`        | Read-only; ignored inside a field                         |
-| `qui-number-input` | `required`     | `required`      | `boolean`           | `false`        | Required; ignored inside a field                          |
-| `qui-number-input` | `step`         | `step`          | `number \| "any"`   | `1`            | Amount the buttons move by; `any` skips step validation   |
-| `qui-number-input` | `min`          | `min`           | `number`            | —              | Lower bound for stepping/validation                       |
-| `qui-number-input` | `max`          | `max`           | `number`            | —              | Upper bound for stepping/validation                       |
+| Tag                | Property       | Attribute       | Type                | Default        | Description                                                            |
+| ------------------ | -------------- | --------------- | ------------------- | -------------- | ---------------------------------------------------------------------- |
+| `qui-number-input` | `value`        | `value`         | `string \| number`  | —              | Text to show; see [state props](../README.md#state-props)              |
+| `qui-number-input` | `defaultValue` | `default-value` | `string \| number`  | —              | Initial value for uncontrolled use                                     |
+| `qui-number-input` | `name`         | `name`          | `string`            | —              | Form field name                                                        |
+| `qui-number-input` | `placeholder`  | `placeholder`   | `string`            | —              | Placeholder text                                                       |
+| `qui-number-input` | `autocomplete` | `autocomplete`  | `string`            | —              | Autocomplete hint                                                      |
+| `qui-number-input` | `keyboardHint` | `keyboard-hint` | `InputEnterKeyHint` | `""`           | Native `enterkeyhint`                                                  |
+| `qui-number-input` | `integer`      | `integer`       | `boolean`           | `false`        | Allow only whole numbers                                               |
+| `qui-number-input` | `noGrouping`   | `no-grouping`   | `boolean`           | `false`        | Leave out thousands separators, for years and codes                    |
+| `qui-number-input` | `numberLocale` | `number-locale` | `string`            | browser locale | Locale for number formatting and parsing                               |
+| `qui-number-input` | `invalid`      | `invalid`       | `boolean`           | `false`        | Marks invalid; ignored inside a field                                  |
+| `qui-number-input` | `disabled`     | `disabled`      | `boolean`           | `false`        | Disables; ignored inside a field                                       |
+| `qui-number-input` | `readOnly`     | `read-only`     | `boolean`           | `false`        | Read-only; ignored inside a field                                      |
+| `qui-number-input` | `required`     | `required`      | `boolean`           | `false`        | Required; ignored inside a field                                       |
+| `qui-number-input` | `step`         | `step`          | `number \| "any"`   | `1`            | Amount the buttons and arrow keys move by; `any` skips step validation |
+| `qui-number-input` | `min`          | `min`           | `number`            | —              | Lower bound for stepping/validation                                    |
+| `qui-number-input` | `max`          | `max`           | `number`            | —              | Upper bound for stepping/validation                                    |
 
 ## Events
 
@@ -109,9 +109,11 @@ These are shared by the field-surface family (`qui-input`, `qui-number-input`, `
 - Set `no-grouping` for a year or a code, so `2027` is not shown as `2,027`.
 - The input accepts digits, the locale's decimal separator, and a leading `-`
   unless `min` is zero or more. Set `integer` for whole numbers.
-- `min`, `max` and `step` drive the buttons and constraint validation. Typed
-  values outside the range are reported, not changed. The browser words the
-  message, unless you [register your own](../../../README.md#languages).
+- `min`, `max` and `step` drive the buttons, the arrow keys and constraint validation. Typed
+  values outside the range are reported, not changed. See
+  [errors](../README.md#errors).
+- As in a native number input, screen readers do not see the buttons and use the
+  up and down arrow keys.
 - `getValue()` and `valuechange`'s `value` are the formatted text.
   `unmaskedValue` and the submitted form value are plain numbers (`1234.5`).
 - Set `value` to a plain number; it is formatted for display.

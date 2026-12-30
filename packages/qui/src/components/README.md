@@ -86,6 +86,8 @@ per-instance colors.
 
 ## Text
 
+qui has no words of its own, so there is nothing to translate in it.
+
 - **Visible text is a slot**, so it can also hold an icon or other markup. The `placeholder` of a
   text input is an attribute, because the native one only takes text.
 - **`accessible-label` is only for screen readers.** It names a button, icon, navigation or dialog
@@ -159,11 +161,35 @@ support:
 - `required`, `invalid`, `disabled`, and `readOnly`
 - `qui-field` inheritance
 - state restoration
-- native form validation hooks
+- native form validation
 
 Register every tag used by the form. Composite components need all tags in their
 composition registered; a dialog page, for example, needs the root, trigger,
 title, description, actions, and close definitions.
+
+## Errors
+
+Every form control has the native `validity` and `validationMessage`, and fires the native `invalid`
+event. Use them to show errors in your own words:
+
+```js
+form.addEventListener(
+    "invalid",
+    (event) => {
+        event.preventDefault(); // Hides the browser's own message.
+        const { name, validity } = event.target;
+        showError(name, validity.valueMissing ? "Fill in this field." : "Check this field.");
+    },
+    { capture: true }, // `invalid` does not bubble.
+);
+```
+
+- Show the text in `qui-field-error-text` and set `invalid` on the `qui-field`.
+- `invalid` only shows an error, and does not change `validity` or block the form. Clear it when the
+  value changes.
+- Hiding the browser's message also stops it from focusing the first control with an error. Call
+  `focusControl()` on it.
+- Without a listener, the browser shows `validationMessage` in its own language.
 
 ## Field composition
 

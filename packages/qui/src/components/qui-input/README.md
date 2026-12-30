@@ -1,7 +1,7 @@
 # `qui-input`
 
 Single-line, form-associated input with text/tel/search/password/url types,
-masks, text casing, prefix/suffix slots, and password visibility. For numbers,
+masks, text casing, and prefix/suffix slots. For numbers,
 use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it inherits the field's state and label.
 
 ## Tags
@@ -24,6 +24,25 @@ use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it 
 <qui-input placeholder="Amount">
     <span slot="prefix">$</span>
     <span slot="suffix">USD</span>
+</qui-input>
+```
+
+To let people see a password, put a button in the `suffix` slot and switch `input-type` between
+`password` and `text`. The text stays. The `-webkit-text-security` property cannot do this: browsers
+ignore `none` on a password, and `disc` on plain text still lets screen readers read it.
+
+```tsx
+<qui-input inputType={visible ? "text" : "password"}>
+    <qui-button
+        slot="suffix"
+        variant="text"
+        size="sm"
+        iconOnly
+        accessibleLabel={visible ? "Hide password" : "Show password"}
+        onClick={() => setVisible(!visible)}
+    >
+        <qui-icon path={visible ? eyeOff : eye} />
+    </qui-button>
 </qui-input>
 ```
 

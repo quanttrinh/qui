@@ -71,7 +71,7 @@ interface MaskedInputBase extends ControllerHostMixinInstance {
   /** The current mask. Return the same object until a setting changes. */
   getInputMask(): InputMask;
   /** Replaces the native input's own validity. */
-  inputValidity?(invalid: boolean): FormValidity;
+  inputValidity?(): FormValidity;
   textChanged?(): void;
 }
 
@@ -126,8 +126,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
           validationElement: this.inputEl,
         };
       },
-      validity: ({ invalid }) =>
-        this.inputValidity?.(invalid) ?? nativeControlValidity(this.inputEl, invalid),
+      validity: () => this.inputValidity?.() ?? nativeControlValidity(this.inputEl),
       onReset: (): void => {
         this.applyValue(String(this.value ?? this.initialValue));
       },
@@ -194,7 +193,6 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     }
 
     @Watch("required")
-    @Watch("invalid")
     syncFormValidity(): void {
       this.form.sync();
     }

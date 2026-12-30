@@ -8,6 +8,7 @@ import { quiOptionSource } from "../../../../qui-option/option-source";
 import { createFieldControl } from "../../../helpers/field/control";
 import { sameRows } from "../../../helpers/option/option";
 import {
+  type ListMessage,
   optionSlot,
   PANEL_MAX_HEIGHT,
   renderOptionList,
@@ -52,8 +53,6 @@ interface OptionListControllerOptions {
 }
 
 interface OptionListRenderProps {
-  /** Announced to assistive technology, and shown when the list is empty. */
-  status: string;
   loading?: boolean;
   onDismiss: (event: CustomEvent<PopoverDismissEvent>) => void;
 }
@@ -146,8 +145,24 @@ export class OptionListController {
     return this.options.filter?.(this.source.items) ?? this.source.items;
   }
 
+  /** Whether the user sees a list: options, or the app's own content for an empty one. */
+  isShown(loading = false): boolean {
+    const message = this.message(loading);
+    const slots = Array.from(this.host.hostElement.children, (child) => child.getAttribute("slot"));
+    return (
+      this.navigation.open && (this.visibleItems.length > 0 || slots.includes(message ?? null))
+    );
+  }
+
+  private message(loading: boolean): ListMessage | undefined {
+    if (loading) {
+      return "loading";
+    }
+    return this.visibleItems.length === 0 ? "empty" : undefined;
+  }
+
   /** Renders the popover and its visible rows. A closed list has no rows. */
-  render({ loading, onDismiss, status }: OptionListRenderProps): VNode {
+  render({ loading = false, onDismiss }: OptionListRenderProps): VNode {
     const { open } = this.navigation;
     const { visibleItems } = this;
     const { selected } = this.selection;
@@ -163,8 +178,8 @@ export class OptionListController {
       list,
       open,
       multiple: this.host.multiple,
-      status,
-      loading,
+      message: this.message(loading),
+      hidden: !this.isShown(loading),
       activeValue: this.navigation.activeValue,
       selected,
       viewportRef: this.setViewport,

@@ -7,7 +7,6 @@ import type { ReactiveControllerHost } from "../reactive-controller";
 import { ariaAttr } from "../../helpers/aria/attr";
 import { shallowEqual } from "../../helpers/equality";
 import { fieldContext } from "../../helpers/field/context";
-import { messagesOf, validationMessage } from "../../helpers/messages";
 import { ContextPartController } from "../context-part-controller";
 import { ReactiveControllerBase } from "../reactive-controller";
 
@@ -23,21 +22,17 @@ interface NativeControlProps {
   "aria-invalid"?: "true";
 }
 
-/** An author-set `invalid` wins. Otherwise the native control's validity applies, or `flags` when it is invalid. */
+/** The native control's validity and the browser's message, with `flags` as the reason when it is invalid. */
 export function nativeControlValidity(
   element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | undefined,
-  invalid: boolean,
   flags: ValidityStateFlags | undefined = element?.validity,
 ): FormValidity {
   if (element === undefined || flags === undefined) {
     return { flags: {} };
   }
-  if (invalid) {
-    return { flags: { customError: true }, message: messagesOf(element).invalid, element };
-  }
   return element.validity.valid
     ? { flags: {} }
-    : { flags, message: validationMessage(element, flags), element };
+    : { flags, message: element.validationMessage, element };
 }
 
 /** The current form value and its focusable validation anchor. */
@@ -46,12 +41,6 @@ interface FormState {
   multiple?: boolean;
   values: readonly string[];
   validationElement?: HTMLElement | undefined;
-}
-
-/** Field-resolved control state passed to custom validity builders. */
-interface ResolvedFormState {
-  required: boolean;
-  invalid: boolean;
 }
 
 /** The props every form-associated component exposes to its controller. */
@@ -70,8 +59,8 @@ export interface FormControllerOptions {
   state: () => FormState;
   /** The native control that stands in for a missing selection. Defaults to `select`. */
   native?: "radio" | "select";
-  /** Resolved field flags for custom validity builders. */
-  validity?: (state: ResolvedFormState, form: FormState) => FormValidity;
+  /** Replaces the check for a missing required selection. */
+  validity?: () => FormValidity;
   onReset: () => void;
   onRestore: (values: readonly string[]) => void;
   /** Called when field/disabled state changes, e.g. to notify child context. */
@@ -206,10 +195,6 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
       return;
     }
     const disabled = this.isDisabled;
-    const resolved: ResolvedFormState = {
-      required: this.isRequired,
-      invalid: this.isInvalid,
-    };
     const form = this.options.state();
     const { internals, name } = this.host;
     const valueKey = [disabled, name, form.multiple, ...form.values] as const;
@@ -224,36 +209,21 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
     // Applied on every sync, so late anchors and native validity stay current.
     const validity = disabled
       ? { flags: {} }
-      : (this.options.validity?.(resolved, form) ?? this.selectionValidity(resolved, form));
-    const message = validity.flags.customError === true ? this.errorText : undefined;
-    internals.setValidity(validity.flags, message ?? validity.message, validity.element);
+      : (this.options.validity?.() ?? this.selectionValidity(form));
+    internals.setValidity(validity.flags, validity.message, validity.element);
   }
 
   hostDidRender(): void {
     this.sync();
   }
 
-  /** The field's error text, which the app has already worded and translated. */
-  private get errorText(): string | undefined {
-    const text = this.fieldApi?.parts("error-text").map((part) => part.textContent.trim());
-    return text?.find((line) => line !== "");
-  }
-
-  private selectionValidity(
-    { invalid, required }: ResolvedFormState,
-    form: FormState,
-  ): FormValidity {
-    const element = form.validationElement;
-    if (invalid) {
-      const message = messagesOf(this.hostElement).invalid;
-      return { flags: { customError: true }, message, element };
-    }
-    if (required && form.values.length === 0) {
+  private selectionValidity(form: FormState): FormValidity {
+    if (this.isRequired && form.values.length === 0) {
       this.missingControl ??= missingControl(
         this.hostElement.ownerDocument,
         this.options.native ?? "select",
       );
-      return { ...nativeControlValidity(this.missingControl, false), element };
+      return { ...nativeControlValidity(this.missingControl), element: form.validationElement };
     }
     return { flags: {} };
   }

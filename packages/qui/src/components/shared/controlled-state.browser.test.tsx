@@ -211,24 +211,25 @@ describe.each(["qui-select", "qui-combobox"] as const)("%s open prop", (tag) => 
     const result = await render(h(tag, { items: options, ...props }));
     const host = resolveHost<HTMLQuiSelectElement>(result.root, tag);
     const trigger = queryControl<HTMLButtonElement>(host, "button[part=trigger]");
-    return { ...result, host, trigger, spy: result.spyOnEvent("openchange") };
+    const combobox = queryControl<HTMLElement>(host, "[role=combobox]");
+    return { ...result, combobox, host, trigger, spy: result.spyOnEvent("openchange") };
   };
 
   it("stays open and only emits while open is true", async () => {
-    const { spy, trigger, waitForChanges } = await setup({ open: true });
+    const { combobox, spy, trigger, waitForChanges } = await setup({ open: true });
 
     trigger.click();
     await waitForChanges();
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(combobox.getAttribute("aria-expanded")).toBe("true");
     expect(spy.lastEvent?.detail).toEqual({ open: false, reason: "trigger" });
   });
 
   it("stays closed and only emits while open is false", async () => {
-    const { spy, trigger, waitForChanges } = await setup({ open: false });
+    const { combobox, spy, trigger, waitForChanges } = await setup({ open: false });
 
     trigger.click();
     await waitForChanges();
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(combobox.getAttribute("aria-expanded")).toBe("false");
     trigger.click();
     await waitForChanges();
     expect(spy.events.map((event) => event.detail as unknown)).toEqual([
@@ -238,7 +239,7 @@ describe.each(["qui-select", "qui-combobox"] as const)("%s open prop", (tag) => 
   });
 
   it("follows an owner that answers openchange, emitting once per change", async () => {
-    const { host, spy, trigger, waitForChanges } = await setup({ open: false });
+    const { combobox, host, spy, trigger, waitForChanges } = await setup({ open: false });
     host.addEventListener("openchange", (event) => {
       const { open } = (event as CustomEvent<{ open: boolean }>).detail;
       setTimeout(() => {
@@ -247,26 +248,25 @@ describe.each(["qui-select", "qui-combobox"] as const)("%s open prop", (tag) => 
     });
 
     trigger.click();
-    await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("true");
+    await expect.poll(() => combobox.getAttribute("aria-expanded")).toBe("true");
     trigger.click();
-    await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("false");
+    await expect.poll(() => combobox.getAttribute("aria-expanded")).toBe("false");
     await waitForChanges();
     expect(spy.events).toHaveLength(2);
   });
 
   it("activates the selected option when the prop opens the list", async () => {
-    const { host, setProps, spy, trigger, waitForChanges } = await setup({ defaultValue: ["b"] });
+    const { combobox, setProps, spy, waitForChanges } = await setup({ defaultValue: ["b"] });
 
     await setProps({ open: true });
     await waitForChanges();
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(combobox.getAttribute("aria-expanded")).toBe("true");
     expect(spy.lastEvent?.detail).toEqual({ open: true, reason: "prop" });
-    const combobox = queryControl<HTMLElement>(host, "[role=combobox]");
     expect(combobox.getAttribute("aria-activedescendant")).toMatch(/1$/u);
 
     await setProps({ open: false });
     await waitForChanges();
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(combobox.getAttribute("aria-expanded")).toBe("false");
   });
 });
 

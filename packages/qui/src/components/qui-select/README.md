@@ -93,12 +93,12 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 
 ## Slots
 
-| Tag          | Slot             | Description                                           |
-| ------------ | ---------------- | ----------------------------------------------------- |
-| `qui-select` | _(default)_      | `qui-option` children                                 |
-| `qui-select` | `option:<value>` | Replaces the label of the option with that value      |
-| `qui-select` | `placeholder`    | Shown without a value; defaults to "Select an option" |
-| `qui-select` | `empty`          | Shown without options; defaults to "No options"       |
+| Tag          | Slot             | Description                                      |
+| ------------ | ---------------- | ------------------------------------------------ |
+| `qui-select` | _(default)_      | `qui-option` children                            |
+| `qui-select` | `option:<value>` | Replaces the label of the option with that value |
+| `qui-select` | `placeholder`    | Shown without a value                            |
+| `qui-select` | `empty`          | Shown without options; without it, no list opens |
 
 ## CSS parts
 

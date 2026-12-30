@@ -20,5 +20,5 @@ export function plainNumberValidity(
   input.step = String(step ?? "any");
   input.required = true;
   input.value = value;
-  return nativeControlValidity(input, false, value === "" ? { badInput: true } : undefined);
+  return nativeControlValidity(input, value === "" ? { badInput: true } : undefined);
 }

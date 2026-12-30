@@ -19,7 +19,6 @@ import type { ComboboxFilter, ComboboxFilterMode, ComboboxOpenOn, ComboboxOption
 import { UnfoldMoreIcon } from "../qui-icon/icons";
 import { OptionListController } from "../shared/controllers/option";
 import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
-import { messagesOf } from "../shared/helpers/messages";
 import { LIST_ID, labelForValue, optionId } from "../shared/helpers/option";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { OptionControlMixin } from "../shared/mixins/option-control";
@@ -347,17 +346,8 @@ export class QuiCombobox extends Mixin(
     this.closeMenu(event.detail.reason, event.detail.reason === "escape");
   };
 
-  private statusText(total: number): string {
-    const text = messagesOf(this.host);
-    if (this.loading) {
-      return text.loading;
-    }
-    return total === 0 ? text.noResults : text.results(total);
-  }
-
   render(): VNode {
-    const { navigation, visibleItems } = this.list;
-    const { activeIndex, open: isOpen } = navigation;
+    const { activeIndex } = this.list.navigation;
     const { isDisabled, isReadOnly, isInvalid, isRequired } = this.form;
 
     return (
@@ -393,7 +383,7 @@ export class QuiCombobox extends Mixin(
               aria-autocomplete="list"
               aria-haspopup="listbox"
               aria-controls={LIST_ID}
-              aria-expanded={isOpen ? "true" : "false"}
+              aria-expanded={this.list.isShown(this.loading) ? "true" : "false"}
               aria-activedescendant={optionId(activeIndex)}
               aria-invalid={ariaAttr(isInvalid)}
               aria-required={ariaAttr(isRequired)}
@@ -406,10 +396,7 @@ export class QuiCombobox extends Mixin(
               part="trigger"
               type="button"
               tabIndex={-1}
-              aria-label={messagesOf(this.host).toggleOptions}
-              aria-haspopup="listbox"
-              aria-expanded={isOpen ? "true" : "false"}
-              aria-controls={LIST_ID}
+              aria-hidden="true"
               disabled={isDisabled || isReadOnly}
               onClick={this.handleTriggerClick}
             >
@@ -418,7 +405,6 @@ export class QuiCombobox extends Mixin(
           </div>
 
           {this.list.render({
-            status: this.statusText(visibleItems.length),
             loading: this.loading,
             onDismiss: this.handleDismiss,
           })}

@@ -1,6 +1,5 @@
 import type { SerializeDocumentOptions } from "@stencil/core/compiler";
 
-import { shareMessages } from "../internal/messages.js";
 import { markDocumentStylesheet } from "../styles/index.js";
 
 export interface ShadowStylesheetOptions {
@@ -22,7 +21,7 @@ function resolveNonce(document: Document, nonce: string | undefined): string | u
   );
 }
 
-/** Stencil SSR options that give each document its stylesheet link and the registered messages. */
+/** Stencil SSR options that mark or add the document's link before render, so components copy it. */
 export function withShadowStylesheet(
   options: ShadowStylesheetOptions,
   renderOptions: SsrRenderOptions = {},
@@ -43,7 +42,6 @@ export function withShadowStylesheet(
     ...renderOptions,
     async beforeSsr(document: Document): Promise<void> {
       markDocumentStylesheet(document, options.href, resolveNonce(document, options.nonce));
-      shareMessages(document.defaultView);
       await beforeSsr?.(document);
     },
   };

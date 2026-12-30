@@ -9,9 +9,9 @@ import type { DateMask } from "./date-mask";
 
 import { CalendarIcon } from "../qui-icon/icons";
 import { nativeControlValidity } from "../shared/controllers";
+import { setAriaLabelledBy } from "../shared/helpers/aria/aria";
 import { editText } from "../shared/helpers/dom/edit";
 import { hostLocale, validLocale } from "../shared/helpers/locale";
-import { messagesOf } from "../shared/helpers/messages";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { styles as fieldStyles } from "../shared/mixins/masked-input/styles";
@@ -54,6 +54,8 @@ export class QuiDatePicker extends Mixin(
   private dateMask?: DateMask;
   private format?: CalendarFormat & { locale: string; preferred?: number };
   private triggerEl?: HTMLButtonElement;
+  /** Null once the calendar is closed. */
+  private calendarEl?: HTMLElement | null;
   /** Never shown: the browser checks the date with it, and words the message. */
   private plainInput?: HTMLInputElement;
   private inputFocused = false;
@@ -61,6 +63,13 @@ export class QuiDatePicker extends Mixin(
 
   componentDidRender(): void {
     super.componentDidRender();
+    // The field's label also names the button and the calendar.
+    const label = this.form.fieldApi?.parts("label").slice(0, 1) ?? [];
+    for (const element of [this.triggerEl, this.calendarEl]) {
+      if (element != null) {
+        setAriaLabelledBy(element, label);
+      }
+    }
     if (this.focusCursor) {
       this.focusCursor = false;
       this.host.shadowRoot?.querySelector<HTMLElement>("[data-cursor]")?.focus();
@@ -82,10 +91,10 @@ export class QuiDatePicker extends Mixin(
     return this.dateMask;
   }
 
-  protected inputValidity(invalid: boolean): FormValidity {
+  protected inputValidity(): FormValidity {
     const { inputEl, text } = this;
-    const native = nativeControlValidity(inputEl, invalid);
-    if (inputEl === undefined || invalid || !inputEl.validity.valid || text === "") {
+    const native = nativeControlValidity(inputEl);
+    if (inputEl === undefined || !inputEl.validity.valid || text === "") {
       return native;
     }
     const date = this.date;
@@ -99,7 +108,7 @@ export class QuiDatePicker extends Mixin(
     this.plainInput.required = true;
     this.plainInput.value = date;
     const flags = date === "" ? { badInput: true } : undefined;
-    return { ...nativeControlValidity(this.plainInput, false, flags), element: inputEl };
+    return { ...nativeControlValidity(this.plainInput, flags), element: inputEl };
   }
 
   /** The complete date as `yyyy-mm-dd`, or an empty string. */
@@ -200,7 +209,7 @@ export class QuiDatePicker extends Mixin(
   };
 
   render(): VNode {
-    const label = messagesOf(this.host).chooseDate;
+    const label = this.calendarFormat.dayName;
     const { open } = this;
     return this.renderField(
       {
@@ -237,6 +246,9 @@ export class QuiDatePicker extends Mixin(
           {open &&
             renderCalendar({
               label,
+              calendarRef: (element) => {
+                this.calendarEl = element;
+              },
               view: this.view,
               cursor: this.cursor,
               selected: this.date,

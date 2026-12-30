@@ -9,8 +9,6 @@ import {
   ExpandMoreIcon,
   RemoveIcon,
   UnfoldMoreIcon,
-  VisibilityIcon,
-  VisibilityOffIcon,
 } from "./icons";
 
 const NON_WHITESPACE = /\S/u;
@@ -24,8 +22,6 @@ const icons = {
   ExpandMoreIcon,
   RemoveIcon,
   UnfoldMoreIcon,
-  VisibilityIcon,
-  VisibilityOffIcon,
 };
 
 describe("inline icons", () => {

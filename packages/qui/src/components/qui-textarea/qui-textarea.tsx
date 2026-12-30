@@ -90,7 +90,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
         validationElement: this.textareaEl,
       };
     },
-    validity: ({ invalid }) => nativeControlValidity(this.textareaEl, invalid),
+    validity: () => nativeControlValidity(this.textareaEl),
     onReset: (): void => {
       this.applyValue(this.value ?? this.initialValue);
     },

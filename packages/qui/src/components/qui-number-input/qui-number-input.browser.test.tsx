@@ -427,3 +427,56 @@ describe("qui-number-input typing", () => {
     expect(input.value).toBe("12.5");
   });
 });
+
+describe("qui-number-input keyboard", () => {
+  it("steps with the arrow keys within its limits, and reports each edit", async () => {
+    const { root, spyOnEvent } = await render(<qui-number-input value={2} max={3} />);
+    const spy = spyOnEvent("valuechange");
+    const input = queryControl<HTMLInputElement>(
+      resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input"),
+      "input",
+    );
+    input.focus();
+
+    await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+    expect(input.value).toBe("3");
+    expect(spy.events).toHaveLength(1);
+
+    await userEvent.keyboard("{ArrowDown}");
+    expect(input.value).toBe("2");
+  });
+
+  it("does not step a read-only number", async () => {
+    const { root } = await render(<qui-number-input value={2} readOnly />);
+    const input = queryControl<HTMLInputElement>(
+      resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input"),
+      "input",
+    );
+    input.focus();
+
+    await userEvent.keyboard("{ArrowUp}");
+
+    expect(input.value).toBe("2");
+  });
+
+  it("tells screen readers the number and its limits", async () => {
+    const { root } = await render(
+      <qui-number-input value={1234.5} min={0} max={2000} numberLocale="de-DE" />,
+    );
+    const host = resolveHost<HTMLQuiNumberInputElement>(root, "qui-number-input");
+    const input = queryControl<HTMLInputElement>(host, "[role=spinbutton]");
+
+    expect(input).toHaveAttribute("aria-valuemin", "0");
+    expect(input).toHaveAttribute("aria-valuemax", "2000");
+    expect(input).toHaveAttribute("aria-valuenow", "1234.5");
+    expect(input).toHaveAttribute("aria-valuetext", "1.234,5");
+
+    typeInto(input, "");
+    expect(input).not.toHaveAttribute("aria-valuenow");
+    expect(input).not.toHaveAttribute("aria-valuetext");
+    for (const button of host.shadowRoot?.querySelectorAll("button") ?? []) {
+      expect(button).toHaveAttribute("aria-hidden", "true");
+      expect(button.tabIndex).toBe(-1);
+    }
+  });
+});

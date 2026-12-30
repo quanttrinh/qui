@@ -7,8 +7,7 @@ import type { OptionItem } from "../shared/helpers/option";
 
 import { UnfoldMoreIcon } from "../qui-icon/icons";
 import { OptionListController } from "../shared/controllers/option";
-import { dataAttr } from "../shared/helpers/aria/attr";
-import { messagesOf } from "../shared/helpers/messages";
+import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
 import { LIST_ID, labelForValue, optionId } from "../shared/helpers/option";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { OptionControlMixin } from "../shared/mixins/option-control";
@@ -160,11 +159,7 @@ export class QuiSelect extends Mixin(
   }
 
   render(): VNode {
-    const { navigation, selection, visibleItems } = this.list;
-    const { activeIndex, open } = navigation;
-    const total = visibleItems.length;
-    const text = messagesOf(this.host);
-    const status = total === 0 ? text.noOptions : text.options(total);
+    const { navigation, selection } = this.list;
     const { selected } = selection;
     const placeholderShown = selected.length === 0;
 
@@ -182,8 +177,10 @@ export class QuiSelect extends Mixin(
               role="combobox"
               aria-haspopup="listbox"
               aria-controls={LIST_ID}
-              aria-expanded={open ? "true" : "false"}
-              aria-activedescendant={optionId(activeIndex)}
+              aria-expanded={this.list.isShown() ? "true" : "false"}
+              aria-activedescendant={optionId(navigation.activeIndex)}
+              aria-invalid={ariaAttr(this.form.isInvalid)}
+              aria-required={ariaAttr(this.form.isRequired)}
               data-placeholder-shown={dataAttr(placeholderShown)}
               data-invalid={dataAttr(this.form.isInvalid)}
               data-disabled={dataAttr(this.form.isDisabled)}
@@ -193,7 +190,7 @@ export class QuiSelect extends Mixin(
             >
               <span class={styles.valueText} part="value-text">
                 {placeholderShown ? (
-                  <slot name="placeholder">{text.selectOption}</slot>
+                  <slot name="placeholder" />
                 ) : (
                   labelsForValues(this.list.source.items, selected)
                 )}
@@ -205,7 +202,6 @@ export class QuiSelect extends Mixin(
           </div>
 
           {this.list.render({
-            status,
             onDismiss: this.handleDismiss,
           })}
         </div>

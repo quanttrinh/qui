@@ -61,7 +61,7 @@ const CheckableControlMixin = (Base: MixedInCtor): MixedInCtor<CheckableControlM
         values: this.checkable.isChecked ? [this.submitValue] : [],
         validationElement: this.inputEl,
       }),
-      validity: ({ invalid }) => nativeControlValidity(this.inputEl, invalid),
+      validity: () => nativeControlValidity(this.inputEl),
       onReset: (): void => {
         this.checkable.reset();
       },
@@ -86,7 +86,6 @@ const CheckableControlMixin = (Base: MixedInCtor): MixedInCtor<CheckableControlM
 
     @Watch("checked")
     @Watch("disabled")
-    @Watch("invalid")
     @Watch("required")
     @Watch("readOnly")
     @Watch("name")
