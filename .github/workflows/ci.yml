@@ -28,10 +28,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The Node tests run once, beside Chromium.
+          # The hydration tests launch all three browsers themselves.
+          - browser: node
+            install: --only-shell chromium firefox webkit
+            projects: --project unit --project integration
           - browser: chromium
             install: --only-shell chromium
-            projects: --project unit --project integration --project *(chromium)
+            projects: --project *(chromium)
           - browser: firefox
             install: firefox
             projects: --project *(firefox)
@@ -49,8 +52,8 @@ jobs:
         env:
           BROWSERS: ${{ matrix.install }}
       - run: |
-          set -f
-          mise run test:browsers -- $PROJECTS
+          read -ra projects <<< "$PROJECTS"
+          mise run test:browsers -- "${projects[@]}"
         env:
           PROJECTS: ${{ matrix.projects }}
 
