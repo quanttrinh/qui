@@ -1,6 +1,7 @@
 import type { VNode } from "@stencil/core";
 
 import { describe, expect, h, it, render } from "@stencil/vitest";
+import { vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { queryControl, resolveHost } from "../../../tests/test-utils/component";
@@ -23,7 +24,7 @@ interface Choice {
   uncontrolled: () => VNode;
   controlled: () => VNode;
   /** Makes the other choice. */
-  change: (host: HTMLElement) => void;
+  change: (host: HTMLElement) => void | Promise<void>;
   read: (host: HTMLElement) => Promise<unknown>;
   initial: unknown;
   changed: unknown;
@@ -38,11 +39,12 @@ const options = [
   { value: "b", label: "B", disabled: false },
 ];
 
-const clickSecondOption = (host: HTMLElement): void => {
+const clickSecondOption = async (host: HTMLElement): Promise<void> => {
   queryControl<HTMLButtonElement>(host, "button[part=trigger]").click();
-  setTimeout(() => {
-    queryControl<HTMLElement>(host, '[role=option][data-value="b"]').click();
-  }, 50);
+  const option = await vi.waitFor(() =>
+    queryControl<HTMLElement>(host, '[role=option][data-value="b"]'),
+  );
+  option.click();
 };
 
 const radios = (): VNode[] => [
@@ -139,13 +141,13 @@ describe.each(choices)("$tag controlled state", (choice) => {
   it("keeps responding after a form reset", async () => {
     const { form, host } = await setup(choice.uncontrolled());
 
-    choice.change(host);
+    await choice.change(host);
     await expect.poll(() => choice.read(host)).toEqual(choice.changed);
     form.reset();
     await expect.poll(() => choice.read(host)).toEqual(choice.initial);
     expect((host as unknown as Record<string, unknown>)[choice.prop]).toBeUndefined();
 
-    choice.change(host);
+    await choice.change(host);
     await expect.poll(() => choice.read(host)).toEqual(choice.changed);
   });
 
@@ -160,7 +162,7 @@ describe.each(choices)("$tag controlled state", (choice) => {
   it("only emits while the prop is set", async () => {
     const { form, host, spy } = await setup(choice.controlled());
 
-    choice.change(host);
+    await choice.change(host);
     await expect.poll(() => spy.events.length).toBe(1);
     expect(await choice.read(host)).toEqual(choice.initial);
 

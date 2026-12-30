@@ -1,9 +1,9 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
+import { vi } from "vitest";
 
 import type { OptionItem } from "../shared/helpers/option";
 
 import { queryPartIn, resolveForm, resolveHost } from "../../../tests/test-utils/component";
-import { settle } from "../../../tests/test-utils/dom-ready";
 import { expectFocusedDeep, pointerDown, pressKey } from "../../../tests/test-utils/interactions";
 import { queryParts } from "../../../tests/test-utils/shadow";
 
@@ -24,7 +24,7 @@ describe("qui-select", () => {
 
     trigger.click();
     await waitForChanges();
-    await settle(50);
+    await expect.poll(() => queryParts(root, "option").length).toBeGreaterThan(0);
 
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     const renderedOptions = queryParts<HTMLElement>(root, "option");
@@ -49,7 +49,7 @@ describe("qui-select", () => {
     const trigger = queryPartIn<HTMLButtonElement>(host, "trigger");
     trigger.click();
     await waitForChanges();
-    await settle(50);
+    await expect.poll(() => queryParts(root, "option").length).toBeGreaterThan(0);
 
     const viewport = queryPartIn(host, "viewport");
     viewport.scrollTop = 4000;
@@ -57,7 +57,7 @@ describe("qui-select", () => {
 
     trigger.click();
     await waitForChanges();
-    await settle(50);
+    await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("false");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     // A closed list keeps no rows.
     expect(host.shadowRoot?.querySelectorAll('[role="option"]').length).toBe(0);
@@ -153,7 +153,7 @@ describe("qui-select", () => {
 
     trigger.click();
     await waitForChanges();
-    await settle(50);
+    await expect.poll(() => queryParts(host, "option").length).toBeGreaterThan(0);
 
     const option = queryParts<HTMLElement>(host, "option").find(
       (candidate) => candidate.dataset.value === "account-2",
@@ -187,7 +187,7 @@ describe("qui-select", () => {
 
     trigger.click();
     await waitForChanges();
-    await settle(50);
+    await expect.poll(() => queryParts(host, "option").length).toBeGreaterThan(0);
 
     const option = queryParts<HTMLElement>(host, "option").find(
       (candidate) => candidate.dataset.value === "account-2",
@@ -222,13 +222,13 @@ describe("qui-select", () => {
 
     trigger.click();
     await waitForChanges();
-    await settle(50);
+    await expect.poll(() => queryParts(root, "option").length).toBeGreaterThan(0);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
     pointerDown(trigger);
     trigger.click();
     await waitForChanges();
-    await settle(50);
+    await expect.poll(() => trigger.getAttribute("aria-expanded")).toBe("false");
 
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
@@ -300,7 +300,7 @@ describe("qui-select option colors", () => {
 
     trigger.click();
     await waitForChanges();
-    await settle(50);
+    await expect.poll(() => queryParts(root, "option").length).toBeGreaterThan(0);
 
     const listbox = queryPartIn(root, "listbox");
     const selected = queryParts<HTMLElement>(root, "option").find(
@@ -340,7 +340,7 @@ describe("qui-select option colors", () => {
       const trigger = queryPartIn<HTMLButtonElement>(host, "trigger");
       trigger.click();
       await waitForChanges();
-      await settle(50);
+      await expect.poll(() => queryParts(root, "option").length).toBeGreaterThan(0);
       const [first] = queryParts<HTMLElement>(root, "option");
       expect(first.dataset.highlighted).toBe("");
       const active = getComputedStyle(first).backgroundColor;
@@ -356,7 +356,7 @@ describe("qui-select option colors", () => {
   it("applies the empty-state color", async () => {
     const { root, waitForChanges } = await render(<qui-select items={[]} open />);
     await waitForChanges();
-    await settle(50);
+    await vi.waitFor(() => queryPartIn(root, "empty"));
 
     const host = resolveHost<HTMLQuiSelectElement>(root, "qui-select");
     const empty = queryPartIn(root, "empty");
