@@ -11,6 +11,11 @@
   "automergeStrategy": "squash",
   "packageRules": [
     {
+      "description": "The oldest Node version an app may use, raised by hand",
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
       "description": "Resolved from the workspace, not the registry",
       "matchPackageNames": ["@quanttrinh/qui"],
       "enabled": false
