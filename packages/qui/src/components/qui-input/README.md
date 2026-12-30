@@ -29,28 +29,27 @@ use [`qui-number-input`](../qui-number-input/README.md). Inside `qui-field`, it 
 
 ## Properties
 
-| Tag         | Property             | Attribute             | Type                  | Default           | Description                                                   |
-| ----------- | -------------------- | --------------------- | --------------------- | ----------------- | ------------------------------------------------------------- |
-| `qui-input` | `inputType`          | `input-type`          | `InputType`           | `"text"`          | `text`, `tel`, `search`, `password`, or `url`                 |
-| `qui-input` | `mask`               | `mask`                | `InputMaskPattern`    | —                 | Mask tokens, or a Maskito mask from JavaScript (see Behavior) |
-| `qui-input` | `textCase`           | `text-case`           | `InputTextCase`       | `"none"`          | `none`, `uppercase`, or `lowercase`                           |
-| `qui-input` | `autocapitalizeHint` | `autocapitalize-hint` | `InputAutocapitalize` | derived           | Native `autocapitalize` hint                                  |
-| `qui-input` | `value`              | `value`               | `string \| number`    | —                 | Text to show; see [state props](../README.md#state-props)     |
-| `qui-input` | `defaultValue`       | `default-value`       | `string \| number`    | —                 | Initial value for uncontrolled use                            |
-| `qui-input` | `name`               | `name`                | `string`              | —                 | Form field name                                               |
-| `qui-input` | `placeholder`        | `placeholder`         | `string`              | —                 | Placeholder text                                              |
-| `qui-input` | `autocomplete`       | `autocomplete`        | `string`              | —                 | Autocomplete hint                                             |
-| `qui-input` | `keyboardHint`       | `keyboard-hint`       | `InputEnterKeyHint`   | `""`              | Native `enterkeyhint`                                         |
-| `qui-input` | `noSpellcheck`       | `no-spellcheck`       | `boolean`             | `false`           | Turn off the browser's spellcheck                             |
-| `qui-input` | `inputModeHint`      | `input-mode-hint`     | `InputMode`           | —                 | Native `inputmode`; does not restrict the text                |
-| `qui-input` | `maxLength`          | `max-length`          | `number`              | —                 | Maximum characters                                            |
-| `qui-input` | `minLength`          | `min-length`          | `number`              | —                 | Minimum characters                                            |
-| `qui-input` | `inputPattern`       | `input-pattern`       | `string`              | —                 | Native validation pattern                                     |
-| `qui-input` | `showPasswordLabel`  | `show-password-label` | `string`              | `"Show password"` | Accessible name of the password button                        |
-| `qui-input` | `invalid`            | `invalid`             | `boolean`             | `false`           | Marks invalid; ignored inside a field                         |
-| `qui-input` | `disabled`           | `disabled`            | `boolean`             | `false`           | Disables; ignored inside a field                              |
-| `qui-input` | `readOnly`           | `read-only`           | `boolean`             | `false`           | Read-only; ignored inside a field                             |
-| `qui-input` | `required`           | `required`            | `boolean`             | `false`           | Required; ignored inside a field                              |
+| Tag         | Property             | Attribute             | Type                  | Default  | Description                                                   |
+| ----------- | -------------------- | --------------------- | --------------------- | -------- | ------------------------------------------------------------- |
+| `qui-input` | `inputType`          | `input-type`          | `InputType`           | `"text"` | `text`, `tel`, `search`, `password`, or `url`                 |
+| `qui-input` | `mask`               | `mask`                | `InputMaskPattern`    | —        | Mask tokens, or a Maskito mask from JavaScript (see Behavior) |
+| `qui-input` | `textCase`           | `text-case`           | `InputTextCase`       | `"none"` | `none`, `uppercase`, or `lowercase`                           |
+| `qui-input` | `autocapitalizeHint` | `autocapitalize-hint` | `InputAutocapitalize` | derived  | Native `autocapitalize` hint                                  |
+| `qui-input` | `value`              | `value`               | `string \| number`    | —        | Text to show; see [state props](../README.md#state-props)     |
+| `qui-input` | `defaultValue`       | `default-value`       | `string \| number`    | —        | Initial value for uncontrolled use                            |
+| `qui-input` | `name`               | `name`                | `string`              | —        | Form field name                                               |
+| `qui-input` | `placeholder`        | `placeholder`         | `string`              | —        | Placeholder text                                              |
+| `qui-input` | `autocomplete`       | `autocomplete`        | `string`              | —        | Autocomplete hint                                             |
+| `qui-input` | `keyboardHint`       | `keyboard-hint`       | `InputEnterKeyHint`   | `""`     | Native `enterkeyhint`                                         |
+| `qui-input` | `noSpellcheck`       | `no-spellcheck`       | `boolean`             | `false`  | Turn off the browser's spellcheck                             |
+| `qui-input` | `inputModeHint`      | `input-mode-hint`     | `InputMode`           | —        | Native `inputmode`; does not restrict the text                |
+| `qui-input` | `maxLength`          | `max-length`          | `number`              | —        | Maximum characters                                            |
+| `qui-input` | `minLength`          | `min-length`          | `number`              | —        | Minimum characters                                            |
+| `qui-input` | `inputPattern`       | `input-pattern`       | `string`              | —        | Native validation pattern                                     |
+| `qui-input` | `invalid`            | `invalid`             | `boolean`             | `false`  | Marks invalid; ignored inside a field                         |
+| `qui-input` | `disabled`           | `disabled`            | `boolean`             | `false`  | Disables; ignored inside a field                              |
+| `qui-input` | `readOnly`           | `read-only`           | `boolean`             | `false`  | Read-only; ignored inside a field                             |
+| `qui-input` | `required`           | `required`            | `boolean`             | `false`  | Required; ignored inside a field                              |
 
 ## Events
 

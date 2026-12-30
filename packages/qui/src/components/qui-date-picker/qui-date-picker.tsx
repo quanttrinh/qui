@@ -11,6 +11,7 @@ import { CalendarIcon } from "../qui-icon/icons";
 import { nativeControlValidity } from "../shared/controllers";
 import { editText } from "../shared/helpers/dom/edit";
 import { hostLocale, validLocale } from "../shared/helpers/locale";
+import { messagesOf } from "../shared/helpers/messages";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { styles as fieldStyles } from "../shared/mixins/masked-input/styles";
@@ -45,7 +46,7 @@ export class QuiDatePicker extends Mixin(
   /** First day of the week in the calendar, from 0 (Sunday) to 6. Defaults to the locale's. */
   @Prop() firstDayOfWeek?: number;
   /** Accessible name of the calendar and its button. */
-  @Prop() pickerLabel = "Choose date";
+  @Prop() pickerLabel?: string;
 
   @State() private open = false;
   @State() private view: CalendarView = "days";
@@ -99,8 +100,8 @@ export class QuiDatePicker extends Mixin(
     this.plainInput.max = this.max ?? "";
     this.plainInput.required = true;
     this.plainInput.value = date;
-    const { flags, message } = nativeControlValidity(this.plainInput, false);
-    return { flags: date === "" ? { badInput: true } : flags, message, element: inputEl };
+    const flags = date === "" ? { badInput: true } : undefined;
+    return { ...nativeControlValidity(this.plainInput, false, flags), element: inputEl };
   }
 
   /** The complete date as `yyyy-mm-dd`, or an empty string. */
@@ -201,6 +202,7 @@ export class QuiDatePicker extends Mixin(
   };
 
   render(): VNode {
+    const label = this.pickerLabel ?? messagesOf(this.host).chooseDate;
     const { open } = this;
     return this.renderField(
       {
@@ -218,7 +220,7 @@ export class QuiDatePicker extends Mixin(
           }}
           type="button"
           part="picker-trigger"
-          aria-label={this.pickerLabel}
+          aria-label={label}
           aria-haspopup="dialog"
           aria-expanded={open ? "true" : "false"}
           class={fieldStyles.trigger}
@@ -236,7 +238,7 @@ export class QuiDatePicker extends Mixin(
         >
           {open &&
             renderCalendar({
-              label: this.pickerLabel,
+              label,
               view: this.view,
               cursor: this.cursor,
               selected: this.date,

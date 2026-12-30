@@ -44,6 +44,10 @@
       "types": "./dist/types/utilities/styles/index.d.ts",
       "default": "./dist/collection/utilities/styles/index.js"
     },
+    "./messages": {
+      "types": "./dist/types/utilities/messages/index.d.ts",
+      "default": "./dist/collection/utilities/messages/index.js"
+    },
     "./styles.css": "./dist/assets/styles.css",
     "./package.json": "./package.json",
     "./css": {

@@ -8,6 +8,7 @@ import type { OptionItem } from "../shared/helpers/option";
 import { UnfoldMoreIcon } from "../qui-icon/icons";
 import { OptionListController } from "../shared/controllers/option";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { messagesOf } from "../shared/helpers/messages";
 import { LIST_ID, labelForValue, optionId } from "../shared/helpers/option";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { OptionControlMixin } from "../shared/mixins/option-control";
@@ -50,11 +51,11 @@ export class QuiSelect extends Mixin(
   @AttachInternals() internals!: ElementInternals;
 
   /** Trigger text when no value is selected. */
-  @Prop() placeholder = "Select an option";
+  @Prop() placeholder?: string;
   /** Whether selecting the current value clears it. */
   @Prop() deselectable = false;
   /** Message shown when there are no options. */
-  @Prop() emptyText = "No options";
+  @Prop() emptyText?: string;
 
   /** Emitted whenever the selected values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<SelectValueChangeDetails>;
@@ -83,7 +84,9 @@ export class QuiSelect extends Mixin(
 
   private get valueText(): string {
     const values = this.list.selection.selected;
-    return values.length === 0 ? this.placeholder : labelsForValues(this.list.source.items, values);
+    return values.length === 0
+      ? (this.placeholder ?? messagesOf(this.host).selectOption)
+      : labelsForValues(this.list.source.items, values);
   }
 
   private readonly handleTriggerClick = (): void => {
@@ -171,7 +174,8 @@ export class QuiSelect extends Mixin(
     const { navigation, selection, visibleItems } = this.list;
     const { activeIndex, open } = navigation;
     const total = visibleItems.length;
-    const status = total === 0 ? this.emptyText : `${total} ${total === 1 ? "option" : "options"}`;
+    const text = messagesOf(this.host);
+    const status = total === 0 ? (this.emptyText ?? text.noOptions) : text.options(total);
     const placeholderShown = selection.selected.length === 0;
 
     return (

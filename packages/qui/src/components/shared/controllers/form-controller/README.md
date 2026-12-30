@@ -58,8 +58,9 @@ string value still submits an empty entry.
 
 ## Notes
 
-- Messages come from the browser, in the user's language. A control marked
-  `invalid` uses its field's error text, or `Invalid value` without one.
+- Messages come from the browser, unless the app registered one for the page's
+  language with `registerMessages()`. A control marked `invalid` uses its
+  field's error text, or the registered `invalid` text without one.
 - Field state wins over the control's own props, so a disabled field disables
   all controls.
 - `sync()` uses `shallowEqual` on the raw value inputs (disabled, name,

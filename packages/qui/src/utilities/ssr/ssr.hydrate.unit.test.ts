@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import type { Messages } from "../messages";
+
 import { loadHydrate } from "../../../tests/test-utils/hydrate";
+import { registerMessages } from "../messages";
 import { withShadowStylesheet } from "./index";
 
 const SHADOW_LINK = /<link[^>]*data-qui-styles[^>]*>/gu;
@@ -128,6 +131,30 @@ describe("shadow DOM SSR", () => {
     expect(html).toContain("data-qui-styles");
     expect(html).toContain('<button part="button"');
     expect(html).not.toMatch(INLINE_STYLE);
+  });
+
+  it("uses the registered words for each document's language", async () => {
+    const { renderToString } = await loadHydrate();
+    // Only this word matters here.
+    registerMessages("vi", { increment: "Tăng" } as Messages);
+    const render = async (lang: string): Promise<string> => {
+      const { html } = await renderToString(
+        `<!doctype html><html lang="${lang}"><head></head><body><qui-number-input></qui-number-input></body></html>`,
+        withShadowStylesheet(
+          { href: "/assets/qui.css" },
+          { fullDocument: true, reuseWindow: true },
+        ),
+      );
+      return html;
+    };
+
+    const pages = await Promise.all(["vi", "en", "vi-VN"].map(render));
+
+    expect(pages.map((html) => /aria-label="(?<name>Tăng|Increment)"/u.exec(html)?.[1])).toEqual([
+      "Tăng",
+      "Increment",
+      "Tăng",
+    ]);
   });
 
   it("adds the document stylesheet link to full documents", async () => {

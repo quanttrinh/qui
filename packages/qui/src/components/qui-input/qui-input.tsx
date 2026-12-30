@@ -7,6 +7,7 @@ import type { InputMask } from "../shared/mixins/masked-input";
 import type { TextCase } from "./case";
 import type { TextMask } from "./mask-config";
 
+import { messagesOf } from "../shared/helpers/messages";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { resolveTextMask } from "./mask-config";
@@ -67,8 +68,6 @@ export class QuiInput extends Mixin(
   @Prop() minLength?: number;
   /** Native validation pattern. */
   @Prop() inputPattern?: string;
-  /** Accessible name of the button that shows the password. */
-  @Prop() showPasswordLabel = "Show password";
 
   @State() private passwordVisible = false;
 
@@ -114,7 +113,7 @@ export class QuiInput extends Mixin(
       },
       isPassword
         ? renderPasswordToggle({
-            label: this.showPasswordLabel,
+            label: messagesOf(this.host).showPassword,
             visible: passwordVisible,
             disabled: !this.isEditable,
             onToggle: this.handleTogglePassword,

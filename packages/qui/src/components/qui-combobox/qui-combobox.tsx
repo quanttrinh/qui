@@ -19,6 +19,7 @@ import type { ComboboxFilter, ComboboxFilterMode, ComboboxOpenOn, ComboboxOption
 import { UnfoldMoreIcon } from "../qui-icon/icons";
 import { OptionListController } from "../shared/controllers/option";
 import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
+import { messagesOf } from "../shared/helpers/messages";
 import { LIST_ID, labelForValue, optionId } from "../shared/helpers/option";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { OptionControlMixin } from "../shared/mixins/option-control";
@@ -87,11 +88,9 @@ export class QuiCombobox extends Mixin(
   /** Marks the option list as loading, e.g. while a remote query resolves. */
   @Prop() loading = false;
   /** Message shown when no option matches the current query. */
-  @Prop() emptyText = "No results";
+  @Prop() emptyText?: string;
   /** Message shown while `loading` is set. */
-  @Prop() loadingText = "Loading…";
-  /** Accessible name of the button that opens and closes the list. */
-  @Prop() triggerLabel = "Toggle options";
+  @Prop() loadingText?: string;
   /** Emitted whenever the selected values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<ComboboxValueChangeDetails>;
 
@@ -353,13 +352,11 @@ export class QuiCombobox extends Mixin(
   };
 
   private statusText(total: number): string {
+    const text = messagesOf(this.host);
     if (this.loading) {
-      return this.loadingText;
+      return this.loadingText ?? text.loading;
     }
-    if (total === 0) {
-      return this.emptyText;
-    }
-    return `${total} ${total === 1 ? "result" : "results"}`;
+    return total === 0 ? (this.emptyText ?? text.noResults) : text.results(total);
   }
 
   render(): VNode {
@@ -413,7 +410,7 @@ export class QuiCombobox extends Mixin(
               part="trigger"
               type="button"
               tabIndex={-1}
-              aria-label={this.triggerLabel}
+              aria-label={messagesOf(this.host).toggleOptions}
               aria-haspopup="listbox"
               aria-expanded={isOpen ? "true" : "false"}
               aria-controls={LIST_ID}

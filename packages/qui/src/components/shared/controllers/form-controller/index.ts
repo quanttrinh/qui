@@ -7,6 +7,7 @@ import type { ReactiveControllerHost } from "../reactive-controller";
 import { ariaAttr } from "../../helpers/aria/attr";
 import { shallowEqual } from "../../helpers/equality";
 import { fieldContext } from "../../helpers/field/context";
+import { messagesOf, validationMessage } from "../../helpers/messages";
 import { ContextPartController } from "../context-part-controller";
 import { ReactiveControllerBase } from "../reactive-controller";
 
@@ -22,24 +23,21 @@ interface NativeControlProps {
   "aria-invalid"?: "true";
 }
 
-/** Browsers have no message for this, so it only shows when the field has no error text. */
-const INVALID_MESSAGE = "Invalid value";
-
-/** An author-set `invalid` wins. Otherwise the native control's validity and localized message apply. */
+/** An author-set `invalid` wins. Otherwise the native control's validity applies, or `flags` when it is invalid. */
 export function nativeControlValidity(
-  element: HTMLInputElement | HTMLTextAreaElement | undefined,
+  element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | undefined,
   invalid: boolean,
+  flags: ValidityStateFlags | undefined = element?.validity,
 ): FormValidity {
-  if (element === undefined) {
+  if (element === undefined || flags === undefined) {
     return { flags: {} };
   }
   if (invalid) {
-    return { flags: { customError: true }, message: INVALID_MESSAGE, element };
+    return { flags: { customError: true }, message: messagesOf(element).invalid, element };
   }
-  const { validity } = element;
-  return validity.valid
+  return element.validity.valid
     ? { flags: {} }
-    : { flags: validity, message: element.validationMessage, element };
+    : { flags, message: validationMessage(element, flags), element };
 }
 
 /** The current form value and its focusable validation anchor. */
@@ -70,7 +68,7 @@ export interface FormControllerOptions {
   /** The internal focusable control that field labels focus or click. */
   control?: FieldControlHandle;
   state: () => FormState;
-  /** The native control whose message a missing selection uses. Defaults to `select`. */
+  /** The native control that stands in for a missing selection. Defaults to `select`. */
   native?: "radio" | "select";
   /** Resolved field flags for custom validity builders. */
   validity?: (state: ResolvedFormState, form: FormState) => FormValidity;
@@ -106,8 +104,11 @@ function resolveFormValue(name: string | undefined, state: FormState): string | 
   return data;
 }
 
-/** The browser's own message for a required native control that has no selection. */
-function missingMessage(document: Document, control: "radio" | "select"): string {
+/** A required native control without a selection, to check like any other. */
+function missingControl(
+  document: Document,
+  control: "radio" | "select",
+): HTMLInputElement | HTMLSelectElement {
   const native = document.createElement(control === "radio" ? "input" : "select");
   if (native instanceof HTMLInputElement) {
     native.type = control;
@@ -115,7 +116,7 @@ function missingMessage(document: Document, control: "radio" | "select"): string
   // A radio without a name is never missing.
   native.name = "missing";
   native.required = true;
-  return native.validationMessage;
+  return native;
 }
 
 /** `qui-field` integration, form value, validity, reset, and restore for every form control. */
@@ -124,7 +125,7 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
   private readonly fieldPart: ContextPartController<FieldApi>;
   private unregisterControl?: () => void;
   private formDisabled = false;
-  private missingMessage?: string;
+  private missingControl?: HTMLInputElement | HTMLSelectElement;
   private appliedValueKey?: readonly (string | boolean | undefined)[];
 
   constructor(host: FormControlHost, options: FormControllerOptions) {
@@ -244,14 +245,15 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
   ): FormValidity {
     const element = form.validationElement;
     if (invalid) {
-      return { flags: { customError: true }, message: INVALID_MESSAGE, element };
+      const message = messagesOf(this.hostElement).invalid;
+      return { flags: { customError: true }, message, element };
     }
     if (required && form.values.length === 0) {
-      this.missingMessage ??= missingMessage(
+      this.missingControl ??= missingControl(
         this.hostElement.ownerDocument,
         this.options.native ?? "select",
       );
-      return { flags: { valueMissing: true }, message: this.missingMessage, element };
+      return { ...nativeControlValidity(this.missingControl, false), element };
     }
     return { flags: {} };
   }

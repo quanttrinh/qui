@@ -9,6 +9,7 @@ import type { NumberConstraints } from "./number-mask";
 
 import { nativeControlValidity } from "../shared/controllers";
 import { hostLocale } from "../shared/helpers/locale";
+import { messagesOf } from "../shared/helpers/messages";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { createNumberMask, numberParams } from "./number-mask";
@@ -47,10 +48,6 @@ export class QuiNumberInput extends Mixin(
   @Prop() min?: number;
   /** Upper bound for stepping and validation. */
   @Prop() max?: number;
-  /** Accessible name of the button that adds a step. */
-  @Prop() incrementLabel = "Increment";
-  /** Accessible name of the button that removes a step. */
-  @Prop() decrementLabel = "Decrement";
 
   @State() private canIncrement = true;
   @State() private canDecrement = true;
@@ -158,8 +155,8 @@ export class QuiNumberInput extends Mixin(
       renderNumberStepper({
         canIncrement: this.isEditable && this.canIncrement,
         canDecrement: this.isEditable && this.canDecrement,
-        incrementLabel: this.incrementLabel,
-        decrementLabel: this.decrementLabel,
+        incrementLabel: messagesOf(this.host).increment,
+        decrementLabel: messagesOf(this.host).decrement,
         onStartHold: this.handleStartHold,
         onStopHold: this.handleStopHold,
         onStep: this.handleStep,
