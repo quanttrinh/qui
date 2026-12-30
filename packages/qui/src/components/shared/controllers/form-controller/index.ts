@@ -22,6 +22,9 @@ interface NativeControlProps {
   "aria-invalid"?: "true";
 }
 
+/** Browsers have no message for this, so it only shows when the field has no error text. */
+const INVALID_MESSAGE = "Invalid value";
+
 /** An author-set `invalid` wins. Otherwise the native control's validity and localized message apply. */
 export function nativeControlValidity(
   element: HTMLInputElement | HTMLTextAreaElement | undefined,
@@ -31,7 +34,7 @@ export function nativeControlValidity(
     return { flags: {} };
   }
   if (invalid) {
-    return { flags: { customError: true }, message: "Invalid value", element };
+    return { flags: { customError: true }, message: INVALID_MESSAGE, element };
   }
   const { validity } = element;
   return validity.valid
@@ -67,6 +70,8 @@ export interface FormControllerOptions {
   /** The internal focusable control that field labels focus or click. */
   control?: FieldControlHandle;
   state: () => FormState;
+  /** The native control whose message a missing selection uses. Defaults to `select`. */
+  native?: "radio" | "select";
   /** Resolved field flags for custom validity builders. */
   validity?: (state: ResolvedFormState, form: FormState) => FormValidity;
   onReset: () => void;
@@ -101,22 +106,16 @@ function resolveFormValue(name: string | undefined, state: FormState): string | 
   return data;
 }
 
-function defaultValidity(state: ResolvedFormState, form: FormState): FormValidity {
-  if (state.invalid) {
-    return {
-      flags: { customError: true },
-      message: "Invalid value",
-      element: form.validationElement,
-    };
+/** The browser's own message for a required native control that has no selection. */
+function missingMessage(document: Document, control: "radio" | "select"): string {
+  const native = document.createElement(control === "radio" ? "input" : "select");
+  if (native instanceof HTMLInputElement) {
+    native.type = control;
   }
-  if (state.required && form.values.length === 0) {
-    return {
-      flags: { valueMissing: true },
-      message: "Please select an option.",
-      element: form.validationElement,
-    };
-  }
-  return { flags: {} };
+  // A radio without a name is never missing.
+  native.name = "missing";
+  native.required = true;
+  return native.validationMessage;
 }
 
 /** `qui-field` integration, form value, validity, reset, and restore for every form control. */
@@ -125,6 +124,7 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
   private readonly fieldPart: ContextPartController<FieldApi>;
   private unregisterControl?: () => void;
   private formDisabled = false;
+  private missingMessage?: string;
   private appliedValueKey?: readonly (string | boolean | undefined)[];
 
   constructor(host: FormControlHost, options: FormControllerOptions) {
@@ -223,12 +223,37 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
     // Applied on every sync, so late anchors and native validity stay current.
     const validity = disabled
       ? { flags: {} }
-      : (this.options.validity?.(resolved, form) ?? defaultValidity(resolved, form));
-    internals.setValidity(validity.flags, validity.message, validity.element);
+      : (this.options.validity?.(resolved, form) ?? this.selectionValidity(resolved, form));
+    const message = validity.flags.customError === true ? this.errorText : undefined;
+    internals.setValidity(validity.flags, message ?? validity.message, validity.element);
   }
 
   hostDidRender(): void {
     this.sync();
+  }
+
+  /** The field's error text, which the app has already worded and translated. */
+  private get errorText(): string | undefined {
+    const text = this.fieldApi?.parts("error-text").map((part) => part.textContent.trim());
+    return text?.find((line) => line !== "");
+  }
+
+  private selectionValidity(
+    { invalid, required }: ResolvedFormState,
+    form: FormState,
+  ): FormValidity {
+    const element = form.validationElement;
+    if (invalid) {
+      return { flags: { customError: true }, message: INVALID_MESSAGE, element };
+    }
+    if (required && form.values.length === 0) {
+      this.missingMessage ??= missingMessage(
+        this.hostElement.ownerDocument,
+        this.options.native ?? "select",
+      );
+      return { flags: { valueMissing: true }, message: this.missingMessage, element };
+    }
+    return { flags: {} };
   }
 
   private changed(): void {

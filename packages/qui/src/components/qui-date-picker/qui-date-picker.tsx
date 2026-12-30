@@ -55,8 +55,8 @@ export class QuiDatePicker extends Mixin(
   private dateMask?: DateMask;
   private format?: CalendarFormat & { locale: string; preferred?: number };
   private triggerEl?: HTMLButtonElement;
-  /** Never shown: the browser checks the range with it, and words the message. */
-  private rangeInput?: HTMLInputElement;
+  /** Never shown: the browser checks the date with it, and words the message. */
+  private plainInput?: HTMLInputElement;
   private inputFocused = false;
   private focusCursor = false;
 
@@ -90,17 +90,17 @@ export class QuiDatePicker extends Mixin(
       return native;
     }
     const date = this.date;
-    if (date === "") {
-      return this.inputFocused
-        ? native
-        : { flags: { badInput: true }, message: "Please enter a valid date.", element: inputEl };
+    if (date === "" && this.inputFocused) {
+      return native;
     }
-    this.rangeInput ??= this.host.ownerDocument.createElement("input");
-    this.rangeInput.type = "date";
-    this.rangeInput.min = this.min ?? "";
-    this.rangeInput.max = this.max ?? "";
-    this.rangeInput.value = date;
-    return { ...nativeControlValidity(this.rangeInput, false), element: inputEl };
+    this.plainInput ??= this.host.ownerDocument.createElement("input");
+    this.plainInput.type = "date";
+    this.plainInput.min = this.min ?? "";
+    this.plainInput.max = this.max ?? "";
+    this.plainInput.required = true;
+    this.plainInput.value = date;
+    const { flags, message } = nativeControlValidity(this.plainInput, false);
+    return { flags: date === "" ? { badInput: true } : flags, message, element: inputEl };
   }
 
   /** The complete date as `yyyy-mm-dd`, or an empty string. */

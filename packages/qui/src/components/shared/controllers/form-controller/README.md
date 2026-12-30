@@ -33,6 +33,7 @@ string value still submits an empty entry.
 | `control`               | `FieldControlHandle` (optional)            | Focus/click handle that field labels target   |
 | `state`                 | `() => FormState`                          | Current value and validation anchor           |
 | `validity`              | `(state, form) => FormValidity` (optional) | Custom validity; defaults to required/invalid |
+| `native`                | `"radio" \| "select"` (optional)           | Native control that words a missing selection |
 | `onReset` / `onRestore` | callbacks                                  | Component-owned state updates                 |
 | `onChange`              | `() => void` (optional)                    | Field or form-disabled state changed          |
 
@@ -57,6 +58,8 @@ string value still submits an empty entry.
 
 ## Notes
 
+- Messages come from the browser, in the user's language. A control marked
+  `invalid` uses its field's error text, or `Invalid value` without one.
 - Field state wins over the control's own props, so a disabled field disables
   all controls.
 - `sync()` uses `shallowEqual` on the raw value inputs (disabled, name,

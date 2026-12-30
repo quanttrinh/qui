@@ -84,6 +84,7 @@ export class QuiRadioGroup extends Mixin(
     () => this.controller,
   );
   protected readonly form: FormController = new FormController(this, {
+    native: "radio",
     control: {
       focus: (options): void => {
         this.controller.tabStop()?.focus(options);
