@@ -1,0 +1,1 @@
+import{n,t}from"./qui-popover2.BUGrPMZK.js";var e=n,r=t;export{e as QuiPopover,r as defineCustomElement};
