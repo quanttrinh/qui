@@ -69,6 +69,10 @@ element.
   panel opens on the `placement` side, flips when it does not fit unless `no-flip` is set, slides into
   view when it is too wide for either edge, and shrinks to the remaining space
   only when neither side fits.
+- Browsers without the final version of CSS anchor positioning (before Chrome 151,
+  Safari 27 and Firefox 151) download [Floating UI](https://floating-ui.com),
+  6.6 kB, when a popup first opens. It places the panel the same way. Other
+  browsers never download it.
 - Start and end follow the panel's own direction. Firefox 162 misplaces the
   panel when a section's `dir` differs from the page's.
 - Focus stays where it was, unless the content has an element with `autofocus`.

@@ -11,6 +11,7 @@ import type { PopoverPlacement } from "../shared/styles/anchored";
 import { ContextProviderController } from "../shared/controllers";
 import { setAriaLabelledBy } from "../shared/helpers/aria/aria";
 import { hasFocusInside } from "../shared/helpers/dom/focus";
+import { followAnchor } from "../shared/helpers/dom/follow-anchor";
 import { RovingFocusRegistry } from "../shared/helpers/roving-focus";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { anchored } from "../shared/styles/anchored";
@@ -118,6 +119,7 @@ export class QuiMenu extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
       const active = deepActiveElement(this.host.ownerDocument);
       this.returnFocusTo = active instanceof HTMLElement ? active : undefined;
       menuEl.showPopover(trigger instanceof HTMLElement ? { source: trigger } : undefined);
+      followAnchor(menuEl, trigger);
     }
     (entry?.control ?? menuEl).focus({ preventScroll: entry === undefined });
   }

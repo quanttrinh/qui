@@ -7,6 +7,7 @@ import { token } from "#styled-system/tokens";
 
 import type { PopoverPlacement } from "../shared/styles/anchored";
 
+import { followAnchor } from "../shared/helpers/dom/follow-anchor";
 import { ShadowStylesMixin } from "../shared/mixins";
 import { anchored } from "../shared/styles/anchored";
 
@@ -100,6 +101,7 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
     this.shownAnchor = anchor;
     if (anchor !== undefined) {
       panel.showPopover(anchor === null ? undefined : { source: anchor });
+      followAnchor(panel, anchor);
       // Browsers focus `autofocus` content when a popover opens, but miss slotted content.
       this.host.querySelector<HTMLElement>("[autofocus]")?.focus();
       this.listen();

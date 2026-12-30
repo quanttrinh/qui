@@ -282,6 +282,7 @@
     "prepublishOnly": "aube run build"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.8.1",
     "@lit/context": "^1.1.6",
     "@maskito/core": "^5.7.0",
     "@maskito/kit": "^5.7.0",

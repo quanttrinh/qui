@@ -26,9 +26,17 @@ const styles = {
     scrollbarWidth: "none",
     "&[aria-orientation=vertical]": { flexDir: "column" },
     "& ::slotted([data-selected])": { anchorName: "--qui-selected-tab" },
+    // Without anchors there is no plate, so the tab has the color itself.
+    "@supports not (anchor-name: --tab)": {
+      "& ::slotted([data-selected])": {
+        bgColor: `var(--qui-tabs-indicator-color, ${token("colors.primary")})`,
+        rounded: "plate",
+      },
+    },
   }),
   // The colored plate behind the selected tab.
   plate: css({
+    "@supports not (anchor-name: --tab)": { display: "none" },
     pos: "absolute",
     zIndex: "-1",
     positionAnchor: "--qui-selected-tab",

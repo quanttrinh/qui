@@ -8,6 +8,7 @@ import { token } from "#styled-system/tokens";
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { hasFocusInside } from "../shared/helpers/dom/focus";
+import { followAnchor } from "../shared/helpers/dom/follow-anchor";
 import { ExpandMoreIcon } from "../shared/helpers/icons";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
@@ -124,6 +125,13 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   }
 
   private readonly handleBeforeToggle = (event: Pick<ToggleEvent, "newState">): void => {
+    const { buttonEl, panelEl } = this;
+    if (event.newState === "open" && panelEl !== undefined) {
+      // The panel is open by the next frame, and not drawn yet.
+      requestAnimationFrame(() => {
+        followAnchor(panelEl, buttonEl);
+      });
+    }
     // The browser does not return focus from slotted content. A click elsewhere has already moved it.
     if (event.newState === "closed" && hasFocusInside(this.host)) {
       this.buttonEl?.focus({ preventScroll: true });
