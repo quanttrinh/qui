@@ -1,5 +1,0 @@
-paths:
-  .github/workflows/*.yml:
-    ignore:
-      # actionlint does not know this syntax yet: https://github.com/rhysd/actionlint/pull/732
-      - 'specifying action "\$/.+" in invalid format'
