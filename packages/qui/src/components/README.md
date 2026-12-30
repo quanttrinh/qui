@@ -15,7 +15,6 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-combobox`](./qui-combobox/README.md)         | `qui-combobox`                                                              | Filterable, virtualized option list              |
 | [`qui-dialog`](./qui-dialog/README.md)             | `qui-dialog`, `-trigger`, `-title`, `-description`, `-actions`, `-close`    | Native dialog composition                        |
 | [`qui-field`](./qui-field/README.md)               | `qui-field`, `-label`, `-helper-text`, `-error-text`, `-required-indicator` | Label/validation composition                     |
-| [`qui-icon`](./qui-icon/README.md)                 | `qui-icon`                                                                  | Inline SVG icon                                  |
 | [`qui-input`](./qui-input/README.md)               | `qui-input`                                                                 | Single-line text input with masks and filters    |
 | [`qui-date-picker`](./qui-date-picker/README.md)   | `qui-date-picker`                                                           | Date input with a mask and a calendar            |
 | [`qui-menu`](./qui-menu/README.md)                 | `qui-menu`, `-item`                                                         | Menu of actions                                  |
@@ -90,10 +89,23 @@ qui has no words of its own, so there is nothing to translate in it.
 
 - **Visible text is a slot**, so it can also hold an icon or other markup. The `placeholder` of a
   text input is an attribute, because the native one only takes text.
-- **`accessible-label` is only for screen readers.** It names a button, icon, navigation or dialog
+- **`accessible-label` is only for screen readers.** It names a button, navigation or dialog
   that has no visible name.
 - **`label` on an option is its plain text**, for search and the selected value. It defaults to the
   text inside `qui-option`.
+
+## Icons
+
+Use a plain `<svg>`, from any icon package. This one follows the size and color of the text around it:
+
+```html
+<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+    <path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z" />
+</svg>
+```
+
+`aria-hidden` suits an icon next to text or in a button with an `accessible-label`. An icon on its own
+needs a name instead: `role="img" aria-label="Add"`.
 
 ## Boolean props
 

@@ -176,10 +176,6 @@
       "types": "./dist/standalone/qui-field-required-indicator.d.ts",
       "import": "./dist/standalone/qui-field-required-indicator.js"
     },
-    "./qui-icon": {
-      "types": "./dist/standalone/qui-icon.d.ts",
-      "import": "./dist/standalone/qui-icon.js"
-    },
     "./qui-input": {
       "types": "./dist/standalone/qui-input.d.ts",
       "import": "./dist/standalone/qui-input.js"

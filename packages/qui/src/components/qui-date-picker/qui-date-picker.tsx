@@ -18,10 +18,10 @@ import type { FormattedValueDetails } from "../shared/mixins/masked-input";
 import type { CalendarFormat, CalendarView, DateRange } from "./calendar";
 import type { DateMask } from "./date-mask";
 
-import { CalendarIcon } from "../qui-icon/icons";
 import { nativeControlValidity } from "../shared/controllers";
 import { setAriaLabelledBy } from "../shared/helpers/aria/aria";
 import { editText } from "../shared/helpers/dom/edit";
+import { CalendarIcon } from "../shared/helpers/icons";
 import { hostLocale, validLocale } from "../shared/helpers/locale";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";

@@ -41,7 +41,6 @@ const ALL_COMPONENTS = `
     <qui-field-helper-text>Help</qui-field-helper-text>
     <qui-field-error-text>Error</qui-field-error-text>
   </qui-field>
-  <qui-icon accessible-label="Add" path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon>
   <qui-menu>
     <qui-button slot="trigger">Menu</qui-button>
     <qui-menu-item>Rename</qui-menu-item>
@@ -88,7 +87,6 @@ const ALL_COMPONENT_TAGS = [
   "qui-field-helper-text",
   "qui-field-label",
   "qui-field-required-indicator",
-  "qui-icon",
   "qui-input",
   "qui-menu",
   "qui-menu-item",

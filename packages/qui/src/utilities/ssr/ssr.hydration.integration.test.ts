@@ -71,7 +71,6 @@ let server: http.Server | undefined;
 let origin: string;
 let buttonHtml: string;
 let fieldHtml: string;
-let iconHtml: string;
 let iconButtonHtml: string;
 let compositeHtml: string;
 let diagnostics: unknown[] = [];
@@ -143,10 +142,6 @@ function handleRequest(request: http.IncomingMessage, response: http.ServerRespo
   }
   if (request.url === "/field") {
     serveHtml(response, true, fieldHtml);
-    return;
-  }
-  if (request.url === "/icon") {
-    serveHtml(response, true, iconHtml);
     return;
   }
   if (serveNamedPage(response, request.url)) {
@@ -268,35 +263,29 @@ async function accessibilityTree(page: Page): Promise<AxNode[]> {
 
 beforeAll(async () => {
   const { renderToString } = await loadHydrate();
-  const [buttonResult, fieldResult, iconResult, iconButtonResult, compositeResult] =
-    await Promise.all([
-      renderToString(
-        '<qui-button variant="filled">Save</qui-button>',
-        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-      ),
-      renderToString(
-        fieldMarkup,
-        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-      ),
-      renderToString(
-        '<qui-icon accessible-label="Add" path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon>',
-        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-      ),
-      renderToString(
-        '<qui-button icon-only accessible-label="Add"><qui-icon path="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></qui-icon></qui-button>',
-        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-      ),
-      renderToString(
-        compositeMarkup,
-        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-      ),
-    ]);
+  const [buttonResult, fieldResult, iconButtonResult, compositeResult] = await Promise.all([
+    renderToString(
+      '<qui-button variant="filled">Save</qui-button>',
+      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+    ),
+    renderToString(
+      fieldMarkup,
+      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+    ),
+    renderToString(
+      '<qui-button icon-only accessible-label="Add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></path></svg></qui-button>',
+      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+    ),
+    renderToString(
+      compositeMarkup,
+      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+    ),
+  ]);
   buttonHtml = buttonResult.html;
   fieldHtml = fieldResult.html;
-  iconHtml = iconResult.html;
   iconButtonHtml = iconButtonResult.html;
   compositeHtml = compositeResult.html;
-  diagnostics = [buttonResult, fieldResult, iconResult, iconButtonResult, compositeResult].flatMap(
+  diagnostics = [buttonResult, fieldResult, iconButtonResult, compositeResult].flatMap(
     (result) => result.diagnostics,
   );
   await startServer();
@@ -418,20 +407,7 @@ describe.each(engines)("shadow DOM hydration in $name", ({ type }) => {
     }
   }, 15_000);
 
-  it("exposes a labelled icon by role and name", async () => {
-    const page = await browser.newPage();
-    try {
-      await page.goto(`${origin}/icon`, { waitUntil: "load" });
-      await page.waitForFunction(() => customElements.get("qui-icon") !== undefined);
-      await waitForShadowStylesheet(page, "qui-icon");
-
-      expect(await page.getByRole("img", { name: "Add" }).count()).toBe(1);
-    } finally {
-      await page.close();
-    }
-  }, 15_000);
-
-  it("names an icon-only button from its labelled icon", async () => {
+  it("names an icon-only button from its accessible label", async () => {
     const page = await browser.newPage();
     try {
       await page.goto(`${origin}/icon-button`, { waitUntil: "load" });
@@ -498,25 +474,6 @@ describe("Chromium accessibility tree", () => {
       );
 
       expect(button).toBeDefined();
-    } finally {
-      await page.close();
-    }
-  }, 15_000);
-
-  it("exposes a labelled icon in the accessibility tree", async () => {
-    const page = await browser.newPage();
-    try {
-      await page.goto(`${origin}/icon`, { waitUntil: "load" });
-      await page.waitForFunction(() => customElements.get("qui-icon") !== undefined);
-      await waitForShadowStylesheet(page, "qui-icon");
-
-      const nodes = await accessibilityTree(page);
-      const icon = nodes.find(
-        (node) =>
-          node.ignored !== true && node.role?.value === "image" && node.name?.value === "Add",
-      );
-
-      expect(icon).toBeDefined();
     } finally {
       await page.close();
     }

@@ -8,4 +8,4 @@ Use slots for visible text, and one name for screen reader labels:
 - `qui-nav-group`: use the `label` slot instead of the `label` attribute.
 - `qui-select`: use the `placeholder` and `empty` slots instead of `placeholder` and `empty-text`.
 - `qui-combobox`: use the `empty` and `loading` slots instead of `empty-text` and `loading-text`.
-- `label` on `qui-button`, `qui-icon` and `qui-nav`, and `dialog-label` on `qui-dialog`, are now `accessible-label`.
+- `label` on `qui-button` and `qui-nav`, and `dialog-label` on `qui-dialog`, are now `accessible-label`.

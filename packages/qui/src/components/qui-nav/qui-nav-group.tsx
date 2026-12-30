@@ -5,10 +5,10 @@ import { Mixin, Build, Component, Element, h, Host, Prop, State } from "@stencil
 import { css, cx } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { ExpandMoreIcon } from "../qui-icon/icons";
 import { ContextPartController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { hasFocusInside } from "../shared/helpers/dom/focus";
+import { ExpandMoreIcon } from "../shared/helpers/icons";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
 import { anchored } from "../shared/styles/anchored";

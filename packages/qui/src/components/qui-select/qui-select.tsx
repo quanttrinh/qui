@@ -5,9 +5,9 @@ import { Mixin, AttachInternals, Component, Element, Event, h, Host, Prop } from
 import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { OptionItem } from "../shared/helpers/option";
 
-import { UnfoldMoreIcon } from "../qui-icon/icons";
 import { OptionListController } from "../shared/controllers/option";
 import { ariaAttr, dataAttr } from "../shared/helpers/aria/attr";
+import { UnfoldMoreIcon } from "../shared/helpers/icons";
 import { LIST_ID, labelForValue, optionId } from "../shared/helpers/option";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { OptionControlMixin } from "../shared/mixins/option-control";

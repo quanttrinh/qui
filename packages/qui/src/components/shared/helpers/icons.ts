@@ -1,6 +1,6 @@
 import type { VNode } from "@stencil/core";
 
-import { renderIconSvg } from "./render-icon";
+import { h } from "@stencil/core";
 
 interface IconProps {
   class?: string;
@@ -10,7 +10,19 @@ interface IconProps {
 const SYMBOLS_VIEW_BOX = "0 -960 960 960";
 
 function icon(path: string, className?: string): VNode {
-  return renderIconSvg({ path, viewBox: SYMBOLS_VIEW_BOX, class: className });
+  return h(
+    "svg",
+    {
+      class: className === undefined ? undefined : { [className]: true },
+      viewBox: SYMBOLS_VIEW_BOX,
+      width: "1em",
+      height: "1em",
+      "aria-hidden": "true",
+      focusable: "false",
+      fill: "currentColor",
+    },
+    [h("path", { fill: "currentColor", d: path })],
+  );
 }
 
 export function CheckIcon(props: IconProps = {}): VNode {

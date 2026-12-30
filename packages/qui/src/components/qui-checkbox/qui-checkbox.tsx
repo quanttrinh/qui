@@ -16,9 +16,9 @@ import {
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { CheckIcon, RemoveIcon } from "../qui-icon/icons";
 import { CheckableController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { CheckIcon, RemoveIcon } from "../shared/helpers/icons";
 import {
   CheckableControlMixin,
   ControllerHostMixin,

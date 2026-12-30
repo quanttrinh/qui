@@ -41,7 +41,7 @@ ignore `none` on a password, and `disc` on plain text still lets screen readers 
         accessibleLabel={visible ? "Hide password" : "Show password"}
         onClick={() => setVisible(!visible)}
     >
-        <qui-icon path={visible ? eyeOff : eye} />
+        {visible ? <EyeOffIcon /> : <EyeIcon />}
     </qui-button>
 </qui-input>
 ```

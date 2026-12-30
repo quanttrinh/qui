@@ -4,8 +4,8 @@ import { h } from "@stencil/core";
 
 import type { CalendarFormat, CalendarView, DateRange } from "./calendar";
 
-import { ChevronLeftIcon, ChevronRightIcon, ExpandMoreIcon } from "../qui-icon/icons";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { ChevronLeftIcon, ChevronRightIcon, ExpandMoreIcon } from "../shared/helpers/icons";
 import { addMonths, monthWeeks, overlaps, yearMonths } from "./calendar";
 import { styles } from "./styles";
 

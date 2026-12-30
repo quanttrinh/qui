@@ -9,7 +9,7 @@ import type { PopoverDismissEvent } from "../../../qui-popover/qui-popover";
 import type { ListEntry, ListWindow } from "../list-window/model";
 import type { OptionItem } from "./option";
 
-import { CheckIcon } from "../../../qui-icon/icons";
+import { CheckIcon } from "../icons";
 
 /** Listbox id. It is unique enough: ids are scoped to each shadow root. */
 export const LIST_ID = "listbox";
