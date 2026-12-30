@@ -8,6 +8,8 @@ import { styles } from "./styles";
 interface NumberStepperViewProps {
   readonly canIncrement: boolean;
   readonly canDecrement: boolean;
+  readonly incrementLabel: string;
+  readonly decrementLabel: string;
   readonly onStartHold: (direction: 1 | -1) => void;
   readonly onStopHold: () => void;
   readonly onStep: (direction: 1 | -1) => void;
@@ -56,13 +58,13 @@ export function renderNumberStepper(props: NumberStepperViewProps): VNode {
       {renderStepperTrigger({
         ...props,
         direction: -1,
-        label: "Decrement",
+        label: props.decrementLabel,
         disabled: !props.canDecrement,
       })}
       {renderStepperTrigger({
         ...props,
         direction: 1,
-        label: "Increment",
+        label: props.incrementLabel,
         disabled: !props.canIncrement,
       })}
     </div>

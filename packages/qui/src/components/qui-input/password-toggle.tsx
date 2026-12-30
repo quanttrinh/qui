@@ -6,17 +6,24 @@ import { VisibilityIcon, VisibilityOffIcon } from "../qui-icon/icons";
 import { styles } from "../shared/mixins/masked-input/styles";
 
 interface PasswordToggleProps {
+  /** Stays the same in both states, because `aria-pressed` already tells them apart. */
+  readonly label: string;
   readonly visible: boolean;
   readonly disabled: boolean;
   readonly onToggle: () => void;
 }
 
-export function renderPasswordToggle({ visible, disabled, onToggle }: PasswordToggleProps): VNode {
+export function renderPasswordToggle({
+  label,
+  visible,
+  disabled,
+  onToggle,
+}: PasswordToggleProps): VNode {
   return (
     <button
       type="button"
       part="visibility-trigger"
-      aria-label={visible ? "Hide password" : "Show password"}
+      aria-label={label}
       aria-pressed={visible ? "true" : "false"}
       class={styles.trigger}
       disabled={disabled}

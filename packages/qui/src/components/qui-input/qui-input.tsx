@@ -67,6 +67,8 @@ export class QuiInput extends Mixin(
   @Prop() minLength?: number;
   /** Native validation pattern. */
   @Prop() inputPattern?: string;
+  /** Accessible name of the button that shows the password. */
+  @Prop() showPasswordLabel = "Show password";
 
   @State() private passwordVisible = false;
 
@@ -112,6 +114,7 @@ export class QuiInput extends Mixin(
       },
       isPassword
         ? renderPasswordToggle({
+            label: this.showPasswordLabel,
             visible: passwordVisible,
             disabled: !this.isEditable,
             onToggle: this.handleTogglePassword,

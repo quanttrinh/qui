@@ -25,24 +25,26 @@ field's state and label.
 
 ## Properties
 
-| Tag                | Property       | Attribute       | Type                | Default        | Description                                               |
-| ------------------ | -------------- | --------------- | ------------------- | -------------- | --------------------------------------------------------- |
-| `qui-number-input` | `value`        | `value`         | `string \| number`  | —              | Text to show; see [state props](../README.md#state-props) |
-| `qui-number-input` | `defaultValue` | `default-value` | `string \| number`  | —              | Initial value for uncontrolled use                        |
-| `qui-number-input` | `name`         | `name`          | `string`            | —              | Form field name                                           |
-| `qui-number-input` | `placeholder`  | `placeholder`   | `string`            | —              | Placeholder text                                          |
-| `qui-number-input` | `autocomplete` | `autocomplete`  | `string`            | —              | Autocomplete hint                                         |
-| `qui-number-input` | `keyboardHint` | `keyboard-hint` | `InputEnterKeyHint` | `""`           | Native `enterkeyhint`                                     |
-| `qui-number-input` | `integer`      | `integer`       | `boolean`           | `false`        | Allow only whole numbers                                  |
-| `qui-number-input` | `noGrouping`   | `no-grouping`   | `boolean`           | `false`        | Leave out thousands separators, for years and codes       |
-| `qui-number-input` | `numberLocale` | `number-locale` | `string`            | browser locale | Locale for number formatting and parsing                  |
-| `qui-number-input` | `invalid`      | `invalid`       | `boolean`           | `false`        | Marks invalid; ignored inside a field                     |
-| `qui-number-input` | `disabled`     | `disabled`      | `boolean`           | `false`        | Disables; ignored inside a field                          |
-| `qui-number-input` | `readOnly`     | `read-only`     | `boolean`           | `false`        | Read-only; ignored inside a field                         |
-| `qui-number-input` | `required`     | `required`      | `boolean`           | `false`        | Required; ignored inside a field                          |
-| `qui-number-input` | `step`         | `step`          | `number \| "any"`   | `1`            | Amount the buttons move by; `any` skips step validation   |
-| `qui-number-input` | `min`          | `min`           | `number`            | —              | Lower bound for stepping/validation                       |
-| `qui-number-input` | `max`          | `max`           | `number`            | —              | Upper bound for stepping/validation                       |
+| Tag                | Property         | Attribute         | Type                | Default        | Description                                               |
+| ------------------ | ---------------- | ----------------- | ------------------- | -------------- | --------------------------------------------------------- |
+| `qui-number-input` | `value`          | `value`           | `string \| number`  | —              | Text to show; see [state props](../README.md#state-props) |
+| `qui-number-input` | `defaultValue`   | `default-value`   | `string \| number`  | —              | Initial value for uncontrolled use                        |
+| `qui-number-input` | `name`           | `name`            | `string`            | —              | Form field name                                           |
+| `qui-number-input` | `placeholder`    | `placeholder`     | `string`            | —              | Placeholder text                                          |
+| `qui-number-input` | `autocomplete`   | `autocomplete`    | `string`            | —              | Autocomplete hint                                         |
+| `qui-number-input` | `keyboardHint`   | `keyboard-hint`   | `InputEnterKeyHint` | `""`           | Native `enterkeyhint`                                     |
+| `qui-number-input` | `integer`        | `integer`         | `boolean`           | `false`        | Allow only whole numbers                                  |
+| `qui-number-input` | `noGrouping`     | `no-grouping`     | `boolean`           | `false`        | Leave out thousands separators, for years and codes       |
+| `qui-number-input` | `numberLocale`   | `number-locale`   | `string`            | browser locale | Locale for number formatting and parsing                  |
+| `qui-number-input` | `invalid`        | `invalid`         | `boolean`           | `false`        | Marks invalid; ignored inside a field                     |
+| `qui-number-input` | `disabled`       | `disabled`        | `boolean`           | `false`        | Disables; ignored inside a field                          |
+| `qui-number-input` | `readOnly`       | `read-only`       | `boolean`           | `false`        | Read-only; ignored inside a field                         |
+| `qui-number-input` | `required`       | `required`        | `boolean`           | `false`        | Required; ignored inside a field                          |
+| `qui-number-input` | `step`           | `step`            | `number \| "any"`   | `1`            | Amount the buttons move by; `any` skips step validation   |
+| `qui-number-input` | `min`            | `min`             | `number`            | —              | Lower bound for stepping/validation                       |
+| `qui-number-input` | `max`            | `max`             | `number`            | —              | Upper bound for stepping/validation                       |
+| `qui-number-input` | `incrementLabel` | `increment-label` | `string`            | `"Increment"`  | Accessible name of the increment button                   |
+| `qui-number-input` | `decrementLabel` | `decrement-label` | `string`            | `"Decrement"`  | Accessible name of the decrement button                   |
 
 ## Events
 

@@ -90,6 +90,8 @@ export class QuiCombobox extends Mixin(
   @Prop() emptyText = "No results";
   /** Message shown while `loading` is set. */
   @Prop() loadingText = "Loading…";
+  /** Accessible name of the button that opens and closes the list. */
+  @Prop() triggerLabel = "Toggle options";
   /** Emitted whenever the selected values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<ComboboxValueChangeDetails>;
 
@@ -411,7 +413,7 @@ export class QuiCombobox extends Mixin(
               part="trigger"
               type="button"
               tabIndex={-1}
-              aria-label="Toggle options"
+              aria-label={this.triggerLabel}
               aria-haspopup="listbox"
               aria-expanded={isOpen ? "true" : "false"}
               aria-controls={LIST_ID}

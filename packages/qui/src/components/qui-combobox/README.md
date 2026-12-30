@@ -58,33 +58,34 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 
 ## Properties
 
-| Tag            | Property            | Attribute             | Type                 | Default        | Description                                                  |
-| -------------- | ------------------- | --------------------- | -------------------- | -------------- | ------------------------------------------------------------ |
-| `qui-combobox` | `items`             | _(property only)_     | `OptionItem[]`       | —              | Options as data; overrides `qui-option` children             |
-| `qui-combobox` | `value`             | `value`               | `string \| string[]` | —              | Controlled selection; `""` selects nothing                   |
-| `qui-combobox` | `defaultValue`      | `default-value`       | `string \| string[]` | —              | Initial selection                                            |
-| `qui-combobox` | `name`              | `name`                | `string`             | —              | Form field name                                              |
-| `qui-combobox` | `disabled`          | `disabled`            | `boolean`            | `false`        | Disables the control                                         |
-| `qui-combobox` | `invalid`           | `invalid`             | `boolean`            | `false`        | Marks invalid                                                |
-| `qui-combobox` | `readOnly`          | `read-only`           | `boolean`            | `false`        | Makes read-only                                              |
-| `qui-combobox` | `required`          | `required`            | `boolean`            | `false`        | Marks required                                               |
-| `qui-combobox` | `multiple`          | `multiple`            | `boolean`            | `false`        | Allows multiple selected values                              |
-| `qui-combobox` | `keepOpen`          | `keep-open`           | `boolean`            | `false`        | Keep the list open after a selection; `multiple` always does |
-| `qui-combobox` | `open`              | `open`                | `boolean`            | —              | Controlled open state                                        |
-| `qui-combobox` | `defaultOpen`       | `default-open`        | `boolean`            | `false`        | Initial open state                                           |
-| `qui-combobox` | `overscan`          | `overscan`            | `number`             | `6`            | Extra rows above/below the window                            |
-| `qui-combobox` | `estimateSize`      | `estimate-size`       | `number`             | `38`           | Initial row-height estimate                                  |
-| `qui-combobox` | `inputValue`        | `input-value`         | `string`             | —              | Controlled input text                                        |
-| `qui-combobox` | `defaultInputValue` | `default-input-value` | `string`             | `""`           | Initial input text                                           |
-| `qui-combobox` | `placeholder`       | `placeholder`         | `string`             | —              | Placeholder text                                             |
-| `qui-combobox` | `openOn`            | `open-on`             | `ComboboxOpenOn`     | `"input"`      | `input` (typing), `click` (typing or a click), or `manual`   |
-| `qui-combobox` | `allowCustomValue`  | `allow-custom-value`  | `boolean`            | `false`        | Commit custom input as a selection                           |
-| `qui-combobox` | `filter`            | _(property only)_     | `ComboboxFilter`     | —              | Custom matcher; property-only                                |
-| `qui-combobox` | `filterMode`        | `filter-mode`         | `ComboboxFilterMode` | `"contains"`   | Built-in matching strategy; `none` to skip                   |
-| `qui-combobox` | `filterDebounce`    | `filter-debounce`     | `number`             | `0`            | Query debounce in milliseconds                               |
-| `qui-combobox` | `loading`           | `loading`             | `boolean`            | `false`        | Shows the loading state                                      |
-| `qui-combobox` | `emptyText`         | `empty-text`          | `string`             | `"No results"` | Message when no option matches                               |
-| `qui-combobox` | `loadingText`       | `loading-text`        | `string`             | `"Loading…"`   | Message while loading                                        |
+| Tag            | Property            | Attribute             | Type                 | Default            | Description                                                  |
+| -------------- | ------------------- | --------------------- | -------------------- | ------------------ | ------------------------------------------------------------ |
+| `qui-combobox` | `items`             | _(property only)_     | `OptionItem[]`       | —                  | Options as data; overrides `qui-option` children             |
+| `qui-combobox` | `value`             | `value`               | `string \| string[]` | —                  | Controlled selection; `""` selects nothing                   |
+| `qui-combobox` | `defaultValue`      | `default-value`       | `string \| string[]` | —                  | Initial selection                                            |
+| `qui-combobox` | `name`              | `name`                | `string`             | —                  | Form field name                                              |
+| `qui-combobox` | `disabled`          | `disabled`            | `boolean`            | `false`            | Disables the control                                         |
+| `qui-combobox` | `invalid`           | `invalid`             | `boolean`            | `false`            | Marks invalid                                                |
+| `qui-combobox` | `readOnly`          | `read-only`           | `boolean`            | `false`            | Makes read-only                                              |
+| `qui-combobox` | `required`          | `required`            | `boolean`            | `false`            | Marks required                                               |
+| `qui-combobox` | `multiple`          | `multiple`            | `boolean`            | `false`            | Allows multiple selected values                              |
+| `qui-combobox` | `keepOpen`          | `keep-open`           | `boolean`            | `false`            | Keep the list open after a selection; `multiple` always does |
+| `qui-combobox` | `open`              | `open`                | `boolean`            | —                  | Controlled open state                                        |
+| `qui-combobox` | `defaultOpen`       | `default-open`        | `boolean`            | `false`            | Initial open state                                           |
+| `qui-combobox` | `overscan`          | `overscan`            | `number`             | `6`                | Extra rows above/below the window                            |
+| `qui-combobox` | `estimateSize`      | `estimate-size`       | `number`             | `38`               | Initial row-height estimate                                  |
+| `qui-combobox` | `inputValue`        | `input-value`         | `string`             | —                  | Controlled input text                                        |
+| `qui-combobox` | `defaultInputValue` | `default-input-value` | `string`             | `""`               | Initial input text                                           |
+| `qui-combobox` | `placeholder`       | `placeholder`         | `string`             | —                  | Placeholder text                                             |
+| `qui-combobox` | `openOn`            | `open-on`             | `ComboboxOpenOn`     | `"input"`          | `input` (typing), `click` (typing or a click), or `manual`   |
+| `qui-combobox` | `allowCustomValue`  | `allow-custom-value`  | `boolean`            | `false`            | Commit custom input as a selection                           |
+| `qui-combobox` | `filter`            | _(property only)_     | `ComboboxFilter`     | —                  | Custom matcher; property-only                                |
+| `qui-combobox` | `filterMode`        | `filter-mode`         | `ComboboxFilterMode` | `"contains"`       | Built-in matching strategy; `none` to skip                   |
+| `qui-combobox` | `filterDebounce`    | `filter-debounce`     | `number`             | `0`                | Query debounce in milliseconds                               |
+| `qui-combobox` | `loading`           | `loading`             | `boolean`            | `false`            | Shows the loading state                                      |
+| `qui-combobox` | `emptyText`         | `empty-text`          | `string`             | `"No results"`     | Message when no option matches                               |
+| `qui-combobox` | `loadingText`       | `loading-text`        | `string`             | `"Loading…"`       | Message while loading                                        |
+| `qui-combobox` | `triggerLabel`      | `trigger-label`       | `string`             | `"Toggle options"` | Accessible name of the open/close button                     |
 
 ## Events
 
