@@ -1,1 +1,0 @@
-function e(e,t,n){if(!(n in e))return;let r=e[n]??[];r.length===t.length&&t.every((e,t)=>r[t]===e)||(e[n]=[...t])}function t(t,n){e(t,n,`ariaLabelledByElements`)}function n(t,n){e(t,n,`ariaDescribedByElements`)}function r(t,n){e(t,n,`ariaErrorMessageElements`)}function i(t,n){e(t,n,`ariaControlsElements`)}export{r as i,t as n,i as r,n as t};
