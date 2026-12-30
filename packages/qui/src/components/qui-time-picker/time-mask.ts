@@ -5,12 +5,15 @@ import { maskitoTime, maskitoWithTimeDefaults } from "@maskito/kit";
 
 import type { PickerMask } from "../shared/mixins/picker-input";
 
+import { perLocale } from "../shared/helpers/locale";
 import { formatTime, parseTime } from "./time";
 
 /** Typed text such as `02:30 PM`, `14 h 30` or `14.30`. */
 const MASKED_TIME = /^(\d{2})\D+(\d{2})\s*(\D*)$/u;
 const NO_BREAK_SPACE = "\u00A0";
 const HALF_DAY = 12;
+
+const timeDefaults = new Map<string, ReturnType<typeof maskitoWithTimeDefaults>>();
 
 export interface TimeMask extends PickerMask {
   /** The text that marks morning and afternoon, or `undefined` with a 24-hour clock. */
@@ -19,7 +22,9 @@ export interface TimeMask extends PickerMask {
 
 /** Maskito's time mask in the locale's format, with `HH:mm` as the plain value. */
 export function createTimeMask(locale: string): TimeMask {
-  const defaults = maskitoWithTimeDefaults({ mode: "HH:MM", locale });
+  const defaults = perLocale(timeDefaults, locale, () =>
+    maskitoWithTimeDefaults({ mode: "HH:MM", locale }),
+  );
   const { separators } = defaults;
   const [separator = ":"] = separators;
   const [am, pm] = defaults.dayPeriod;

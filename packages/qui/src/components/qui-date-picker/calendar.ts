@@ -1,5 +1,7 @@
 /** Calendar math on `yyyy-mm-dd` strings, which compare correctly as text. */
 
+import { perLocale } from "../shared/helpers/locale";
+
 const EARLIEST = "0001-01-01";
 const LATEST = "9999-12-31";
 const DAYS_PER_WEEK = 7;
@@ -98,52 +100,76 @@ export function yearMonths(cursor: string): string[][] {
   );
 }
 
-export interface CalendarFormat {
-  /** The first day of the week, where Sunday is 0. */
-  readonly firstDay: number;
-  /** The word for a day, such as "Day". */
-  readonly dayName: string;
+interface LocaleFormat {
   /** The word for today, such as "Today". */
   readonly today: string;
-  /** Column headings, starting at `firstDay`. */
-  readonly weekdays: readonly { short: string; long: string }[];
   readonly day: (iso: string) => string;
   readonly month: (iso: string) => string;
   readonly monthName: (iso: string) => string;
+  /** Column headings, starting on Sunday. */
+  readonly week: readonly Weekday[];
 }
 
-/** Sunday is 0. */
-function localeFirstDay(locale: string): number {
-  return new Intl.Locale(locale).getWeekInfo().firstDay % DAYS_PER_WEEK;
+interface Weekday {
+  readonly short: string;
+  readonly long: string;
 }
 
-/** Uses the locale's first day of the week unless `preferredFirstDay` is from 0 to 6. */
-export function calendarFormat(locale: string, preferredFirstDay?: number): CalendarFormat {
+export interface CalendarFormat extends Omit<LocaleFormat, "week"> {
+  /** The first day of the week, where Sunday is 0. */
+  readonly firstDay: number;
+  /** Column headings, starting at `firstDay`. */
+  readonly weekdays: readonly Weekday[];
+}
+
+function capitalize(word: string, locale: string): string {
+  return word.charAt(0).toLocaleUpperCase(locale) + word.slice(1);
+}
+
+const dayNames = new Map<string, string>();
+const localeFormats = new Map<string, LocaleFormat>();
+
+/** The word for a day, such as "Day". */
+export function dayName(locale: string): string {
+  return perLocale(dayNames, locale, () =>
+    capitalize(new Intl.DisplayNames(locale, { type: "dateTimeField" }).of("day") ?? "", locale),
+  );
+}
+
+function createLocaleFormat(locale: string): LocaleFormat {
   const formatter = (options: Intl.DateTimeFormatOptions): ((iso: string) => string) => {
     const format = new Intl.DateTimeFormat(locale, { ...FORMAT_BASE, ...options });
     return (iso) => format.format(toDate(iso));
   };
   const short = formatter({ weekday: "short" });
   const long = formatter({ weekday: "long" });
-  const firstDay =
-    preferredFirstDay !== undefined && [0, 1, 2, 3, 4, 5, 6].includes(preferredFirstDay)
-      ? preferredFirstDay
-      : localeFirstDay(locale);
-  const capitalize = (word: string): string =>
-    word.charAt(0).toLocaleUpperCase(locale) + word.slice(1);
   return {
-    firstDay,
-    dayName: capitalize(new Intl.DisplayNames(locale, { type: "dateTimeField" }).of("day") ?? ""),
-    today: capitalize(new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "day")),
-    weekdays: Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
+    today: capitalize(
+      new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "day"),
+      locale,
+    ),
+    week: Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
       // 1 January 2023 was a Sunday.
-      const day = addDays("2023-01-01", firstDay + index);
+      const day = addDays("2023-01-01", index);
       return { short: short(day), long: long(day) };
     }),
     day: formatter({ dateStyle: "full" }),
     month: formatter({ month: "long", year: "numeric" }),
     monthName: formatter({ month: "short" }),
   };
+}
+
+/** Uses the locale's first day of the week unless `preferredFirstDay` is from 0 to 6. */
+function firstDayOfWeek(locale: string, preferredFirstDay?: number): number {
+  return preferredFirstDay !== undefined && [0, 1, 2, 3, 4, 5, 6].includes(preferredFirstDay)
+    ? preferredFirstDay
+    : new Intl.Locale(locale).getWeekInfo().firstDay % DAYS_PER_WEEK;
+}
+
+export function calendarFormat(locale: string, preferredFirstDay?: number): CalendarFormat {
+  const { week, ...format } = perLocale(localeFormats, locale, createLocaleFormat);
+  const firstDay = firstDayOfWeek(locale, preferredFirstDay);
+  return { ...format, firstDay, weekdays: [...week.slice(firstDay), ...week.slice(0, firstDay)] };
 }
 
 export type CalendarView = "days" | "months";

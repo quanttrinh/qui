@@ -21,7 +21,7 @@ import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../sha
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { PickerInputMixin } from "../shared/mixins/picker-input";
 import { defaultTime, parseTime, timeColumns, timeRange } from "./time";
-import { renderTimeColumns } from "./time-columns";
+import { renderTimeColumns, timeFieldNames } from "./time-columns";
 import { createTimeMask } from "./time-mask";
 
 /** Where each key moves among the enabled cells of a column. */
@@ -159,7 +159,7 @@ export class QuiTimePicker extends Mixin(
 
   render(): VNode {
     const { dayPeriods, locale } = this.getInputMask();
-    const label = new Intl.DisplayNames(locale, { type: "dateTimeField" }).of("hour") ?? "";
+    const label = timeFieldNames(locale).of("hour") ?? "";
     return this.renderPicker({
       label,
       icon: ScheduleIcon,

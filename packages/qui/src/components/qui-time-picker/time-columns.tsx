@@ -5,6 +5,7 @@ import { h } from "@stencil/core";
 import type { TimeColumn } from "./time";
 
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { perLocale } from "../shared/helpers/locale";
 import { styles } from "./styles";
 
 /** The cell that has keyboard focus. */
@@ -29,11 +30,22 @@ interface TimeColumnsProps {
 
 const PARTS = { hour: "hour", minute: "minute", dayPeriod: "day-period" } as const;
 
+const fieldNames = new Map<string, Intl.DisplayNames>();
+
+/** The words for the parts of a time, such as "hour". */
+export function timeFieldNames(locale: string): Intl.DisplayNames {
+  return perLocale(
+    fieldNames,
+    locale,
+    () => new Intl.DisplayNames(locale, { type: "dateTimeField" }),
+  );
+}
+
 /** Renders the popup: a scrolling list for each part of the time. */
 export function renderTimeColumns(props: TimeColumnsProps): VNode {
   const { columns, cursor, label, locale, onFocusIn, onFocusOut, onKeyDown, onPick, popupRef } =
     props;
-  const names = new Intl.DisplayNames(locale, { type: "dateTimeField" });
+  const names = timeFieldNames(locale);
   return (
     <div
       ref={popupRef}
