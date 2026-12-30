@@ -23,23 +23,22 @@ field's state and label.
 
 ## Properties
 
-| Tag               | Property         | Attribute           | Type                | Default         | Description                                                       |
-| ----------------- | ---------------- | ------------------- | ------------------- | --------------- | ----------------------------------------------------------------- |
-| `qui-date-picker` | `value`          | `value`             | `string`            | —               | Date as `yyyy-mm-dd`; see [state props](../README.md#state-props) |
-| `qui-date-picker` | `defaultValue`   | `default-value`     | `string`            | —               | Initial date for uncontrolled use                                 |
-| `qui-date-picker` | `name`           | `name`              | `string`            | —               | Form field name                                                   |
-| `qui-date-picker` | `placeholder`    | `placeholder`       | `string`            | date format     | Placeholder text, such as `mm/dd/yyyy`                            |
-| `qui-date-picker` | `autocomplete`   | `autocomplete`      | `string`            | —               | Autocomplete hint, such as `bday`                                 |
-| `qui-date-picker` | `keyboardHint`   | `keyboard-hint`     | `InputEnterKeyHint` | `""`            | Native `enterkeyhint`                                             |
-| `qui-date-picker` | `dateLocale`     | `date-locale`       | `string`            | browser locale  | Locale that sets the order and separator                          |
-| `qui-date-picker` | `firstDayOfWeek` | `first-day-of-week` | `number`            | locale's        | First day of the week in the calendar, from `0` (Sunday) to `6`   |
-| `qui-date-picker` | `pickerLabel`    | `picker-label`      | `string`            | `"Choose date"` | Accessible name of the calendar and button                        |
-| `qui-date-picker` | `invalid`        | `invalid`           | `boolean`           | `false`         | Marks invalid; ignored inside a field                             |
-| `qui-date-picker` | `disabled`       | `disabled`          | `boolean`           | `false`         | Disables; ignored inside a field                                  |
-| `qui-date-picker` | `readOnly`       | `read-only`         | `boolean`           | `false`         | Read-only; ignored inside a field                                 |
-| `qui-date-picker` | `required`       | `required`          | `boolean`           | `false`         | Required; ignored inside a field                                  |
-| `qui-date-picker` | `min`            | `min`               | `string`            | —               | Earliest valid date, as `yyyy-mm-dd`                              |
-| `qui-date-picker` | `max`            | `max`               | `string`            | —               | Latest valid date, as `yyyy-mm-dd`                                |
+| Tag               | Property         | Attribute           | Type                | Default        | Description                                                       |
+| ----------------- | ---------------- | ------------------- | ------------------- | -------------- | ----------------------------------------------------------------- |
+| `qui-date-picker` | `value`          | `value`             | `string`            | —              | Date as `yyyy-mm-dd`; see [state props](../README.md#state-props) |
+| `qui-date-picker` | `defaultValue`   | `default-value`     | `string`            | —              | Initial date for uncontrolled use                                 |
+| `qui-date-picker` | `name`           | `name`              | `string`            | —              | Form field name                                                   |
+| `qui-date-picker` | `placeholder`    | `placeholder`       | `string`            | date format    | Placeholder text, such as `mm/dd/yyyy`                            |
+| `qui-date-picker` | `autocomplete`   | `autocomplete`      | `string`            | —              | Autocomplete hint, such as `bday`                                 |
+| `qui-date-picker` | `keyboardHint`   | `keyboard-hint`     | `InputEnterKeyHint` | `""`           | Native `enterkeyhint`                                             |
+| `qui-date-picker` | `dateLocale`     | `date-locale`       | `string`            | browser locale | Locale that sets the order and separator                          |
+| `qui-date-picker` | `firstDayOfWeek` | `first-day-of-week` | `number`            | locale's       | First day of the week in the calendar, from `0` (Sunday) to `6`   |
+| `qui-date-picker` | `invalid`        | `invalid`           | `boolean`           | `false`        | Marks invalid; ignored inside a field                             |
+| `qui-date-picker` | `disabled`       | `disabled`          | `boolean`           | `false`        | Disables; ignored inside a field                                  |
+| `qui-date-picker` | `readOnly`       | `read-only`         | `boolean`           | `false`        | Read-only; ignored inside a field                                 |
+| `qui-date-picker` | `required`       | `required`          | `boolean`           | `false`        | Required; ignored inside a field                                  |
+| `qui-date-picker` | `min`            | `min`               | `string`            | —              | Earliest valid date, as `yyyy-mm-dd`                              |
+| `qui-date-picker` | `max`            | `max`               | `string`            | —              | Latest valid date, as `yyyy-mm-dd`                                |
 
 ## Events
 

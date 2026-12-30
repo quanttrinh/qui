@@ -45,8 +45,6 @@ export class QuiDatePicker extends Mixin(
   @Prop() max?: string;
   /** First day of the week in the calendar, from 0 (Sunday) to 6. Defaults to the locale's. */
   @Prop() firstDayOfWeek?: number;
-  /** Accessible name of the calendar and its button. */
-  @Prop() pickerLabel?: string;
 
   @State() private open = false;
   @State() private view: CalendarView = "days";
@@ -202,7 +200,7 @@ export class QuiDatePicker extends Mixin(
   };
 
   render(): VNode {
-    const label = this.pickerLabel ?? messagesOf(this.host).chooseDate;
+    const label = messagesOf(this.host).chooseDate;
     const { open } = this;
     return this.renderField(
       {
