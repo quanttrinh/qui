@@ -27,6 +27,7 @@ describe("validity", () => {
     ["qui-textarea", "<textarea required></textarea>"],
     ["qui-number-input", NATIVE_INPUT],
     ["qui-date-picker", NATIVE_INPUT],
+    ["qui-time-picker", NATIVE_INPUT],
     ["qui-otp-input", NATIVE_INPUT],
     ["qui-checkbox", '<input type="checkbox" required>'],
     ["qui-switch", '<input type="checkbox" required>'],
@@ -48,6 +49,14 @@ describe("validity", () => {
 
     expect(validity.badInput).toBe(true);
     expect(validationMessage).toBe(nativeMessage('<input type="date" required>'));
+  });
+
+  it("reports an incomplete time as bad input", async () => {
+    const { root } = await render(<qui-time-picker timeLocale="en-GB" value="14:3" />);
+    const { validationMessage, validity } = controlIn(root, "qui-time-picker");
+
+    expect(validity.badInput).toBe(true);
+    expect(validationMessage).toBe(nativeMessage('<input type="time" required>'));
   });
 
   it("gives the reason in the `invalid` event, which can hide the browser's message", async () => {
@@ -84,6 +93,7 @@ describe("validity", () => {
     "qui-radio-group",
     "qui-checkbox",
     "qui-date-picker",
+    "qui-time-picker",
   ])("shows `invalid` on %s without changing its validity", async (tag) => {
     const { root, setProps } = await render(h(tag, { invalid: true }));
     const control = controlIn(root, tag);

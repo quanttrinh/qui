@@ -41,6 +41,7 @@ describe("submitting with Enter", () => {
     "qui-input",
     "qui-number-input",
     "qui-date-picker",
+    "qui-time-picker",
     "qui-otp-input",
     "qui-combobox",
     "qui-checkbox",

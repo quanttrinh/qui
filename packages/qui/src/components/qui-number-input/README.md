@@ -89,7 +89,7 @@ field's state and label.
 | `--qui-field-error-color`         | `--md-sys-color-error`              | Invalid border         |
 
 These are shared by the field-surface family (`qui-input`, `qui-number-input`, `qui-date-picker`,
-`qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
+`qui-time-picker`, `qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
 `qui-field` or a form section can theme all of its controls:
 
 ```css

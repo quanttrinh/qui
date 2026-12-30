@@ -3,21 +3,15 @@ import type { MaskitoPreprocessor } from "@maskito/core";
 import { maskitoChangeEventPlugin, maskitoTransform } from "@maskito/core";
 import { maskitoDate, maskitoWithDateDefaults } from "@maskito/kit";
 
-import type { InputMask } from "../shared/mixins/masked-input";
+import type { PickerMask } from "../shared/mixins/picker-input";
 
 import { isRealDate } from "./calendar";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const DIGITS = /\d+/gu;
 
-export interface DateMask extends InputMask {
-  readonly locale: string;
-  /** The expected format, such as `mm/dd/yyyy`. */
-  readonly placeholder: string;
-}
-
 /** Maskito's date mask in the locale's order, with ISO dates as the plain value. */
-export function createDateMask(locale: string): DateMask {
+export function createDateMask(locale: string): PickerMask {
   // `step` lets the arrow keys change the part under the caret, like a native date input.
   const { mode, separator } = maskitoWithDateDefaults({ locale });
   const params = { mode, separator, step: 1 };

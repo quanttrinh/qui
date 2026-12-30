@@ -34,6 +34,12 @@ import Layout from "../../layouts/Layout.astro";
                     <qui-field-error-text>Enter a full date.</qui-field-error-text>
                 </qui-field>
                 <qui-field required>
+                    <qui-field-label>Start time<qui-field-required-indicator></qui-field-required-indicator>
+                    </qui-field-label>
+                    <qui-time-picker name="time" min="08:00" max="22:00"></qui-time-picker>
+                    <qui-field-error-text>Enter a time from 8:00 to 22:00.</qui-field-error-text>
+                </qui-field>
+                <qui-field required>
                     <qui-field-label>Guests<qui-field-required-indicator></qui-field-required-indicator>
                     </qui-field-label>
                     <qui-number-input

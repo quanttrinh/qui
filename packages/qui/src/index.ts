@@ -53,6 +53,7 @@ export type {
 } from "./components/shared/mixins/masked-input";
 
 export { QuiDatePicker } from "./components/qui-date-picker/qui-date-picker";
+export { QuiTimePicker } from "./components/qui-time-picker/qui-time-picker";
 
 export { QuiNumberInput } from "./components/qui-number-input/qui-number-input";
 

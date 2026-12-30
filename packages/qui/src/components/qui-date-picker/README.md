@@ -90,7 +90,7 @@ field's state and label.
 | `--qui-field-error-color`         | `--md-sys-color-error`              | Invalid border         |
 
 These are shared by the field-surface family (`qui-input`, `qui-number-input`, `qui-date-picker`,
-`qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
+`qui-time-picker`, `qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`) and inherit from the host or any ancestor, so a
 `qui-field` or a form section can theme all of its controls:
 
 ```css
@@ -141,5 +141,5 @@ These follow the [W3C date picker pattern](https://www.w3.org/WAI/ARIA/apg/patte
 
 ## Related
 
-- [`qui-popover`](../qui-popover/README.md), [`qui-input`](../qui-input/README.md), [`qui-number-input`](../qui-number-input/README.md),
+- [`qui-time-picker`](../qui-time-picker/README.md), [`qui-popover`](../qui-popover/README.md), [`qui-input`](../qui-input/README.md), [`qui-number-input`](../qui-number-input/README.md),
   [`qui-field`](../qui-field/README.md)
