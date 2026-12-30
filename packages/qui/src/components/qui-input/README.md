@@ -66,15 +66,15 @@ ignore `none` on a password, and `disc` on plain text still lets screen readers 
 | `qui-input` | `minLength`          | `min-length`          | `number`              | —        | Minimum characters                                            |
 | `qui-input` | `inputPattern`       | `input-pattern`       | `string`              | —        | Native validation pattern                                     |
 | `qui-input` | `invalid`            | `invalid`             | `boolean`             | `false`  | Marks invalid; ignored inside a field                         |
-| `qui-input` | `disabled`           | `disabled`            | `boolean`             | `false`  | Disables; ignored inside a field                              |
+| `qui-input` | `disabled`           | `disabled`            | `boolean`             | `false`  | Disables the control                                          |
 | `qui-input` | `readOnly`           | `read-only`           | `boolean`             | `false`  | Read-only; ignored inside a field                             |
 | `qui-input` | `required`           | `required`            | `boolean`             | `false`  | Required; ignored inside a field                              |
 
 ## Events
 
-| Tag         | Event         | Detail                                     | Description              |
-| ----------- | ------------- | ------------------------------------------ | ------------------------ |
-| `qui-input` | `valuechange` | `{ value: string; unmaskedValue: string }` | Emitted after every edit |
+| Tag         | Event         | Detail                                     | Description                                                                                                |
+| ----------- | ------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `qui-input` | `valuechange` | `{ value: string; unmaskedValue: string }` | Emitted after every edit. `value` is the text shown, and `unmaskedValue` leaves out the literals of a mask |
 
 ## Methods
 

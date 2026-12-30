@@ -72,8 +72,6 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 | `qui-combobox` | `keepOpen`          | `keep-open`           | `boolean`            | `false`      | Keep the list open after a selection; `multiple` always does |
 | `qui-combobox` | `open`              | `open`                | `boolean`            | —            | Controlled open state                                        |
 | `qui-combobox` | `defaultOpen`       | `default-open`        | `boolean`            | `false`      | Initial open state                                           |
-| `qui-combobox` | `overscan`          | `overscan`            | `number`             | `6`          | Extra rows above/below the window                            |
-| `qui-combobox` | `estimateSize`      | `estimate-size`       | `number`             | `38`         | Initial row-height estimate                                  |
 | `qui-combobox` | `inputValue`        | `input-value`         | `string`             | —            | Controlled input text                                        |
 | `qui-combobox` | `defaultInputValue` | `default-input-value` | `string`             | `""`         | Initial input text                                           |
 | `qui-combobox` | `placeholder`       | `placeholder`         | `string`             | —            | Placeholder text                                             |
@@ -90,7 +88,7 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 | -------------- | ------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `qui-combobox` | `valuechange`      | `{ value: string[]; items: ComboboxOption[] }` | Selected values changed                                                                        |
 | `qui-combobox` | `inputvaluechange` | `{ inputValue: string; reason: string }`       | Input text changed                                                                             |
-| `qui-combobox` | `openchange`       | `{ open: boolean; reason: string }`            | List opened or closed                                                                          |
+| `qui-combobox` | `openchange`       | `{ open: boolean; reason: string }`            | List opened or closed. Does not bubble                                                         |
 | `qui-combobox` | `optionrows`       | `OptionRow[]`                                  | Rendered options changed; see [custom option content](#custom-option-content). Does not bubble |
 
 ## Methods

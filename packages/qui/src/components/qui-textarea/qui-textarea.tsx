@@ -43,8 +43,6 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   @Prop() value?: string;
   /** The initial value for an uncontrolled textarea. */
   @Prop() defaultValue?: string;
-  /** The form field name. */
-  @Prop({ reflect: true }) name?: string;
   /** Placeholder text. */
   @Prop() placeholder?: string;
   /** Initial number of visible rows; the minimum when `resize` is `"auto"`. */
@@ -65,8 +63,8 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   @Prop() noSpellcheck = false;
   /** Marks the textarea invalid. Ignored while nested in a `qui-field`. */
   @Prop() invalid = false;
-  /** Disables the textarea. Ignored while nested in a `qui-field`. */
-  @Prop() disabled = false;
+  /** Disables the textarea. */
+  @Prop({ reflect: true }) disabled = false;
   /** Makes the textarea read-only. Ignored while nested in a `qui-field`. */
   @Prop() readOnly = false;
   /** Marks the textarea required. Ignored while nested in a `qui-field`. */

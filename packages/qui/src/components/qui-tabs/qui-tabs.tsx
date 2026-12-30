@@ -23,7 +23,7 @@ const styles = {
   }),
 };
 
-export interface TabsValueChangeDetails {
+export interface TabChangeDetails {
   value: string | undefined;
 }
 
@@ -47,10 +47,10 @@ export class QuiTabs extends Mixin(ShadowStylesMixin, ControllerHostMixin, Conte
   @Prop() deselectable = false;
 
   /** Emitted whenever the selected tab changes. */
-  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<TabsValueChangeDetails>;
+  @Event({ eventName: "tabchange", bubbles: false }) tabChange!: EventEmitter<TabChangeDetails>;
 
   private readonly controller = new TabsController(this, (value) => {
-    this.valueChange.emit({ value });
+    this.tabChange.emit({ value });
   });
   private readonly provider = new ContextProviderController(
     this,

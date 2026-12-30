@@ -35,11 +35,6 @@ export interface ComboboxInputDetails {
   reason: string;
 }
 
-export interface ComboboxOpenChangeDetails {
-  open: boolean;
-  reason: string;
-}
-
 function displayValueFor(
   items: readonly OptionItem[],
   values: readonly string[],
@@ -91,9 +86,6 @@ export class QuiCombobox extends Mixin(
 
   /** Emitted whenever the input value changes. */
   @Event({ eventName: "inputvaluechange" }) inputValueChange!: EventEmitter<ComboboxInputDetails>;
-
-  /** Emitted whenever the list opens or closes. */
-  @Event({ eventName: "openchange" }) openChange!: EventEmitter<ComboboxOpenChangeDetails>;
 
   private rootEl?: HTMLDivElement;
   private inputEl?: HTMLInputElement;

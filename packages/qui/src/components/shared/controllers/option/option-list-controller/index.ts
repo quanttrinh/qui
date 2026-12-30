@@ -29,8 +29,6 @@ export interface OptionListHost extends FormControlHost {
   readonly deselectable?: boolean;
   readonly open?: boolean;
   readonly defaultOpen: boolean;
-  readonly overscan: number;
-  readonly estimateSize: number;
   readonly valueChange: EventEmitter<{ value: string[]; items: OptionItem[] }>;
   readonly optionRows: EventEmitter<OptionRow[]>;
   readonly openChange: EventEmitter<{ open: boolean; reason: string }>;
@@ -110,9 +108,7 @@ export class OptionListController {
       },
     });
     this.window = new ListWindowController(host, {
-      getEstimateSize: () => host.estimateSize,
       fallbackViewportSize: PANEL_MAX_HEIGHT,
-      getOverscan: () => host.overscan,
     });
     this.navigation = new OptionListNavigationController(host, {
       getItems: () => this.visibleItems,

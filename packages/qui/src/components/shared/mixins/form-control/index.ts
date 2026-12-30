@@ -1,10 +1,11 @@
 import type { MixedInCtor } from "@stencil/core";
 
-import { Prop } from "@stencil/core";
+import { Prop, Watch } from "@stencil/core";
 
 import type { FormController } from "../../controllers/form-controller";
 
 export interface FormControlMixinInstance {
+  name?: string;
   readonly validity: ValidityState;
   readonly validationMessage: string;
   formResetCallback(): void;
@@ -18,6 +19,9 @@ const FormControlMixin = (Base: MixedInCtor): MixedInCtor<FormControlMixinInstan
     declare protected readonly form: FormController;
     declare internals: ElementInternals;
 
+    /** The form field name. */
+    @Prop({ reflect: true }) name?: string;
+
     /** What is wrong with the value, as on a native control. */
     @Prop({ attribute: null })
     get validity(): ValidityState {
@@ -29,6 +33,11 @@ const FormControlMixin = (Base: MixedInCtor): MixedInCtor<FormControlMixinInstan
     @Prop({ attribute: null })
     get validationMessage(): string {
       return this.internals?.validationMessage;
+    }
+
+    @Watch("name")
+    syncName(): void {
+      this.form.sync();
     }
 
     formResetCallback(): void {

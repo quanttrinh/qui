@@ -14,10 +14,6 @@ const styles = {
   root: css({ display: "flex", flexDir: "column", gap: "2px", w: "full" }),
 };
 
-export interface AccordionValueChangeDetails {
-  value: string[];
-}
-
 /** Accordion of `qui-accordion-item`s, each with a `qui-accordion-trigger` and `qui-accordion-content`. */
 @Component({
   tag: "qui-accordion",
@@ -46,10 +42,12 @@ export class QuiAccordion extends Mixin(
   @Prop() headingLevel = 3;
 
   /** Emitted whenever the expanded values change. */
-  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<AccordionValueChangeDetails>;
+  @Event({ eventName: "accordionchange", bubbles: false }) accordionChange!: EventEmitter<{
+    value: string[];
+  }>;
 
   private readonly controller = new AccordionController(this, (value) => {
-    this.valueChange.emit({ value });
+    this.accordionChange.emit({ value });
   });
   private readonly provider = new ContextProviderController(
     this,

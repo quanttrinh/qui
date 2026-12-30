@@ -94,7 +94,7 @@ describe("qui-tabs", () => {
         <qui-tab-panel value="two">Two panel</qui-tab-panel>
       </qui-tabs>,
     );
-    const spy = spyOnEvent("valuechange");
+    const spy = spyOnEvent("tabchange");
     const parts = tabs(root);
 
     expect(getComputedStyle(parts[0].triggerHost).display).toBe("flex");
@@ -198,7 +198,7 @@ describe("qui-tabs controlled behavior", () => {
         <qui-tab-panel value="two">Two panel</qui-tab-panel>
       </qui-tabs>,
     );
-    const spy = spyOnEvent("valuechange");
+    const spy = spyOnEvent("tabchange");
     const parts = tabs(root);
 
     parts[1].trigger.click();
@@ -246,7 +246,7 @@ describe("qui-tabs controlled behavior", () => {
         <qui-tab-panel value="three">Three panel</qui-tab-panel>
       </qui-tabs>,
     );
-    const spy = spyOnEvent("valuechange");
+    const spy = spyOnEvent("tabchange");
     const parts = tabs(root);
 
     expect(parts[1].trigger.disabled).toBe(true);
@@ -276,7 +276,7 @@ describe("qui-tabs controlled behavior", () => {
         <qui-tab-panel value="two">Two panel</qui-tab-panel>
       </qui-tabs>,
     );
-    const spy = spyOnEvent("valuechange");
+    const spy = spyOnEvent("tabchange");
     const parts = tabs(root);
 
     await setProps({ deselectable: true });

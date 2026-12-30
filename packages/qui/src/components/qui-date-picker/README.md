@@ -34,7 +34,7 @@ field's state and label.
 | `qui-date-picker` | `dateLocale`     | `date-locale`       | `string`            | browser locale | Locale that sets the order and separator                          |
 | `qui-date-picker` | `firstDayOfWeek` | `first-day-of-week` | `number`            | locale's       | First day of the week in the calendar, from `0` (Sunday) to `6`   |
 | `qui-date-picker` | `invalid`        | `invalid`           | `boolean`           | `false`        | Marks invalid; ignored inside a field                             |
-| `qui-date-picker` | `disabled`       | `disabled`          | `boolean`           | `false`        | Disables; ignored inside a field                                  |
+| `qui-date-picker` | `disabled`       | `disabled`          | `boolean`           | `false`        | Disables the control                                              |
 | `qui-date-picker` | `readOnly`       | `read-only`         | `boolean`           | `false`        | Read-only; ignored inside a field                                 |
 | `qui-date-picker` | `required`       | `required`          | `boolean`           | `false`        | Required; ignored inside a field                                  |
 | `qui-date-picker` | `min`            | `min`               | `string`            | —              | Earliest valid date, as `yyyy-mm-dd`                              |
@@ -42,16 +42,16 @@ field's state and label.
 
 ## Events
 
-| Tag               | Event         | Detail                                     | Description                      |
-| ----------------- | ------------- | ------------------------------------------ | -------------------------------- |
-| `qui-date-picker` | `valuechange` | `{ value: string; unmaskedValue: string }` | Emitted after every edit or pick |
+| Tag               | Event         | Detail                                      | Description                      |
+| ----------------- | ------------- | ------------------------------------------- | -------------------------------- |
+| `qui-date-picker` | `valuechange` | `{ value: string; formattedValue: string }` | Emitted after every edit or pick |
 
 ## Methods
 
 | Tag               | Method                   | Returns           | Description                                |
 | ----------------- | ------------------------ | ----------------- | ------------------------------------------ |
 | `qui-date-picker` | `focusControl(options?)` | `Promise<void>`   | Focuses the text input                     |
-| `qui-date-picker` | `getValue()`             | `Promise<string>` | Current text, including uncontrolled edits |
+| `qui-date-picker` | `getValue()`             | `Promise<string>` | Current date, including uncontrolled edits |
 
 ## Slots
 
@@ -106,8 +106,9 @@ These are shared by the field-surface family (`qui-input`, `qui-number-input`, `
 
 - The mask is the [Maskito kit date mask](https://maskito.dev/kit/date). The
   locale comes from `date-locale`, then the document `lang`, then the browser.
-- `unmaskedValue` and the submitted form value are `yyyy-mm-dd`, or empty until
-  the date is complete. `getValue()` and `valuechange`'s `value` are the text.
+- `value` in `valuechange`, `getValue()` and the submitted form value are
+  `yyyy-mm-dd`, or empty until the date is complete. `formattedValue` is the text
+  shown.
 - Pasted and autofilled `yyyy-mm-dd` dates are converted to the shown format.
 - The up and down arrow keys change the part under the caret.
 - Dates that do not exist, such as 31 February, and dates outside `min` and

@@ -72,8 +72,6 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 | `qui-select` | `keepOpen`     | `keep-open`       | `boolean`            | `false` | Keep the list open after a selection; `multiple` always does |
 | `qui-select` | `open`         | `open`            | `boolean`            | —       | Controlled open state                                        |
 | `qui-select` | `defaultOpen`  | `default-open`    | `boolean`            | `false` | Initial open state                                           |
-| `qui-select` | `overscan`     | `overscan`        | `number`             | `6`     | Extra rows above/below the window                            |
-| `qui-select` | `estimateSize` | `estimate-size`   | `number`             | `38`    | Initial row-height estimate                                  |
 | `qui-select` | `deselectable` | `deselectable`    | `boolean`            | `false` | Selecting the current value clears it                        |
 
 ## Events
@@ -81,7 +79,7 @@ const [rows, setRows] = useState<OptionRow[]>([]);
 | Tag          | Event         | Detail                                       | Description                                                                                    |
 | ------------ | ------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `qui-select` | `valuechange` | `{ value: string[]; items: SelectOption[] }` | Emitted whenever the selection changes                                                         |
-| `qui-select` | `openchange`  | `{ open: boolean; reason: string }`          | Emitted whenever the list opens or closes                                                      |
+| `qui-select` | `openchange`  | `{ open: boolean; reason: string }`          | Emitted whenever the list opens or closes. It does not bubble                                  |
 | `qui-select` | `optionrows`  | `OptionRow[]`                                | Rendered options changed; see [custom option content](#custom-option-content). Does not bubble |
 
 ## Methods
@@ -159,8 +157,7 @@ These are shared by the field-surface family (`qui-input`, `qui-textarea`,
 
 - Options come from light-DOM `qui-option` children (observed) or `items`.
   Property items are not copied and take precedence.
-- Rows are measured and virtualized; `overscan` and `estimate-size` tune the
-  window.
+- Rows are measured and virtualized.
 - In HTML, `value` and `default-value` take one value. Set an array from
   JavaScript for several. `valuechange` and `getValue()` always give an array.
 - Disabled options cannot be selected; `deselectable` clears a single selection.

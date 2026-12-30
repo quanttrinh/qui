@@ -1,10 +1,19 @@
 import type { MaskitoNumberParams } from "@maskito/kit";
-import type { VNode } from "@stencil/core";
+import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, AttachInternals, Component, Element, Prop, State, Watch } from "@stencil/core";
+import {
+  Mixin,
+  AttachInternals,
+  Component,
+  Element,
+  Event,
+  Prop,
+  State,
+  Watch,
+} from "@stencil/core";
 
 import type { FormValidity } from "../shared/controllers";
-import type { InputMask } from "../shared/mixins/masked-input";
+import type { FormattedValueDetails, InputMask } from "../shared/mixins/masked-input";
 import type { NumberConstraints } from "./number-mask";
 
 import { nativeControlValidity } from "../shared/controllers";
@@ -47,6 +56,9 @@ export class QuiNumberInput extends Mixin(
   @Prop() min?: number;
   /** Upper bound for stepping and validation. */
   @Prop() max?: number;
+
+  /** Emitted after every edit. */
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<FormattedValueDetails>;
 
   @State() private canIncrement = true;
   @State() private canDecrement = true;
@@ -94,6 +106,10 @@ export class QuiNumberInput extends Mixin(
       this.numberMask = { key, params, ...createNumberMask(params) };
     }
     return this.numberMask;
+  }
+
+  protected emitValue(formattedValue: string, value: string): void {
+    this.valueChange.emit({ value, formattedValue });
   }
 
   protected inputValidity(): FormValidity {

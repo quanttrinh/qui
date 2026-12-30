@@ -5,6 +5,7 @@ import type { FieldControlHandle } from "../../helpers/field/control";
 import type { ReactiveControllerHost } from "../reactive-controller";
 
 import { ariaAttr } from "../../helpers/aria/attr";
+import { submitImplicitly } from "../../helpers/dom/submit";
 import { shallowEqual } from "../../helpers/equality";
 import { fieldContext } from "../../helpers/field/context";
 import { ContextPartController } from "../context-part-controller";
@@ -213,9 +214,30 @@ export class FormController extends ReactiveControllerBase<FormControlHost> {
     internals.setValidity(validity.flags, validity.message, validity.element);
   }
 
+  hostConnected(): void {
+    if (!Build.isServer) {
+      this.hostElement.addEventListener("keypress", this.handleKeyPress);
+    }
+  }
+
   hostDidRender(): void {
     this.sync();
   }
+
+  /** The form cannot see inputs in a shadow root, so Enter has to submit it. Browsers skip `keypress` after a cancelled `keydown`. */
+  private readonly handleKeyPress = (event: KeyboardEvent): void => {
+    const [target] = event.composedPath();
+    const { form } = this.host.internals;
+    if (
+      event.key === "Enter" &&
+      !event.defaultPrevented &&
+      form !== null &&
+      target instanceof HTMLInputElement &&
+      this.hostElement.shadowRoot?.contains(target) === true
+    ) {
+      submitImplicitly(form);
+    }
+  };
 
   private selectionValidity(form: FormState): FormValidity {
     if (this.isRequired && form.values.length === 0) {

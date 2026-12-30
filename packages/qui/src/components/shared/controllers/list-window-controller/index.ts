@@ -6,16 +6,19 @@ import type { ReactiveControllerHost } from "../reactive-controller";
 import { ListMetrics, scrollIndexIntoView } from "../../helpers/list-window/model";
 import { ReactiveControllerBase } from "../reactive-controller";
 
+/** Extra rows rendered above and below the visible window. */
+const OVERSCAN = 6;
+/** Row height in pixels until a row is measured. */
+const ESTIMATED_SIZE = 38;
+
 interface ListWindowControllerOptions {
-  getEstimateSize: () => number;
   fallbackViewportSize: number;
-  getOverscan: () => number;
 }
 
 /** List virtualization: measured sizes, scroll offset, viewport, and reveal. */
 export class ListWindowController extends ReactiveControllerBase {
   private readonly options: ListWindowControllerOptions;
-  private readonly metrics: ListMetrics;
+  private readonly metrics = new ListMetrics({ estimate: ESTIMATED_SIZE });
   private offset = 0;
   private viewport?: HTMLElement;
   private resizeObserver?: ResizeObserver;
@@ -25,17 +28,15 @@ export class ListWindowController extends ReactiveControllerBase {
   constructor(host: ReactiveControllerHost, options: ListWindowControllerOptions) {
     super(host);
     this.options = options;
-    this.metrics = new ListMetrics({ estimate: options.getEstimateSize() });
   }
 
   getList<TItem>(items: readonly TItem[]): ListWindow<TItem> {
-    this.metrics.setEstimate(this.options.getEstimateSize());
     return this.metrics.window({
       items,
       viewportSize: this.viewportHeight,
       fallbackViewportSize: this.options.fallbackViewportSize,
       scrollOffset: this.offset,
-      overscan: this.options.getOverscan(),
+      overscan: OVERSCAN,
     });
   }
 

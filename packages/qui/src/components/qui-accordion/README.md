@@ -42,9 +42,9 @@ Accordion composed from an accordion root, item, trigger, and content.
 
 ## Events
 
-| Tag             | Event         | Detail                | Description                             |
-| --------------- | ------------- | --------------------- | --------------------------------------- |
-| `qui-accordion` | `valuechange` | `{ value: string[] }` | Emitted whenever expanded values change |
+| Tag             | Event             | Detail                | Description                                                 |
+| --------------- | ----------------- | --------------------- | ----------------------------------------------------------- |
+| `qui-accordion` | `accordionchange` | `{ value: string[] }` | Emitted whenever expanded values change. It does not bubble |
 
 ## Methods
 
@@ -85,7 +85,7 @@ None.
 - Single mode replaces the expanded value; multiple mode adds/removes.
 - Closing the only open item requires `collapsible` in single mode.
 - In HTML, `value` and `default-value` take one value. Set an array from
-  JavaScript for several. `valuechange` always gives an array.
+  JavaScript for several. `accordionchange` always gives an array.
 - Each trigger is a heading. Set `heading-level` to one more than the heading
   above the accordion, such as `2` directly under an `<h1>`.
 - Arrow, Home, and End keys move focus between triggers within one accordion.

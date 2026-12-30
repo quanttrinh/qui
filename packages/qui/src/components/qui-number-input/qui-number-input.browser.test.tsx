@@ -387,7 +387,7 @@ describe("qui-number-input typing", () => {
     await waitForChanges();
 
     expect(input.value).toBe(",5");
-    expect(spy).toHaveReceivedEventDetail({ value: ",5", unmaskedValue: "0.5" });
+    expect(spy).toHaveReceivedEventDetail({ value: "0.5", formattedValue: ",5" });
   });
 
   it("allows a partial negative number while editing", async () => {

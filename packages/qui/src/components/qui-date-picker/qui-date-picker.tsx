@@ -1,9 +1,20 @@
-import type { VNode } from "@stencil/core";
+import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, AttachInternals, Component, Element, h, Prop, State, Watch } from "@stencil/core";
+import {
+  Mixin,
+  AttachInternals,
+  Component,
+  Element,
+  Event,
+  h,
+  Prop,
+  State,
+  Watch,
+} from "@stencil/core";
 
 import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { FormValidity } from "../shared/controllers";
+import type { FormattedValueDetails } from "../shared/mixins/masked-input";
 import type { CalendarFormat, CalendarView, DateRange } from "./calendar";
 import type { DateMask } from "./date-mask";
 
@@ -45,6 +56,9 @@ export class QuiDatePicker extends Mixin(
   @Prop() max?: string;
   /** First day of the week in the calendar, from 0 (Sunday) to 6. Defaults to the locale's. */
   @Prop() firstDayOfWeek?: number;
+
+  /** Emitted after every edit or pick. */
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<FormattedValueDetails>;
 
   @State() private open = false;
   @State() private view: CalendarView = "days";
@@ -89,6 +103,10 @@ export class QuiDatePicker extends Mixin(
       this.dateMask = createDateMask(locale);
     }
     return this.dateMask;
+  }
+
+  protected emitValue(formattedValue: string, value: string): void {
+    this.valueChange.emit({ value, formattedValue });
   }
 
   protected inputValidity(): FormValidity {

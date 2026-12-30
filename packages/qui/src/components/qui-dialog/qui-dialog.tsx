@@ -78,13 +78,13 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Prop() accessibleLabel?: string;
 
   /** Emitted whenever the open state changes. */
-  @Event({ eventName: "openchange" }) openChange!: EventEmitter<{
+  @Event({ eventName: "openchange", bubbles: false }) openChange!: EventEmitter<{
     open: boolean;
     returnValue: string;
   }>;
 
   /** Emitted when the native dialog fires `cancel`. */
-  @Event({ eventName: "dialogcancel" }) dialogCancel!: EventEmitter<void>;
+  @Event({ eventName: "dialogcancel", bubbles: false }) dialogCancel!: EventEmitter<void>;
 
   private dialogEl?: HTMLDialogElement;
   /** The open state while the `open` prop is unset. */

@@ -20,11 +20,6 @@ export interface SelectValueChangeDetails {
   items: SelectOption[];
 }
 
-export interface SelectOpenChangeDetails {
-  open: boolean;
-  reason: string;
-}
-
 function labelsForValues(
   items: readonly OptionItem[],
   values: readonly string[],
@@ -54,9 +49,6 @@ export class QuiSelect extends Mixin(
 
   /** Emitted whenever the selected values change. */
   @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<SelectValueChangeDetails>;
-
-  /** Emitted whenever the list opens or closes. */
-  @Event({ eventName: "openchange" }) openChange!: EventEmitter<SelectOpenChangeDetails>;
 
   private triggerEl?: HTMLButtonElement;
   private typeahead = "";

@@ -102,6 +102,17 @@ text does not matter, so `disabled="false"` is still disabled. Every boolean pro
 therefore defaults to off and is named for the less common case, such as
 `non-modal` or `keep-open`. `open` and `checked` have a third state; see below.
 
+## Events
+
+`valuechange`, `inputvaluechange` and `checkedchange` bubble, like the native `input` event, so a form
+can listen for all of its controls. Every other event stays on the component that sent it.
+
+## Submitting with Enter
+
+Enter in a text input, checkbox, switch or radio submits the form, as with native controls: it clicks
+the first submit button, and does nothing if that button is disabled. Without one, it submits a form
+that has a single field. Call `preventDefault()` on `keydown` to stop it.
+
 ## State props
 
 `value`, `checked` and `open` follow one rule: a prop you set wins, and the
@@ -117,7 +128,7 @@ update the prop in response. Form reset and restore only change internal state.
 - **Text entry is the exception.** Like a native `<input>`, `qui-input`,
   `qui-number-input`, `qui-date-picker`, `qui-otp-input` and `qui-textarea` accept typing while `value` is set. Setting a new `value`
   replaces the text, and a form reset returns to `value`. To keep text and prop
-  in step, copy `valuechange` back to `value`.
+  in step, copy `value` from `valuechange` back to `value`.
 - When a mask or filter changes a supplied `value`, the inputs show and emit the
   result but leave the prop as it was.
 
@@ -137,7 +148,7 @@ read the live value with component methods instead of reaching into shadow DOM:
 
 ```ts
 const input = document.querySelector("qui-input");
-await input.getValue(); // current native input value
+await input.getValue(); // what the form submits
 
 const checkbox = document.querySelector("qui-checkbox");
 await checkbox.getChecked(); // true | false

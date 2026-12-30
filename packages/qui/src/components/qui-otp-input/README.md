@@ -45,15 +45,15 @@ otp.addEventListener("valuechange", (event) => {
 | `qui-otp-input` | `autocomplete` | `autocomplete`  | `string`                               | `"one-time-code"` | Autocomplete hint                                         |
 | `qui-otp-input` | `keyboardHint` | `keyboard-hint` | `InputEnterKeyHint`                    | `""`              | Native `enterkeyhint`                                     |
 | `qui-otp-input` | `invalid`      | `invalid`       | `boolean`                              | `false`           | Marks invalid; ignored inside a field                     |
-| `qui-otp-input` | `disabled`     | `disabled`      | `boolean`                              | `false`           | Disables; ignored inside a field                          |
+| `qui-otp-input` | `disabled`     | `disabled`      | `boolean`                              | `false`           | Disables the control                                      |
 | `qui-otp-input` | `readOnly`     | `read-only`     | `boolean`                              | `false`           | Read-only; ignored inside a field                         |
 | `qui-otp-input` | `required`     | `required`      | `boolean`                              | `false`           | Required; ignored inside a field                          |
 
 ## Events
 
-| Tag             | Event         | Detail                                     | Description                                        |
-| --------------- | ------------- | ------------------------------------------ | -------------------------------------------------- |
-| `qui-otp-input` | `valuechange` | `{ value: string; unmaskedValue: string }` | Emitted after every edit. Both values are the code |
+| Tag             | Event         | Detail              | Description              |
+| --------------- | ------------- | ------------------- | ------------------------ |
+| `qui-otp-input` | `valuechange` | `{ value: string }` | Emitted after every edit |
 
 ## Methods
 

@@ -46,10 +46,10 @@ stays hidden until it opens. Leave the trigger out to open the dialog with
 
 ## Events
 
-| Tag          | Event          | Detail                                   | Description                                   |
-| ------------ | -------------- | ---------------------------------------- | --------------------------------------------- |
-| `qui-dialog` | `openchange`   | `{ open: boolean; returnValue: string }` | Emitted whenever the open state changes       |
-| `qui-dialog` | `dialogcancel` | `void`                                   | Emitted when the native dialog fires `cancel` |
+| Tag          | Event          | Detail                                   | Description                                                       |
+| ------------ | -------------- | ---------------------------------------- | ----------------------------------------------------------------- |
+| `qui-dialog` | `openchange`   | `{ open: boolean; returnValue: string }` | Emitted whenever the open state changes. It does not bubble       |
+| `qui-dialog` | `dialogcancel` | `void`                                   | Emitted when the native dialog fires `cancel`. It does not bubble |
 
 ## Methods
 

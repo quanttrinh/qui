@@ -14,11 +14,8 @@ export function setUpMixer(): void {
   }
 
   for (const type of ["valuechange", "checkedchange"]) {
-    form?.addEventListener(type, (event) => {
-      // Tabs and accordions emit `valuechange` too, but are not form controls.
-      if (event.target instanceof Element && event.target.hasAttribute("name")) {
-        setChanged(true);
-      }
+    form?.addEventListener(type, () => {
+      setChanged(true);
     });
   }
 

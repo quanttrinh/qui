@@ -39,9 +39,9 @@ Tabs composed from a tabs root, tab list, tab trigger, and tab panel.
 
 ## Events
 
-| Tag        | Event         | Detail                           | Description                               |
-| ---------- | ------------- | -------------------------------- | ----------------------------------------- |
-| `qui-tabs` | `valuechange` | `{ value: string \| undefined }` | Emitted whenever the selected tab changes |
+| Tag        | Event       | Detail                           | Description                                                   |
+| ---------- | ----------- | -------------------------------- | ------------------------------------------------------------- |
+| `qui-tabs` | `tabchange` | `{ value: string \| undefined }` | Emitted whenever the selected tab changes. It does not bubble |
 
 ## Methods
 

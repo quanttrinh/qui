@@ -1,7 +1,7 @@
 import type { MaskitoOptions } from "@maskito/core";
-import type { VNode } from "@stencil/core";
+import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, AttachInternals, Component, Element, Prop, Watch } from "@stencil/core";
+import { Mixin, AttachInternals, Component, Element, Event, Prop, Watch } from "@stencil/core";
 
 import type { InputMask } from "../shared/mixins/masked-input";
 import type { TextCase } from "./case";
@@ -33,6 +33,14 @@ export type InputTextCase = TextCase;
 
 /** The native `autocapitalize` hints supported by the inner input. */
 export type InputAutocapitalize = "none" | "off" | "sentences" | "on" | "words" | "characters";
+
+/** The values handed to `valuechange` after every edit. */
+export interface InputValueDetails {
+  /** The text shown in the input, which the form also submits. */
+  value: string;
+  /** The value without the literals of a mask. */
+  unmaskedValue: string;
+}
 
 /** A single-line input with optional masks. */
 @Component({
@@ -67,6 +75,9 @@ export class QuiInput extends Mixin(
   /** Native validation pattern. */
   @Prop() inputPattern?: string;
 
+  /** Emitted after every edit. */
+  @Event({ eventName: "valuechange" }) valueChange!: EventEmitter<InputValueDetails>;
+
   private textMask?: TextMask;
 
   @Watch("mask")
@@ -78,6 +89,10 @@ export class QuiInput extends Mixin(
   protected getInputMask(): InputMask {
     this.textMask = resolveTextMask(this.textMask, this.mask, this.textCase);
     return this.textMask;
+  }
+
+  protected emitValue(value: string, unmaskedValue: string): void {
+    this.valueChange.emit({ value, unmaskedValue });
   }
 
   private get resolvedAutocapitalize(): InputAutocapitalize | undefined {
