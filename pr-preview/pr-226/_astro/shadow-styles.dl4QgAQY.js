@@ -1,0 +1,1 @@
+import{u as e}from"./runtime.BMvUd8jo.js";var t=t=>class extends t{connectedCallback(){super.connectedCallback?.(),function(e){let t=e.shadowRoot,n=e.ownerDocument.querySelector(`link[data-qui-styles]`);if(t===null||n===null||t.querySelector(`link[data-qui-styles]`)!==null)return;let r=n.cloneNode();n.nonce&&(r.nonce=n.nonce),t.prepend(r)}(e(this))}};export{t};
