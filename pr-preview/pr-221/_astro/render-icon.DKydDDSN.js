@@ -1,1 +1,0 @@
-import{o as e}from"./runtime.BMvUd8jo.js";function t({path:t,viewBox:n,class:r}){return e(`svg`,{class:r===void 0?void 0:{[r]:!0},viewBox:n,width:`1em`,height:`1em`,"aria-hidden":`true`,focusable:`false`,fill:`currentColor`},[e(`path`,{fill:`currentColor`,d:t})])}export{t};
