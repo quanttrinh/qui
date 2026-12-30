@@ -102,11 +102,20 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
     if (anchor !== undefined) {
       panel.showPopover(anchor === null ? undefined : { source: anchor });
       followAnchor(panel, anchor);
-      // Browsers focus `autofocus` content when a popover opens, but miss slotted content.
-      this.host.querySelector<HTMLElement>("[autofocus]")?.focus();
+      this.focusContent();
       this.listen();
     }
   }
+
+  /** Browsers focus `autofocus` content when a popover opens, but miss slotted content. */
+  private readonly focusContent = (): void => {
+    const target = this.host.querySelector<HTMLElement>("[autofocus]");
+    target?.focus();
+    // Stencil hides components until the outermost one has loaded, and hidden content cannot get focus.
+    if (target?.checkVisibility({ visibilityProperty: true }) === false) {
+      window.addEventListener("appload", this.focusContent, { once: true });
+    }
+  };
 
   private resolveAnchor(): HTMLElement | undefined {
     // Stencil 5.0.0-rc.27 also sets property-only props from attributes, as strings.
@@ -127,6 +136,7 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
     const doc = this.host.ownerDocument;
     doc.removeEventListener("pointerdown", this.handlePointerDown, true);
     doc.removeEventListener("keydown", this.handleKeyDown);
+    window.removeEventListener("appload", this.focusContent);
   }
 
   private readonly handlePointerDown = (event: PointerEvent): void => {
