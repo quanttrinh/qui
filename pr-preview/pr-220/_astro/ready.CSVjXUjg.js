@@ -1,1 +1,0 @@
-async function e(e){await customElements.whenDefined(e.localName),await e.componentOnReady()}export{e as t};
