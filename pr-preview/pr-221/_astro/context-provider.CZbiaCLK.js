@@ -1,0 +1,1 @@
+var e=e=>class extends e{componentShouldUpdate(e){return!this.hostElement.isConnected}};export{e as t};
