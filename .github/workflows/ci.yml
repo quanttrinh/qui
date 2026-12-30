@@ -11,8 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The name is a required check in the branch ruleset.
-  checks:
+  static:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,5 +21,45 @@ jobs:
       - run: aube install --frozen-lockfile
       - run: mise run build
       - run: mise run check
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The Node tests run once, beside Chromium.
+          - browser: chromium
+            install: --only-shell chromium
+            projects: --project unit --project integration --project *(chromium)
+          - browser: firefox
+            install: firefox
+            projects: --project *(firefox)
+          - browser: webkit
+            install: webkit
+            projects: --project *(webkit)
+    name: test (${{ matrix.browser }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - run: aube install --frozen-lockfile
       - run: mise run setup:browsers
-      - run: mise run test:browsers
+        env:
+          BROWSERS: ${{ matrix.install }}
+      - run: |
+          set -f
+          mise run test:browsers -- $PROJECTS
+        env:
+          PROJECTS: ${{ matrix.projects }}
+
+  # The name is a required check in the branch ruleset.
+  checks:
+    needs: [static, test]
+    if: always()
+    runs-on: ubuntu-slim
+    steps:
+      - run: test "$RESULTS" = "success success"
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}

@@ -25,7 +25,8 @@ run = [
 
 [tasks."setup:browsers"]
 description = "Install the test browsers and their system packages"
-run = "aube -F @quanttrinh/qui exec playwright install --with-deps chromium firefox webkit"
+# CI sets BROWSERS to install only what one job needs.
+run = "aube -F @quanttrinh/qui exec playwright install --with-deps ${BROWSERS:-chromium firefox webkit}"
 
 [tasks.dev]
 description = "Start the component dev server"
