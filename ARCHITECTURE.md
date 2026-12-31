@@ -73,6 +73,7 @@ Sizes are gzip, measured in December 2026.
 - **Material's color library at runtime:** 20.5 kB for a theme that CSS derives from one property.
 - **Stencil signals:** they cannot find an ancestor, so context stays. `signalBacking` grew the full library from 59.4 to 62.6 kB, and the button from 13.1 to 16.8 kB.
 - **`focusgroup` for arrow keys:** [only Chromium has it](https://web-platform-dx.github.io/web-features-explorer/features/focusgroup/), so `RovingFocusRegistry` stays.
+- **Scroll-driven animations for the time picker's arrows:** `timeline-scope` made Chromium style every cell twice, so the popup opened about 30% slower. A scroll listener sets an attribute instead.
 - **`referenceTarget`:** only Chromium supported it. ARIA element reflection works in every current browser.
 - **Stencil's automatic JSX (`jsxImportSource`):** it only removes the `h` imports, and adds 0.1 kB to a button and 0.2 kB to the full library.
 - **`@stencil/types-output-target`:** version 1.1.0 does not report missing required props, and its types do not work in Preact 11 or Solid 2. Recheck when both are fixed.

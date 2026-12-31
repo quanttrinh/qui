@@ -21,7 +21,7 @@ import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../sha
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { PickerInputMixin } from "../shared/mixins/picker-input";
 import { defaultTime, parseTime, timeColumns, timeRange } from "./time";
-import { renderTimeColumns, timeFieldNames } from "./time-columns";
+import { markScrollEnds, renderTimeColumns, timeFieldNames } from "./time-columns";
 import { createTimeMask } from "./time-mask";
 
 /** Where each key moves among the enabled cells of a column. */
@@ -108,15 +108,22 @@ export class QuiTimePicker extends Mixin(
     if (!(currentTarget instanceof HTMLElement) || !(target instanceof HTMLButtonElement)) {
       return;
     }
-    const lists = Array.from(currentTarget.children);
+    const lists = Array.from(currentTarget.querySelectorAll('[role="listbox"]'));
     // The popup has a size by now, because it is shown before it gets focus.
     if (this.needsScroll) {
       this.needsScroll = false;
       for (const list of lists) {
-        const cell = list.querySelector<HTMLElement>('[tabindex="0"]');
-        list.scrollTop =
-          cell === null ? 0 : cell.offsetTop - (list.clientHeight - cell.offsetHeight) / 2;
+        // The chosen row comes second, so the rows around it show too.
+        const rows = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
+        const row = rows[Math.max(rows.findIndex(({ tabIndex }) => tabIndex === 0) - 1, 0)];
+        // The browser rounds both offsets the same way, so the first row gives exactly zero.
+        list.scrollTop = row.offsetTop - rows[0].offsetTop;
+        markScrollEnds(list);
       }
+    }
+    // The popup opens on this cell, so it needs no second render.
+    if (this.cursor === undefined && target.tabIndex === 0) {
+      return;
     }
     const column = this.columns[lists.findIndex((list) => list.contains(target))];
     if (column !== undefined && target.parentElement !== null) {
@@ -141,9 +148,9 @@ export class QuiTimePicker extends Mixin(
     } else if (Object.hasOwn(COLUMN_MOVES, key)) {
       event.preventDefault();
       // Morning and afternoon come first in right-to-left pages.
-      const lists = Array.from(list.parentElement?.children ?? []).toSorted(
-        (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left,
-      );
+      const lists = Array.from(
+        this.host.shadowRoot?.querySelectorAll('[role="listbox"]') ?? [],
+      ).toSorted((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
       const next = lists[lists.indexOf(list) + (COLUMN_MOVES[key] ?? 0)];
       next?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
     }

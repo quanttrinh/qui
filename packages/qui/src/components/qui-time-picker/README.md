@@ -62,16 +62,17 @@ field's state and label.
 
 ## CSS parts
 
-| Tag               | Part             | Description                |
-| ----------------- | ---------------- | -------------------------- |
-| `qui-time-picker` | `root`           | Field row                  |
-| `qui-time-picker` | `control`        | Control surface            |
-| `qui-time-picker` | `input`          | Text input                 |
-| `qui-time-picker` | `picker-trigger` | Clock button               |
-| `qui-time-picker` | `times`          | Columns inside the popover |
-| `qui-time-picker` | `hour`           | Hour button                |
-| `qui-time-picker` | `minute`         | Minute button              |
-| `qui-time-picker` | `day-period`     | AM or PM button            |
+| Tag               | Part             | Description                                |
+| ----------------- | ---------------- | ------------------------------------------ |
+| `qui-time-picker` | `root`           | Field row                                  |
+| `qui-time-picker` | `control`        | Control surface                            |
+| `qui-time-picker` | `input`          | Text input                                 |
+| `qui-time-picker` | `picker-trigger` | Clock button                               |
+| `qui-time-picker` | `times`          | Columns inside the popover                 |
+| `qui-time-picker` | `hour`           | Hour button                                |
+| `qui-time-picker` | `minute`         | Minute button                              |
+| `qui-time-picker` | `day-period`     | AM or PM button                            |
+| `qui-time-picker` | `scroll-button`  | Arrow above or below a column that scrolls |
 
 ## CSS custom properties
 
@@ -119,6 +120,8 @@ These are shared by the field-surface family (`qui-input`, `qui-number-input`, `
 - The popup opens on the typed time, or the current hour, with times outside
   `min` and `max` disabled. The names of the columns come from the browser's
   `Intl` data.
+- A small arrow above or below a column shows that there is more, and scrolls to
+  it.
 - Picking writes the time straight away and keeps the popup open, so the other
   columns can follow. In an empty input, an hour picks the full hour.
 - `minute-step` limits only the choices in the popup. Any minute can be typed.
