@@ -1,0 +1,1 @@
+function e(e,{activateOnLabel:t=!1}={}){return{focus:t=>{e()?.focus(t)},click:t?()=>{e()?.click()}:void 0}}export{e as t};
