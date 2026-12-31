@@ -1,17 +1,33 @@
-<div>
-    <qui-button id="levels-button" variant="tonal">Show levels</qui-button>
-    <qui-popover id="levels">
+<div id="popovers" class="row">
+    <qui-button variant="tonal">Show levels</qui-button>
+    <qui-popover>
         <p style="max-width: 220px; padding: 8px">
             Main output peaks at −6 dB, with 6 dB of headroom.
         </p>
     </qui-popover>
+    <qui-button variant="outlined">Show channels</qui-button>
+    <qui-popover offset="md" max-height="sm">
+        <ul style="margin: 0; padding: 8px">
+            <li>Lead vocal</li>
+            <li>Backing vocal</li>
+            <li>Acoustic guitar</li>
+            <li>Electric guitar</li>
+            <li>Bass</li>
+            <li>Keyboard</li>
+            <li>Kick drum</li>
+            <li>Snare drum</li>
+            <li>Overheads</li>
+        </ul>
+    </qui-popover>
 </div>
 
 <script>
-    const popover = document.querySelector<HTMLQuiPopoverElement>("#levels");
-    const button = document.querySelector("#levels-button");
-    if (popover !== null) {
-        button?.addEventListener("click", () => (popover.open = !popover.open));
-        popover.addEventListener("dismiss", () => (popover.open = false));
+    for (const popover of document.querySelectorAll("#popovers qui-popover")) {
+        popover.previousElementSibling?.addEventListener("click", () => {
+            popover.open = !popover.open;
+        });
+        popover.addEventListener("dismiss", () => {
+            popover.open = false;
+        });
     }
 </script>
