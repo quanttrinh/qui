@@ -91,7 +91,11 @@ export { QuiOption } from "./components/qui-option/qui-option";
 export type { OptionItem, OptionRow } from "./components/shared/helpers/option";
 export { QuiPopover } from "./components/qui-popover/qui-popover";
 export type { PopoverDismissEvent } from "./components/qui-popover/qui-popover";
-export type { PopoverPlacement } from "./components/shared/styles/anchored";
+export type {
+  PopoverMaxHeight,
+  PopoverPlacement,
+  PopoverSpace,
+} from "./components/shared/styles/anchored";
 export type { ListOpenChangeDetails } from "./components/shared/mixins/option-control";
 export { QuiSelect } from "./components/qui-select/qui-select";
 export type { SelectOption, SelectValueChangeDetails } from "./components/qui-select/qui-select";

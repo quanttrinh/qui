@@ -189,7 +189,6 @@ const PickerInputMixin = (Base: MixedInCtor): MixedInCtor<PickerInputMixinInstan
             key="popover"
             open={open}
             placement="bottom-end"
-            offset={5}
             onDismiss={this.handleDismiss}
           >
             {open && popup(this.setPopup)}

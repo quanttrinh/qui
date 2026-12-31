@@ -12,9 +12,8 @@ function hasNativeAnchors(): boolean {
   return CSS.supports("position-anchor", "normal");
 }
 
-function pixels(style: CSSStyleDeclaration, property: string, fallback: number): number {
-  const value = Number.parseFloat(style.getPropertyValue(property));
-  return Number.isNaN(value) ? fallback : value;
+function pixels(style: CSSStyleDeclaration, property: string): number {
+  return Number.parseFloat(style.getPropertyValue(property)) || 0;
 }
 
 /** Repeats what the `anchored` style does natively, until the panel closes. */
@@ -33,19 +32,19 @@ async function follow(panel: HTMLElement, anchor: Element): Promise<void> {
     }
     const { noFlip, placement, sameWidth } = panel.dataset;
     const style = getComputedStyle(panel);
-    const padding = pixels(style, "--qui-popover-padding", 8);
+    const padding = pixels(style, "--popover-padding");
     const { x, y } = await computePosition(anchor, panel, {
       strategy: "fixed",
       placement: PLACEMENTS.find((known) => known === placement) ?? "bottom-start",
       middleware: [
-        offset(pixels(style, "--qui-popover-offset", 4)),
+        offset(pixels(style, "--popover-offset")),
         flip({ mainAxis: noFlip === undefined, padding }),
         shift({ padding }),
         size({
           padding,
           apply: ({ availableHeight, rects }) => {
             const limit = `max(0px, ${availableHeight}px)`;
-            panel.style.maxHeight = `min(var(--qui-popover-max-height, 100vh), ${limit})`;
+            panel.style.maxHeight = `min(var(--popover-max-height), ${limit})`;
             panel.style.width = sameWidth === undefined ? "" : `${rects.reference.width}px`;
           },
         }),

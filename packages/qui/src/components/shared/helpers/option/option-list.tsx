@@ -20,6 +20,7 @@ export function optionId(index: number): string | undefined {
   return index === -1 ? undefined : `${LIST_ID}-${index}`;
 }
 
+/** The pixels of the popover's `md` maximum height. */
 export const PANEL_MAX_HEIGHT = 320;
 
 const listStyles = {
@@ -177,7 +178,7 @@ export function renderOptionList<TItem extends OptionItem>({
       open={open}
       sameWidth
       placement="bottom-start"
-      maxHeight={PANEL_MAX_HEIGHT}
+      maxHeight="md"
       bare
       onDismiss={onDismiss}
     >

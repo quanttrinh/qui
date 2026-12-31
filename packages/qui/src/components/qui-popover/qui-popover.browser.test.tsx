@@ -100,7 +100,7 @@ describe("qui-popover placement", () => {
         <button type="button" style={{ width: "200px" }}>
           Anchor
         </button>
-        <qui-popover placement="top-start" offset={12} sameWidth open>
+        <qui-popover placement="top-start" offset="lg" sameWidth open>
           Popover content
         </qui-popover>
       </div>,
@@ -110,9 +110,33 @@ describe("qui-popover placement", () => {
       const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
       const anchor = anchorIn(root).getBoundingClientRect();
       const panel = queryPartIn(popover, "content").getBoundingClientRect();
-      expect(Math.round(panel.bottom)).toBe(Math.round(anchor.top - 12));
+      expect(Math.round(panel.bottom)).toBe(Math.round(anchor.top - 16));
       expect(Math.round(panel.width)).toBe(Math.round(anchor.width));
     });
+  });
+
+  it("takes other sizes from CSS and does not pass named ones to a popup inside", async () => {
+    const { root } = await render(
+      <div>
+        <button type="button">Anchor</button>
+        <qui-popover id="named" maxHeight="sm" open>
+          <button type="button">Inner anchor</button>
+          <qui-popover id="inner" open>
+            <div style={{ height: "200px" }}>Inner</div>
+          </qui-popover>
+        </qui-popover>
+        <qui-popover id="custom" style={{ "--qui-popover-max-height": "90px" }} open>
+          <div style={{ height: "200px" }}>Custom</div>
+        </qui-popover>
+      </div>,
+    );
+    const maxHeight = (id: string): string =>
+      getComputedStyle(queryPartIn(resolveHost(root, `#${id}`), "content")).getPropertyValue(
+        "--popover-max-height",
+      );
+    await expect.poll(() => maxHeight("named")).toBe("160px");
+    expect(maxHeight("inner")).toBe("100vh");
+    expect(maxHeight("custom")).toBe("90px");
   });
 
   it("flips to the other side when the preferred side is too small", async () => {
