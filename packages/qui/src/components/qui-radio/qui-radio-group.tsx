@@ -16,6 +16,7 @@ import {
 import { css } from "#styled-system/css";
 
 import { ContextProviderController, FormController } from "../shared/controllers";
+import { focusElement } from "../shared/helpers/dom/focus";
 import { applyFieldAria } from "../shared/helpers/field";
 import {
   ContextProviderMixin,
@@ -120,8 +121,7 @@ export class QuiRadioGroup extends Mixin(
   /** Focuses the selected radio, or the first enabled radio as a fallback. */
   @Method()
   async focusControl(options?: FocusOptions): Promise<void> {
-    await Promise.resolve();
-    this.controller.tabStop()?.focus(options);
+    await focusElement(this.host, () => this.controller.tabStop(), options);
   }
 
   /** Returns the current selected value, including uncontrolled changes. */

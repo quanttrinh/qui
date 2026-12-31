@@ -1,13 +1,30 @@
-/** Waits a microtask, so a pending render can attach the element first. */
+import type { HTMLStencilElement } from "@stencil/core/runtime";
+
+function isStencilElement(element: Element): element is HTMLStencilElement {
+  return "componentOnReady" in element;
+}
+
+/** Focuses the control inside `host`. Stencil hides elements until they load, and a hidden control cannot take focus. */
 export async function focusElement(
-  element: HTMLElement | undefined,
+  host: HTMLStencilElement,
+  getControl: () => HTMLElement | undefined,
   options?: FocusOptions,
 ): Promise<void> {
-  await Promise.resolve();
-  if (!element || !element.isConnected) {
+  // An element outside the page never loads.
+  if (!host.isConnected) {
     return;
   }
-  element.focus(options);
+  const loading: Promise<unknown>[] = [];
+  for (let element: Element | null = host; element !== null; element = element.parentElement) {
+    if (isStencilElement(element)) {
+      loading.push(element.componentOnReady());
+    }
+  }
+  await Promise.all(loading);
+  const control = getControl();
+  // WebKit can still see the control as hidden until its style is read.
+  control?.checkVisibility();
+  control?.focus(options);
 }
 
 /** Whether `host` or its content has focus. `:focus-within` stops at an open popover, so ask the root. */

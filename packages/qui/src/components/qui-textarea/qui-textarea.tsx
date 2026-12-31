@@ -125,7 +125,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   /** Moves focus to the internal native textarea. */
   @Method()
   async focusControl(options?: FocusOptions): Promise<void> {
-    await focusElement(this.textareaEl, options);
+    await focusElement(this.host, () => this.textareaEl, options);
   }
 
   /** Returns the current native textarea value, including uncontrolled edits. */

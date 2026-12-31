@@ -2,7 +2,7 @@ import type { MaskitoOptions } from "@maskito/core";
 import type { MixedInCtor, VNode } from "@stencil/core";
 
 import { Maskito } from "@maskito/core";
-import { Build, h, Host, Method, Prop, State, Watch } from "@stencil/core";
+import { Build, getElement, h, Host, Method, Prop, State, Watch } from "@stencil/core";
 
 import { cx } from "#styled-system/css";
 
@@ -169,7 +169,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     /** Moves focus to the internal native input. */
     @Method()
     async focusControl(options?: FocusOptions): Promise<void> {
-      await focusElement(this.inputEl, options);
+      await focusElement(getElement(this), () => this.inputEl, options);
     }
 
     /** Returns the value as the form submits it, including uncontrolled edits. */

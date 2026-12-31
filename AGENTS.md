@@ -26,6 +26,7 @@ Read before you start:
 - A boolean prop defaults to off and is named for the less common case, because HTML turns it on by presence. `tests/boolean-props.unit.test.ts` checks this.
 - Connect elements with ARIA element reflection, not generated ids.
 - Set `style` through `clientStyle()`, and give each custom property a CSS fallback. A strict `style-src` blocks inline styles in server-rendered HTML. `ssr.hydrate.unit.test.ts` checks this; list new components there.
+- Implement `focusControl()` with `focusElement()`, which waits until the control and the elements around it have loaded. Until then Stencil hides them, and browsers do not focus hidden elements. Add new form controls to `focus.browser.test.ts`.
 - Test files sit beside the source: `*.unit.test.ts` runs in Node, `*.integration.test.ts` covers SSR and hydration, `*.browser.test.tsx` runs in real browsers.
 
 ## Checking a change

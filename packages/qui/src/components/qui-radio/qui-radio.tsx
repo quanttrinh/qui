@@ -112,7 +112,7 @@ export class QuiRadio extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   /** Moves focus to the internal native radio input. */
   @Method()
   async focusControl(options?: FocusOptions): Promise<void> {
-    await focusElement(this.inputEl, options);
+    await focusElement(this.host, () => this.inputEl, options);
   }
 
   private readonly handleClick = (event: MouseEvent): void => {
