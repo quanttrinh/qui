@@ -108,12 +108,12 @@ export class QuiTimePicker extends Mixin(
     if (!(currentTarget instanceof HTMLElement) || !(target instanceof HTMLButtonElement)) {
       return;
     }
-    const lists = Array.from(currentTarget.children);
+    const lists = Array.from(currentTarget.querySelectorAll('[role="listbox"]'));
     // The popup has a size by now, because it is shown before it gets focus.
     if (this.needsScroll) {
       this.needsScroll = false;
       for (const list of lists) {
-        // One row above it stays visible, and the cut-off row stays at the bottom.
+        // The chosen row comes second, so the rows around it show too.
         const row = list.querySelector('[tabindex="0"]')?.previousElementSibling;
         if (row instanceof HTMLElement) {
           list.scrollTop = row.offsetTop - Number.parseFloat(getComputedStyle(list).paddingTop);
@@ -143,9 +143,9 @@ export class QuiTimePicker extends Mixin(
     } else if (Object.hasOwn(COLUMN_MOVES, key)) {
       event.preventDefault();
       // Morning and afternoon come first in right-to-left pages.
-      const lists = Array.from(list.parentElement?.children ?? []).toSorted(
-        (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left,
-      );
+      const lists = Array.from(
+        this.host.shadowRoot?.querySelectorAll('[role="listbox"]') ?? [],
+      ).toSorted((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
       const next = lists[lists.indexOf(list) + (COLUMN_MOVES[key] ?? 0)];
       next?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
     }

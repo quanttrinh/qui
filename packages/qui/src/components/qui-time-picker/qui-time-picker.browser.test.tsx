@@ -138,6 +138,30 @@ describe("qui-time-picker popup", () => {
     }
   });
 
+  it("shows an arrow on each side with more to scroll to, and scrolls three rows", async () => {
+    const { root } = await render(<qui-time-picker timeLocale="en-US" value="00:00" />);
+    const { host } = await openTimes(root);
+    const arrow = (part: string, label: string, to: string): HTMLElement | null | undefined =>
+      cell(host, part, label).parentElement?.parentElement?.querySelector(`[data-to=${to}]`);
+    const shown = (part: string, label: string): boolean[] =>
+      ["start", "end"].map(
+        (to) => arrow(part, label, to)?.checkVisibility({ visibilityProperty: true }) === true,
+      );
+    const list = cell(host, "hour", "12").parentElement;
+
+    await expect.poll(() => shown("hour", "12")).toEqual([false, true]);
+    expect(shown("day-period", "AM")).toEqual([false, false]);
+
+    await userEvent.click(arrow("hour", "12", "end") ?? host);
+    const row = cell(host, "hour", "03").offsetTop - cell(host, "hour", "12").offsetTop;
+    await expect.poll(() => Math.round(list?.scrollTop ?? 0)).toBe(row);
+    expect(shown("hour", "12")).toEqual([true, true]);
+    expect(focusedCell(host)).toBe("hour 12");
+
+    list?.scrollTo({ top: list.scrollHeight, behavior: "instant" });
+    await expect.poll(() => shown("hour", "12")).toEqual([true, false]);
+  });
+
   it("names the columns in the language of the locale", async () => {
     const { root } = await render(<qui-time-picker timeLocale="fr-FR" />);
     const { host } = await openTimes(root);

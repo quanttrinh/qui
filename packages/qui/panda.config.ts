@@ -15,6 +15,9 @@ export const quiPreset: Preset = {
   name: "qui",
   theme: {
     extend: {
+      keyframes: {
+        appear: { from: { opacity: "0", visibility: "hidden" }, to: { visibility: "visible" } },
+      },
       tokens: {
         // CSS anchor positioning: the anchor element's width.
         sizes: { anchor: { value: "anchor-size(width)" } },

@@ -2,4 +2,4 @@
 "@quanttrinh/qui": patch
 ---
 
-The `qui-time-picker` popup is shorter: it shows three and a half rows instead of six and a half.
+The `qui-time-picker` popup is shorter: it shows three rows instead of six and a half.
