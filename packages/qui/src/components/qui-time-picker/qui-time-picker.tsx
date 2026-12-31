@@ -21,7 +21,7 @@ import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../sha
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { PickerInputMixin } from "../shared/mixins/picker-input";
 import { defaultTime, parseTime, timeColumns, timeRange } from "./time";
-import { renderTimeColumns, timeFieldNames } from "./time-columns";
+import { markScrollEnds, renderTimeColumns, timeFieldNames } from "./time-columns";
 import { createTimeMask } from "./time-mask";
 
 /** Where each key moves among the enabled cells of a column. */
@@ -118,7 +118,12 @@ export class QuiTimePicker extends Mixin(
         const row = rows[Math.max(rows.findIndex(({ tabIndex }) => tabIndex === 0) - 1, 0)];
         // The browser rounds both offsets the same way, so the first row gives exactly zero.
         list.scrollTop = row.offsetTop - rows[0].offsetTop;
+        markScrollEnds(list);
       }
+    }
+    // The popup opens on this cell, so it needs no second render.
+    if (this.cursor === undefined && target.tabIndex === 0) {
+      return;
     }
     const column = this.columns[lists.findIndex((list) => list.contains(target))];
     if (column !== undefined && target.parentElement !== null) {

@@ -121,8 +121,7 @@ These are shared by the field-surface family (`qui-input`, `qui-number-input`, `
   `min` and `max` disabled. The names of the columns come from the browser's
   `Intl` data.
 - A small arrow above or below a column shows that there is more, and scrolls to
-  it. Browsers without scroll-driven animations (before Chrome 115, Safari 26 and
-  Firefox 159) do not show the arrows.
+  it.
 - Picking writes the time straight away and keeps the popup open, so the other
   columns can follow. In an empty input, an hour picks the full hour.
 - `minute-step` limits only the choices in the popup. Any minute can be typed.

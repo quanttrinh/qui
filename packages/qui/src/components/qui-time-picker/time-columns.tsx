@@ -45,6 +45,19 @@ export function timeFieldNames(locale: string): Intl.DisplayNames {
   );
 }
 
+/** Shows the scroll button of each side that has at least a pixel more. */
+export function markScrollEnds(list: Element): void {
+  const { clientHeight, parentElement, scrollHeight, scrollTop } = list;
+  parentElement?.toggleAttribute("data-more-start", scrollTop >= 1);
+  parentElement?.toggleAttribute("data-more-end", scrollHeight - clientHeight - scrollTop >= 1);
+}
+
+function handleScroll({ currentTarget }: Event): void {
+  if (currentTarget instanceof Element) {
+    markScrollEnds(currentTarget);
+  }
+}
+
 function scrollRows({ currentTarget }: MouseEvent): void {
   if (!(currentTarget instanceof HTMLButtonElement)) {
     return;
@@ -111,6 +124,7 @@ export function renderTimeColumns(props: TimeColumnsProps): VNode {
               aria-label={names.of(unit)}
               class={styles.list}
               onKeyDown={onKeyDown}
+              onScroll={handleScroll}
             >
               {cells.map(({ label: text, selected, time }, index) => (
                 <button
