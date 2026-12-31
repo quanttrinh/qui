@@ -5,9 +5,8 @@ import { Mixin, Build, Component, Element, Event, h, Host, Prop } from "@stencil
 import { css, cx } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { PopoverPlacement } from "../shared/styles/anchored";
+import type { PopoverMaxHeight, PopoverPlacement, PopoverSpace } from "../shared/styles/anchored";
 
-import { clientStyle } from "../shared/helpers/dom/client-style";
 import { followAnchor } from "../shared/helpers/dom/follow-anchor";
 import { ShadowStylesMixin } from "../shared/mixins";
 import { anchored } from "../shared/styles/anchored";
@@ -56,12 +55,12 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   @Prop() noFlip = false;
   /** Whether the popover matches the anchor width. */
   @Prop() sameWidth = false;
-  /** Gap in pixels between the anchor and the popover. */
-  @Prop() offset = 4;
-  /** Minimum distance in pixels kept from the viewport edges. */
-  @Prop() padding = 8;
+  /** Gap between the anchor and the popover. Defaults to `"sm"`. */
+  @Prop() offset?: PopoverSpace;
+  /** Minimum distance kept from the viewport edges. Defaults to `"md"`. */
+  @Prop() padding?: PopoverSpace;
   /** Maximum height of the panel. Defaults to the available viewport space. */
-  @Prop() maxHeight?: number;
+  @Prop() maxHeight?: PopoverMaxHeight;
   /** Removes the default surface, border, and shadow. */
   @Prop() bare = false;
 
@@ -170,13 +169,9 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
           data-placement={this.placement}
           data-no-flip={this.noFlip ? "" : undefined}
           data-same-width={this.sameWidth ? "" : undefined}
-          style={clientStyle({
-            "--qui-popover-offset": `${this.offset}px`,
-            "--qui-popover-padding": `${this.padding}px`,
-            ...(this.maxHeight === undefined
-              ? {}
-              : { "--qui-popover-max-height": `${this.maxHeight}px` }),
-          })}
+          data-offset={this.offset}
+          data-padding={this.padding}
+          data-max-height={this.maxHeight}
           class={cx(anchored, this.bare ? styles.bare : styles.surface)}
           part="content"
         >

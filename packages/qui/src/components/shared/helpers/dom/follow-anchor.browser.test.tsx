@@ -40,7 +40,7 @@ describe("popups in browsers without CSS anchor positioning", () => {
         <button type="button" style={{ width: "200px" }}>
           Anchor
         </button>
-        <qui-popover placement="top-start" offset={12} sameWidth open>
+        <qui-popover placement="top-start" offset="lg" sameWidth open>
           Content
         </qui-popover>
       </div>,
@@ -50,7 +50,7 @@ describe("popups in browsers without CSS anchor positioning", () => {
 
     await expect
       .poll(() => Math.round(panel.getBoundingClientRect().bottom))
-      .toBe(Math.round(anchorBox(root).top - 12));
+      .toBe(Math.round(anchorBox(root).top - 16));
     expect(Math.round(panel.getBoundingClientRect().width)).toBe(200);
   });
 
