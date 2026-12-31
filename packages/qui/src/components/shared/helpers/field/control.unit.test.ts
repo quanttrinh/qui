@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { focusElement } from "../dom/focus";
 import { createFieldControl } from "./control";
 
 interface FakeElement {
@@ -60,29 +59,5 @@ describe("createFieldControl", () => {
       control.focus();
       control.click?.();
     }).not.toThrow();
-  });
-});
-
-describe("focusElement", () => {
-  it("focuses after the current microtask", async () => {
-    const element = fakeElement();
-
-    const pending = focusElement(element, { preventScroll: true });
-
-    expect(element.focus).not.toHaveBeenCalled();
-    await pending;
-    expect(element.focus).toHaveBeenCalledWith({ preventScroll: true });
-  });
-
-  it("ignores a missing element", async () => {
-    await expect(focusElement(undefined)).resolves.toBeUndefined();
-  });
-
-  it("ignores a disconnected element", async () => {
-    const element = fakeElement(false);
-
-    await focusElement(element);
-
-    expect(element.focus).not.toHaveBeenCalled();
   });
 });

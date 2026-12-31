@@ -1,6 +1,6 @@
 import type { EventEmitter, MixedInCtor } from "@stencil/core";
 
-import { Event, Method, Prop, Watch } from "@stencil/core";
+import { Event, getElement, Method, Prop, Watch } from "@stencil/core";
 
 import type { OptionListController } from "../../controllers/option";
 import type { OptionItem, OptionRow } from "../../helpers/option/option";
@@ -85,7 +85,7 @@ const OptionControlMixin = (Base: MixedInCtor): MixedInCtor<OptionControlMixinIn
     /** Moves focus to the internal control. */
     @Method()
     async focusControl(options?: FocusOptions): Promise<void> {
-      await focusElement(this.list.control, options);
+      await focusElement(getElement(this), () => this.list.control, options);
     }
 
     /** Returns the current selection, including uncontrolled changes. */

@@ -212,7 +212,7 @@ form.addEventListener(
 - `invalid` only shows an error, and does not change `validity` or block the form. Clear it when the
   value changes.
 - Hiding the browser's message also stops it from focusing the first control with an error. Call
-  `focusControl()` on it.
+  `focusControl()` on it. It also works on a control you just added, and waits for it to load.
 - Without a listener, the browser shows `validationMessage` in its own language.
 
 ## Field composition

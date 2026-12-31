@@ -119,6 +119,8 @@ const { html, components, diagnostics } = await renderToString(
 
 - `components` lists the rendered tags, for `modulepreload` links.
 - Links use the `nonce` option, or the document's `<meta name="csp-nonce">`.
+- The HTML has no inline styles, so it works under a strict `style-src`. Safari before 27.3 applies
+  `code-length`, and `rows` with `resize="auto"`, once the component loads.
 - Only declarative shadow DOM is supported, or `serializeShadowRoot: false` to render on
   the client.
 - Render nested parts together so field, tabs, dialog and option context resolves on the

@@ -3,7 +3,7 @@ import { token } from "#styled-system/tokens";
 
 import { fieldFocus, fieldInvalid, fieldSurface } from "../shared/styles";
 
-const LENGTH = "var(--qui-otp-input-length, 6)";
+const LENGTH = "var(--qui-otp-input-length)";
 const FULL_CELL = "var(--qui-otp-input-cell-width, 2.75rem)";
 /** Whole pixels, because WebKit rounds the dividers. 0.9px keeps an exact fit from rounding down. */
 const CELL = `round(down, min(${FULL_CELL}, (100cqi - 0.9px) / ${LENGTH}), 1px)`;
@@ -13,6 +13,11 @@ const GAP = `${CELL} - 1ch`;
 export const styles = {
   host: css({ display: "block" }),
   root: css({
+    "--qui-otp-input-length": "6",
+    // Sizes server-rendered HTML before JavaScript loads. Safari before 27.3 waits for the inline style.
+    "@supports (x: attr(x type(*)))": {
+      "--qui-otp-input-length": "attr(data-length type(<number>), 6)",
+    },
     w: "full",
     containerType: "inline-size",
     // Without this, a container has no width in a flex row.

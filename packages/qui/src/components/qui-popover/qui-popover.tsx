@@ -7,6 +7,7 @@ import { token } from "#styled-system/tokens";
 
 import type { PopoverPlacement } from "../shared/styles/anchored";
 
+import { clientStyle } from "../shared/helpers/dom/client-style";
 import { followAnchor } from "../shared/helpers/dom/follow-anchor";
 import { ShadowStylesMixin } from "../shared/mixins";
 import { anchored } from "../shared/styles/anchored";
@@ -169,13 +170,13 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
           data-placement={this.placement}
           data-no-flip={this.noFlip ? "" : undefined}
           data-same-width={this.sameWidth ? "" : undefined}
-          style={{
+          style={clientStyle({
             "--qui-popover-offset": `${this.offset}px`,
             "--qui-popover-padding": `${this.padding}px`,
             ...(this.maxHeight === undefined
               ? {}
               : { "--qui-popover-max-height": `${this.maxHeight}px` }),
-          }}
+          })}
           class={cx(anchored, this.bare ? styles.bare : styles.surface)}
           part="content"
         >

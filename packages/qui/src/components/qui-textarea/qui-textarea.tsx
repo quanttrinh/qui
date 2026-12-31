@@ -3,6 +3,7 @@ import type { EventEmitter, VNode } from "@stencil/core";
 import {
   Mixin,
   AttachInternals,
+  Build,
   Component,
   Element,
   Event as StencilEvent,
@@ -16,6 +17,7 @@ import {
 
 import { FormController, nativeControlValidity } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { clientStyle } from "../shared/helpers/dom/client-style";
 import { focusElement } from "../shared/helpers/dom/focus";
 import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
@@ -124,7 +126,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   /** Moves focus to the internal native textarea. */
   @Method()
   async focusControl(options?: FocusOptions): Promise<void> {
-    await focusElement(this.textareaEl, options);
+    await focusElement(this.host, () => this.textareaEl, options);
   }
 
   /** Returns the current native textarea value, including uncontrolled edits. */
@@ -173,6 +175,10 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   private applyValue(value: string): void {
     if (this.textareaEl !== undefined && this.textareaEl.value !== value) {
       this.textareaEl.value = value;
+      if (Build.isServer) {
+        // HTML has no `value` for a textarea, only its text.
+        this.textareaEl.textContent = value;
+      }
     }
     if (this.showCount) {
       this.counterValue = value;
@@ -216,10 +222,11 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
               maxLength={this.maxLength}
               minLength={this.minLength}
               data-resize={this.resize}
-              style={{
+              data-max-rows={this.maxRows}
+              style={clientStyle({
                 "--textarea-rows": String(this.rows),
                 "--textarea-max-rows": this.maxRows?.toString() ?? "",
-              }}
+              })}
               class={styles.textarea}
               part="textarea"
               onInput={this.handleInput}

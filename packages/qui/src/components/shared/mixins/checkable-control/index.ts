@@ -1,6 +1,6 @@
 import type { MixedInCtor } from "@stencil/core";
 
-import { Method, Prop, Watch } from "@stencil/core";
+import { getElement, Method, Prop, Watch } from "@stencil/core";
 
 import type { CheckableController } from "../../controllers";
 import type { ControllerHostMixinInstance } from "../controller-host";
@@ -78,7 +78,7 @@ const CheckableControlMixin = (Base: MixedInCtor): MixedInCtor<CheckableControlM
     /** Moves focus to the internal native input. */
     @Method()
     async focusControl(options?: FocusOptions): Promise<void> {
-      await focusElement(this.inputEl, options);
+      await focusElement(getElement(this), () => this.inputEl, options);
     }
 
     @Watch("checked")

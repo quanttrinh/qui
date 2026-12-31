@@ -62,6 +62,14 @@ const compositeMarkup = `
   </qui-accordion>
 `;
 
+/** Controls whose size depends on a prop or on their text. */
+const sizedMarkup = `
+  <qui-otp-input code-length="8"></qui-otp-input>
+  <qui-textarea resize="auto" rows="7"></qui-textarea>
+  <qui-textarea resize="auto" rows="2" default-value="1&#10;2&#10;3&#10;4&#10;5"></qui-textarea>
+  <qui-textarea resize="auto" rows="2" max-rows="3" default-value="1&#10;2&#10;3&#10;4&#10;5"></qui-textarea>
+`;
+
 const undefinedCompositeMarkup = `${compositeMarkup}
   <qui-button>Visible</qui-button>
   <style>qui-select { display: block; }</style>
@@ -73,6 +81,7 @@ let buttonHtml: string;
 let fieldHtml: string;
 let iconButtonHtml: string;
 let compositeHtml: string;
+let sizedHtml: string;
 let diagnostics: unknown[] = [];
 
 function buildPage(hydrate: boolean, content = buttonHtml): string {
@@ -201,6 +210,22 @@ async function buttonMetrics(page: Page): Promise<{ background: string; height: 
   return metrics;
 }
 
+async function controlSizes(
+  page: Page,
+): Promise<{ width: number; height: number; text: string | undefined }[]> {
+  const sizes = await page.evaluate(() =>
+    [...document.querySelectorAll("qui-otp-input, qui-textarea")].map((host) => {
+      const box = host.shadowRoot?.querySelector("[part=control]")?.getBoundingClientRect();
+      return {
+        width: Math.round(box?.width ?? 0),
+        height: Math.round(box?.height ?? 0),
+        text: host.shadowRoot?.querySelector("textarea")?.value,
+      };
+    }),
+  );
+  return sizes;
+}
+
 async function waitForShadowStylesheet(page: Page, tagName: string): Promise<void> {
   await page.waitForFunction((tag) => {
     const link = document
@@ -263,29 +288,35 @@ async function accessibilityTree(page: Page): Promise<AxNode[]> {
 
 beforeAll(async () => {
   const { renderToString } = await loadHydrate();
-  const [buttonResult, fieldResult, iconButtonResult, compositeResult] = await Promise.all([
-    renderToString(
-      '<qui-button variant="filled">Save</qui-button>',
-      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-    ),
-    renderToString(
-      fieldMarkup,
-      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-    ),
-    renderToString(
-      '<qui-button icon-only accessible-label="Add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></path></svg></qui-button>',
-      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-    ),
-    renderToString(
-      compositeMarkup,
-      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-    ),
-  ]);
+  const [buttonResult, fieldResult, iconButtonResult, compositeResult, sizedResult] =
+    await Promise.all([
+      renderToString(
+        '<qui-button variant="filled">Save</qui-button>',
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+      renderToString(
+        fieldMarkup,
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+      renderToString(
+        '<qui-button icon-only accessible-label="Add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></path></svg></qui-button>',
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+      renderToString(
+        compositeMarkup,
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+      renderToString(
+        sizedMarkup,
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+    ]);
   buttonHtml = buttonResult.html;
   fieldHtml = fieldResult.html;
   iconButtonHtml = iconButtonResult.html;
   compositeHtml = compositeResult.html;
-  diagnostics = [buttonResult, fieldResult, iconButtonResult, compositeResult].flatMap(
+  sizedHtml = sizedResult.html;
+  diagnostics = [buttonResult, fieldResult, iconButtonResult, compositeResult, sizedResult].flatMap(
     (result) => result.diagnostics,
   );
   await startServer();
@@ -389,6 +420,48 @@ describe.each(engines)("shadow DOM hydration in $name", ({ type }) => {
       await waitForShadowStylesheet(page, "qui-button");
 
       expect((await buttonMetrics(page)).height).toBe("40px");
+    } finally {
+      await page.close();
+    }
+  }, 15_000);
+
+  it("keeps sizes and text when JavaScript loads, under a strict CSP", async () => {
+    const page = await browser.newPage();
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (/content.security.policy/iu.test(message.text())) {
+        violations.push(message.text());
+      }
+    });
+    await page.route(`${origin}/sized`, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        headers: { "content-security-policy": "style-src 'self'" },
+        body: buildPage(false, sizedHtml),
+      }),
+    );
+    try {
+      await page.goto(`${origin}/sized`);
+      const before = await controlSizes(page);
+      // Eight cells of 44px and a border.
+      expect(before[0]?.width).toBe(353);
+
+      await page.addScriptTag({ type: "module", url: "/standalone/loader.js" });
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll<HTMLQuiTextareaElement>("qui-otp-input, qui-textarea")].every(
+          (host) => "getValue" in host,
+        ),
+      );
+      await page.evaluate(() =>
+        Promise.all(
+          [...document.querySelectorAll<HTMLQuiTextareaElement>("qui-otp-input, qui-textarea")].map(
+            (host) => host.componentOnReady(),
+          ),
+        ),
+      );
+
+      expect(await controlSizes(page)).toEqual(before);
+      expect(violations).toEqual([]);
     } finally {
       await page.close();
     }
