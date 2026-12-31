@@ -1,1 +1,0 @@
-import{n,t}from"./qui-popover2.Chq3Z4PX.js";var e=n,r=t;export{e as QuiPopover,r as defineCustomElement};
