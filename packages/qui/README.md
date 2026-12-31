@@ -176,6 +176,7 @@ sets the scheme:
 
 - `class="dark"`, or `color-scheme: dark`, makes the page or any part of it dark.
 - To give part of a page its own seed, add `class="qui-theme"` to the element that sets `--qui-seed`.
+- Selected text uses the accent too. To change it on the page, set `::selection` in your own CSS.
 - To replace a single color, set its `--md-sys-color-*` property.
 - To change the seed from a script, call `element.style.setProperty("--qui-seed", color)`, which works
   under strict `style-src` policies.

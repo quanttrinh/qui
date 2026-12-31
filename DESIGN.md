@@ -146,7 +146,7 @@ One muted accent on neutral surfaces. Components use MD3 role names, published a
 ### Primary
 
 - **Muted Accent** (`primary`): the main action, whatever is selected or on, and focus rings.
-- **Quiet Accent** (`primary-container`): tonal buttons and the current page in navigation.
+- **Quiet Accent** (`primary-container`): tonal buttons, the current page in navigation, and selected text everywhere.
 
 ### Neutral
 
@@ -256,7 +256,7 @@ A panel with one coloured plate in `primary` behind the selected label. There is
 - **Focus:** 2px `primary` edge; corners grow to 38% of a standard field's height (15px).
 - **Error:** 2px `error` edge plus a message below. While focused, the edge stays in `error` and grows to 3px so focus remains visible.
 - **Number:** decrease and increase sit inside the right edge, divided by 1px `outline-variant`.
-- **One-time code:** one 48px field divided into 44px cells by 1px `outline-variant`. Characters are 20px in the system monospace font, one in the middle of each cell. The whole field takes the focus and error treatment, and the native caret marks the next cell. Selected characters get a `primary-container` shape behind each one, and the space between them stays clear. Cells narrow together when space runs out.
+- **One-time code:** one 48px field divided into 44px cells by 1px `outline-variant`. Characters are 20px in the system monospace font, one in the middle of each cell. The whole field takes the focus and error treatment, and the native caret marks the next cell. Cells narrow together when space runs out.
 - **Date picker:** a text field with a calendar button at its end. The calendar is a floating panel of 36px cells (40px on touch) with control corners. The selected day fills with primary and becomes fully round, like a selected option; today has a 1px outline. Every month shows six rows, filled up with disabled days of the neighboring months, so the panel keeps its size between months.
 - **Time picker:** a text field with a clock button at its end. The panel has a scrolling column for hours, minutes and, with a 12-hour clock, AM and PM, instead of a dial, which only suits a dialog. Cells look like the date picker's. Columns show three rows, so the panel stays small. A small arrow in the panel's padding, above or below a column, appears while there is more on that side and scrolls three rows. The owner found four and a half too tall.
 - **Open select:** uses the focus treatment. Its two-way arrow stays still.

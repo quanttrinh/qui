@@ -93,7 +93,6 @@ None.
 - It is one native input with `autocomplete="one-time-code"`, so
   [codes from messages](https://web.dev/articles/sms-otp-form), paste, undo and
   text selection work as in any text field.
-- Selecting text highlights the characters, not the space between them.
 - Characters that do not fit are dropped, so pasting `Code: 012-345` gives
   `012345`.
 - Typing over a character replaces it. The rest stay in place.

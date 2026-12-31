@@ -2,12 +2,17 @@ import { describe, expect, h, it, render } from "@stencil/vitest";
 
 import {
   queryControl,
+  queryHost,
   queryPartIn,
   resolveForm,
   resolveHost,
 } from "../../../tests/test-utils/component";
 import { nextFrame, waitForShadowStyles } from "../../../tests/test-utils/dom-ready";
 import { expectFocusedDeep, typeInto } from "../../../tests/test-utils/interactions";
+
+function highlight(element: Element): string {
+  return getComputedStyle(element, "::selection").backgroundColor;
+}
 
 describe("qui-input", () => {
   it("applies a mask and emits both masked and unmasked values", async () => {
@@ -303,5 +308,26 @@ describe("qui-input form integration", () => {
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
 
     expect(host.matches(":invalid")).toBe(false);
+  });
+});
+
+describe("qui-input selection", () => {
+  it("highlights text in the accent of its theme, as the page does", async () => {
+    const { root } = await render(
+      <div>
+        <p>Text</p>
+        <qui-input />
+        <div class="qui-theme" style={{ "--qui-seed": "#b4481e" }}>
+          <qui-input id="themed" />
+        </div>
+      </div>,
+    );
+    const inputIn = (selector: string): Element =>
+      queryControl<HTMLInputElement>(resolveHost(root, selector), "input");
+    const page = highlight(queryHost(root, "p"));
+
+    expect(page).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/);
+    expect(highlight(inputIn("qui-input"))).toBe(page);
+    expect(highlight(inputIn("#themed"))).not.toBe(page);
   });
 });

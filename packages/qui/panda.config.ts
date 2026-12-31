@@ -76,6 +76,8 @@ export const quiPreset: Preset = {
       scrollbarWidth: "thin",
       scrollbarColor: `color-mix(in srgb, var(${cssVariableNames.outline}) 85%, transparent) transparent`,
     },
+    // Reaches the page and every component, because both use this stylesheet.
+    "::selection": { backgroundColor: "primaryContainer", color: "onPrimaryContainer" },
     // The page keeps the full width, which is easier to grab.
     html: { scrollbarWidth: "auto" },
     "html[data-qui-scroll-locked]": {
