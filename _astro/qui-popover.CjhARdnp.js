@@ -1,0 +1,1 @@
+import{n,t}from"./qui-popover2.BxAJEXEo.js";var e=n,r=t;export{e as QuiPopover,r as defineCustomElement};
