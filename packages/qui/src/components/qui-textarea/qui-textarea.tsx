@@ -3,6 +3,7 @@ import type { EventEmitter, VNode } from "@stencil/core";
 import {
   Mixin,
   AttachInternals,
+  Build,
   Component,
   Element,
   Event as StencilEvent,
@@ -174,6 +175,10 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
   private applyValue(value: string): void {
     if (this.textareaEl !== undefined && this.textareaEl.value !== value) {
       this.textareaEl.value = value;
+      if (Build.isServer) {
+        // HTML has no `value` for a textarea, only its text.
+        this.textareaEl.textContent = value;
+      }
     }
     if (this.showCount) {
       this.counterValue = value;
@@ -217,6 +222,7 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
               maxLength={this.maxLength}
               minLength={this.minLength}
               data-resize={this.resize}
+              data-max-rows={this.maxRows}
               style={clientStyle({
                 "--textarea-rows": String(this.rows),
                 "--textarea-max-rows": this.maxRows?.toString() ?? "",

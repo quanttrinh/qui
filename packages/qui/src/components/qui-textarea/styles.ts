@@ -40,7 +40,13 @@ export const styles = {
       boxSizing: "border-box",
       // Overrides the inline height left by dragging the native resize handle.
       h: "auto!",
-      minH: "calc(var(--textarea-rows, 4) * 1lh + {spacing.6})",
+      "--textarea-rows": "4",
+      // Sizes server-rendered HTML before JavaScript loads. Safari before 27.3 waits for the inline style.
+      "@supports (x: attr(x type(*)))": {
+        "--textarea-rows": "attr(rows type(<number>), 4)",
+        "--textarea-max-rows": "attr(data-max-rows type(<number>))",
+      },
+      minH: "calc(var(--textarea-rows) * 1lh + {spacing.6})",
       maxH: "calc(var(--textarea-max-rows) * 1lh + {spacing.6})",
     },
   }),

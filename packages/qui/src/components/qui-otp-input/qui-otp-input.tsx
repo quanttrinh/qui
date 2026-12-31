@@ -91,6 +91,7 @@ export class QuiOtpInput extends Mixin(
         <div
           part="root"
           class={styles.root}
+          data-length={cells}
           style={clientStyle({ "--qui-otp-input-length": String(cells) })}
         >
           <div
