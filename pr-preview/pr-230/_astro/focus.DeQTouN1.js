@@ -1,1 +1,0 @@
-function e(e){return`componentOnReady`in e}async function t(t,n,r){if(!t.isConnected)return;let i=[];for(let n=t;n!==null;n=n.parentElement)e(n)&&i.push(n.componentOnReady());await Promise.all(i);let a=n();a?.checkVisibility(),a?.focus(r)}function n(e){let{activeElement:t}=e.getRootNode();return e.contains(t)}export{t as n,n as t};
