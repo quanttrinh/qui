@@ -113,9 +113,11 @@ export class QuiTimePicker extends Mixin(
     if (this.needsScroll) {
       this.needsScroll = false;
       for (const list of lists) {
-        const cell = list.querySelector<HTMLElement>('[tabindex="0"]');
-        list.scrollTop =
-          cell === null ? 0 : cell.offsetTop - (list.clientHeight - cell.offsetHeight) / 2;
+        // One row above it stays visible, and the cut-off row stays at the bottom.
+        const row = list.querySelector('[tabindex="0"]')?.previousElementSibling;
+        if (row instanceof HTMLElement) {
+          list.scrollTop = row.offsetTop - Number.parseFloat(getComputedStyle(list).paddingTop);
+        }
       }
     }
     const column = this.columns[lists.findIndex((list) => list.contains(target))];

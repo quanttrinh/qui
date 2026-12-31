@@ -19,7 +19,7 @@ export const styles = {
     gap: "2px",
     w: "16",
     // The half row shows that there is more to scroll to.
-    maxH: "calc(var(--pressable-height) * 6.5 + 16px)",
+    maxH: "calc(var(--pressable-height) * 3.5 + 10px)",
     // Leaves room for the focus ring of a selected cell.
     p: "1",
     overflowY: "auto",
