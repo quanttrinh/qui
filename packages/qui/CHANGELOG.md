@@ -1,5 +1,20 @@
 # @quanttrinh/qui
 
+## 1.0.0-rc.2
+
+### Minor Changes
+
+- 410cb74: **Breaking:** `qui-popover` takes named sizes instead of pixels. `offset` and `padding` are `none`, `sm`, `md` or `lg`; `max-height` is `sm`, `md` or `lg`. For other sizes, set `--qui-popover-offset`, `--qui-popover-padding` or `--qui-popover-max-height` in CSS.
+- e2852cc: Selected text uses the theme's `primary-container` color, on the page and in every component. To change it on the page, set `::selection` in your own CSS.
+- e2852cc: The columns of the `qui-time-picker` popup have small arrow buttons to scroll, shown only while there is more on that side.
+
+### Patch Changes
+
+- 9a26cb2: Server-rendered `qui-otp-input`, `qui-textarea`, popups and option lists no longer have inline styles, which a strict `style-src` blocks.
+- 9a26cb2: `focusControl()` works on a control that was just added to the page.
+- 9a26cb2: Server-rendered `qui-textarea` includes its text, so it no longer appears or changes the height only once JavaScript loads.
+- e2852cc: The `qui-time-picker` popup is shorter: it shows three rows instead of six and a half.
+
 ## 1.0.0-rc.1
 
 ### Minor Changes
