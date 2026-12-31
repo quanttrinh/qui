@@ -18,6 +18,7 @@ import type { InputMask } from "../shared/mixins/masked-input";
 
 import { resolveTextMask } from "../qui-input/mask-config";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { clientStyle } from "../shared/helpers/dom/client-style";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
 import { MaskedInputMixin } from "../shared/mixins/masked-input";
 import { styles } from "./styles";
@@ -87,7 +88,11 @@ export class QuiOtpInput extends Mixin(
     const { cells, form } = this;
     return (
       <Host class={styles.host}>
-        <div part="root" class={styles.root} style={{ "--qui-otp-input-length": String(cells) }}>
+        <div
+          part="root"
+          class={styles.root}
+          style={clientStyle({ "--qui-otp-input-length": String(cells) })}
+        >
           <div
             data-invalid={dataAttr(form.isInvalid)}
             data-disabled={dataAttr(form.isDisabled)}

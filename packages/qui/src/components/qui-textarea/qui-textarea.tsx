@@ -16,6 +16,7 @@ import {
 
 import { FormController, nativeControlValidity } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
+import { clientStyle } from "../shared/helpers/dom/client-style";
 import { focusElement } from "../shared/helpers/dom/focus";
 import { applyFieldAria, createFieldControl } from "../shared/helpers/field";
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
@@ -216,10 +217,10 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
               maxLength={this.maxLength}
               minLength={this.minLength}
               data-resize={this.resize}
-              style={{
+              style={clientStyle({
                 "--textarea-rows": String(this.rows),
                 "--textarea-max-rows": this.maxRows?.toString() ?? "",
-              }}
+              })}
               class={styles.textarea}
               part="textarea"
               onInput={this.handleInput}

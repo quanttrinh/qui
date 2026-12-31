@@ -130,6 +130,16 @@ describe("shadow DOM SSR", () => {
     expect(html).not.toMatch(INLINE_STYLE);
   });
 
+  it("renders no inline styles, which a strict CSP blocks", async () => {
+    const { renderToString } = await loadHydrate();
+    const { html } = await renderToString(
+      ALL_COMPONENTS,
+      withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
+    );
+
+    expect(html.match(/<[a-z][^>]* style="[^"]*"/gu)).toBeNull();
+  });
+
   it("adds the document stylesheet link to full documents", async () => {
     const { renderToString } = await loadHydrate();
     const { html, diagnostics } = await renderToString(

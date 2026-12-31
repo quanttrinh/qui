@@ -73,6 +73,7 @@ let buttonHtml: string;
 let fieldHtml: string;
 let iconButtonHtml: string;
 let compositeHtml: string;
+let otpHtml: string;
 let diagnostics: unknown[] = [];
 
 function buildPage(hydrate: boolean, content = buttonHtml): string {
@@ -263,29 +264,35 @@ async function accessibilityTree(page: Page): Promise<AxNode[]> {
 
 beforeAll(async () => {
   const { renderToString } = await loadHydrate();
-  const [buttonResult, fieldResult, iconButtonResult, compositeResult] = await Promise.all([
-    renderToString(
-      '<qui-button variant="filled">Save</qui-button>',
-      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-    ),
-    renderToString(
-      fieldMarkup,
-      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-    ),
-    renderToString(
-      '<qui-button icon-only accessible-label="Add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></path></svg></qui-button>',
-      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-    ),
-    renderToString(
-      compositeMarkup,
-      withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
-    ),
-  ]);
+  const [buttonResult, fieldResult, iconButtonResult, compositeResult, otpResult] =
+    await Promise.all([
+      renderToString(
+        '<qui-button variant="filled">Save</qui-button>',
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+      renderToString(
+        fieldMarkup,
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+      renderToString(
+        '<qui-button icon-only accessible-label="Add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"></path></svg></qui-button>',
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+      renderToString(
+        compositeMarkup,
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+      renderToString(
+        '<qui-otp-input code-length="8"></qui-otp-input>',
+        withShadowStylesheet({ href: "/styles.css" }, { fullDocument: false }),
+      ),
+    ]);
   buttonHtml = buttonResult.html;
   fieldHtml = fieldResult.html;
   iconButtonHtml = iconButtonResult.html;
   compositeHtml = compositeResult.html;
-  diagnostics = [buttonResult, fieldResult, iconButtonResult, compositeResult].flatMap(
+  otpHtml = otpResult.html;
+  diagnostics = [buttonResult, fieldResult, iconButtonResult, compositeResult, otpResult].flatMap(
     (result) => result.diagnostics,
   );
   await startServer();
@@ -389,6 +396,37 @@ describe.each(engines)("shadow DOM hydration in $name", ({ type }) => {
       await waitForShadowStylesheet(page, "qui-button");
 
       expect((await buttonMetrics(page)).height).toBe("40px");
+    } finally {
+      await page.close();
+    }
+  }, 15_000);
+
+  it("hydrates server-rendered components under a strict CSP", async () => {
+    const page = await browser.newPage();
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (/content.security.policy/iu.test(message.text())) {
+        violations.push(message.text());
+      }
+    });
+    try {
+      await page.route(`${origin}/csp-ssr`, (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          headers: { "content-security-policy": "style-src 'self'" },
+          body: buildPage(true, otpHtml),
+        }),
+      );
+      await page.goto(`${origin}/csp-ssr`);
+
+      // Eight cells of 44px and a border, which needs the inline length.
+      await page.waitForFunction(() => {
+        const control = document
+          .querySelector("qui-otp-input")
+          ?.shadowRoot?.querySelector("[part=control]");
+        return Math.round(control?.getBoundingClientRect().width ?? 0) === 353;
+      });
+      expect(violations).toEqual([]);
     } finally {
       await page.close();
     }

@@ -40,7 +40,7 @@ export const styles = {
       boxSizing: "border-box",
       // Overrides the inline height left by dragging the native resize handle.
       h: "auto!",
-      minH: "calc(var(--textarea-rows) * 1lh + {spacing.6})",
+      minH: "calc(var(--textarea-rows, 4) * 1lh + {spacing.6})",
       maxH: "calc(var(--textarea-max-rows) * 1lh + {spacing.6})",
     },
   }),

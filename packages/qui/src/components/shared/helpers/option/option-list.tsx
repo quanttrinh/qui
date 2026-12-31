@@ -9,6 +9,7 @@ import type { PopoverDismissEvent } from "../../../qui-popover/qui-popover";
 import type { ListEntry, ListWindow } from "../list-window/model";
 import type { OptionItem } from "./option";
 
+import { clientStyle } from "../dom/client-style";
 import { CheckIcon } from "../icons";
 
 /** Listbox id. It is unique enough: ids are scoped to each shadow root. */
@@ -189,9 +190,11 @@ export function renderOptionList<TItem extends OptionItem>({
         aria-multiselectable={multiple ? "true" : undefined}
       >
         <div ref={viewportRef} class={listStyles.viewport} part="viewport" onScroll={onScroll}>
-          {/* Stencil applies style objects through CSSOM, which is CSP-safe. */}
-          <div class={listStyles.canvas} style={{ height: `${list.totalSize}px` }}>
-            <div class={listStyles.block} style={{ transform: `translateY(${list.offset}px)` }}>
+          <div class={listStyles.canvas} style={clientStyle({ height: `${list.totalSize}px` })}>
+            <div
+              class={listStyles.block}
+              style={clientStyle({ transform: `translateY(${list.offset}px)` })}
+            >
               {list.entries.map((entry) =>
                 renderOptionRow({
                   entry,
