@@ -1,1 +1,0 @@
-async function e(e,t){await Promise.resolve(),e&&e.isConnected&&e.focus(t)}function t(e){let{activeElement:t}=e.getRootNode();return e.contains(t)}export{t as n,e as t};
