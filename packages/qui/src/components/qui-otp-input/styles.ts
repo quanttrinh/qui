@@ -9,6 +9,9 @@ const FULL_CELL = "var(--qui-otp-input-cell-width, 2.75rem)";
 const CELL = `round(down, min(${FULL_CELL}, (100cqi - 0.9px) / ${LENGTH}), 1px)`;
 /** The space beside a character. Every monospace character is 1ch wide. */
 const GAP = `${CELL} - 1ch`;
+const SELECTED = token("colors.primaryContainer");
+/** Two rings of copies of the character, which together look like a background behind it. */
+const SELECTED_SHADOW = `4px 0 ${SELECTED}, 3.7px 1.5px ${SELECTED}, 2.8px 2.8px ${SELECTED}, 1.5px 3.7px ${SELECTED}, 0 4px ${SELECTED}, -1.5px 3.7px ${SELECTED}, -2.8px 2.8px ${SELECTED}, -3.7px 1.5px ${SELECTED}, -4px 0 ${SELECTED}, -3.7px -1.5px ${SELECTED}, -2.8px -2.8px ${SELECTED}, -1.5px -3.7px ${SELECTED}, 0 -4px ${SELECTED}, 1.5px -3.7px ${SELECTED}, 2.8px -2.8px ${SELECTED}, 3.7px -1.5px ${SELECTED}, 2px 0 ${SELECTED}, 1.4px 1.4px ${SELECTED}, 0 2px ${SELECTED}, -1.4px 1.4px ${SELECTED}, -2px 0 ${SELECTED}, -1.4px -1.4px ${SELECTED}, 0 -2px ${SELECTED}, 1.4px -1.4px ${SELECTED}`;
 
 export const styles = {
   host: css({ display: "block" }),
@@ -42,7 +45,8 @@ export const styles = {
     maxW: "none",
     h: "full",
     p: "0",
-    ps: `calc((${GAP}) / 2)`,
+    // Unlike padding, this does not cut off the highlight of the first character.
+    textIndent: `calc((${GAP}) / 2)`,
     fontFamily: "mono",
     fontSize: "xl",
     letterSpacing: `calc(${GAP})`,
@@ -55,6 +59,14 @@ export const styles = {
     borderWidth: "0",
     "&::placeholder": {
       color: `var(--qui-field-placeholder-color, ${token("colors.onSurfaceVariant")})`,
+    },
+    // A selection background would also cover the letter spacing. High contrast mode removes shadows.
+    "@media (forced-colors: none)": {
+      "&::selection": {
+        color: "onPrimaryContainer",
+        bgColor: "transparent",
+        textShadow: SELECTED_SHADOW,
+      },
     },
     "&:disabled": { cursor: "not-allowed" },
   }),

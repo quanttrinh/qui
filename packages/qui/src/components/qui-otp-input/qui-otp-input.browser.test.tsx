@@ -20,8 +20,8 @@ async function mount(props: Record<string, unknown> = {}) {
   };
 }
 
-/** Finds the middle of the drawn character in each cell. Text ranges include `letter-spacing`. */
-async function inkCenters(control: HTMLElement, cells: number): Promise<number[]> {
+/** The pixels across the middle of the control. */
+async function middleRow(control: HTMLElement): Promise<{ row: Uint8ClampedArray; width: number }> {
   const base64 = await page.screenshot({ element: control, save: false });
   const image = await createImageBitmap(
     await (await fetch(`data:image/png;base64,${base64}`)).blob(),
@@ -33,8 +33,14 @@ async function inkCenters(control: HTMLElement, cells: number): Promise<number[]
   }
   context.drawImage(image, 0, 0);
   const row = context.getImageData(0, Math.round(image.height / 2), image.width, 1).data;
-  const scale = image.width / control.getBoundingClientRect().width;
-  const cell = image.width / cells;
+  return { row, width: image.width };
+}
+
+/** Finds the middle of the drawn character in each cell. Text ranges include `letter-spacing`. */
+async function inkCenters(control: HTMLElement, cells: number): Promise<number[]> {
+  const { row, width } = await middleRow(control);
+  const scale = width / control.getBoundingClientRect().width;
+  const cell = width / cells;
   return Array.from({ length: cells }, (_, index) => {
     const start = Math.ceil(index * cell + 3 * scale);
     const end = Math.floor((index + 1) * cell - 3 * scale);
@@ -184,5 +190,25 @@ describe("qui-otp-input layout", () => {
 
     expect(control.getBoundingClientRect().width).toBeCloseTo(6 * 44 + 1, 0);
     expect(getComputedStyle(input).direction).toBe("ltr");
+  });
+});
+
+describe("qui-otp-input selection", () => {
+  it("highlights the characters but not the space between them", async () => {
+    const { control, input } = await mount({ defaultValue: "888888" });
+    input.focus();
+    input.setSelectionRange(0, 0);
+    const before = await middleRow(control);
+    input.select();
+    const after = await middleRow(control);
+
+    // Leaves out the first cell, where the caret was.
+    const cell = before.width / 6;
+    const changed = Array.from({ length: before.width }, (_, x) => x).filter(
+      (x) => x > cell && Math.abs(before.row[x * 4] - after.row[x * 4]) > 8,
+    );
+    const distances = changed.map((x) => Math.abs((((x + 0.5) / cell) % 1) - 0.5));
+    expect(changed.length).toBeGreaterThan(0);
+    expect(Math.max(...distances)).toBeLessThan(0.35);
   });
 });
