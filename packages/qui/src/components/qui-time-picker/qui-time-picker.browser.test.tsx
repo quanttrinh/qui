@@ -162,6 +162,17 @@ describe("qui-time-picker popup", () => {
     await expect.poll(() => shown("hour", "12")).toEqual([true, false]);
   });
 
+  it("opens at the very top on the second row, for any text size", async () => {
+    document.documentElement.style.fontSize = "14px";
+    try {
+      const { root } = await render(<qui-time-picker timeLocale="en-US" value="01:00" />);
+      const { host } = await openTimes(root);
+      expect(cell(host, "hour", "01").parentElement?.scrollTop).toBe(0);
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
+  });
+
   it("names the columns in the language of the locale", async () => {
     const { root } = await render(<qui-time-picker timeLocale="fr-FR" />);
     const { host } = await openTimes(root);

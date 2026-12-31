@@ -1,6 +1,9 @@
 import { css } from "#styled-system/css";
+import { token } from "#styled-system/tokens";
 
 import { pickerButton, pickerCell } from "../shared/styles/picker-cell";
+
+const LIST_PADDING = token("spacing.1");
 
 export const styles = {
   // Digits run left to right in every language, so the columns do too.
@@ -8,6 +11,8 @@ export const styles = {
     "--pressable-height": "36px",
     display: "flex",
     gap: "1",
+    // With the padding around it, room for the scroll buttons.
+    py: "1",
     direction: "ltr",
     cursor: "default",
     "@media (pointer: coarse)": { "--pressable-height": "40px" },
@@ -26,9 +31,9 @@ export const styles = {
     flexDir: "column",
     gap: "2px",
     // Without the scroll buttons, half a row shows that there is more to scroll to.
-    maxH: "calc(var(--pressable-height) * 3.5 + 10px)",
+    maxH: `calc(var(--pressable-height) * 3.5 + 6px + ${LIST_PADDING})`,
     "@supports (animation-timeline: scroll())": {
-      maxH: "calc(var(--pressable-height) * 3 + 12px)",
+      maxH: `calc(var(--pressable-height) * 3 + 4px + 2 * ${LIST_PADDING})`,
     },
     // Leaves room for the focus ring of a selected cell.
     p: "1",
@@ -37,9 +42,9 @@ export const styles = {
     scrollbarWidth: "thin",
   }),
   cell: `${pickerCell} ${css({ flexShrink: 0, px: "2", fontVariantNumeric: "tabular-nums" })}`,
-  /** Sits in the padding of the panel. The scroll position shows it while there is more on its side. */
+  /** Fills the space between the cells and the edge of the panel. The scroll position shows it while there is more on its side. */
   scrollButton: `${pickerButton} ${css({
-    "--pressable-height": "16px",
+    "--pressable-height": token("spacing.5"),
     position: "absolute",
     insetInline: "3",
     "& > svg": { w: "18px", h: "18px" },
@@ -53,13 +58,13 @@ export const styles = {
     },
   })}`,
   start: css({
-    insetBlockStart: "-12px",
-    animationRange: "0 1px",
+    insetBlockStart: "-4",
+    animationRange: "1px 2px",
     "& > svg": { transform: "rotate(180deg)" },
   }),
   end: css({
-    insetBlockEnd: "-12px",
+    insetBlockEnd: "-4",
     animationDirection: "reverse",
-    animationRange: "calc(100% - 1px) 100%",
+    animationRange: "calc(100% - 2px) calc(100% - 1px)",
   }),
 };

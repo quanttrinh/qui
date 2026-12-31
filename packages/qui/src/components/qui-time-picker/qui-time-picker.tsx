@@ -114,10 +114,10 @@ export class QuiTimePicker extends Mixin(
       this.needsScroll = false;
       for (const list of lists) {
         // The chosen row comes second, so the rows around it show too.
-        const row = list.querySelector('[tabindex="0"]')?.previousElementSibling;
-        if (row instanceof HTMLElement) {
-          list.scrollTop = row.offsetTop - Number.parseFloat(getComputedStyle(list).paddingTop);
-        }
+        const rows = Array.from(list.querySelectorAll<HTMLElement>('[role="option"]'));
+        const row = rows[Math.max(rows.findIndex(({ tabIndex }) => tabIndex === 0) - 1, 0)];
+        // The browser rounds both offsets the same way, so the first row gives exactly zero.
+        list.scrollTop = row.offsetTop - rows[0].offsetTop;
       }
     }
     const column = this.columns[lists.findIndex((list) => list.contains(target))];
