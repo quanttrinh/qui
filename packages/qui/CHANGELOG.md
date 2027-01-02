@@ -1,5 +1,13 @@
 # @quanttrinh/qui
 
+## 1.0.0-rc.4
+
+### Patch Changes
+
+- 52f346d: Eliminate unstyled flashes on client-side routing by adopting one shared constructable stylesheet from `<link data-qui-styles>` on client mounts, and move pre-hydration hiding rules into the Panda design system preset so extended Panda stylesheets include them automatically.
+- 52f346d: Defer `qui-overflow` and horizontal `qui-nav` measurement until the shadow stylesheet finishes loading, preventing unstyled widths and gaps from being cached.
+- 52f346d: Redesign `qui-toggle-group` as a 40px `surface-container-highest` concentric tray with 9px toggle buttons, equal-width vertical stacking, neutral disabled fills, and an invalid error ring.
+
 ## 1.0.0-rc.3
 
 ### Minor Changes
