@@ -11,10 +11,8 @@ import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 import { focusRingInset } from "../shared/styles";
 import { toggleGroupContext } from "./context";
 
-const RADIUS = "calc(var(--qui-toggle-height, 40px) / 2)";
-
 const styles = {
-  host: css({ display: "inline-flex" }),
+  host: css({ display: "flex", flex: "1 1 auto" }),
   button: css({
     pos: "relative",
     isolation: "isolate",
@@ -22,10 +20,15 @@ const styles = {
     alignItems: "center",
     justifyContent: "center",
     gap: "2",
-    h: "10",
-    px: "4",
-    borderWidth: "0",
-    bgColor: `var(--qui-toggle-container-color, ${token("colors.surfaceContainer")})`,
+    w: "full",
+    h: "34px",
+    px: "3.5",
+    rounded: "control",
+    // Keeps a visible edge in forced-colors mode without changing the 34px box height.
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "transparent",
+    bgColor: "var(--qui-toggle-container-color, transparent)",
     color: `var(--qui-toggle-label-color, ${token("colors.onSurface")})`,
     font: "inherit",
     fontSize: "sm",
@@ -34,13 +37,10 @@ const styles = {
     cursor: "pointer",
     userSelect: "none",
     overflow: "hidden",
-    borderStartStartRadius: "var(--qui-toggle-ss, 3px)",
-    borderStartEndRadius: "var(--qui-toggle-se, 3px)",
-    borderEndStartRadius: "var(--qui-toggle-es, 3px)",
-    borderEndEndRadius: "var(--qui-toggle-ee, 3px)",
-    transitionProperty: "border-radius, background-color, color",
+    transitionProperty: "background-color, color",
     transitionDuration: "state",
     transitionTimingFunction: "fitted",
+    "&[data-orientation=vertical]": { justifyContent: "flex-start" },
     "&::before": {
       content: '""',
       pos: "absolute",
@@ -58,17 +58,20 @@ const styles = {
       ...focusRingInset,
       ringColor: `var(--qui-toggle-focus-ring-color, ${token("colors.primary")})`,
     },
-    "&:disabled": { cursor: "not-allowed", opacity: 0.45 },
     "&[aria-pressed=true]": {
       bgColor: `var(--qui-toggle-pressed-container-color, ${token("colors.primary")})`,
       color: `var(--qui-toggle-pressed-label-color, ${token("colors.onPrimary")})`,
-      borderStartStartRadius: RADIUS,
-      borderStartEndRadius: RADIUS,
-      borderEndStartRadius: RADIUS,
-      borderEndEndRadius: RADIUS,
       "&:focus-visible": {
         ringColor: `var(--qui-toggle-pressed-focus-ring-color, ${token("colors.onPrimary")})`,
       },
+    },
+    "&:disabled": {
+      cursor: "not-allowed",
+      color: "color-mix(in srgb, {colors.onSurface} 45%, transparent)",
+    },
+    "&[aria-pressed=true]:disabled": {
+      bgColor: "color-mix(in srgb, {colors.onSurface} 12%, transparent)",
+      color: "color-mix(in srgb, {colors.onSurface} 45%, transparent)",
     },
   }),
 };
@@ -96,6 +99,7 @@ export class QuiToggle extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
         pressed: group?.isPressed(this.value) ?? false,
         disabled,
         tabStop: group === undefined || group.tabStop() === this.buttonEl,
+        orientation: group?.orientation ?? "horizontal",
       };
     },
   });
@@ -127,7 +131,7 @@ export class QuiToggle extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   };
 
   render(): VNode {
-    const { pressed, disabled, tabStop } = this.contextPart.selected;
+    const { pressed, disabled, tabStop, orientation } = this.contextPart.selected;
     return (
       <Host class={styles.host}>
         {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The label is slotted. */}
@@ -138,6 +142,7 @@ export class QuiToggle extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
           part="toggle"
           type="button"
           class={styles.button}
+          data-orientation={orientation}
           aria-pressed={pressed ? "true" : "false"}
           disabled={disabled}
           tabIndex={tabStop ? 0 : -1}

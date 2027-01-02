@@ -43,6 +43,10 @@ export class ToggleGroupController extends ControlledControllerBase<string[]> {
     return this.getForm();
   }
 
+  get orientation(): "horizontal" | "vertical" {
+    return this.props.orientation;
+  }
+
   isPressed(value: string): boolean {
     return this.value.includes(value);
   }

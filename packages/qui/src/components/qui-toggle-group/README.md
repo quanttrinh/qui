@@ -71,15 +71,17 @@ selection.
 
 ## CSS custom properties
 
-| Property                                | Default                            | Description                       |
-| --------------------------------------- | ---------------------------------- | --------------------------------- |
-| `--qui-toggle-container-color`          | `--md-sys-color-surface-container` | Unpressed toggle background       |
-| `--qui-toggle-label-color`              | `--md-sys-color-on-surface`        | Unpressed toggle label            |
-| `--qui-toggle-pressed-container-color`  | `--md-sys-color-primary`           | Pressed toggle background         |
-| `--qui-toggle-pressed-label-color`      | `--md-sys-color-on-primary`        | Pressed toggle label              |
-| `--qui-toggle-focus-ring-color`         | `--md-sys-color-primary`           | Focus ring on an unpressed toggle |
-| `--qui-toggle-pressed-focus-ring-color` | `--md-sys-color-on-primary`        | Focus ring on a pressed toggle    |
-| `--qui-toggle-state-layer-color`        | `currentColor`                     | Hover and press layer             |
+| Property                                | Default                                    | Description                       |
+| --------------------------------------- | ------------------------------------------ | --------------------------------- |
+| `--qui-toggle-group-container-color`    | `--md-sys-color-surface-container-highest` | Group tray background             |
+| `--qui-toggle-group-error-color`        | `--md-sys-color-error`                     | Invalid group ring                |
+| `--qui-toggle-container-color`          | `transparent`                              | Unpressed toggle background       |
+| `--qui-toggle-label-color`              | `--md-sys-color-on-surface`                | Unpressed toggle label            |
+| `--qui-toggle-pressed-container-color`  | `--md-sys-color-primary`                   | Pressed toggle background         |
+| `--qui-toggle-pressed-label-color`      | `--md-sys-color-on-primary`                | Pressed toggle label              |
+| `--qui-toggle-focus-ring-color`         | `--md-sys-color-primary`                   | Focus ring on an unpressed toggle |
+| `--qui-toggle-pressed-focus-ring-color` | `--md-sys-color-on-primary`                | Focus ring on a pressed toggle    |
+| `--qui-toggle-state-layer-color`        | `currentColor`                             | Hover and press layer             |
 
 ## Behavior
 

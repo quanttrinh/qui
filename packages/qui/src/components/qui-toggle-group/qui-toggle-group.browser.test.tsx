@@ -196,4 +196,37 @@ describe("qui-toggle-group", () => {
     restore.call(host, JSON.stringify(["b"]));
     await expect(host.getValue()).resolves.toEqual(["b"]);
   });
+
+  it("renders a 40px concentric tray horizontally and equal-width toggles vertically", async () => {
+    const { root, waitForChanges } = await render(
+      <div>
+        <qui-toggle-group id="h" defaultValue="pre">
+          <qui-toggle value="pre">Pre-fader</qui-toggle>
+          <qui-toggle value="post">Post-fader</qui-toggle>
+        </qui-toggle-group>
+        <qui-toggle-group id="v" orientation="vertical" defaultValue="channels">
+          <qui-toggle value="channels">Channels</qui-toggle>
+          <qui-toggle value="outputs">Outputs</qui-toggle>
+          <qui-toggle value="device">Device</qui-toggle>
+        </qui-toggle-group>
+      </div>,
+    );
+    await waitForChanges();
+
+    const horizontal = root.querySelector<HTMLQuiToggleGroupElement>("#h");
+    const hRoot = queryPartIn(horizontal as HTMLElement, "root");
+    const [hFirst, hSecond] = toggleButtons(horizontal as HTMLElement);
+    expect(Math.round(hRoot.getBoundingClientRect().height)).toBe(40);
+    expect(getComputedStyle(hRoot).borderTopLeftRadius).toBe("12px");
+    expect(getComputedStyle(hFirst).borderTopLeftRadius).toBe("9px");
+    expect(getComputedStyle(hSecond).borderTopLeftRadius).toBe("9px");
+
+    const vertical = root.querySelector<HTMLQuiToggleGroupElement>("#v");
+    const vButtons = toggleButtons(vertical as HTMLElement);
+    const widths = vButtons.map((button) => Math.round(button.getBoundingClientRect().width));
+    expect(widths[0]).toBeGreaterThan(0);
+    expect(widths[1]).toBe(widths[0]);
+    expect(widths[2]).toBe(widths[0]);
+    expect(getComputedStyle(vButtons[0]).justifyContent).toMatch(/start$/u);
+  });
 });
