@@ -50,6 +50,15 @@ const ALL_COMPONENTS = `
     <a href="/">Home</a>
     <qui-nav-group><span slot="label">More</span><div><qui-nav-item><a href="/a">A</a></qui-nav-item></div></qui-nav-group>
   </qui-nav>
+  <qui-nav orientation="horizontal" overflow="partial">
+    <qui-button slot="trigger" icon-only accessible-label="More">⋯</qui-button>
+    <a href="/">Home</a>
+    <a href="/a">About</a>
+  </qui-nav>
+  <qui-overflow>
+    <qui-button slot="trigger" icon-only accessible-label="More">⋯</qui-button>
+    <qui-button>Save</qui-button>
+  </qui-overflow>
   <qui-popover>Popover</qui-popover>
   <qui-radio-group>
     <qui-radio value="a">A</qui-radio>
@@ -98,6 +107,7 @@ const ALL_COMPONENT_TAGS = [
   "qui-number-input",
   "qui-option",
   "qui-otp-input",
+  "qui-overflow",
   "qui-popover",
   "qui-radio",
   "qui-radio-group",
@@ -247,13 +257,26 @@ describe("shadow DOM SSR", () => {
   it("injects styles into nested shadow roots", async () => {
     const { renderToString } = await loadHydrate();
     const { html } = await renderToString(
-      '<qui-select><qui-option value="a">Apple</qui-option><qui-option value="b">Banana</qui-option></qui-select>',
+      "<qui-field><qui-field-label>Email</qui-field-label><qui-input></qui-input></qui-field>",
       withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
     );
 
-    expect(html).toContain("qui-popover");
     expect(html).toContain('href="/assets/qui.css"');
-    expect(shadowLinks(html).length).toBeGreaterThanOrEqual(2);
+    expect(shadowLinks(html).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("renders select, combobox, and pickers without nesting qui-popover", async () => {
+    const { renderToString } = await loadHydrate();
+    const { html, diagnostics } = await renderToString(
+      `<qui-select><qui-option value="a">Apple</qui-option></qui-select>
+       <qui-combobox></qui-combobox>
+       <qui-date-picker></qui-date-picker>
+       <qui-time-picker></qui-time-picker>`,
+      withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
+    );
+
+    expect(diagnostics).toEqual([]);
+    expect(html).not.toContain("<qui-popover");
   });
 
   it("marks hideable content hosts as hydrated in SSR output", async () => {

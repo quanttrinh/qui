@@ -51,34 +51,45 @@ when it is not a direct child of either.
 
 ## Properties
 
-| Tag             | Property          | Attribute          | Type                         | Default      | Description                                   |
-| --------------- | ----------------- | ------------------ | ---------------------------- | ------------ | --------------------------------------------- |
-| `qui-nav`       | `accessibleLabel` | `accessible-label` | `string`                     | —            | Accessible name of the landmark               |
-| `qui-nav`       | `orientation`     | `orientation`      | `"vertical" \| "horizontal"` | `"vertical"` | A column, or a row that scrolls               |
-| `qui-nav-group` | `defaultOpen`     | `default-open`     | `boolean`                    | `false`      | Opens a section at first; panels start closed |
+| Tag             | Property          | Attribute          | Type                             | Default        | Description                                                        |
+| --------------- | ----------------- | ------------------ | -------------------------------- | -------------- | ------------------------------------------------------------------ |
+| `qui-nav`       | `accessibleLabel` | `accessible-label` | `string`                         | —              | Accessible name of the landmark                                    |
+| `qui-nav`       | `orientation`     | `orientation`      | `"vertical" \| "horizontal"`     | `"vertical"`   | A column, or a row that scrolls or overflows                       |
+| `qui-nav`       | `overflow`        | `overflow`         | `"scroll" \| "partial" \| "all"` | `"scroll"`     | Horizontal overflow mode: scroll, partial popover, or collapse all |
+| `qui-nav`       | `placement`       | `placement`        | `PopoverPlacement`               | `"bottom-end"` | Preferred side and alignment of the overflow popover               |
+| `qui-nav-group` | `defaultOpen`     | `default-open`     | `boolean`                        | `false`        | Opens a section at first; panels start closed                      |
 
 ## Events
 
-None.
+| Tag       | Event            | Detail                                                      | Description                                                            |
+| --------- | ---------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `qui-nav` | `overflowchange` | `{ overflow: "none" \| "partial" \| "all", count: number }` | Emitted when the overflow state or count changes. It does not bubble   |
+| `qui-nav` | `openchange`     | `{ open: boolean }`                                         | Emitted after the overflow popover opens or closes. It does not bubble |
 
 ## Methods
 
-None.
+| Tag       | Method    | Returns         | Description                                 |
+| --------- | --------- | --------------- | ------------------------------------------- |
+| `qui-nav` | `show()`  | `Promise<void>` | Opens the overflow popover when overflowing |
+| `qui-nav` | `close()` | `Promise<void>` | Closes the overflow popover                 |
 
 ## Slots
 
-| Tag             | Slot        | Description                         |
-| --------------- | ----------- | ----------------------------------- |
-| `qui-nav`       | _(default)_ | Links, groups and any other element |
-| `qui-nav-group` | _(default)_ | Links, groups and any other element |
-| `qui-nav-group` | `label`     | Name of the group                   |
-| `qui-nav-item`  | _(default)_ | One `<a>`                           |
+| Tag             | Slot        | Description                                                      |
+| --------------- | ----------- | ---------------------------------------------------------------- |
+| `qui-nav`       | `trigger`   | Overflow trigger button (used when `overflow` is not `"scroll"`) |
+| `qui-nav`       | _(default)_ | Links, groups and any other element                              |
+| `qui-nav-group` | _(default)_ | Links, groups and any other element                              |
+| `qui-nav-group` | `label`     | Name of the group                                                |
+| `qui-nav-item`  | _(default)_ | One `<a>`                                                        |
 
 ## CSS parts
 
 | Tag             | Part        | Description                                   |
 | --------------- | ----------- | --------------------------------------------- |
 | `qui-nav`       | `nav`       | Native `<nav>`                                |
+| `qui-nav`       | `list`      | Inline row wrapper when overflow is enabled   |
+| `qui-nav`       | `popover`   | Overflow disclosure panel                     |
 | `qui-nav-group` | `group`     | Native `<details>`, or the wrapper of a panel |
 | `qui-nav-group` | `summary`   | Group header or button                        |
 | `qui-nav-group` | `indicator` | Arrow                                         |

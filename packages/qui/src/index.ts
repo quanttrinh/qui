@@ -87,10 +87,18 @@ export { QuiNav } from "./components/qui-nav/qui-nav";
 export { QuiNavItem } from "./components/qui-nav/qui-nav-item";
 export { QuiNavGroup } from "./components/qui-nav/qui-nav-group";
 
+export { QuiOverflow } from "./components/qui-overflow/qui-overflow";
+export type {
+  OverflowChangeDetails,
+  OverflowMode,
+  OverflowOrientation,
+  OverflowState,
+} from "./components/shared/controllers/overflow-controller";
+
 export { QuiOption } from "./components/qui-option/qui-option";
 export type { OptionItem, OptionRow } from "./components/shared/helpers/option";
 export { QuiPopover } from "./components/qui-popover/qui-popover";
-export type { PopoverDismissEvent } from "./components/qui-popover/qui-popover";
+export type { PopoverDismissEvent } from "./components/shared/controllers/popover-controller";
 export type {
   PopoverMaxHeight,
   PopoverPlacement,

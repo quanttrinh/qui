@@ -1,0 +1,53 @@
+<div class="demos">
+    <div class="box">
+        <qui-overflow>
+            <qui-button slot="trigger" variant="text" icon-only accessible-label="More actions">
+                ⋯
+            </qui-button>
+            <qui-button>Save</qui-button>
+            <qui-button variant="outlined">Duplicate</qui-button>
+            <hr />
+            <qui-switch>Auto-save</qui-switch>
+        </qui-overflow>
+    </div>
+
+    <div class="box">
+        <qui-overflow collapse="all">
+            <qui-button slot="trigger" variant="text" icon-only accessible-label="Menu">
+                ☰
+            </qui-button>
+            <qui-button variant="text">Overview</qui-button>
+            <qui-button variant="text">Scenes</qui-button>
+            <qui-button variant="text">Outputs</qui-button>
+            <qui-button variant="text">Settings</qui-button>
+        </qui-overflow>
+    </div>
+
+    <div class="rail">
+        <qui-overflow orientation="vertical">
+            <qui-button slot="trigger" variant="text" icon-only accessible-label="More tools">
+                ⋯
+            </qui-button>
+            <qui-button variant="text">Select</qui-button>
+            <qui-button variant="text">Cut</qui-button>
+            <qui-button variant="text">Fade</qui-button>
+            <qui-button variant="text">Trim</qui-button>
+        </qui-overflow>
+    </div>
+</div>
+
+<style>
+    .demos {
+        display: grid;
+        gap: 20px;
+    }
+
+    .box {
+        max-width: 320px;
+    }
+
+    .rail {
+        height: 150px;
+        width: 120px;
+    }
+</style>

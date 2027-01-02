@@ -23,6 +23,7 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-number-input`](./qui-number-input/README.md) | `qui-number-input`                                                          | Number input with locale formatting and stepping |
 | [`qui-option`](./qui-option/README.md)             | `qui-option`                                                                | Option data for select/combobox                  |
 | [`qui-otp-input`](./qui-otp-input/README.md)       | `qui-otp-input`                                                             | One-time code input                              |
+| [`qui-overflow`](./qui-overflow/README.md)         | `qui-overflow`                                                              | Responsive row or column with overflow popover   |
 | [`qui-popover`](./qui-popover/README.md)           | `qui-popover`                                                               | Controlled top-layer popover                     |
 | [`qui-radio`](./qui-radio/README.md)               | `qui-radio-group`, `qui-radio`                                              | Radio group                                      |
 | [`qui-select`](./qui-select/README.md)             | `qui-select`                                                                | Virtualized select                               |

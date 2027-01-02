@@ -10,7 +10,7 @@ import type { PopoverPlacement } from "../shared/styles/anchored";
 
 import { ContextProviderController } from "../shared/controllers";
 import { setAriaLabelledBy } from "../shared/helpers/aria/aria";
-import { hasFocusInside } from "../shared/helpers/dom/focus";
+import { deepActiveElement, hasFocusInside } from "../shared/helpers/dom/focus";
 import { followAnchor } from "../shared/helpers/dom/follow-anchor";
 import { RovingFocusRegistry } from "../shared/helpers/roving-focus";
 import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
@@ -36,12 +36,6 @@ const styles = {
     },
   }),
 };
-
-/** The focused element, also inside shadow roots. */
-function deepActiveElement(root: DocumentOrShadowRoot): Element | null {
-  const active = root.activeElement;
-  return active?.shadowRoot?.activeElement ? deepActiveElement(active.shadowRoot) : active;
-}
 
 /** A menu of actions that opens from the control in its `trigger` slot. */
 @Component({

@@ -2,7 +2,6 @@ import type { EventEmitter, VNode } from "@stencil/core";
 
 import { Mixin, AttachInternals, Component, Element, Event, h, Host, Prop } from "@stencil/core";
 
-import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { OptionItem } from "../shared/helpers/option";
 
 import { OptionListController } from "../shared/controllers/option";
@@ -74,10 +73,6 @@ export class QuiSelect extends Mixin(
       return;
     }
     this.list.navigation.toggleMenu("trigger");
-  };
-
-  private readonly handleDismiss = (event: CustomEvent<PopoverDismissEvent>): void => {
-    this.list.navigation.closeMenu(event.detail.reason);
   };
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
@@ -193,9 +188,7 @@ export class QuiSelect extends Mixin(
             </button>
           </div>
 
-          {this.list.render({
-            onDismiss: this.handleDismiss,
-          })}
+          {this.list.render()}
         </div>
       </Host>
     );

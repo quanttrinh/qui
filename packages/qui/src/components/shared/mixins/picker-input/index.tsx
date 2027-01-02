@@ -2,11 +2,12 @@ import type { MixedInCtor, VNode } from "@stencil/core";
 
 import { h, State } from "@stencil/core";
 
-import type { PopoverDismissEvent } from "../../../qui-popover/qui-popover";
 import type { FormValidity } from "../../controllers";
+import type { ControllerHostMixinInstance } from "../controller-host";
 import type { InputMask, MaskedInputMixinInstance } from "../masked-input";
 
 import { nativeControlValidity } from "../../controllers";
+import { PopoverController, renderPopoverPanel } from "../../controllers/popover-controller";
 import { setAriaLabelledBy } from "../../helpers/aria/aria";
 import { editText } from "../../helpers/dom/edit";
 import { hostLocale, validLocale } from "../../helpers/locale";
@@ -44,9 +45,8 @@ interface PickerOptions {
 }
 
 /** Members the mixin reads from the component it is composed into. */
-interface PickerInputBase extends MaskedInputMixinInstance {
+interface PickerInputBase extends MaskedInputMixinInstance, ControllerHostMixinInstance {
   componentDidRender(): void;
-  readonly hostElement: HTMLElement;
   /** The native input type that checks the value. */
   readonly pickerType: "date" | "time";
   min?: string;
@@ -64,11 +64,21 @@ const PickerInputMixin = (Base: MixedInCtor): MixedInCtor<PickerInputMixinInstan
     @State() open = false;
 
     private triggerEl?: HTMLButtonElement;
+    private popoverPanelEl?: HTMLDivElement;
     /** Null once the popup is closed. */
     private popupEl?: HTMLElement | null;
     /** Never shown: the browser checks the value with it, and words the message. */
     private plainInput?: HTMLInputElement;
     private inputFocused = false;
+
+    protected readonly popover = new PopoverController(this, {
+      isOpen: () => this.open,
+      getPanel: () => this.popoverPanelEl,
+      getAnchor: () => this.triggerEl,
+      onDismiss: ({ reason }) => {
+        this.close(reason === "escape");
+      },
+    });
 
     componentDidRender(): void {
       super.componentDidRender();
@@ -142,10 +152,6 @@ const PickerInputMixin = (Base: MixedInCtor): MixedInCtor<PickerInputMixinInstan
       this.open = true;
     };
 
-    private readonly handleDismiss = (event: CustomEvent<PopoverDismissEvent>): void => {
-      this.close(event.detail.reason === "escape");
-    };
-
     readonly handleFocusOut = (event: FocusEvent): void => {
       const { currentTarget, relatedTarget } = event;
       if (
@@ -185,14 +191,17 @@ const PickerInputMixin = (Base: MixedInCtor): MixedInCtor<PickerInputMixinInstan
           >
             <Icon class={fieldStyles.triggerIcon} />
           </button>,
-          <qui-popover
-            key="popover"
-            open={open}
-            placement="bottom-end"
-            onDismiss={this.handleDismiss}
-          >
-            {open && popup(this.setPopup)}
-          </qui-popover>,
+          renderPopoverPanel(
+            {
+              key: "popover",
+              open,
+              placement: "bottom-end",
+              panelRef: (element) => {
+                this.popoverPanelEl = element;
+              },
+            },
+            open && popup(this.setPopup),
+          ),
         ],
       );
     }

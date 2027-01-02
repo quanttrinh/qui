@@ -2,13 +2,13 @@ import type { VNode } from "@stencil/core";
 
 import { Mixin, Component, Element, h, Host } from "@stencil/core";
 
-import { css } from "#styled-system/css";
+import { css, cx } from "#styled-system/css";
 
 import { ShadowStylesMixin } from "../shared/mixins";
 import { navLinks } from "./styles";
 
 const styles = {
-  host: css({ ...navLinks, display: "block" }),
+  host: css({ display: "block" }),
 };
 
 /** Styles the link inside it. Needed only when other elements wrap the link in a `qui-nav`. */
@@ -22,7 +22,7 @@ export class QuiNavItem extends Mixin(ShadowStylesMixin) {
   render(): VNode {
     return (
       <Host>
-        <div class={styles.host}>
+        <div class={cx(navLinks, styles.host)}>
           <slot />
         </div>
       </Host>
