@@ -82,6 +82,17 @@ describe("qui-switch", () => {
     expect(spy).toHaveReceivedEventTimes(1);
   });
 
+  it("shows the required indicator when required", async () => {
+    const { root, waitForChanges } = await render(<qui-switch required>Enable</qui-switch>);
+    await waitForChanges();
+    const host = resolveHost<HTMLQuiSwitchElement>(root, "qui-switch");
+    const indicator = queryPartIn(host, "required-indicator");
+
+    expect(indicator).toHaveAttribute("data-required");
+    expect(indicator).toHaveTextContent("*");
+    expect(indicator).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("focuses the native input from constraint validation", async () => {
     const { root, waitForChanges } = await render(
       <form>

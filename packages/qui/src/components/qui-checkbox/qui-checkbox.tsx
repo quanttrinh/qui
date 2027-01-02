@@ -1,22 +1,10 @@
-import type { EventEmitter, VNode } from "@stencil/core";
+import type { VNode } from "@stencil/core";
 
-import {
-  AttachInternals,
-  Component,
-  Element,
-  Event,
-  h,
-  Host,
-  Method,
-  Mixin,
-  Prop,
-  Watch,
-} from "@stencil/core";
+import { AttachInternals, Component, Element, h, Host, Mixin, Prop, Watch } from "@stencil/core";
 
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { CheckableController } from "../shared/controllers";
 import { dataAttr } from "../shared/helpers/aria/attr";
 import { CheckIcon, RemoveIcon } from "../shared/helpers/icons";
 import {
@@ -102,33 +90,8 @@ export class QuiCheckbox extends Mixin(
   @Element() host!: HTMLQuiCheckboxElement;
   @AttachInternals() internals!: ElementInternals;
 
-  /** The controlled checked state. Leave unset for an uncontrolled checkbox. */
-  @Prop() checked?: boolean;
-  /** The initial checked state for an uncontrolled checkbox. */
-  @Prop() defaultChecked = false;
   /** Shows the indeterminate state, whatever `checked` is, until you unset it. */
   @Prop() indeterminate = false;
-
-  /** Emitted whenever the checked state changes. */
-  @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: boolean }>;
-
-  protected readonly checkable = new CheckableController(this, {
-    getChecked: (): boolean | undefined => this.checked,
-    getDefaultChecked: (): boolean => this.defaultChecked,
-    getIndeterminate: (): boolean => this.indeterminate,
-    isDisabled: (): boolean => this.form.isDisabled,
-    isReadOnly: (): boolean => this.form.isReadOnly,
-    onChange: (checked: boolean): void => {
-      this.checkedChange.emit({ checked });
-      this.form.sync();
-    },
-  });
-
-  /** Returns the current checked state, including uncontrolled changes. */
-  @Method()
-  async getChecked(): Promise<boolean> {
-    return this.checkable.isChecked;
-  }
 
   @Watch("indeterminate")
   syncIndeterminate(): void {
