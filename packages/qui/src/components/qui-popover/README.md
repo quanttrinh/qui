@@ -33,10 +33,11 @@ element.
 | `qui-popover` | `maxHeight` | `max-height`      | `PopoverMaxHeight` | available space  | Maximum panel height                       |
 | `qui-popover` | `bare`      | `bare`            | `boolean`          | `false`          | Remove default surface, border, and shadow |
 
-| Type               | Values                                              |
-| ------------------ | --------------------------------------------------- |
-| `PopoverSpace`     | `"none"`, `"sm"` (4px), `"md"` (8px), `"lg"` (16px) |
-| `PopoverMaxHeight` | `"sm"` (160px), `"md"` (320px), `"lg"` (480px)      |
+| Type               | Values                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `PopoverSpace`     | `"none"`, `"sm"` (4px), `"md"` (8px), `"lg"` (16px)                                                                      |
+| `PopoverMaxHeight` | `"sm"` (160px), `"md"` (320px), `"lg"` (480px)                                                                           |
+| `PopoverPlacement` | `"bottom-start"`, `"bottom-end"`, `"top-start"`, `"top-end"`, `"end-start"`, `"end-end"`, `"start-start"`, `"start-end"` |
 
 For any other size, leave the property out and set its CSS custom property in pixels.
 

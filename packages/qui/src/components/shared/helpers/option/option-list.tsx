@@ -5,10 +5,10 @@ import { h } from "@stencil/core";
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import type { PopoverDismissEvent } from "../../../qui-popover/qui-popover";
 import type { ListEntry, ListWindow } from "../list-window/model";
 import type { OptionItem } from "./option";
 
+import { renderPopoverPanel } from "../../controllers/popover-controller";
 import { clientStyle } from "../dom/client-style";
 import { CheckIcon } from "../icons";
 
@@ -130,8 +130,8 @@ interface OptionListProps<TItem extends OptionItem> {
   hidden: boolean;
   activeValue?: string;
   selected: readonly string[];
+  popoverRef: (element?: HTMLDivElement) => void;
   viewportRef: (element?: HTMLDivElement) => void;
-  onDismiss: (event: CustomEvent<PopoverDismissEvent>) => void;
   onScroll: (event: Event) => void;
   // One stable listener serves every row and reads the row's data from `currentTarget`.
   onRowClick: (event: MouseEvent) => void;
@@ -166,58 +166,57 @@ export function renderOptionList<TItem extends OptionItem>({
   hidden,
   activeValue,
   selected,
+  popoverRef,
   viewportRef,
-  onDismiss,
   onScroll,
   onRowClick,
   onRowPointerMove,
 }: OptionListProps<TItem>): VNode {
   const selectedValues = new Set(selected);
-  return (
-    <qui-popover
-      open={open}
-      sameWidth
-      placement="bottom-start"
-      maxHeight="md"
-      bare
-      onDismiss={onDismiss}
+  return renderPopoverPanel(
+    {
+      open,
+      sameWidth: true,
+      placement: "bottom-start",
+      maxHeight: "md",
+      bare: true,
+      panelRef: popoverRef,
+    },
+    <div
+      id={LIST_ID}
+      role="listbox"
+      hidden={hidden}
+      class={listStyles.listbox}
+      part="listbox"
+      aria-multiselectable={multiple ? "true" : undefined}
     >
-      <div
-        id={LIST_ID}
-        role="listbox"
-        hidden={hidden}
-        class={listStyles.listbox}
-        part="listbox"
-        aria-multiselectable={multiple ? "true" : undefined}
-      >
-        <div ref={viewportRef} class={listStyles.viewport} part="viewport" onScroll={onScroll}>
-          <div class={listStyles.canvas} style={clientStyle({ height: `${list.totalSize}px` })}>
-            <div
-              class={listStyles.block}
-              style={clientStyle({ transform: `translateY(${list.offset}px)` })}
-            >
-              {list.entries.map((entry) =>
-                renderOptionRow({
-                  entry,
-                  total: list.total,
-                  activeValue,
-                  selected: selectedValues.has(entry.item.value),
-                  onRowClick,
-                  onRowPointerMove,
-                }),
-              )}
-            </div>
-          </div>
-          <output
-            class={message === undefined || list.total > 0 ? listStyles.srOnly : listStyles.empty}
-            part={message}
-            aria-live="polite"
+      <div ref={viewportRef} class={listStyles.viewport} part="viewport" onScroll={onScroll}>
+        <div class={listStyles.canvas} style={clientStyle({ height: `${list.totalSize}px` })}>
+          <div
+            class={listStyles.block}
+            style={clientStyle({ transform: `translateY(${list.offset}px)` })}
           >
-            {message !== undefined && <slot name={message} />}
-          </output>
+            {list.entries.map((entry) =>
+              renderOptionRow({
+                entry,
+                total: list.total,
+                activeValue,
+                selected: selectedValues.has(entry.item.value),
+                onRowClick,
+                onRowPointerMove,
+              }),
+            )}
+          </div>
         </div>
+        <output
+          class={message === undefined || list.total > 0 ? listStyles.srOnly : listStyles.empty}
+          part={message}
+          aria-live="polite"
+        >
+          {message !== undefined && <slot name={message} />}
+        </output>
       </div>
-    </qui-popover>
+    </div>,
   );
 }
 

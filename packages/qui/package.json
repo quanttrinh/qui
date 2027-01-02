@@ -212,6 +212,10 @@
       "types": "./dist/standalone/qui-otp-input.d.ts",
       "import": "./dist/standalone/qui-otp-input.js"
     },
+    "./qui-overflow": {
+      "types": "./dist/standalone/qui-overflow.d.ts",
+      "import": "./dist/standalone/qui-overflow.js"
+    },
     "./qui-popover": {
       "types": "./dist/standalone/qui-popover.d.ts",
       "import": "./dist/standalone/qui-popover.js"

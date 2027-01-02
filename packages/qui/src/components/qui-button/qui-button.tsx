@@ -96,7 +96,7 @@ const button = cva({
         color: `var(--qui-button-label-color, ${token("colors.onError")})`,
       },
     },
-    iconOnly: { true: { px: "0" } },
+    iconOnly: { false: { w: "full" }, true: { px: "0" } },
   },
   compoundVariants: [
     { iconOnly: true, size: "sm", css: { w: "8" } },

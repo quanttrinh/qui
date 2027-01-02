@@ -51,6 +51,8 @@ Controllers can request work in two ways:
 | [`context-provider-controller`](./context-provider-controller/index.ts) | Publish a context value while the host is connected      |
 | [`form-controller`](./form-controller/README.md)                        | Form value, validity, reset, restore, field integration  |
 | [`list-window-controller`](./list-window-controller/README.md)          | Virtualized list measurement and windows                 |
+| [`overflow-controller`](./overflow-controller/README.md)                | Responsive inline-to-popover slot overflow               |
+| [`popover-controller`](./popover-controller/README.md)                  | Controlled `popover="manual"` panel and dismiss behavior |
 | [`option`](./option/README.md)                                          | Shared select/combobox selection, navigation, and source |
 
 ## Support utilities

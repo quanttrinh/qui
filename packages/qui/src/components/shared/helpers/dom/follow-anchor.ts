@@ -1,11 +1,36 @@
-import type { PopoverPlacement } from "../../styles/anchored";
+import type { Placement } from "@floating-ui/dom";
 
-const PLACEMENTS: readonly PopoverPlacement[] = [
+const BLOCK_PLACEMENTS: readonly Placement[] = [
   "bottom-start",
   "bottom-end",
   "top-start",
   "top-end",
 ];
+
+function floatingPlacement(panel: HTMLElement, raw: string | undefined): Placement {
+  const block = BLOCK_PLACEMENTS.find((known) => known === raw);
+  if (block !== undefined) {
+    return block;
+  }
+  const rtl = panel.matches(":dir(rtl)");
+  switch (raw) {
+    case "end-start": {
+      return rtl ? "left-start" : "right-start";
+    }
+    case "end-end": {
+      return rtl ? "left-end" : "right-end";
+    }
+    case "start-start": {
+      return rtl ? "right-start" : "left-start";
+    }
+    case "start-end": {
+      return rtl ? "right-end" : "left-end";
+    }
+    default: {
+      return "bottom-start";
+    }
+  }
+}
 
 /** Whether the browser has the final version of CSS anchor positioning. */
 function hasNativeAnchors(): boolean {
@@ -35,7 +60,7 @@ async function follow(panel: HTMLElement, anchor: Element): Promise<void> {
     const padding = pixels(style, "--popover-padding");
     const { x, y } = await computePosition(anchor, panel, {
       strategy: "fixed",
-      placement: PLACEMENTS.find((known) => known === placement) ?? "bottom-start",
+      placement: floatingPlacement(panel, placement),
       middleware: [
         offset(pixels(style, "--popover-offset")),
         flip({ mainAxis: noFlip === undefined, padding }),

@@ -177,6 +177,68 @@ describe("qui-popover placement", () => {
     });
   });
 
+  it("opens beside its anchor with inline-side placements and flips at the edge", async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ position: "fixed", top: "200px", left: "200px" }}>
+        <button type="button" style={{ width: "40px", height: "40px" }}>
+          Anchor
+        </button>
+        <qui-popover placement="end-end" open>
+          <div style={{ width: "120px", height: "80px" }}>Popover content</div>
+        </qui-popover>
+      </div>,
+    );
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    const panel = queryPartIn(popover, "content");
+    await vi.waitFor(() => {
+      const anchor = anchorIn(root).getBoundingClientRect();
+      const box = panel.getBoundingClientRect();
+      expect(Math.round(box.left)).toBe(Math.round(anchor.right + 4));
+      expect(Math.round(box.bottom)).toBe(Math.round(anchor.bottom));
+    });
+
+    popover.placement = "start-start";
+    await waitForChanges();
+    await vi.waitFor(() => {
+      const anchor = anchorIn(root).getBoundingClientRect();
+      const box = panel.getBoundingClientRect();
+      expect(Math.round(box.right)).toBe(Math.round(anchor.left - 4));
+      expect(Math.round(box.top)).toBe(Math.round(anchor.top));
+    });
+
+    root.style.left = "10px";
+    await vi.waitFor(() => {
+      const anchor = anchorIn(root).getBoundingClientRect();
+      const box = panel.getBoundingClientRect();
+      expect(box.left).toBeGreaterThanOrEqual(anchor.right);
+    });
+  });
+
+  // Firefox 162 mirrors inline alignment when the section and page directions differ.
+  it.skipIf(navigator.userAgent.includes("Firefox"))(
+    "follows section direction for inline-side placements",
+    async () => {
+      const { root, waitForChanges } = await render(
+        <div dir="rtl" style={{ position: "fixed", top: "120px", left: "200px" }}>
+          <button type="button" style={{ width: "40px", height: "40px" }}>
+            Anchor
+          </button>
+          <qui-popover placement="end-end" open>
+            <div style={{ width: "120px", height: "80px" }}>Popover content</div>
+          </qui-popover>
+        </div>,
+      );
+      await waitForChanges();
+      await vi.waitFor(() => {
+        const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+        const panel = queryPartIn(popover, "content").getBoundingClientRect();
+        const anchor = anchorIn(root).getBoundingClientRect();
+        expect(Math.round(panel.right)).toBe(Math.round(anchor.left - 4));
+        expect(Math.round(panel.bottom)).toBe(Math.round(anchor.bottom));
+      });
+    },
+  );
+
   // Firefox 162 mirrors the alignment when the section and page directions differ.
   it.skipIf(navigator.userAgent.includes("Firefox"))(
     "follows the direction of its section, not the page",

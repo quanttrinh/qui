@@ -1,3 +1,4 @@
+import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
 import type { SystemStyleObject } from "../../../styled-system/types";
@@ -32,7 +33,7 @@ export const currentRow: SystemStyleObject = {
 };
 
 /** Page styles, such as a CSS reset, win over `::slotted()` unless a rule is `!important`. */
-export const navLinks: SystemStyleObject = {
+export const navLinks = css({
   "& ::slotted(a)": {
     ...navRow,
     flexShrink: 0,
@@ -57,4 +58,4 @@ export const navLinks: SystemStyleObject = {
   "@media (forced-colors: active)": {
     [`& ::slotted(a${CURRENT})`]: { textDecoration: "underline !important" },
   },
-};
+});

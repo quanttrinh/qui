@@ -324,6 +324,49 @@
             </section>
 
             <section>
+                <h2>Overflow</h2>
+                <div style="display: grid; gap: 16px; max-width: 340px">
+                    <qui-overflow>
+                        <qui-button
+                            slot="trigger"
+                            variant="text"
+                            icon-only
+                            accessible-label="More actions"
+                        >
+                            ⋯
+                        </qui-button>
+                        <qui-button>Save</qui-button>
+                        <qui-button variant="outlined">Duplicate</qui-button>
+                        <hr />
+                        <qui-switch>Auto-save</qui-switch>
+                    </qui-overflow>
+                    <qui-overflow collapse="all">
+                        <qui-button slot="trigger" variant="text" icon-only accessible-label="Menu">
+                            ☰
+                        </qui-button>
+                        <qui-button variant="text">Overview</qui-button>
+                        <qui-button variant="text">Scenes</qui-button>
+                        <qui-button variant="text">Outputs</qui-button>
+                        <qui-button variant="text">Settings</qui-button>
+                    </qui-overflow>
+                    <qui-overflow orientation="vertical" style="height: 150px; width: 120px">
+                        <qui-button
+                            slot="trigger"
+                            variant="text"
+                            icon-only
+                            accessible-label="More tools"
+                        >
+                            ⋯
+                        </qui-button>
+                        <qui-button variant="text">Select</qui-button>
+                        <qui-button variant="text">Cut</qui-button>
+                        <qui-button variant="text">Fade</qui-button>
+                        <qui-button variant="text">Trim</qui-button>
+                    </qui-overflow>
+                </div>
+            </section>
+
+            <section>
                 <h2>Tabs</h2>
                 <qui-tabs default-value="overview">
                     <qui-tab-list>

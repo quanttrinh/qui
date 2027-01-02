@@ -47,7 +47,6 @@ const styles = {
     "[open] > summary > &, button:has(+ :popover-open) > &": { transform: "rotate(180deg)" },
   }),
   links: css({
-    ...navLinks,
     display: "flex",
     flexDir: "column",
     gap: "2px",
@@ -55,7 +54,6 @@ const styles = {
     ps: "3",
   }),
   panel: css({
-    ...navLinks,
     ...floatingRows,
     // The row does not wrap its text, but the panel does.
     whiteSpace: "normal",
@@ -78,13 +76,15 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @State() private hasCurrent = false;
 
   private startsOpen = false;
+  private wasPanel = false;
   private observer?: MutationObserver;
   private buttonEl?: HTMLButtonElement;
   private panelEl?: HTMLElement;
 
   protected readonly contextPart = new ContextPartController(this, {
     context: navContext,
-    select: (nav) => nav?.orientation() ?? "vertical",
+    select: (nav) =>
+      (nav?.orientation() ?? "vertical") === "horizontal" && !nav?.isOverflowed(this.host),
   });
 
   connectedCallback(): void {
@@ -105,6 +105,17 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     super.componentWillLoad();
     this.syncCurrent();
     this.startsOpen = this.defaultOpen || this.hasCurrent;
+    this.wasPanel = this.isPanel;
+  }
+
+  componentWillRender(): void {
+    super.componentWillRender();
+    const { isPanel } = this;
+    // Open the section when a panel group carrying the current link moves into overflow.
+    if (this.wasPanel && !isPanel) {
+      this.startsOpen = this.defaultOpen || this.hasCurrent;
+    }
+    this.wasPanel = isPanel;
   }
 
   disconnectedCallback(): void {
@@ -116,12 +127,10 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     this.hasCurrent = this.host.querySelector(CURRENT) !== null;
   };
 
-  /** A group inside a panel is a section, so panels never open from panels. */
+  /** A group inside a panel or overflow popover is a section, so panels never open from panels. */
   private get isPanel(): boolean {
     const { host } = this;
-    return (
-      this.contextPart.selected === "horizontal" && !host.parentElement?.closest(host.localName)
-    );
+    return this.contextPart.selected && !host.parentElement?.closest(host.localName);
   }
 
   private readonly handleBeforeToggle = (event: Pick<ToggleEvent, "newState">): void => {
@@ -185,7 +194,7 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
           }}
           id="panel"
           popover="auto"
-          class={cx(anchored, styles.panel)}
+          class={cx(anchored, navLinks, styles.panel)}
           part="links"
           onBeforeToggle={this.handleBeforeToggle}
           onClick={this.handlePanelClick}
@@ -207,7 +216,7 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
         <summary class={styles.summary} part="summary">
           {this.renderLabel()}
         </summary>
-        <div class={styles.links} part="links">
+        <div class={cx(navLinks, styles.links)} part="links">
           <slot />
         </div>
       </details>

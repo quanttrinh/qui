@@ -18,3 +18,9 @@ export function hasFocusInside(host: HTMLElement): boolean {
   const { activeElement } = host.getRootNode() as Document | ShadowRoot;
   return host.contains(activeElement);
 }
+
+/** The focused element, also inside shadow roots. */
+export function deepActiveElement(root: DocumentOrShadowRoot): Element | null {
+  const active = root.activeElement;
+  return active?.shadowRoot?.activeElement ? deepActiveElement(active.shadowRoot) : active;
+}

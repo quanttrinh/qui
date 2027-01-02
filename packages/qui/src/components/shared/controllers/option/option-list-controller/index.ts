@@ -1,8 +1,8 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
-import type { PopoverDismissEvent } from "../../../../qui-popover/qui-popover";
 import type { OptionItem, OptionRow } from "../../../helpers/option/option";
 import type { FormControlHost } from "../../form-controller";
+import type { PopoverDismissEvent } from "../../popover-controller";
 
 import { quiOptionSource } from "../../../../qui-option/option-source";
 import { createFieldControl } from "../../../helpers/field/control";
@@ -16,6 +16,7 @@ import {
 import { valueList } from "../../../helpers/value-list";
 import { FormController } from "../../form-controller";
 import { ListWindowController } from "../../list-window-controller";
+import { PopoverController } from "../../popover-controller";
 import { OptionListNavigationController } from "../option-list-navigation-controller";
 import { OptionSelectionController } from "../option-selection-controller";
 import { OptionSourceController } from "../option-source-controller";
@@ -48,11 +49,12 @@ interface OptionListControllerOptions {
   onSelectionReplaced?: () => void;
   /** Called when the `open` prop, not the user, closed the list. */
   onClosedByProp?: () => void;
+  /** Called when the popover dismisses on Escape or outside click. Defaults to closing the menu. */
+  onDismiss?: (event: PopoverDismissEvent) => void;
 }
 
 interface OptionListRenderProps {
   loading?: boolean;
-  onDismiss: (event: CustomEvent<PopoverDismissEvent>) => void;
 }
 
 /** Wires form state, options, selection, virtualization, and navigation for select and combobox. */
@@ -64,7 +66,9 @@ export class OptionListController {
   readonly selection: OptionSelectionController<OptionItem>;
   readonly window: ListWindowController;
   readonly navigation: OptionListNavigationController<OptionItem>;
+  readonly popover: PopoverController;
 
+  private popoverEl?: HTMLDivElement;
   private rows: OptionRow[] = [];
   private announcedRows: OptionRow[] = [];
 
@@ -131,6 +135,17 @@ export class OptionListController {
         this.window.revealIndex(index);
       },
     });
+    this.popover = new PopoverController(host, {
+      isOpen: () => this.navigation.open,
+      getPanel: () => this.popoverEl,
+      onDismiss: (event) => {
+        if (options.onDismiss !== undefined) {
+          options.onDismiss(event);
+        } else {
+          this.navigation.closeMenu(event.reason);
+        }
+      },
+    });
   }
 
   get control(): HTMLElement | undefined {
@@ -158,7 +173,7 @@ export class OptionListController {
   }
 
   /** Renders the popover and its visible rows. A closed list has no rows. */
-  render({ loading = false, onDismiss }: OptionListRenderProps): VNode {
+  render({ loading = false }: OptionListRenderProps = {}): VNode {
     const { open } = this.navigation;
     const { visibleItems } = this;
     const { selected } = this.selection;
@@ -178,8 +193,8 @@ export class OptionListController {
       hidden: !this.isShown(loading),
       activeValue: this.navigation.activeValue,
       selected,
+      popoverRef: this.setPopover,
       viewportRef: this.setViewport,
-      onDismiss,
       onScroll: this.handleScroll,
       onRowClick: this.handleRowClick,
       onRowPointerMove: this.handleRowPointerMove,
@@ -194,6 +209,10 @@ export class OptionListController {
       this.host.optionRows.emit(rows);
     }
   }
+
+  private readonly setPopover = (element?: HTMLDivElement): void => {
+    this.popoverEl = element;
+  };
 
   private readonly setViewport = (element?: HTMLElement): void => {
     this.window.setViewport(element);

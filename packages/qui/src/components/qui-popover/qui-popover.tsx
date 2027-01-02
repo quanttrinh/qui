@@ -1,39 +1,12 @@
 import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, Build, Component, Element, Event, h, Host, Prop } from "@stencil/core";
+import { Mixin, Component, Element, Event, h, Host, Prop } from "@stencil/core";
 
-import { css, cx } from "#styled-system/css";
-import { token } from "#styled-system/tokens";
-
+import type { PopoverDismissEvent } from "../shared/controllers/popover-controller";
 import type { PopoverMaxHeight, PopoverPlacement, PopoverSpace } from "../shared/styles/anchored";
 
-import { followAnchor } from "../shared/helpers/dom/follow-anchor";
-import { ShadowStylesMixin } from "../shared/mixins";
-import { anchored } from "../shared/styles/anchored";
-
-export interface PopoverDismissEvent {
-  reason: "outside" | "escape";
-}
-
-const styles = {
-  host: css({ display: "contents" }),
-  surface: css({
-    p: "3",
-    overflowY: "auto",
-    bgColor: `var(--qui-popover-surface-color, ${token("colors.surfaceContainer")})`,
-    // The browser gives popovers its own text color, so set the theme's.
-    color: `var(--qui-popover-text-color, ${token("colors.onSurface")})`,
-    borderWidth: "1px",
-    borderColor: `var(--qui-popover-border-color, ${token("colors.outlineVariant")})`,
-    rounded: "floating",
-    shadow: "floating",
-  }),
-  bare: css({
-    overflow: "visible",
-    bgColor: "transparent",
-    borderWidth: "0",
-  }),
-};
+import { PopoverController, renderPopoverPanel } from "../shared/controllers/popover-controller";
+import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 
 /** A controlled top-layer panel next to an anchor. It emits `dismiss`, and the owner sets `open` to `false`. */
 @Component({
@@ -42,7 +15,7 @@ const styles = {
   // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
   globalStyle: "qui-popover:not(:defined):not(.hydrated) { display: none !important; }",
 })
-export class QuiPopover extends Mixin(ShadowStylesMixin) {
+export class QuiPopover extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiPopoverElement;
 
   /** Whether the popover is visible. */
@@ -68,115 +41,44 @@ export class QuiPopover extends Mixin(ShadowStylesMixin) {
   @Event({ eventName: "dismiss", bubbles: false }) dismiss!: EventEmitter<PopoverDismissEvent>;
 
   private panelEl?: HTMLDivElement;
-  /** The anchor the panel is currently shown against. */
-  private shownAnchor?: HTMLElement | null;
 
-  componentDidRender(): void {
-    this.sync();
-  }
-
-  disconnectedCallback(): void {
-    if (!Build.isServer) {
-      this.unlisten();
-      this.shownAnchor = undefined;
-    }
-  }
-
-  private sync(): void {
-    if (Build.isServer) {
-      return;
-    }
-    const panel = this.panelEl;
-    if (!panel || !panel.isConnected) {
-      return;
-    }
-    const anchor = this.open ? (this.resolveAnchor() ?? null) : undefined;
-    if (anchor === this.shownAnchor) {
-      return;
-    }
-    if (this.shownAnchor !== undefined) {
-      panel.hidePopover();
-      this.unlisten();
-    }
-    this.shownAnchor = anchor;
-    if (anchor !== undefined) {
-      panel.showPopover(anchor === null ? undefined : { source: anchor });
-      followAnchor(panel, anchor);
-      this.focusContent();
-      this.listen();
-    }
-  }
-
-  /** Browsers focus `autofocus` content when a popover opens, but miss slotted content. */
-  private readonly focusContent = (): void => {
-    const target = this.host.querySelector<HTMLElement>("[autofocus]");
-    target?.focus();
-    // Stencil hides components until the outermost one has loaded, and hidden content cannot get focus.
-    if (target?.checkVisibility({ visibilityProperty: true }) === false) {
-      window.addEventListener("appload", this.focusContent, { once: true });
-    }
-  };
-
-  private resolveAnchor(): HTMLElement | undefined {
-    // Stencil 5.0.0-rc.27 also sets property-only props from attributes, as strings.
-    if (this.anchor instanceof HTMLElement) {
-      return this.anchor;
-    }
-    const sibling = this.host.previousElementSibling;
-    return sibling instanceof HTMLElement ? sibling : undefined;
-  }
-
-  private listen(): void {
-    const doc = this.host.ownerDocument;
-    doc.addEventListener("pointerdown", this.handlePointerDown, true);
-    doc.addEventListener("keydown", this.handleKeyDown);
-  }
-
-  private unlisten(): void {
-    const doc = this.host.ownerDocument;
-    doc.removeEventListener("pointerdown", this.handlePointerDown, true);
-    doc.removeEventListener("keydown", this.handleKeyDown);
-    window.removeEventListener("appload", this.focusContent);
-  }
-
-  private readonly handlePointerDown = (event: PointerEvent): void => {
-    const path = event.composedPath();
-    if (path.includes(this.host) || path.includes(this.resolveAnchor() ?? this.host)) {
-      return;
-    }
-    this.dismiss.emit({ reason: "outside" });
-  };
-
-  private readonly handleKeyDown = (event: KeyboardEvent): void => {
-    // An anchor that handles Escape itself, such as a select, prevents the default.
-    if (event.defaultPrevented || event.key !== "Escape") {
-      return;
-    }
-    // One Escape closes one layer, so a dialog around the popover stays open.
-    event.preventDefault();
-    this.dismiss.emit({ reason: "escape" });
-  };
+  protected readonly popover = new PopoverController(this, {
+    isOpen: () => this.open,
+    getPanel: () => this.panelEl,
+    getAnchor: () => {
+      // Stencil 5.0.0-rc.27 also sets property-only props from attributes, as strings.
+      if (this.anchor instanceof HTMLElement) {
+        return this.anchor;
+      }
+      const sibling = this.host.previousElementSibling;
+      return sibling instanceof HTMLElement ? sibling : undefined;
+    },
+    getFocusRoot: () => this.host,
+    onDismiss: (detail) => {
+      this.dismiss.emit(detail);
+    },
+  });
 
   render(): VNode {
     return (
       <Host>
-        <div
-          ref={(el) => {
-            this.panelEl = el;
-          }}
-          popover="manual"
-          hidden={!this.open}
-          data-placement={this.placement}
-          data-no-flip={this.noFlip ? "" : undefined}
-          data-same-width={this.sameWidth ? "" : undefined}
-          data-offset={this.offset}
-          data-padding={this.padding}
-          data-max-height={this.maxHeight}
-          class={cx(anchored, this.bare ? styles.bare : styles.surface)}
-          part="content"
-        >
-          <slot />
-        </div>
+        {renderPopoverPanel(
+          {
+            open: this.open,
+            placement: this.placement,
+            noFlip: this.noFlip,
+            sameWidth: this.sameWidth,
+            offset: this.offset,
+            padding: this.padding,
+            maxHeight: this.maxHeight,
+            bare: this.bare,
+            part: "content",
+            panelRef: (el) => {
+              this.panelEl = el;
+            },
+          },
+          <slot />,
+        )}
       </Host>
     );
   }

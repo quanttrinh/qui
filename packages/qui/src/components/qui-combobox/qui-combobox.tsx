@@ -12,7 +12,6 @@ import {
   Watch,
 } from "@stencil/core";
 
-import type { PopoverDismissEvent } from "../qui-popover/qui-popover";
 import type { OptionItem } from "../shared/helpers/option";
 import type { ComboboxFilter, ComboboxFilterMode, ComboboxOpenOn, ComboboxOption } from "./model";
 
@@ -104,6 +103,12 @@ export class QuiCombobox extends Mixin(
     },
     onClosedByProp: () => {
       this.restoreInput("prop", true);
+    },
+    onDismiss: ({ reason }) => {
+      if (reason === "outside") {
+        this.commitCustomValue();
+      }
+      this.closeMenu(reason, reason === "escape");
     },
   });
   protected readonly form = this.list.form;
@@ -331,13 +336,6 @@ export class QuiCombobox extends Mixin(
     }
   }
 
-  private readonly handleDismiss = (event: CustomEvent<PopoverDismissEvent>): void => {
-    if (event.detail.reason === "outside") {
-      this.commitCustomValue();
-    }
-    this.closeMenu(event.detail.reason, event.detail.reason === "escape");
-  };
-
   render(): VNode {
     const { activeIndex } = this.list.navigation;
     const { isDisabled, isReadOnly, isInvalid, isRequired } = this.form;
@@ -396,10 +394,7 @@ export class QuiCombobox extends Mixin(
             </button>
           </div>
 
-          {this.list.render({
-            loading: this.loading,
-            onDismiss: this.handleDismiss,
-          })}
+          {this.list.render({ loading: this.loading })}
         </div>
       </Host>
     );

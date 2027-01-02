@@ -1,4 +1,4 @@
-// Import `OptionListController` from `./option`; listing it here would add it to every component's chunk.
+// Import `OptionListController`, `OverflowController`, and `PopoverController` from their own folders so unrelated chunks stay small.
 export { ContextPartController, type ContextPartOptions } from "./context-part-controller";
 export { CheckableController } from "./checkable-controller";
 export { ControlledControllerBase } from "./controlled-controller";

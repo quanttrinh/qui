@@ -1,7 +1,12 @@
 import { describe, expect, h, it, render } from "@stencil/vitest";
 import { page, userEvent } from "vitest/browser";
 
-import { queryControl, queryHost } from "../../../tests/test-utils/component";
+import {
+  queryControl,
+  queryHost,
+  queryPartIn,
+  resolveHost,
+} from "../../../tests/test-utils/component";
 import { isDeepActiveElement } from "../../../tests/test-utils/shadow";
 
 async function mount() {
@@ -220,5 +225,80 @@ describe("qui-nav-group in a row", () => {
 
     await expect.poll(() => group.shadowRoot?.querySelector("details")).not.toBeNull();
     expect(group.shadowRoot?.querySelector("[popover]")).toBeNull();
+  });
+});
+
+async function mountOverflow(overflow: "partial" | "all", width = "220px") {
+  const { root } = await render(
+    <div>
+      <div id="wrap" style={{ width }}>
+        <qui-nav accessibleLabel="Site" orientation="horizontal" overflow={overflow}>
+          <qui-button slot="trigger" variant="text" iconOnly accessibleLabel="More links">
+            ⋯
+          </qui-button>
+          <a id="home" href="#home">
+            Home
+          </a>
+          <a id="guides" href="#guides">
+            Guides
+          </a>
+          <qui-nav-group id="products">
+            <span slot="label">Products</span>
+            <a href="#mixer" aria-current="page">
+              Mixer
+            </a>
+          </qui-nav-group>
+        </qui-nav>
+      </div>
+    </div>,
+  );
+  const nav = resolveHost<HTMLQuiNavElement>(root, "qui-nav");
+  const popover = queryPartIn(nav, "popover");
+  const triggerBtn = queryControl<HTMLButtonElement>(queryHost(nav, "[slot=trigger]"), "button");
+  const group = queryHost(nav, "#products");
+  return { root, wrap: queryHost(root, "#wrap"), nav, popover, triggerBtn, group };
+}
+
+describe("qui-nav overflow", () => {
+  it("morphs overflowed groups into openable sections and closes popover on link click", async () => {
+    const { wrap, popover, triggerBtn, group } = await mountOverflow("partial", "220px");
+
+    await expect.poll(() => group.getAttribute("slot")).toBe("overflow");
+    // In overflow, the group renders as a <details> section instead of a floating panel.
+    await expect.poll(() => group.shadowRoot?.querySelector("details")).not.toBeNull();
+    expect(group.shadowRoot?.querySelector("[popover]")).toBeNull();
+
+    await userEvent.click(triggerBtn);
+    await expect.poll(() => popover.matches(":popover-open")).toBe(true);
+    // Current link inside the overflowed group stays styled and auto-opened.
+    expect(queryControl<HTMLDetailsElement>(group, "details").open).toBe(true);
+    expect(getComputedStyle(queryHost(group, '[href="#mixer"]')).fontWeight).toBe("500");
+
+    await userEvent.click(queryHost(group, '[href="#mixer"]'));
+    expect(popover.matches(":popover-open")).toBe(false);
+
+    // Widening returns the group inline as a floating panel again.
+    wrap.style.width = "600px";
+    await expect.poll(() => group.getAttribute("slot")).toBeNull();
+    await expect.poll(() => group.shadowRoot?.querySelector("[popover]")).not.toBeNull();
+  });
+
+  it("collapses all links in all mode and restores slots when switched back to scroll", async () => {
+    const { nav, wrap, popover, triggerBtn, group } = await mountOverflow("all", "220px");
+
+    await expect.poll(() => queryHost(nav, "#home").getAttribute("slot")).toBe("overflow");
+    expect(queryHost(nav, "#guides").getAttribute("slot")).toBe("overflow");
+    expect(group.getAttribute("slot")).toBe("overflow");
+
+    await userEvent.click(triggerBtn);
+    await expect.poll(() => popover.matches(":popover-open")).toBe(true);
+    const homeStyle = getComputedStyle(queryHost(nav, "#home"));
+    expect(homeStyle.textDecorationLine).toBe("none");
+
+    nav.overflow = "scroll";
+    await expect.poll(() => queryHost(nav, "#home").getAttribute("slot")).toBeNull();
+    expect(group.getAttribute("slot")).toBeNull();
+    wrap.style.width = "600px";
+    await expect.poll(() => group.shadowRoot?.querySelector("[popover]")).not.toBeNull();
   });
 });

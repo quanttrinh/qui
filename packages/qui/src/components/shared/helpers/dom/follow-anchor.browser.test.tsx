@@ -125,6 +125,40 @@ describe("popups in browsers without CSS anchor positioning", () => {
     expect(panel.matches(":popover-open")).toBe(false);
   });
 
+  it("places inline-side popovers beside the anchor and mirrors in RTL", async () => {
+    const { root, waitForChanges } = await render(
+      <div style={{ position: "fixed", top: "200px", left: "200px" }}>
+        <button type="button" style={{ width: "40px", height: "40px" }}>
+          Anchor
+        </button>
+        <qui-popover placement="end-end" open>
+          <div style={{ width: "120px", height: "80px" }}>Content</div>
+        </qui-popover>
+      </div>,
+    );
+    const popover = resolveHost<HTMLQuiPopoverElement>(root, "qui-popover");
+    const panel = panelOf(root);
+    await placed(panel);
+
+    await expect
+      .poll(() => Math.round(panel.getBoundingClientRect().left))
+      .toBe(Math.round(anchorBox(root).right + 4));
+    expect(Math.round(panel.getBoundingClientRect().bottom)).toBe(
+      Math.round(anchorBox(root).bottom),
+    );
+
+    root.setAttribute("dir", "rtl");
+    popover.open = false;
+    await waitForChanges();
+    popover.open = true;
+    await waitForChanges();
+    await placed(panel);
+
+    await expect
+      .poll(() => Math.round(panel.getBoundingClientRect().right))
+      .toBe(Math.round(anchorBox(root).left - 4));
+  });
+
   it("aligns to the right in right-to-left sections", async () => {
     const { root } = await render(
       <div dir="rtl" style={{ position: "fixed", top: "20px", left: "300px" }}>
