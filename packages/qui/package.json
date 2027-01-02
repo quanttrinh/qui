@@ -320,7 +320,7 @@
     "@types/react": ">=19.0.0",
     "preact": ">=10.28.0",
     "svelte": ">=5.0.0",
-    "vue": ">=3.5.0"
+    "vue": ">=3.5.48"
   },
   "peerDependenciesMeta": {
     "@types/react": {
