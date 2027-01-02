@@ -1,5 +1,6 @@
 import { defineConfig, type Preset } from "@pandacss/dev";
 
+import { componentTags, hiddenContentTags } from "./src/utilities/styles/component-tags";
 import { colorRoles, cssVariableNames } from "./src/utilities/theme/color-roles";
 import { themeColors } from "./src/utilities/theme/colors";
 
@@ -82,6 +83,16 @@ export const quiPreset: Preset = {
     },
     "html[data-qui-scroll-locked] body": {
       overflow: "hidden",
+    },
+    // Hide undefined hosts until defined so client-side loaders and Panda designSystem consumers avoid FOUC.
+    [`:is(${componentTags.join(", ")}):not(:defined):not(.hydrated)`]: {
+      visibility: "hidden",
+    },
+    [`:is(${hiddenContentTags.join(", ")}):not(:defined):not(.hydrated)`]: {
+      display: "none !important",
+    },
+    "qui-menu:not(:defined):not(.hydrated) > :not([slot=trigger])": {
+      display: "none !important",
     },
   },
 };

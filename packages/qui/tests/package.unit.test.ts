@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import { publint } from "publint";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { componentTags } from "../src/utilities/styles/component-tags";
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 describe("the published package", () => {
@@ -65,10 +67,34 @@ describe("the published package", () => {
       cwd: directory,
       stdio: "pipe",
     });
+    execFileSync(
+      join(root, "node_modules", ".bin", "panda"),
+      ["cssgen", "--outfile", "styled-system/styles.css"],
+      {
+        cwd: directory,
+        stdio: "pipe",
+      },
+    );
 
     expect(readFileSync(join(directory, "styled-system/css/index.js"), "utf8")).toContain(
       "@quanttrinh/qui/css/css",
     );
+    const consumerCss = readFileSync(join(directory, "styled-system/styles.css"), "utf8");
+    expect(consumerCss).toContain("qui-button");
+    expect(consumerCss).toContain(":not(:defined):not(.hydrated)");
+    expect(consumerCss).toContain("visibility: hidden");
+    expect(consumerCss).toContain("display: none !important");
+  });
+
+  it("keeps the Panda preset component tag list in sync with package exports", () => {
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+      exports: Record<string, unknown>;
+    };
+    const exportedTags = Object.keys(pkg.exports)
+      .filter((key) => key.startsWith("./qui-"))
+      .map((key) => key.slice(2));
+
+    expect(new Set(componentTags)).toEqual(new Set(exportedTags));
   });
 });
 

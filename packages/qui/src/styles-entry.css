@@ -5,7 +5,6 @@
 @layer utilities;
 @import "stencil-hydrate" layer(reset);
 @import "stencil-css-components";
-@import "stencil-component-globals";
 @import "../styled-system/styles.css";
 
 /* Stencil hides elements until they load, which blocks focus. Once defined, they render before the next paint. */

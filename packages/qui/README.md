@@ -29,9 +29,7 @@ Chrome 123, Safari 18 or Firefox 128.
 
 ## Quick start
 
-Mark the stylesheet with `data-qui-styles`. It holds the theme and the component styles. Each
-component copies the marked link, with settings such as `integrity`, into its shadow root; the
-browser fetches it once. Mark only one link.
+Mark the stylesheet with `data-qui-styles`. It holds the theme and the component styles. Server-rendered components clone the marked link into their shadow roots, and client-mounted components synchronously adopt one shared stylesheet from it (cross-origin stylesheets need `crossorigin="anonymous"` and CORS headers to avoid falling back to `<link>` cloning). Mark only one link.
 
 ```html
 <link rel="stylesheet" href="/styles.css" data-qui-styles />
@@ -160,6 +158,7 @@ export default defineConfig({
 ```
 
 Mark the resulting combined stylesheet with `data-qui-styles` instead of `styles.css`.
+Pre-hydration hiding rules are included in the preset automatically.
 Keep one `@layer reset, base, tokens, recipes, utilities;` declaration in the app entry.
 
 ### Theme

@@ -43,8 +43,6 @@ const styles = {
 @Component({
   tag: "qui-accordion-content",
   encapsulation: { type: "shadow" },
-  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
-  globalStyle: "qui-accordion-content:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiAccordionContent extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiAccordionContentElement;

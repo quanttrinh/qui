@@ -31,8 +31,6 @@ function labelsForValues(
 @Component({
   tag: "qui-select",
   encapsulation: { type: "shadow" },
-  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
-  globalStyle: "qui-select:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiSelect extends Mixin(
   ShadowStylesMixin,

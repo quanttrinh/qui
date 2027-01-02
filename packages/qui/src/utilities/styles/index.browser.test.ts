@@ -4,6 +4,7 @@ import { STYLESHEET_SELECTOR } from "../internal";
 import { ensureShadowStylesheet, setQuiStylesHref } from "./index";
 
 const cleanup: Element[] = [];
+const blobUrls: string[] = [];
 
 function host(): HTMLElement {
   const element = document.createElement("div");
@@ -23,6 +24,23 @@ function documentLink(href: string, nonce?: string): HTMLLinkElement {
   }
   document.head.append(link);
   cleanup.push(link);
+  return link;
+}
+
+async function loadedDocumentLink(cssText: string): Promise<HTMLLinkElement> {
+  const url = URL.createObjectURL(new Blob([cssText], { type: "text/css" }));
+  blobUrls.push(url);
+  const link = documentLink(url);
+  await new Promise<void>((resolve, reject) => {
+    if (link.sheet !== null) {
+      resolve();
+      return;
+    }
+    link.addEventListener("load", () => resolve(), { once: true });
+    link.addEventListener("error", () => reject(new Error("Failed to load stylesheet")), {
+      once: true,
+    });
+  });
   return link;
 }
 
@@ -47,10 +65,77 @@ afterEach(() => {
   for (const element of cleanup.splice(0)) {
     element.remove();
   }
+  for (const url of blobUrls.splice(0)) {
+    URL.revokeObjectURL(url);
+  }
 });
 
 describe("ensureShadowStylesheet", () => {
-  it("copies the document's marked link with its settings", () => {
+  it("adopts a shared stylesheet synchronously when the document link is loaded", async () => {
+    await loadedDocumentLink("span { color: rgb(12, 34, 56); }");
+    const first = host();
+    const second = host();
+
+    ensureShadowStylesheet(first);
+    ensureShadowStylesheet(second);
+
+    expect(shadowHrefs(first)).toEqual([]);
+    expect(first.shadowRoot?.adoptedStyleSheets).toHaveLength(1);
+    expect(first.shadowRoot?.adoptedStyleSheets[0]).toBe(second.shadowRoot?.adoptedStyleSheets[0]);
+    const span = first.shadowRoot?.querySelector("span");
+    expect(span).not.toBeNull();
+    expect(getComputedStyle(span as HTMLElement).color).toBe("rgb(12, 34, 56)");
+
+    ensureShadowStylesheet(first);
+    expect(first.shadowRoot?.adoptedStyleSheets).toHaveLength(1);
+  });
+
+  it("replaces its adopted sheet when the marked document link changes", async () => {
+    await loadedDocumentLink("span { color: rgb(10, 20, 30); }");
+    const element = host();
+    ensureShadowStylesheet(element);
+    const firstSheet = element.shadowRoot?.adoptedStyleSheets[0];
+
+    const secondLink = await loadedDocumentLink("span { color: rgb(40, 50, 60); }");
+    setQuiStylesHref(secondLink.href);
+    ensureShadowStylesheet(element);
+
+    expect(element.shadowRoot?.adoptedStyleSheets).toHaveLength(1);
+    expect(element.shadowRoot?.adoptedStyleSheets[0]).not.toBe(firstSheet);
+    const span = element.shadowRoot?.querySelector("span");
+    expect(getComputedStyle(span as HTMLElement).color).toBe("rgb(40, 50, 60)");
+  });
+
+  it("flattens same-origin @import rules into the adopted stylesheet", async () => {
+    const importedUrl = URL.createObjectURL(
+      new Blob(["span { padding-inline-start: 14px; }"], { type: "text/css" }),
+    );
+    blobUrls.push(importedUrl);
+    await loadedDocumentLink(
+      `@layer reset, utilities;\n@import url("${importedUrl}") layer(utilities);\n@layer reset { span { padding-inline-start: 2px; } }`,
+    );
+    const element = host();
+    ensureShadowStylesheet(element);
+
+    expect(shadowHrefs(element)).toEqual([]);
+    expect(element.shadowRoot?.adoptedStyleSheets).toHaveLength(1);
+    const span = element.shadowRoot?.querySelector("span");
+    expect(getComputedStyle(span as HTMLElement).paddingInlineStart).toBe("14px");
+  });
+
+  it("leaves an existing SSR shadow link untouched without double-adopting", async () => {
+    const link = await loadedDocumentLink("span { color: rgb(12, 34, 56); }");
+    const element = host();
+    const ssrLink = link.cloneNode() as HTMLLinkElement;
+    element.shadowRoot?.prepend(ssrLink);
+
+    ensureShadowStylesheet(element);
+
+    expect(shadowHrefs(element)).toEqual([link.href]);
+    expect(element.shadowRoot?.adoptedStyleSheets).toHaveLength(0);
+  });
+
+  it("falls back to cloning the link with its settings when the sheet is not loaded yet", () => {
     const link = documentLink("/a.css", "abc");
     link.crossOrigin = "anonymous";
     link.integrity = "sha256-x";
