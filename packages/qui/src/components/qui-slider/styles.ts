@@ -106,7 +106,7 @@ export const styles = {
     },
     "&::-webkit-slider-runnable-track": { bgColor: "transparent", borderWidth: "0" },
     "&::-moz-range-track": { bgColor: "transparent", borderWidth: "0" },
-    "&::-webkit-slider-thumb": { ...thumb, marginBlockStart: `calc(${TRACK} / 2 - ${THUMB} / 2)` },
+    "&::-webkit-slider-thumb": thumb,
     "&::-moz-range-thumb": thumb,
     "&:hover:not(:disabled)::-webkit-slider-thumb": {
       borderRadius: `calc(${THUMB} * 0.35)`,
