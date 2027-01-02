@@ -29,7 +29,7 @@ describe("qui-slider", () => {
     await userEvent.click(queryPartIn(host, "root"));
     await expect.poll(async () => host.getValue()).toBe(50);
     expect(spy).toHaveReceivedEventDetail({ value: 50 });
-    await expect.poll(() => queryPartIn(host, "thumb").getAttribute("data-position")).toBe("50");
+    await expect.poll(() => queryPartIn(host, "root").getAttribute("data-size")).toBe("50");
   });
 
   it("moves with the keyboard and emits each change", async () => {
@@ -111,19 +111,19 @@ describe("qui-slider", () => {
     const spy = spyOnEvent("valuechange");
     const host = slider(root);
     const inputs = queryParts<HTMLInputElement>(host, "input");
-    const thumbs = queryParts<HTMLElement>(host, "thumb");
+    const rootPart = queryPartIn(host, "root");
 
     expect(inputs).toHaveLength(2);
-    expect(thumbs).toHaveLength(2);
     expect(new FormData(form).getAll("price")).toEqual(["20", "80"]);
     await expect(host.getValue()).resolves.toEqual([20, 80]);
-    expect(thumbs[0]).toHaveAttribute("data-position", "20");
-    expect(thumbs[1]).toHaveAttribute("data-position", "80");
+    expect(rootPart).toHaveAttribute("data-from", "20");
+    expect(rootPart).toHaveAttribute("data-size", "60");
 
     inputs[0].focus();
     await userEvent.keyboard("{End}");
     await expect(host.getValue()).resolves.toEqual([80, 80]);
     expect(spy).toHaveReceivedEventDetail({ value: 80, endValue: 80 });
+    await expect.poll(() => rootPart.getAttribute("data-from")).toBe("80");
 
     await userEvent.keyboard("{Home}");
     await expect(host.getValue()).resolves.toEqual([0, 80]);
@@ -144,11 +144,11 @@ describe("qui-slider", () => {
     await expect.poll(() => spy.events.length).toBe(1);
     expect(spy).toHaveReceivedEventDetail({ value: 31 });
     await expect(host.getValue()).resolves.toBe(30);
-    expect(queryPartIn(host, "thumb")).toHaveAttribute("data-position", "30");
+    await expect.poll(() => queryPartIn(host, "root").getAttribute("data-size")).toBe("30");
 
     await setProps({ value: 40 });
     await expect(host.getValue()).resolves.toBe(40);
-    expect(queryPartIn(host, "thumb")).toHaveAttribute("data-position", "40");
+    await expect.poll(() => queryPartIn(host, "root").getAttribute("data-size")).toBe("40");
   });
 
   it("restores a range from form state", async () => {

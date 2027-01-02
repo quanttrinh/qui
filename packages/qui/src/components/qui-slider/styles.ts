@@ -11,9 +11,17 @@ const fillColor = `var(--qui-slider-fill-color, ${token("colors.primary")})`;
 const thumbColor = `var(--qui-slider-thumb-color, ${token("colors.primary")})`;
 const errorColor = `var(--qui-slider-error-color, ${token("colors.error")})`;
 
-const focusThumb = {
-  ...focusRing,
-  ringColor: `var(--qui-slider-focus-ring-color, ${token("colors.primary")})`,
+const thumb = {
+  appearance: "none",
+  w: THUMB,
+  h: THUMB,
+  borderWidth: "0",
+  bgColor: "var(--slider-thumb-active-color)",
+  borderRadius: `calc(${THUMB} * 0.3)`,
+  pointerEvents: "auto",
+  transitionProperty: "border-radius",
+  transitionDuration: "state",
+  transitionTimingFunction: "fitted",
 };
 
 export const styles = {
@@ -21,6 +29,8 @@ export const styles = {
   root: css({
     "--slider-from": "0%",
     "--slider-size": "0%",
+    "--slider-thumb-active-color": thumbColor,
+    "&[data-invalid]": { "--slider-thumb-active-color": errorColor },
     // Draws the fill before JavaScript loads, so server-rendered HTML matches hydration.
     "@supports (x: attr(x type(*)))": {
       "--slider-from": `calc(attr(data-from type(<number>), 0) * 1%)`,
@@ -30,9 +40,7 @@ export const styles = {
     display: "block",
     w: "full",
     h: "10",
-    touchAction: "none",
     userSelect: "none",
-    cursor: "pointer",
     "&[data-orientation=vertical]": { w: "10", h: "40" },
     "&[data-disabled]": { cursor: "not-allowed", opacity: 0.45 },
     "&[data-readonly]": { cursor: "default" },
@@ -42,6 +50,7 @@ export const styles = {
     display: "block",
     w: "full",
     h: "full",
+    pointerEvents: "none",
     "&::before": {
       content: '""',
       pos: "absolute",
@@ -79,37 +88,6 @@ export const styles = {
       w: TRACK,
     },
   }),
-  thumb: css({
-    "--slider-thumb-position": "0%",
-    // Draws the thumbs before JavaScript loads, so server-rendered HTML matches hydration.
-    "@supports (x: attr(x type(*)))": {
-      "--slider-thumb-position": "calc(attr(data-position type(<number>), 0) * 1%)",
-    },
-    pos: "absolute",
-    w: THUMB,
-    h: THUMB,
-    bgColor: thumbColor,
-    borderRadius: `calc(${THUMB} * 0.3)`,
-    transitionProperty: "border-radius",
-    transitionDuration: "state",
-    transitionTimingFunction: "fitted",
-    "[data-invalid] &": { bgColor: errorColor },
-    "[data-orientation=horizontal] &": {
-      insetBlock: "0",
-      marginBlock: "auto",
-      insetInlineStart: "var(--slider-thumb-position)",
-      marginInlineStart: `calc(${THUMB} / -2)`,
-    },
-    "[data-orientation=vertical] &": {
-      insetInline: "0",
-      marginInline: "auto",
-      insetBlockEnd: "var(--slider-thumb-position)",
-      marginBlockEnd: `calc(${THUMB} / -2)`,
-    },
-    "[data-orientation]:not([data-disabled]):hover &": { borderRadius: `calc(${THUMB} * 0.35)` },
-    "[data-orientation]:not([data-disabled]):active &": { borderRadius: `calc(${THUMB} / 2)` },
-    "[data-orientation]:has(input:focus-visible) &": focusThumb,
-  }),
   input: css({
     pos: "absolute",
     inset: "0",
@@ -117,8 +95,28 @@ export const styles = {
     h: "full",
     m: "0",
     p: "0",
-    opacity: "0",
-    pointerEvents: "none",
     appearance: "none",
+    bgColor: "transparent",
+    cursor: "pointer",
+    outlineStyle: "none",
+    "&:focus-visible": {
+      ...focusRing,
+      rounded: "control",
+      ringColor: `var(--qui-slider-focus-ring-color, ${token("colors.primary")})`,
+    },
+    "&::-webkit-slider-runnable-track": { bgColor: "transparent", borderWidth: "0" },
+    "&::-moz-range-track": { bgColor: "transparent", borderWidth: "0" },
+    "&::-webkit-slider-thumb": { ...thumb, marginBlockStart: `calc(${TRACK} / 2 - ${THUMB} / 2)` },
+    "&::-moz-range-thumb": thumb,
+    "&:hover:not(:disabled)::-webkit-slider-thumb": {
+      borderRadius: `calc(${THUMB} * 0.35)`,
+    },
+    "&:hover:not(:disabled)::-moz-range-thumb": { borderRadius: `calc(${THUMB} * 0.35)` },
+    "&:active:not(:disabled)::-webkit-slider-thumb": { borderRadius: `calc(${THUMB} / 2)` },
+    "&:active:not(:disabled)::-moz-range-thumb": { borderRadius: `calc(${THUMB} / 2)` },
+    "&:disabled": { cursor: "not-allowed" },
+    "[data-orientation=vertical] &": { writingMode: "vertical-lr", direction: "rtl" },
+    "[data-range] &": { pointerEvents: "none" },
+    "[data-readonly] &": { pointerEvents: "none", cursor: "default" },
   }),
 };

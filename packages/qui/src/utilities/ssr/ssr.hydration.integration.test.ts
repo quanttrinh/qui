@@ -214,7 +214,7 @@ async function buttonMetrics(page: Page): Promise<{ background: string; height: 
 async function controlSizes(
   page: Page,
 ): Promise<
-  { width: number; height: number; text: string | undefined; thumbLeft: number | undefined }[]
+  { width: number; height: number; text: string | undefined; fillWidth: number | undefined }[]
 > {
   const sizes = await page.evaluate(() =>
     [...document.querySelectorAll("qui-otp-input, qui-slider, qui-textarea")].map((host) => {
@@ -222,14 +222,14 @@ async function controlSizes(
       const box = host.shadowRoot
         ?.querySelector(slider ? "[part=track]" : "[part=control]")
         ?.getBoundingClientRect();
-      const thumb = slider
-        ? host.shadowRoot?.querySelector("[part=thumb]")?.getBoundingClientRect()
+      const fill = slider
+        ? host.shadowRoot?.querySelector("[part=fill]")?.getBoundingClientRect()
         : undefined;
       return {
         width: Math.round(box?.width ?? 0),
         height: Math.round(box?.height ?? 0),
         text: host.shadowRoot?.querySelector("textarea")?.value,
-        thumbLeft: thumb === undefined ? undefined : Math.round(thumb.left),
+        fillWidth: fill === undefined ? undefined : Math.round(fill.width),
       };
     }),
   );

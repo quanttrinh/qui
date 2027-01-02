@@ -69,13 +69,12 @@ None.
 
 ## CSS parts
 
-| Tag          | Part    | Description                          |
-| ------------ | ------- | ------------------------------------ |
-| `qui-slider` | `root`  | Slider wrapper and pointer target    |
-| `qui-slider` | `track` | Track line and thumb positioning box |
-| `qui-slider` | `fill`  | Filled part of the track             |
-| `qui-slider` | `thumb` | One thumb per value                  |
-| `qui-slider` | `input` | Hidden native range input            |
+| Tag          | Part    | Description              |
+| ------------ | ------- | ------------------------ |
+| `qui-slider` | `root`  | Slider wrapper           |
+| `qui-slider` | `track` | Track line               |
+| `qui-slider` | `fill`  | Filled part of the track |
+| `qui-slider` | `input` | Native range input       |
 
 ## CSS custom properties
 
@@ -91,14 +90,14 @@ None.
 
 ## Behavior
 
-- The native range input owns keyboard focus, accessibility, and form semantics.
-  Arrow keys, `PageUp`, `PageDown`, `Home`, and `End` change the value; the
-  horizontal arrows follow right-to-left direction.
+- The native range inputs own keyboard focus, pointer input, accessibility, and
+  form semantics. Arrow keys, `PageUp`, `PageDown`, `Home`, and `End` change
+  the value; the horizontal arrows follow right-to-left direction.
 - A vertical slider grows upward: the minimum sits at the bottom and the maximum
   at the top.
-- `range` shows two thumbs. The start value cannot pass the end value, and the
-  end value cannot pass the start value. Both values submit under `name`, as
-  with two native range inputs.
+- `range` shows two thumbs, dragged natively; the start value cannot pass the
+  end value, and the end value cannot pass the start value. Both values submit
+  under `name`, as with two native range inputs.
 - `value` and `valueEnd` follow the state-prop rule; form reset and restore only
   change internal state.
 - Disabled and read-only sliders do not change from pointer or keyboard input.

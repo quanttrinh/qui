@@ -243,8 +243,8 @@ describe("shadow DOM SSR", () => {
     expect(diagnostics).toEqual([]);
     expect(html).toContain('data-from="20"');
     expect(html).toContain('data-size="60"');
-    expect(html).toContain('data-position="20"');
-    expect(html).toContain('data-position="80"');
+    expect(html).toContain('min="0"');
+    expect(html).toContain('max="10"');
     expect(html).toContain('value="2"');
     expect(html).toContain('value="8"');
     expect(html.match(/<[a-z][^>]* style="[^"]*"/gu)).toBeNull();
