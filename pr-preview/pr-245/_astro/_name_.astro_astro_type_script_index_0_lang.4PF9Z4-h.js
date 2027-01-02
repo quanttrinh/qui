@@ -1,1 +1,0 @@
-import{t}from"./ready.CSVjXUjg.js";var e=document.querySelector(`qui-nav.horizontal`);e!==null&&(await t(e),e.querySelector(`[aria-current]`)?.scrollIntoView({block:`nearest`,inline:`center`}));

@@ -1,1 +1,0 @@
-import{r}from"./runtime.DBL8emK9.js";var t=t=>class extends t{connectedCallback(){super.connectedCallback?.(),function(r){let t=r.shadowRoot,n=r.ownerDocument.querySelector(`link[data-qui-styles]`);if(t===null||n===null||t.querySelector(`link[data-qui-styles]`)!==null)return;let e=n.cloneNode();n.nonce&&(e.nonce=n.nonce),t.prepend(e)}(r(this))}};export{t};

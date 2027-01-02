@@ -1,1 +1,0 @@
-function e(e){return typeof e==`string`?e===``?[]:[e]:e??void 0}export{e as t};
