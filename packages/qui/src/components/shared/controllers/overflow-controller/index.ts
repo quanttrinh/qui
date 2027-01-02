@@ -473,8 +473,6 @@ export class OverflowController extends ReactiveControllerBase {
 
     this.close();
     this.watchedElements = new WeakSet<HTMLElement>();
-    this.watchedStylesheet = undefined;
-    this.stylesheetUnavailable = false;
     for (const element of this.managedChildren()) {
       const slot = element.getAttribute("slot");
       if (slot === OVERFLOW_SLOT || slot === HIDDEN_SLOT) {
