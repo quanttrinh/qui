@@ -507,6 +507,52 @@ describe.each(engines)("shadow DOM hydration in $name", ({ type }) => {
     }
   }, 15_000);
 
+  it("keeps overflow items inline when the shadow stylesheet loads late", async () => {
+    const page = await browser.newPage();
+    try {
+      await page.route(`${origin}/styles.css`, async (route) => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, 200);
+        });
+        await route.continue();
+      });
+      await page.route(`${origin}/late-styles`, (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          body: `<!doctype html><html><head>
+<link rel="stylesheet" href="/styles.css" data-qui-styles>
+</head><body>
+<div style="width: 316px">
+  <qui-overflow collapse="all">
+    <qui-button slot="trigger" variant="text" size="sm" icon-only accessible-label="Actions">•••</qui-button>
+    <qui-button variant="text" size="sm">Edit</qui-button>
+    <qui-button variant="text" size="sm">Sign out everywhere</qui-button>
+    <hr />
+    <qui-button variant="text" size="sm">Delete</qui-button>
+  </qui-overflow>
+</div>
+<script type="module" src="/standalone/loader.js"></script>
+</body></html>`,
+        }),
+      );
+
+      await page.goto(`${origin}/late-styles`);
+      await page.waitForFunction(() =>
+        document
+          .querySelector("qui-overflow")
+          ?.shadowRoot?.querySelector("[part=root]")
+          ?.hasAttribute("data-measured"),
+      );
+      const slots = await page.evaluate(() => {
+        const host = document.querySelector("qui-overflow");
+        return [...(host?.children ?? [])].map((child) => child.getAttribute("slot"));
+      });
+      expect(slots).toEqual(["trigger", null, null, null, null]);
+    } finally {
+      await page.close();
+    }
+  }, 15_000);
+
   it("retains the link and does not duplicate content after hydration", async () => {
     const page = await browser.newPage();
     try {
