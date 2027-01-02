@@ -101,11 +101,12 @@ export class QuiNavGroup extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     }
   }
 
-  componentWillLoad(): void {
-    super.componentWillLoad();
+  componentWillLoad(): void | Promise<void> {
+    const base = super.componentWillLoad();
     this.syncCurrent();
     this.startsOpen = this.defaultOpen || this.hasCurrent;
     this.wasPanel = this.isPanel;
+    return base;
   }
 
   componentWillRender(): void {

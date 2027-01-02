@@ -10,7 +10,6 @@ behavior. Composite widgets keep related tags in the same folder.
 | -------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
 | [`qui-accordion`](./qui-accordion/README.md)       | `qui-accordion`, `-item`, `-trigger`, `-content`                            | Expandable sections                              |
 | [`qui-button`](./qui-button/README.md)             | `qui-button`                                                                | Button and anchor                                |
-| [`qui-card`](./qui-card/README.md)                 | `qui-card`                                                                  | Card container                                   |
 | [`qui-checkbox`](./qui-checkbox/README.md)         | `qui-checkbox`                                                              | Form-associated checkbox                         |
 | [`qui-combobox`](./qui-combobox/README.md)         | `qui-combobox`                                                              | Filterable, virtualized option list              |
 | [`qui-dialog`](./qui-dialog/README.md)             | `qui-dialog`, `-trigger`, `-title`, `-description`, `-actions`, `-close`    | Native dialog composition                        |
@@ -18,6 +17,7 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-input`](./qui-input/README.md)               | `qui-input`                                                                 | Single-line text input with masks and filters    |
 | [`qui-date-picker`](./qui-date-picker/README.md)   | `qui-date-picker`                                                           | Date input with a mask and a calendar            |
 | [`qui-time-picker`](./qui-time-picker/README.md)   | `qui-time-picker`                                                           | Time input with a mask and a list of times       |
+| [`qui-toggle-group`](./qui-toggle-group/README.md) | `qui-toggle-group`, `qui-toggle`                                            | Single or multiple toggle buttons                |
 | [`qui-menu`](./qui-menu/README.md)                 | `qui-menu`, `-item`                                                         | Menu of actions                                  |
 | [`qui-nav`](./qui-nav/README.md)                   | `qui-nav`, `-group`, `-item`                                                | Links between pages                              |
 | [`qui-number-input`](./qui-number-input/README.md) | `qui-number-input`                                                          | Number input with locale formatting and stepping |
@@ -27,6 +27,7 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-popover`](./qui-popover/README.md)           | `qui-popover`                                                               | Controlled top-layer popover                     |
 | [`qui-radio`](./qui-radio/README.md)               | `qui-radio-group`, `qui-radio`                                              | Radio group                                      |
 | [`qui-select`](./qui-select/README.md)             | `qui-select`                                                                | Virtualized select                               |
+| [`qui-slider`](./qui-slider/README.md)             | `qui-slider`                                                                | Single or range slider                           |
 | [`qui-switch`](./qui-switch/README.md)             | `qui-switch`                                                                | Form-associated switch                           |
 | [`qui-tabs`](./qui-tabs/README.md)                 | `qui-tabs`, `-list`, `-trigger`, `-panel`                                   | Tabs composition                                 |
 | [`qui-textarea`](./qui-textarea/README.md)         | `qui-textarea`                                                              | Multi-line input, auto-growth, counter           |
@@ -168,10 +169,10 @@ const checkbox = document.querySelector("qui-checkbox");
 await checkbox.getChecked(); // true | false
 ```
 
-| Method         | Components                                                                                                                                              |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getValue()`   | `qui-input`, `qui-number-input`, `qui-date-picker`, `qui-time-picker`, `qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`, `qui-radio-group` |
-| `getChecked()` | `qui-checkbox`, `qui-switch`                                                                                                                            |
+| Method         | Components                                                                                                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getValue()`   | `qui-input`, `qui-number-input`, `qui-date-picker`, `qui-time-picker`, `qui-otp-input`, `qui-textarea`, `qui-select`, `qui-combobox`, `qui-radio-group`, `qui-slider`, `qui-toggle-group` |
+| `getChecked()` | `qui-checkbox`, `qui-switch`                                                                                                                                                              |
 
 Both read the live control state, including uncontrolled edits. `getValue()`
 returns the value used for form submission.
@@ -179,8 +180,8 @@ returns the value used for form submission.
 ## Forms
 
 `qui-checkbox`, `qui-switch`, `qui-radio-group`, `qui-input`, `qui-number-input`, `qui-date-picker`, `qui-time-picker`, `qui-otp-input`, `qui-textarea`,
-`qui-select`, and `qui-combobox` are form-associated custom elements. They
-support:
+`qui-select`, `qui-combobox`, `qui-slider`, and `qui-toggle-group` are
+form-associated custom elements. They support:
 
 - form values and reset
 - `required`, `invalid`, `disabled`, and `readOnly`

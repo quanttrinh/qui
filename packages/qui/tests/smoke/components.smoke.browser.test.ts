@@ -15,9 +15,7 @@ describe("cross-browser smoke", () => {
   });
 
   it("keeps host layout separate from the visual root", async () => {
-    const { root, waitForChanges } = await render(
-      h("qui-card", { variant: "filled" }, h("span", null, "Content")),
-    );
+    const { root, waitForChanges } = await render(h("qui-field", null, h("span", null, "Content")));
     await waitForChanges();
     await waitForShadowStyles(root);
     const visualRoot = queryPartIn(root, "root");

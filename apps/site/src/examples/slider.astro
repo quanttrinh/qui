@@ -1,0 +1,29 @@
+<div class="columns">
+    <qui-field>
+        <qui-field-label>Gain</qui-field-label>
+        <qui-slider default-value="32" min="0" max="60"></qui-slider>
+    </qui-field>
+    <qui-field invalid>
+        <qui-field-label>Main level</qui-field-label>
+        <qui-slider default-value="-6" min="-60" max="6"></qui-slider>
+        <qui-field-error-text>Keep the level between −60 and 6 dB.</qui-field-error-text>
+    </qui-field>
+</div>
+<div class="columns">
+    <qui-field>
+        <qui-field-label>Price range</qui-field-label>
+        <qui-slider
+            range
+            min="0"
+            max="100"
+            default-value="20"
+            default-value-end="80"
+            accessible-label="Minimum price"
+            end-accessible-label="Maximum price"
+        ></qui-slider>
+    </qui-field>
+    <qui-field>
+        <qui-field-label>Vertical level</qui-field-label>
+        <qui-slider orientation="vertical" default-value="40" min="0" max="100"></qui-slider>
+    </qui-field>
+</div>

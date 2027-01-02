@@ -1,28 +1,18 @@
-import type { EventEmitter, VNode } from "@stencil/core";
+import type { VNode } from "@stencil/core";
 
-import {
-  AttachInternals,
-  Component,
-  Element,
-  Event,
-  h,
-  Host,
-  Method,
-  Mixin,
-  Prop,
-} from "@stencil/core";
+import { AttachInternals, Component, Element, h, Host, Mixin } from "@stencil/core";
 
 import { css } from "#styled-system/css";
 import { token } from "#styled-system/tokens";
 
-import { CheckableController } from "../shared/controllers";
+import { dataAttr } from "../shared/helpers/aria/attr";
 import {
   CheckableControlMixin,
   ControllerHostMixin,
   FormControlMixin,
   ShadowStylesMixin,
 } from "../shared/mixins";
-import { focusableInputOverlay, focusRing } from "../shared/styles";
+import { focusableInputOverlay, focusRing, requiredIndicatorStyle } from "../shared/styles";
 
 const styles = {
   host: css({ display: "inline-flex", verticalAlign: "middle" }),
@@ -31,6 +21,7 @@ const styles = {
     display: "inline-flex",
     alignItems: "center",
     gap: "2",
+    minH: "11",
     cursor: "pointer",
     userSelect: "none",
     "&[data-disabled]": { cursor: "not-allowed", opacity: 0.45 },
@@ -96,31 +87,6 @@ export class QuiSwitch extends Mixin(
   @Element() host!: HTMLQuiSwitchElement;
   @AttachInternals() internals!: ElementInternals;
 
-  /** The controlled checked state. Leave unset for an uncontrolled switch. */
-  @Prop() checked?: boolean;
-  /** The initial checked state for an uncontrolled switch. */
-  @Prop() defaultChecked = false;
-
-  /** Emitted whenever the checked state changes. */
-  @Event({ eventName: "checkedchange" }) checkedChange!: EventEmitter<{ checked: boolean }>;
-
-  protected readonly checkable = new CheckableController(this, {
-    getChecked: (): boolean | undefined => this.checked,
-    getDefaultChecked: (): boolean => this.defaultChecked,
-    isDisabled: (): boolean => this.form.isDisabled,
-    isReadOnly: (): boolean => this.form.isReadOnly,
-    onChange: (checked: boolean): void => {
-      this.checkedChange.emit({ checked });
-      this.form.sync();
-    },
-  });
-
-  /** Returns the current checked state, including uncontrolled changes. */
-  @Method()
-  async getChecked(): Promise<boolean> {
-    return this.checkable.isChecked;
-  }
-
   render(): VNode {
     return (
       <Host class={styles.host}>
@@ -150,6 +116,14 @@ export class QuiSwitch extends Mixin(
             part="label"
           >
             <slot />
+            <span
+              aria-hidden="true"
+              data-required={dataAttr(this.form.isRequired)}
+              class={requiredIndicatorStyle}
+              part="required-indicator"
+            >
+              *
+            </span>
           </span>
         </label>
       </Host>

@@ -68,6 +68,7 @@ const sizedMarkup = `
   <qui-textarea resize="auto" rows="7"></qui-textarea>
   <qui-textarea resize="auto" rows="2" default-value="1&#10;2&#10;3&#10;4&#10;5"></qui-textarea>
   <qui-textarea resize="auto" rows="2" max-rows="3" default-value="1&#10;2&#10;3&#10;4&#10;5"></qui-textarea>
+  <qui-slider min="0" max="10" value="4"></qui-slider>
 `;
 
 const undefinedCompositeMarkup = `${compositeMarkup}
@@ -212,14 +213,23 @@ async function buttonMetrics(page: Page): Promise<{ background: string; height: 
 
 async function controlSizes(
   page: Page,
-): Promise<{ width: number; height: number; text: string | undefined }[]> {
+): Promise<
+  { width: number; height: number; text: string | undefined; fillWidth: number | undefined }[]
+> {
   const sizes = await page.evaluate(() =>
-    [...document.querySelectorAll("qui-otp-input, qui-textarea")].map((host) => {
-      const box = host.shadowRoot?.querySelector("[part=control]")?.getBoundingClientRect();
+    [...document.querySelectorAll("qui-otp-input, qui-slider, qui-textarea")].map((host) => {
+      const slider = host.localName === "qui-slider";
+      const box = host.shadowRoot
+        ?.querySelector(slider ? "[part=track]" : "[part=control]")
+        ?.getBoundingClientRect();
+      const fill = slider
+        ? host.shadowRoot?.querySelector("[part=fill]")?.getBoundingClientRect()
+        : undefined;
       return {
         width: Math.round(box?.width ?? 0),
         height: Math.round(box?.height ?? 0),
         text: host.shadowRoot?.querySelector("textarea")?.value,
+        fillWidth: fill === undefined ? undefined : Math.round(fill.width),
       };
     }),
   );
@@ -448,15 +458,19 @@ describe.each(engines)("shadow DOM hydration in $name", ({ type }) => {
 
       await page.addScriptTag({ type: "module", url: "/standalone/loader.js" });
       await page.waitForFunction(() =>
-        [...document.querySelectorAll<HTMLQuiTextareaElement>("qui-otp-input, qui-textarea")].every(
-          (host) => "getValue" in host,
-        ),
+        [
+          ...document.querySelectorAll<HTMLQuiTextareaElement>(
+            "qui-otp-input, qui-slider, qui-textarea",
+          ),
+        ].every((host) => "getValue" in host),
       );
       await page.evaluate(() =>
         Promise.all(
-          [...document.querySelectorAll<HTMLQuiTextareaElement>("qui-otp-input, qui-textarea")].map(
-            (host) => host.componentOnReady(),
-          ),
+          [
+            ...document.querySelectorAll<HTMLQuiTextareaElement>(
+              "qui-otp-input, qui-slider, qui-textarea",
+            ),
+          ].map((host) => host.componentOnReady()),
         ),
       );
 

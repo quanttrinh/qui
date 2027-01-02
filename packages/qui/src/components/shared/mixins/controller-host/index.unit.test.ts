@@ -16,11 +16,11 @@ class TestComponent extends Mixin(ControllerHostMixin) {
 }
 
 describe("ControllerHostMixin", () => {
-  it("forwards lifecycle hooks to registered controllers", () => {
+  it("forwards lifecycle hooks to registered controllers", async () => {
     const component = new TestComponent();
     const controller = new TestController(component);
 
-    component.componentWillLoad();
+    await component.componentWillLoad();
     component.connectedCallback();
     component.disconnectedCallback();
 

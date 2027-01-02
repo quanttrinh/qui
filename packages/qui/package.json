@@ -116,10 +116,6 @@
       "types": "./dist/standalone/qui-button.d.ts",
       "import": "./dist/standalone/qui-button.js"
     },
-    "./qui-card": {
-      "types": "./dist/standalone/qui-card.d.ts",
-      "import": "./dist/standalone/qui-card.js"
-    },
     "./qui-checkbox": {
       "types": "./dist/standalone/qui-checkbox.d.ts",
       "import": "./dist/standalone/qui-checkbox.js"
@@ -272,6 +268,18 @@
     "./qui-time-picker": {
       "types": "./dist/standalone/qui-time-picker.d.ts",
       "import": "./dist/standalone/qui-time-picker.js"
+    },
+    "./qui-slider": {
+      "types": "./dist/standalone/qui-slider.d.ts",
+      "import": "./dist/standalone/qui-slider.js"
+    },
+    "./qui-toggle": {
+      "types": "./dist/standalone/qui-toggle.d.ts",
+      "import": "./dist/standalone/qui-toggle.js"
+    },
+    "./qui-toggle-group": {
+      "types": "./dist/standalone/qui-toggle-group.d.ts",
+      "import": "./dist/standalone/qui-toggle-group.js"
     }
   },
   "publishConfig": {

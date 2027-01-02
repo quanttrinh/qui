@@ -322,10 +322,10 @@ describe("qui-popover that starts open", () => {
     await expect.poll(() => document.activeElement).toBe(root.querySelector("[autofocus]"));
   });
 
-  it.each(["qui-card", "qui-field"])("focuses autofocus content inside a %s", async (tag) => {
+  it("focuses autofocus content inside a composite", async () => {
     const { root } = await render(
       h(
-        tag,
+        "qui-field",
         {},
         <button type="button">Anchor</button>,
         <qui-popover open>

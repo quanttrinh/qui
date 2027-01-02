@@ -105,6 +105,46 @@ const choices: Choice[] = [
     state: ["b"],
   },
   {
+    tag: "qui-slider",
+    uncontrolled: () => <qui-slider name="x" defaultValue={10} />,
+    controlled: () => <qui-slider name="x" value={10} />,
+    change: async (host) => {
+      const input = host.shadowRoot?.querySelector("input");
+      input?.focus();
+      await userEvent.keyboard("{ArrowRight}");
+    },
+    read: (host) => (host as HTMLQuiSliderElement).getValue(),
+    initial: 10,
+    changed: 11,
+    event: "valuechange",
+    prop: "value",
+    state: ["11"],
+  },
+  {
+    tag: "qui-toggle-group",
+    uncontrolled: () => (
+      <qui-toggle-group name="x" defaultValue="a">
+        <qui-toggle value="a">A</qui-toggle>
+        <qui-toggle value="b">B</qui-toggle>
+      </qui-toggle-group>
+    ),
+    controlled: () => (
+      <qui-toggle-group name="x" value={["a"]}>
+        <qui-toggle value="a">A</qui-toggle>
+        <qui-toggle value="b">B</qui-toggle>
+      </qui-toggle-group>
+    ),
+    change: (host) => {
+      host.querySelectorAll("qui-toggle")[1]?.shadowRoot?.querySelector("button")?.click();
+    },
+    read: (host) => (host as HTMLQuiToggleGroupElement).getValue(),
+    initial: ["a"],
+    changed: ["b"],
+    event: "valuechange",
+    prop: "value",
+    state: ["b"],
+  },
+  {
     tag: "qui-select",
     uncontrolled: () => <qui-select name="x" items={options} defaultValue={["a"]} />,
     controlled: () => <qui-select name="x" items={options} value={["a"]} />,

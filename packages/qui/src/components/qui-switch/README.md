@@ -23,7 +23,7 @@ Switch. Form-associated; checked state is boolean (no indeterminate).
 | Tag          | Property         | Attribute         | Type      | Default | Description                                    |
 | ------------ | ---------------- | ----------------- | --------- | ------- | ---------------------------------------------- |
 | `qui-switch` | `checked`        | `checked`         | `boolean` | —       | Controlled state; leave unset for uncontrolled |
-| `qui-switch` | `defaultChecked` | `default-checked` | `boolean` | —       | Initial state for uncontrolled use             |
+| `qui-switch` | `defaultChecked` | `default-checked` | `boolean` | `false` | Initial state for uncontrolled use             |
 | `qui-switch` | `disabled`       | `disabled`        | `boolean` | `false` | Disables the control                           |
 | `qui-switch` | `invalid`        | `invalid`         | `boolean` | `false` | Marks the control invalid                      |
 | `qui-switch` | `required`       | `required`        | `boolean` | `false` | Marks the control required                     |
@@ -52,13 +52,14 @@ Switch. Form-associated; checked state is boolean (no indeterminate).
 
 ## CSS parts
 
-| Tag          | Part      | Description           |
-| ------------ | --------- | --------------------- |
-| `qui-switch` | `root`    | Label/control wrapper |
-| `qui-switch` | `input`   | Hidden native input   |
-| `qui-switch` | `control` | Track                 |
-| `qui-switch` | `thumb`   | Thumb                 |
-| `qui-switch` | `label`   | Label region          |
+| Tag          | Part                 | Description           |
+| ------------ | -------------------- | --------------------- |
+| `qui-switch` | `root`               | Label/control wrapper |
+| `qui-switch` | `input`              | Hidden native input   |
+| `qui-switch` | `control`            | Track                 |
+| `qui-switch` | `thumb`              | Thumb                 |
+| `qui-switch` | `label`              | Label region          |
+| `qui-switch` | `required-indicator` | Required marker       |
 
 ## CSS custom properties
 

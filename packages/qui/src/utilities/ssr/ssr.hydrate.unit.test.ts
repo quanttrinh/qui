@@ -17,11 +17,6 @@ const ALL_COMPONENTS = `
     </qui-accordion-item>
   </qui-accordion>
   <qui-button>Save</qui-button>
-  <qui-card>
-    <span slot="title">Title</span>
-    <span slot="description">Description</span>
-    Content
-  </qui-card>
   <qui-checkbox>Check</qui-checkbox>
   <qui-combobox></qui-combobox>
   <qui-dialog>
@@ -66,7 +61,11 @@ const ALL_COMPONENTS = `
   <qui-select>
     <qui-option value="a">A</qui-option>
   </qui-select>
+  <qui-slider min="0" max="10" value="4"></qui-slider>
   <qui-switch>Switch</qui-switch>
+  <qui-toggle-group value="a">
+    <qui-toggle value="a">A</qui-toggle>
+  </qui-toggle-group>
   <qui-tabs>
     <qui-tab-list>
       <qui-tab-trigger value="a">A</qui-tab-trigger>
@@ -82,7 +81,6 @@ const ALL_COMPONENT_TAGS = [
   "qui-accordion-item",
   "qui-accordion-trigger",
   "qui-button",
-  "qui-card",
   "qui-checkbox",
   "qui-combobox",
   "qui-date-picker",
@@ -112,12 +110,15 @@ const ALL_COMPONENT_TAGS = [
   "qui-radio",
   "qui-radio-group",
   "qui-select",
+  "qui-slider",
   "qui-switch",
   "qui-tab-list",
   "qui-tab-panel",
   "qui-tabs",
   "qui-tab-trigger",
   "qui-textarea",
+  "qui-toggle",
+  "qui-toggle-group",
 ] as const;
 
 function shadowLinks(html: string): string[] {
@@ -224,6 +225,34 @@ describe("shadow DOM SSR", () => {
     for (const tag of ALL_COMPONENT_TAGS) {
       expect(html).toContain(`<${tag}`);
     }
+  });
+
+  it("draws slider fill and thumbs before JavaScript loads", async () => {
+    const { renderToString } = await loadHydrate();
+    const { html, diagnostics } = await renderToString(
+      '<qui-slider min="0" max="10" range default-value="2" default-value-end="8"></qui-slider>',
+      withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
+    );
+
+    expect(diagnostics).toEqual([]);
+    expect(html).toContain('data-from="20"');
+    expect(html).toContain('data-size="60"');
+    expect(html).toContain('min="0"');
+    expect(html).toContain('max="10"');
+    expect(html).toContain('value="2"');
+    expect(html).toContain('value="8"');
+    expect(html.match(/<[a-z][^>]* style="[^"]*"/gu)).toBeNull();
+  });
+
+  it("formats a masked input value before JavaScript loads", async () => {
+    const { renderToString } = await loadHydrate();
+    const { html, diagnostics } = await renderToString(
+      '<qui-input mask="###-###" value="123456"></qui-input>',
+      withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
+    );
+
+    expect(diagnostics).toEqual([]);
+    expect(html).toContain('value="123-456"');
   });
 
   it("pads slotted affixes in the server output", async () => {

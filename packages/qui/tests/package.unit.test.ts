@@ -21,13 +21,18 @@ describe("the published package", () => {
   });
 
   it("has valid entry points, and types that resolve in a bundler", async () => {
-    const [{ filename }] = JSON.parse(
+    // npm prints an array on some versions and an object keyed by package name on others.
+    const raw = JSON.parse(
       execFileSync("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", directory], {
         cwd: root,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],
       }),
-    ) as [{ filename: string }];
+    ) as unknown;
+    const entries: unknown[] = Array.isArray(raw)
+      ? raw
+      : Object.values(raw as Record<string, unknown>);
+    const { filename } = entries[0] as { filename: string };
     const tarball = readFileSync(join(directory, filename));
     const { messages } = await publint({ pack: { tarball: new Uint8Array(tarball).buffer } });
     const result = await checkPackage(createPackageFromTarballData(tarball), {

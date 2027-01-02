@@ -21,9 +21,6 @@ export {
 export { QuiButton } from "./components/qui-button/qui-button";
 export type { ButtonSize, ButtonVariant } from "./components/qui-button/qui-button";
 
-export { QuiCard } from "./components/qui-card/qui-card";
-export type { CardVariant } from "./components/qui-card/qui-card";
-
 export { QuiCheckbox } from "./components/qui-checkbox/qui-checkbox";
 
 export { QuiSwitch } from "./components/qui-switch/qui-switch";

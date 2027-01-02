@@ -99,11 +99,12 @@ export class QuiTextarea extends Mixin(ShadowStylesMixin, ControllerHostMixin, F
     },
   });
 
-  componentWillLoad(): void {
-    super.componentWillLoad();
+  componentWillLoad(): void | Promise<void> {
+    const base = super.componentWillLoad();
     this.initialValue = this.defaultValue ?? this.value ?? "";
     this.counterValue = this.initialValue;
     this.syncInitialValue();
+    return base;
   }
 
   componentDidLoad(): void {
