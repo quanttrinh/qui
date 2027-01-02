@@ -116,6 +116,9 @@ export class OverflowController extends ReactiveControllerBase {
   private triggerSize?: number;
   private cachedGap?: number;
   private itemSizes = new WeakMap<HTMLElement, number>();
+  private watchedElements = new WeakSet<HTMLElement>();
+  private watchedStylesheet?: HTMLLinkElement;
+  private stylesheetUnavailable = false;
   private overflowSet = new Set<Element>();
   private fontsListenerAttached = false;
   private disposed = false;
@@ -262,6 +265,15 @@ export class OverflowController extends ReactiveControllerBase {
     if (container === undefined) {
       return;
     }
+    this.watchHostStylesheet();
+    // Measuring before the shadow stylesheet loads caches unstyled widths and gaps.
+    if (
+      this.watchedStylesheet !== undefined &&
+      this.watchedStylesheet.sheet === null &&
+      !this.stylesheetUnavailable
+    ) {
+      return;
+    }
     const orientation = this.options.orientation();
     const mode = this.options.mode();
     if (
@@ -363,7 +375,40 @@ export class OverflowController extends ReactiveControllerBase {
       this.fontsListenerAttached = true;
       void this.watchFonts();
     }
+    // Initial children predate the mutation observer, so watch their styles too.
+    for (const child of this.managedChildren()) {
+      if (child.localName.includes("-")) {
+        void this.watchElementReady(child);
+      }
+    }
   }
+
+  /** Re-measures after the component's own shadow stylesheet finishes loading. */
+  private watchHostStylesheet(): void {
+    const link =
+      this.hostElement.shadowRoot?.querySelector<HTMLLinkElement>("link[data-qui-styles]");
+    if (link === null || link === undefined || link === this.watchedStylesheet) {
+      return;
+    }
+    this.watchedStylesheet = link;
+    this.stylesheetUnavailable = false;
+    if (link.sheet === null) {
+      link.addEventListener("load", this.handleHostStylesheetLoad, { once: true });
+      link.addEventListener("error", this.handleHostStylesheetError, { once: true });
+    }
+  }
+
+  private readonly handleHostStylesheetLoad = (): void => {
+    this.clearSizeCache();
+    if (!this.disposed) {
+      this.sync();
+    }
+  };
+
+  private readonly handleHostStylesheetError = (): void => {
+    this.stylesheetUnavailable = true;
+    this.handleHostStylesheetLoad();
+  };
 
   /** Re-measures after newly appended custom elements finish upgrading and loading styles. */
   private scheduleReadyChecks(records: readonly MutationRecord[]): void {
@@ -377,6 +422,10 @@ export class OverflowController extends ReactiveControllerBase {
   }
 
   private async watchElementReady(element: HTMLElement): Promise<void> {
+    if (this.watchedElements.has(element)) {
+      return;
+    }
+    this.watchedElements.add(element);
     if (!("componentOnReady" in element)) {
       await customElements.whenDefined(element.localName);
     }
@@ -423,6 +472,9 @@ export class OverflowController extends ReactiveControllerBase {
     this.hostAttributeObserver = undefined;
 
     this.close();
+    this.watchedElements = new WeakSet<HTMLElement>();
+    this.watchedStylesheet = undefined;
+    this.stylesheetUnavailable = false;
     for (const element of this.managedChildren()) {
       const slot = element.getAttribute("slot");
       if (slot === OVERFLOW_SLOT || slot === HIDDEN_SLOT) {
