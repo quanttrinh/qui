@@ -59,15 +59,13 @@ const channels = [
                                                 />
                                             </qui-field>
                                             <qui-field>
-                                                <qui-field-label>Gain</qui-field-label>
-                                                <qui-number-input
+                                                <qui-field-label>Gain (dB)</qui-field-label>
+                                                <qui-slider
                                                     name={`${channel.id}-gain`}
                                                     default-value={channel.gain}
                                                     min="0"
                                                     max="60"
-                                                >
-                                                    <span slot="suffix">dB</span>
-                                                </qui-number-input>
+                                                ></qui-slider>
                                             </qui-field>
                                         </div>
                                         <div class="row switches">
@@ -95,10 +93,13 @@ const channels = [
                     <div class="fitted">
                         <div class="columns">
                             <qui-field>
-                                <qui-field-label>Main level</qui-field-label>
-                                <qui-number-input name="main" default-value="-6" min="-60" max="6">
-                                    <span slot="suffix">dB</span>
-                                </qui-number-input>
+                                <qui-field-label>Main level (dB)</qui-field-label>
+                                <qui-slider
+                                    name="main"
+                                    default-value="-6"
+                                    min="-60"
+                                    max="6"
+                                ></qui-slider>
                             </qui-field>
                             <qui-field>
                                 <qui-field-label>Monitor feed</qui-field-label>

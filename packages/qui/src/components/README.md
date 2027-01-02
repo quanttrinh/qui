@@ -27,6 +27,7 @@ behavior. Composite widgets keep related tags in the same folder.
 | [`qui-popover`](./qui-popover/README.md)           | `qui-popover`                                                               | Controlled top-layer popover                     |
 | [`qui-radio`](./qui-radio/README.md)               | `qui-radio-group`, `qui-radio`                                              | Radio group                                      |
 | [`qui-select`](./qui-select/README.md)             | `qui-select`                                                                | Virtualized select                               |
+| [`qui-slider`](./qui-slider/README.md)             | `qui-slider`                                                                | Single or range slider                           |
 | [`qui-switch`](./qui-switch/README.md)             | `qui-switch`                                                                | Form-associated switch                           |
 | [`qui-tabs`](./qui-tabs/README.md)                 | `qui-tabs`, `-list`, `-trigger`, `-panel`                                   | Tabs composition                                 |
 | [`qui-textarea`](./qui-textarea/README.md)         | `qui-textarea`                                                              | Multi-line input, auto-growth, counter           |

@@ -66,6 +66,7 @@ const ALL_COMPONENTS = `
   <qui-select>
     <qui-option value="a">A</qui-option>
   </qui-select>
+  <qui-slider min="0" max="10" value="4"></qui-slider>
   <qui-switch>Switch</qui-switch>
   <qui-tabs>
     <qui-tab-list>
@@ -112,6 +113,7 @@ const ALL_COMPONENT_TAGS = [
   "qui-radio",
   "qui-radio-group",
   "qui-select",
+  "qui-slider",
   "qui-switch",
   "qui-tab-list",
   "qui-tab-panel",
@@ -224,6 +226,23 @@ describe("shadow DOM SSR", () => {
     for (const tag of ALL_COMPONENT_TAGS) {
       expect(html).toContain(`<${tag}`);
     }
+  });
+
+  it("draws slider fill and thumbs before JavaScript loads", async () => {
+    const { renderToString } = await loadHydrate();
+    const { html, diagnostics } = await renderToString(
+      '<qui-slider min="0" max="10" range default-value="2" default-value-end="8"></qui-slider>',
+      withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
+    );
+
+    expect(diagnostics).toEqual([]);
+    expect(html).toContain('data-from="20"');
+    expect(html).toContain('data-size="60"');
+    expect(html).toContain('data-position="20"');
+    expect(html).toContain('data-position="80"');
+    expect(html).toContain('value="2"');
+    expect(html).toContain('value="8"');
+    expect(html.match(/<[a-z][^>]* style="[^"]*"/gu)).toBeNull();
   });
 
   it("formats a masked input value before JavaScript loads", async () => {

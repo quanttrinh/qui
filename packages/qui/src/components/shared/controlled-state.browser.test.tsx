@@ -105,6 +105,22 @@ const choices: Choice[] = [
     state: ["b"],
   },
   {
+    tag: "qui-slider",
+    uncontrolled: () => <qui-slider name="x" defaultValue={10} />,
+    controlled: () => <qui-slider name="x" value={10} />,
+    change: async (host) => {
+      const input = host.shadowRoot?.querySelector("input");
+      input?.focus();
+      await userEvent.keyboard("{ArrowRight}");
+    },
+    read: (host) => (host as HTMLQuiSliderElement).getValue(),
+    initial: 10,
+    changed: 11,
+    event: "valuechange",
+    prop: "value",
+    state: ["11"],
+  },
+  {
     tag: "qui-select",
     uncontrolled: () => <qui-select name="x" items={options} defaultValue={["a"]} />,
     controlled: () => <qui-select name="x" items={options} value={["a"]} />,

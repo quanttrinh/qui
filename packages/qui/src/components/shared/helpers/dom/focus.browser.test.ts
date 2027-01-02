@@ -9,6 +9,7 @@ const CONTROLS = {
   "qui-otp-input": "",
   "qui-radio-group": '<qui-radio value="a">A</qui-radio>',
   "qui-select": "",
+  "qui-slider": "",
   "qui-switch": "",
   "qui-textarea": "",
   "qui-time-picker": "",
