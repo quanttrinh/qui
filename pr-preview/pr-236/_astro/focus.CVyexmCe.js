@@ -1,1 +1,0 @@
-async function e(e,t,n){e.isConnected&&(await e.componentOnReady(),t()?.focus(n))}function t(e){let{activeElement:t}=e.getRootNode();return e.contains(t)}function n(e){let t=e.activeElement;return t?.shadowRoot?.activeElement?n(t.shadowRoot):t}export{e as n,t as r,n as t};
