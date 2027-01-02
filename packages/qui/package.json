@@ -276,6 +276,14 @@
     "./qui-slider": {
       "types": "./dist/standalone/qui-slider.d.ts",
       "import": "./dist/standalone/qui-slider.js"
+    },
+    "./qui-toggle": {
+      "types": "./dist/standalone/qui-toggle.d.ts",
+      "import": "./dist/standalone/qui-toggle.js"
+    },
+    "./qui-toggle-group": {
+      "types": "./dist/standalone/qui-toggle-group.d.ts",
+      "import": "./dist/standalone/qui-toggle-group.js"
     }
   },
   "publishConfig": {

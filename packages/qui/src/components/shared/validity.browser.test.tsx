@@ -34,6 +34,7 @@ describe("validity", () => {
     ["qui-select", NATIVE_SELECT],
     ["qui-combobox", NATIVE_SELECT],
     ["qui-radio-group", '<input type="radio" name="native" required>'],
+    ["qui-toggle-group", '<input type="radio" name="native" required>'],
   ])("tells why a missing %s is invalid, in the browser's words", async (tag, native) => {
     const { root } = await render(h(tag, { required: true }));
     const { validationMessage, validity } = controlIn(root, tag);

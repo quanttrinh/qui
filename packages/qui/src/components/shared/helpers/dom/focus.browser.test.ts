@@ -13,6 +13,7 @@ const CONTROLS = {
   "qui-switch": "",
   "qui-textarea": "",
   "qui-time-picker": "",
+  "qui-toggle-group": '<qui-toggle value="a">A</qui-toggle>',
 };
 
 type FocusableHost = HTMLElement & { focusControl: () => Promise<void> };

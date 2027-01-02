@@ -68,6 +68,9 @@ const ALL_COMPONENTS = `
   </qui-select>
   <qui-slider min="0" max="10" value="4"></qui-slider>
   <qui-switch>Switch</qui-switch>
+  <qui-toggle-group value="a">
+    <qui-toggle value="a">A</qui-toggle>
+  </qui-toggle-group>
   <qui-tabs>
     <qui-tab-list>
       <qui-tab-trigger value="a">A</qui-tab-trigger>
@@ -120,6 +123,8 @@ const ALL_COMPONENT_TAGS = [
   "qui-tabs",
   "qui-tab-trigger",
   "qui-textarea",
+  "qui-toggle",
+  "qui-toggle-group",
 ] as const;
 
 function shadowLinks(html: string): string[] {

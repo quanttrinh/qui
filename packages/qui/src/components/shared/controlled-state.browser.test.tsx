@@ -121,6 +121,30 @@ const choices: Choice[] = [
     state: ["11"],
   },
   {
+    tag: "qui-toggle-group",
+    uncontrolled: () => (
+      <qui-toggle-group name="x" defaultValue="a">
+        <qui-toggle value="a">A</qui-toggle>
+        <qui-toggle value="b">B</qui-toggle>
+      </qui-toggle-group>
+    ),
+    controlled: () => (
+      <qui-toggle-group name="x" value={["a"]}>
+        <qui-toggle value="a">A</qui-toggle>
+        <qui-toggle value="b">B</qui-toggle>
+      </qui-toggle-group>
+    ),
+    change: (host) => {
+      host.querySelectorAll("qui-toggle")[1]?.shadowRoot?.querySelector("button")?.click();
+    },
+    read: (host) => (host as HTMLQuiToggleGroupElement).getValue(),
+    initial: ["a"],
+    changed: ["b"],
+    event: "valuechange",
+    prop: "value",
+    state: ["b"],
+  },
+  {
     tag: "qui-select",
     uncontrolled: () => <qui-select name="x" items={options} defaultValue={["a"]} />,
     controlled: () => <qui-select name="x" items={options} value={["a"]} />,

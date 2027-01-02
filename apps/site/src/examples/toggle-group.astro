@@ -1,0 +1,27 @@
+<div class="columns">
+    <qui-field>
+        <qui-field-label>Fader</qui-field-label>
+        <qui-toggle-group defaultValue="pre">
+            <qui-toggle value="pre">Pre-fader</qui-toggle>
+            <qui-toggle value="post">Post-fader</qui-toggle>
+        </qui-toggle-group>
+    </qui-field>
+    <qui-field>
+        <qui-field-label>Strip</qui-field-label>
+        <qui-toggle-group multiple default-value="mute">
+            <qui-toggle value="mute">Mute</qui-toggle>
+            <qui-toggle value="solo">Solo</qui-toggle>
+        </qui-toggle-group>
+    </qui-field>
+</div>
+<div class="columns">
+    <qui-toggle-group orientation="vertical" defaultValue="channels">
+        <qui-toggle value="channels">Channels</qui-toggle>
+        <qui-toggle value="outputs">Outputs</qui-toggle>
+        <qui-toggle value="device">Device</qui-toggle>
+    </qui-toggle-group>
+    <qui-toggle-group disabled defaultValue="a">
+        <qui-toggle value="a">Disabled</qui-toggle>
+        <qui-toggle value="b">Group</qui-toggle>
+    </qui-toggle-group>
+</div>
