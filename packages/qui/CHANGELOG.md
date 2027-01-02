@@ -1,5 +1,19 @@
 # @quanttrinh/qui
 
+## 1.0.0-rc.3
+
+### Minor Changes
+
+- d609faf: Add `<qui-overflow>` for responsive horizontal and vertical overflow of arbitrary controls, add `overflow="partial" | "all"` to horizontal `<qui-nav>` (morphing overflowed `<qui-nav-group>` panels into expandable sections), and add inline-side popover placements (`start-start`, `start-end`, `end-start`, `end-end`).
+- 462cc7f: Remove `qui-card`. Use plain HTML with the surface tokens and Panda styles instead; the card was a presentational container with no behavior.
+- 462cc7f: Add `<qui-slider>` with single and range values, horizontal and vertical orientation, pointer and keyboard input, and `qui-field` integration.
+- 462cc7f: Add `<qui-toggle-group>` and `<qui-toggle>` for single or multiple toggle buttons in a fitted group.
+
+### Patch Changes
+
+- d609faf: Share `PopoverController` across `qui-popover`, `qui-select`, `qui-combobox`, `qui-date-picker`, and `qui-time-picker` instead of nesting `<qui-popover>` inside their shadow DOM, fixing standalone imports that did not also register `qui-popover`.
+- 462cc7f: Give `qui-switch` the same 44px touch target and `required-indicator` part as `qui-checkbox`.
+
 ## 1.0.0-rc.2
 
 ### Minor Changes
