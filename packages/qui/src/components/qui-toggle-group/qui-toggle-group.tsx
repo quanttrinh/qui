@@ -125,22 +125,15 @@ export class QuiToggleGroup extends Mixin(
     return [...this.controller.value];
   }
 
+  // Every prop read by the root template or toggles must be listed here.
   @Watch("value")
-  @Watch("defaultValue")
   @Watch("multiple")
-  syncContext(): void {
-    this.form.sync();
-    this.provider.notify();
-    this.requestUpdate();
-  }
-
-  // Every prop read by the root template must be listed here.
   @Watch("disabled")
   @Watch("invalid")
   @Watch("required")
   @Watch("readOnly")
   @Watch("orientation")
-  renderRoot(): void {
+  syncGroup(): void {
     this.form.sync();
     this.provider.notify();
     this.requestUpdate();

@@ -31,10 +31,10 @@
                 <qui-nav-item>
                     <a href="#adc">ADC board</a>
                 </qui-nav-item>
-                <qui-card variant="filled">
-                    <span slot="title">Firmware 2.1</span>
+                <div class="note">
+                    <span>Firmware 2.1</span>
                     <qui-button size="sm">Update</qui-button>
-                </qui-card>
+                </div>
             </div>
         </qui-nav-group>
     </qui-nav>
@@ -48,8 +48,15 @@
         width: 320px;
     }
 
-    .products qui-card {
+    .products .note {
+        display: flex;
         grid-column: 1 / -1;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--md-sys-color-surface-container-highest);
     }
 
     small {

@@ -3,6 +3,7 @@ import type { RovingEntry } from "../shared/helpers/roving-focus";
 
 import { ControlledControllerBase } from "../shared/controllers";
 import { RovingFocusRegistry } from "../shared/helpers/roving-focus";
+import { valueList } from "../shared/helpers/value-list";
 
 type ToggleGroupForm = Pick<FormController, "isDisabled" | "isInvalid" | "isReadOnly">;
 
@@ -11,17 +12,6 @@ export interface ToggleGroupHost extends ReactiveControllerHost {
   readonly defaultValue?: string | string[];
   readonly multiple: boolean;
   readonly orientation: "horizontal" | "vertical";
-}
-
-/** Turns an HTML single value or a JavaScript array into a list of pressed values. */
-function toggleValues(value: string | string[] | undefined): string[] | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (Array.isArray(value)) {
-    return value;
-  }
-  return value === "" ? [] : [value];
 }
 
 /** Pressed values and keyboard navigation for `qui-toggle-group`; doubles as its context. */
@@ -38,8 +28,8 @@ export class ToggleGroupController extends ControlledControllerBase<string[]> {
     onChange: (value: string[]) => void,
   ) {
     super(host, {
-      getValue: () => toggleValues(host.value),
-      getDefaultValue: () => toggleValues(host.defaultValue),
+      getValue: () => valueList(host.value),
+      getDefaultValue: () => valueList(host.defaultValue),
       getFallback: () => [],
       onChange,
       copy: (values) => [...values],

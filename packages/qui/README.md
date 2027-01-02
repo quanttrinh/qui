@@ -136,11 +136,11 @@ Host elements only take layout from the document; visuals live on the internal r
 Use `::part(...)` for internal styling:
 
 ```css
-qui-card {
+qui-input {
     width: 100%;
 }
 
-qui-card::part(root) {
+qui-input::part(control) {
     padding: 2rem;
 }
 ```

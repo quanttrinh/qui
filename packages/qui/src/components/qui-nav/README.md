@@ -42,7 +42,7 @@ when it is not a direct child of either.
         <div style="display: grid; grid-template-columns: 1fr 1fr; width: 420px">
             <qui-nav-item><a href="/mixer">Mixer</a></qui-nav-item>
             <qui-nav-item><a href="/adc">ADC board</a></qui-nav-item>
-            <qui-card>Any component</qui-card>
+            <div>Any component</div>
         </div>
     </qui-nav-group>
     <qui-button size="sm" style="margin-inline-start: auto">Sign in</qui-button>

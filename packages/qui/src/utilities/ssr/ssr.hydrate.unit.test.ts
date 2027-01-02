@@ -17,11 +17,6 @@ const ALL_COMPONENTS = `
     </qui-accordion-item>
   </qui-accordion>
   <qui-button>Save</qui-button>
-  <qui-card>
-    <span slot="title">Title</span>
-    <span slot="description">Description</span>
-    Content
-  </qui-card>
   <qui-checkbox>Check</qui-checkbox>
   <qui-combobox></qui-combobox>
   <qui-dialog>
@@ -86,7 +81,6 @@ const ALL_COMPONENT_TAGS = [
   "qui-accordion-item",
   "qui-accordion-trigger",
   "qui-button",
-  "qui-card",
   "qui-checkbox",
   "qui-combobox",
   "qui-date-picker",

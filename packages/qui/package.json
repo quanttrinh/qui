@@ -116,10 +116,6 @@
       "types": "./dist/standalone/qui-button.d.ts",
       "import": "./dist/standalone/qui-button.js"
     },
-    "./qui-card": {
-      "types": "./dist/standalone/qui-card.d.ts",
-      "import": "./dist/standalone/qui-card.js"
-    },
     "./qui-checkbox": {
       "types": "./dist/standalone/qui-checkbox.d.ts",
       "import": "./dist/standalone/qui-checkbox.js"
