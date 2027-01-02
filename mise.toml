@@ -9,7 +9,7 @@ _.path = ["node_modules/.bin"]
 [tools]
 node = "26.15.1"
 aube = "2.14.0"
-arbitre = "3.2.0"
+arbitre = "v3.3.0"
 committed = "1.1.12"
 # arbitre uses it to lint the shell scripts in workflows.
 shellcheck = "0.12.0"
