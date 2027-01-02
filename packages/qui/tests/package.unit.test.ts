@@ -29,8 +29,10 @@ describe("the published package", () => {
         stdio: ["ignore", "pipe", "ignore"],
       }),
     ) as unknown;
-    const [entry] = Array.isArray(raw) ? raw : Object.values(raw as Record<string, unknown>);
-    const { filename } = entry as { filename: string };
+    const entries: unknown[] = Array.isArray(raw)
+      ? raw
+      : Object.values(raw as Record<string, unknown>);
+    const { filename } = entries[0] as { filename: string };
     const tarball = readFileSync(join(directory, filename));
     const { messages } = await publint({ pack: { tarball: new Uint8Array(tarball).buffer } });
     const result = await checkPackage(createPackageFromTarballData(tarball), {
