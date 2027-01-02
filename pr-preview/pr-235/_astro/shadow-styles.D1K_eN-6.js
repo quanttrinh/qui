@@ -1,0 +1,1 @@
+import{n}from"./runtime.COo0JYFt.js";var t=t=>class extends t{connectedCallback(){super.connectedCallback?.(),function(n){let t=n.shadowRoot,e=n.ownerDocument.querySelector(`link[data-qui-styles]`);if(t===null||e===null||t.querySelector(`link[data-qui-styles]`)!==null)return;let r=e.cloneNode();e.nonce&&(r.nonce=e.nonce),t.prepend(r)}(n(this))}};export{t};
