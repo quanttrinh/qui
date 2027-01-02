@@ -116,9 +116,9 @@ export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
     this.syncDialog();
   }
 
-  componentWillLoad(): void {
+  componentWillLoad(): void | Promise<void> {
     this.openState = this.defaultOpen;
-    super.componentWillLoad();
+    return super.componentWillLoad();
   }
 
   componentDidRender(): void {

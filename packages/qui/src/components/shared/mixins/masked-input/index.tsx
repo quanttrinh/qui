@@ -1,7 +1,6 @@
-import type { MaskitoOptions } from "@maskito/core";
+import type { Maskito, MaskitoOptions } from "@maskito/core";
 import type { MixedInCtor, VNode } from "@stencil/core";
 
-import { Maskito } from "@maskito/core";
 import { Build, getElement, h, Host, Method, Prop, State, Watch } from "@stencil/core";
 
 import { cx } from "#styled-system/css";
@@ -67,8 +66,8 @@ export interface MaskedInputMixinInstance {
 /** Members the mixin reads from the component it is composed into. */
 interface MaskedInputBase extends ControllerHostMixinInstance {
   internals: ElementInternals;
-  /** The current mask. Return the same object until a setting changes. */
-  getInputMask(): InputMask;
+  /** The current mask. Return the same object until a setting changes, or `undefined` for identity. */
+  getInputMask(): InputMask | undefined;
   /** Replaces the native input's own validity. */
   inputValidity?(): FormValidity;
   textChanged?(): void;
@@ -78,6 +77,22 @@ interface MaskedInputBase extends ControllerHostMixinInstance {
 
 /** Props applied to the native input directly; the template does not read them. */
 const IMPERATIVE_PROPS = new Set(["value"]);
+
+type MaskitoConstructor = new (element: HTMLInputElement, options: MaskitoOptions) => Maskito;
+interface MaskitoModule {
+  Maskito: MaskitoConstructor;
+}
+let maskitoCore: MaskitoModule | undefined;
+let maskitoCorePromise: Promise<MaskitoModule> | undefined;
+
+/** Loads `@maskito/core` once and keeps it available for synchronous attachment. */
+export function loadMaskitoCore(): Promise<void> {
+  maskitoCorePromise ??= import("./maskito").then((module) => {
+    maskitoCore = module;
+    return module;
+  });
+  return maskitoCorePromise.then(() => undefined);
+}
 
 /** Shared by masked inputs. The native input owns the text. List it before `ControllerHostMixin`. */
 const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstance> => {
@@ -108,6 +123,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
 
     inputEl?: HTMLInputElement;
     private maskito?: { instance: Maskito; element: HTMLInputElement; options: MaskitoOptions };
+    private listenerEl?: HTMLInputElement;
     private initialValue = "";
     private canonicalValue = "";
     private lastEmitted?: { text: string; unmasked: string };
@@ -135,11 +151,33 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
       this.syncMaskito();
     }
 
-    componentWillLoad(): void {
-      super.componentWillLoad();
+    componentWillLoad(): void | Promise<void> {
+      const base = super.componentWillLoad();
       // Server-rendered pages fire `slotchange` before hydration.
       this.syncAffixes();
       this.initialValue = String(this.defaultValue ?? this.value ?? "");
+      const prepared = this.prepareMask();
+      if (base === undefined && prepared === undefined) {
+        this.applyInitialValue();
+        return undefined;
+      }
+      return this.applyInitialValueAfter(base, prepared);
+    }
+
+    /** Loads what the mask needs before the first render. Undefined when no mask is set. */
+    protected prepareMask(): Promise<void> | undefined {
+      if (Build.isServer || this.getInputMask() === undefined) {
+        return undefined;
+      }
+      return loadMaskitoCore();
+    }
+
+    private async applyInitialValueAfter(
+      base: void | Promise<void>,
+      prepared: Promise<void> | undefined,
+    ): Promise<void> {
+      await base;
+      await prepared;
       this.applyInitialValue();
     }
 
@@ -224,20 +262,54 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
         this.destroyMaskito();
         return;
       }
-      const { options } = this.getInputMask();
-      if (this.maskito?.element === element && this.maskito.options === options) {
+      const mask = this.getInputMask();
+      if (mask === undefined) {
+        this.destroyMaskito();
+        this.listenInput(element);
+        return;
+      }
+      if (this.maskito?.element === element && this.maskito.options === mask.options) {
+        return;
+      }
+      const Maskito = maskitoCore?.Maskito;
+      if (Maskito === undefined) {
+        // Load the mask library on demand, keeping plain input working until it arrives.
+        this.destroyMaskito();
+        this.listenInput(element);
+        void this.attachMask(element);
         return;
       }
       this.destroyMaskito();
-      this.maskito = { instance: new Maskito(element, options), element, options };
+      this.maskito = {
+        instance: new Maskito(element, mask.options),
+        element,
+        options: mask.options,
+      };
       // This runs after Maskito's listener so the caret reflects the pre-mask selection.
+      this.listenInput(element);
+    }
+
+    private async attachMask(element: HTMLInputElement): Promise<void> {
+      await loadMaskitoCore();
+      if (this.inputEl === element) {
+        this.syncMaskito();
+      }
+    }
+
+    private listenInput(element: HTMLInputElement): void {
+      if (this.listenerEl === element) {
+        return;
+      }
+      this.listenerEl?.removeEventListener("input", this.handleInput);
       element.addEventListener("input", this.handleInput);
+      this.listenerEl = element;
     }
 
     private destroyMaskito(): void {
       this.maskito?.instance.destroy();
-      this.maskito?.element.removeEventListener("input", this.handleInput);
       this.maskito = undefined;
+      this.listenerEl?.removeEventListener("input", this.handleInput);
+      this.listenerEl = undefined;
     }
 
     /** Without a value or default, text entered before loading stays. */
@@ -249,8 +321,10 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     }
 
     private applyValue(value: string): void {
-      const { canonical, masked } = this.getInputMask().format(value);
-      this.canonicalValue = canonical;
+      const mask = this.getInputMask();
+      const formatted = mask === undefined ? undefined : mask.format(value);
+      this.canonicalValue = formatted?.canonical ?? value;
+      const masked = formatted?.masked ?? value;
       if (this.inputEl !== undefined && this.inputEl.value !== masked) {
         this.inputEl.value = masked;
       }
@@ -261,7 +335,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
     }
 
     private submittedValue(text: string): string {
-      return this.getInputMask().submit(text);
+      return this.getInputMask()?.submit(text) ?? text;
     }
 
     /** Whether the owner only handed back the last edit. Applying it could drop unfinished text, such as `12.`. */
@@ -283,7 +357,7 @@ const MaskedInputMixin = (Base: MixedInCtor): MixedInCtor<MaskedInputMixinInstan
       if (!(element instanceof HTMLInputElement)) {
         return;
       }
-      this.canonicalValue = this.getInputMask().unmask(element.value);
+      this.canonicalValue = this.getInputMask()?.unmask(element.value) ?? element.value;
       this.textChanged?.();
       this.reportValue(element.value);
       this.form.sync();

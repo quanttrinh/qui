@@ -130,10 +130,10 @@ export class QuiCombobox extends Mixin(
     },
   });
 
-  componentWillLoad(): void {
+  componentWillLoad(): void | Promise<void> {
     // Seed the query first: a default-open list picks its active item from the filtered options.
     this.input.initialize(this.defaultInputValue);
-    super.componentWillLoad();
+    return super.componentWillLoad();
   }
 
   componentDidLoad(): void {

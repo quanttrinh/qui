@@ -10,7 +10,7 @@ import type {
 export interface ControllerHostMixinInstance extends ReactiveControllerHost {
   connectedCallback(): void;
   disconnectedCallback(): void;
-  componentWillLoad(): void;
+  componentWillLoad(): void | Promise<void>;
   componentDidLoad(): void;
   componentWillRender(): void;
   componentDidRender(): void;

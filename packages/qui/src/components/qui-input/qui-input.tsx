@@ -1,15 +1,36 @@
 import type { MaskitoOptions } from "@maskito/core";
 import type { EventEmitter, VNode } from "@stencil/core";
 
-import { Mixin, AttachInternals, Component, Element, Event, Prop, Watch } from "@stencil/core";
+import {
+  Build,
+  Mixin,
+  AttachInternals,
+  Component,
+  Element,
+  Event,
+  Prop,
+  Watch,
+} from "@stencil/core";
 
 import type { InputMask } from "../shared/mixins/masked-input";
 import type { TextCase } from "./case";
-import type { TextMask } from "./mask-config";
+import type { resolveTextMask, TextMask } from "./mask-config";
 
 import { ControllerHostMixin, FormControlMixin, ShadowStylesMixin } from "../shared/mixins";
-import { MaskedInputMixin } from "../shared/mixins/masked-input";
-import { resolveTextMask } from "./mask-config";
+import { loadMaskitoCore, MaskedInputMixin } from "../shared/mixins/masked-input";
+
+type MaskConfigModule = { resolveTextMask: typeof resolveTextMask };
+let maskConfig: MaskConfigModule | undefined;
+let maskConfigPromise: Promise<MaskConfigModule> | undefined;
+
+/** Loads the mask parser and formatter only when a mask or text case is set. */
+function loadMaskConfig(): Promise<MaskConfigModule> {
+  maskConfigPromise ??= import("./mask-config").then((module) => {
+    maskConfig = module;
+    return module;
+  });
+  return maskConfigPromise;
+}
 
 /** The input types `qui-input` can render. Use `qui-number-input` for numbers. */
 export type InputType = "text" | "tel" | "search" | "password" | "url";
@@ -83,11 +104,45 @@ export class QuiInput extends Mixin(
   @Watch("mask")
   @Watch("textCase")
   syncMask(): void {
+    if (this.mask === undefined && this.textCase === "none") {
+      this.reformat();
+      return;
+    }
+    if (maskConfig !== undefined) {
+      this.reformat();
+      return;
+    }
+    void this.reloadMask();
+  }
+
+  protected prepareMask(): Promise<void> | undefined {
+    if (this.mask === undefined && this.textCase === "none") {
+      return undefined;
+    }
+    return this.loadMask();
+  }
+
+  private async reloadMask(): Promise<void> {
+    await this.loadMask();
     this.reformat();
   }
 
-  protected getInputMask(): InputMask {
-    this.textMask = resolveTextMask(this.textMask, this.mask, this.textCase);
+  private async loadMask(): Promise<void> {
+    await loadMaskConfig();
+    if (!Build.isServer) {
+      await loadMaskitoCore();
+    }
+  }
+
+  protected getInputMask(): InputMask | undefined {
+    if (this.mask === undefined && this.textCase === "none") {
+      this.textMask = undefined;
+      return undefined;
+    }
+    if (maskConfig === undefined) {
+      return undefined;
+    }
+    this.textMask = maskConfig.resolveTextMask(this.textMask, this.mask, this.textCase);
     return this.textMask;
   }
 

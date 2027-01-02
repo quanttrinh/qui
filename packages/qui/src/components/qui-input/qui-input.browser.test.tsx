@@ -54,6 +54,19 @@ describe("qui-input", () => {
     expect(spy).toHaveReceivedEventDetail({ value: "12-34", unmaskedValue: "1234" });
   });
 
+  it("applies a mask added to an initially unmasked input", async () => {
+    const { root, setProps } = await render(<qui-input value="123456" />);
+    const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");
+    const input = queryControl<HTMLInputElement>(host, "input");
+    expect(input.value).toBe("123456");
+
+    await setProps({ mask: "###-###" });
+    await expect.poll(() => input.value).toBe("123-456");
+
+    typeInto(input, "999999");
+    await expect.poll(() => input.value).toBe("999-999");
+  });
+
   it("switches between token masks and Maskito masks", async () => {
     const { root, setProps } = await render(<qui-input mask="##-##" value="1234" />);
     const host = resolveHost<HTMLQuiInputElement>(root, "qui-input");

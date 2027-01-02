@@ -226,6 +226,17 @@ describe("shadow DOM SSR", () => {
     }
   });
 
+  it("formats a masked input value before JavaScript loads", async () => {
+    const { renderToString } = await loadHydrate();
+    const { html, diagnostics } = await renderToString(
+      '<qui-input mask="###-###" value="123456"></qui-input>',
+      withShadowStylesheet({ href: "/assets/qui.css" }, { fullDocument: false }),
+    );
+
+    expect(diagnostics).toEqual([]);
+    expect(html).toContain('value="123-456"');
+  });
+
   it("pads slotted affixes in the server output", async () => {
     const { renderToString } = await loadHydrate();
     const suffixClass = async (content: string): Promise<string | undefined> => {
