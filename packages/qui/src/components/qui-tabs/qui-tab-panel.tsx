@@ -28,8 +28,6 @@ const styles = {
 @Component({
   tag: "qui-tab-panel",
   encapsulation: { type: "shadow" },
-  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
-  globalStyle: "qui-tab-panel:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiTabPanel extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiTabPanelElement;

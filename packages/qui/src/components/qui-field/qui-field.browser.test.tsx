@@ -254,7 +254,9 @@ describe("qui-field label behavior", () => {
     expect(indicatorHost).toHaveAttribute("part", "required-indicator");
     expect(shadowOf(indicatorHost)).toBeInstanceOf(ShadowRoot);
     for (const host of [helperHost, errorHost, indicatorHost]) {
-      expect(shadowOf(host).querySelector("link[data-qui-styles]")).toBeNull();
+      const shadow = shadowOf(host);
+      expect(shadow.querySelector("link[data-qui-styles]")).toBeNull();
+      expect(shadow.adoptedStyleSheets).toHaveLength(0);
     }
   });
 
@@ -269,8 +271,11 @@ describe("qui-field label behavior", () => {
 
     await waitForChanges();
 
-    const labelHost = queryHost(root, "qui-field-label");
-    expect(shadowOf(labelHost).querySelector("link[data-qui-styles]")).not.toBeNull();
+    const labelShadow = shadowOf(queryHost(root, "qui-field-label"));
+    expect(
+      labelShadow.adoptedStyleSheets.length > 0 ||
+        labelShadow.querySelector("link[data-qui-styles]") !== null,
+    ).toBe(true);
   });
 
   it("propagates disabled and read-only state to its control", async () => {

@@ -50,8 +50,6 @@ function displayValueFor(
 @Component({
   tag: "qui-combobox",
   encapsulation: { type: "shadow" },
-  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
-  globalStyle: "qui-combobox:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiCombobox extends Mixin(
   ShadowStylesMixin,

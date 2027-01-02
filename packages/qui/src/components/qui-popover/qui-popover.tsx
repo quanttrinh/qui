@@ -12,8 +12,6 @@ import { ControllerHostMixin, ShadowStylesMixin } from "../shared/mixins";
 @Component({
   tag: "qui-popover",
   encapsulation: { type: "shadow" },
-  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
-  globalStyle: "qui-popover:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiPopover extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiPopoverElement;

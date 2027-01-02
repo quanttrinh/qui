@@ -22,7 +22,11 @@ describe("ShadowStylesMixin", () => {
     document.body.append(element);
 
     expect(calls).toEqual(["base"]);
-    expect(element.shadowRoot?.querySelector("link[data-qui-styles]")).not.toBeNull();
+    const root = element.shadowRoot;
+    expect(
+      (root?.adoptedStyleSheets.length ?? 0) > 0 ||
+        root?.querySelector("link[data-qui-styles]") !== null,
+    ).toBe(true);
     element.remove();
   });
 });

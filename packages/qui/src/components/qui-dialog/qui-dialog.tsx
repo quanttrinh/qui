@@ -58,8 +58,6 @@ const styles = {
 @Component({
   tag: "qui-dialog",
   encapsulation: { type: "shadow" },
-  // Hide slotted content until the element is defined; SSR hosts carry `.hydrated`.
-  globalStyle: "qui-dialog:not(:defined):not(.hydrated) { display: none !important; }",
 })
 export class QuiDialog extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiDialogElement;

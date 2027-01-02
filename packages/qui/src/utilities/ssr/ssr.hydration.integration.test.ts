@@ -238,10 +238,15 @@ async function controlSizes(
 
 async function waitForShadowStylesheet(page: Page, tagName: string): Promise<void> {
   await page.waitForFunction((tag) => {
-    const link = document
-      .querySelector(tag)
-      ?.shadowRoot?.querySelector<HTMLLinkElement>("link[data-qui-styles]");
-    return link !== null && link !== undefined && link.sheet !== null;
+    const root = document.querySelector(tag)?.shadowRoot;
+    if (root === null || root === undefined) {
+      return false;
+    }
+    if (root.adoptedStyleSheets.length > 0) {
+      return true;
+    }
+    const link = root.querySelector<HTMLLinkElement>("link[data-qui-styles]");
+    return link !== null && link.sheet !== null;
   }, tagName);
 }
 
@@ -576,6 +581,49 @@ describe.each(engines)("shadow DOM hydration in $name", ({ type }) => {
       expect(state.links).toBe(1);
       expect(state.buttons).toBe(1);
       expect(state.background).not.toBe("rgba(0, 0, 0, 0)");
+    } finally {
+      await page.close();
+    }
+  }, 15_000);
+
+  it("styles dynamically mounted components synchronously without extra stylesheet requests", async () => {
+    const page = await browser.newPage();
+    let styleRequests = 0;
+    try {
+      await page.route(`${origin}/styles.css`, async (route) => {
+        styleRequests += 1;
+        const response = await route.fetch();
+        await route.fulfill({
+          response,
+          headers: { ...response.headers(), "cache-control": "no-cache" },
+        });
+      });
+      await page.goto(`${origin}/hydrated`, { waitUntil: "load" });
+      await page.waitForFunction(() => customElements.get("qui-button") !== undefined);
+      await waitForShadowStylesheet(page, "qui-button");
+      const requestsBeforeRoute = styleRequests;
+
+      const result = await page.evaluate(async () => {
+        const next = document.createElement("qui-button");
+        next.textContent = "Next";
+        document.body.append(next);
+        await next.componentOnReady();
+        const root = next.shadowRoot;
+        const button = root?.querySelector("button");
+        const style = button == null ? undefined : getComputedStyle(button);
+        return {
+          links: root?.querySelectorAll("link[data-qui-styles]").length ?? 0,
+          adopted: root?.adoptedStyleSheets.length ?? 0,
+          height: style?.height,
+          background: style?.backgroundColor,
+        };
+      });
+
+      expect(result.links).toBe(0);
+      expect(result.adopted).toBe(1);
+      expect(result.height).toBe("40px");
+      expect(result.background).not.toBe("rgba(0, 0, 0, 0)");
+      expect(styleRequests).toBe(requestsBeforeRoute);
     } finally {
       await page.close();
     }

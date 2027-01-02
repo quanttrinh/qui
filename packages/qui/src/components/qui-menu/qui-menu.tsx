@@ -41,9 +41,6 @@ const styles = {
 @Component({
   tag: "qui-menu",
   encapsulation: { type: "shadow" },
-  // Hide the items until the element is defined; SSR hosts carry `.hydrated`.
-  globalStyle:
-    "qui-menu:not(:defined):not(.hydrated) > :not([slot=trigger]) { display: none !important; }",
 })
 export class QuiMenu extends Mixin(ShadowStylesMixin, ControllerHostMixin) {
   @Element() host!: HTMLQuiMenuElement;
